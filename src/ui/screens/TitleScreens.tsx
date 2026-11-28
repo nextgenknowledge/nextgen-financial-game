@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUI } from '@/store/ui';
 import { playMusic, playSfx, unlockAudio } from '@/engine/audio';
-import { Button, FIN_LOGO, ORG_LOGO, NARWHAL_SHEET } from '../common';
+import { Button, FIN_LOGO, FIN_LOGO_CUT, ORG_LOGO, NARWHAL_SHEET } from '../common';
 import { SettingsModal } from '../SettingsModal';
 import { listWorlds, loadWorld, saveWorld } from '@/save/db';
 import type { WorldMeta } from '@/save/format';
@@ -12,6 +12,11 @@ import { CityBackdrop } from './CityBackdrop';
 import { NewGameFlow } from './NewGame';
 import playerStats from '@/data/players.json';
 import { isIOS, isStandalone } from '../viewport';
+import { money, timeAgo } from '../format';
+import { TitleNarwhal } from './TitleNarwhal';
+import { useHoliday } from '../season';
+import { LoadingBackdrop } from '../loading/LoadingBackdrop';
+import type { Mood } from '@/game/effects';
 
 /** NextGen Knowledge's website. Only ever opened by the player clicking the logo; the game itself never goes online. */
 export const ORG_SITE = 'https://nextgenknowledge.org';
@@ -29,8 +34,8 @@ export function IntroScreen() {
     return () => clearTimeout(t);
   }, [setScreen]);
   return (
-    <div className="screen" onClick={() => setScreen('title')} style={{ cursor: 'pointer' }}>
-      <SkyBackdrop />
+    <div className="screen intro-day" onClick={() => setScreen('title')} style={{ cursor: 'pointer' }}>
+      <LoadingBackdrop />
       <div className="intro-org">
         <div className="presents">NextGen Knowledge presents</div>
         <img src={ORG_LOGO} alt="NextGen Knowledge" />
@@ -139,6 +144,30 @@ export function TitleScreen() {
   const [newGame, setNewGame] = useState(false);
   const [worlds, setWorlds] = useState<WorldMeta[]>([]);
   const [selected, setSelected] = useState(0);
+  const [ready, setReady] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
+  // The winter holiday theme (snow, a lit tree, a music-box tune) for the holiday season
+  const holiday = useHoliday();
+  const holidayRef = useRef(holiday);
+  const musicOn = useRef(false);
+  useEffect(() => {
+    holidayRef.current = holiday;
+    if (musicOn.current) playMusic(holiday ? 'winter' : 'title');
+  }, [holiday]);
+  // Building a 3D town takes a moment and blocks the page; draw the menu first, then start it
+  const [show3d, setShow3d] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShow3d(true), 400);
+    return () => clearTimeout(t);
+  }, []);
+  // Narwhal hops whenever the highlighted button changes, and talks for a moment on arrival
+  const [hop, setHop] = useState(0);
+  const [greeting, setGreeting] = useState(true);
+  useEffect(() => {
+    setGreeting(true);
+    const t = setTimeout(() => setGreeting(false), 2600);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     // Browsers only allow audio after a gesture; start music on the first click. iOS Safari only
@@ -146,7 +175,8 @@ export function TitleScreen() {
     const events = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
     const start = () => {
       const ok = unlockAudio();
-      playMusic('title');
+      playMusic(holidayRef.current ? 'winter' : 'title');
+      musicOn.current = true;
       if (ok) events.forEach((ev) => window.removeEventListener(ev, start));
     };
     events.forEach((ev) => window.addEventListener(ev, start));
@@ -182,6 +212,7 @@ export function TitleScreen() {
   }, [last, worlds.length, setScreen, pushToast]);
 
   const index = Math.min(selected, menu.length - 1);
+  useEffect(() => setHop((h) => h + 1), [index]);
   const overlay = settings || newGame;
 
   // Arrow keys (or W/S) move, Enter picks.
@@ -208,59 +239,95 @@ export function TitleScreen() {
   }, [overlay, menu, index]);
 
   return (
-    <div className="screen start-screen">
-      <SkyBackdrop />
-      <section className="st-content">
-        <a className="st-org" href={ORG_SITE} target="_blank" rel="noopener noreferrer" title="Visit NextGen Knowledge (opens nextgenknowledge.org in a new tab)">
-          <img src={ORG_LOGO} alt="NextGen Knowledge" draggable={false} />
-          <span className="st-org-text">
-            <span className="st-org-kicker">A game built by</span>
-            <span className="st-org-name">NextGen Knowledge</span>
+    <div className={`screen start-screen hs hs-narwhal hs-stage hs-retro${holiday ? ' hs-winter' : ''}${ready ? ' hs-ready' : ''}`}>
+      <div className="hs-bg" aria-hidden>
+        <div className="hs-sky" />
+        {show3d && <TitleNarwhal winter={holiday} anchor={anchor} mood={MOODS[menu[index]?.label] ?? 'confident'} hop={hop} talking={greeting} onReady={() => setReady(true)} />}
+      </div>
+      <div className="hs-shade" aria-hidden />
+      {/* The player count sits on the ground right under Narwhal's island */}
+      {playerStats.players > 0 && (
+        <div className="hs-anchor" ref={anchor}>
+          <PlayerCount n={playerStats.players} />
+        </div>
+      )}
+
+      <header className="hs-top">
+        <a className="hs-org" href={ORG_SITE} target="_blank" rel="noopener noreferrer" title="Visit NextGen Knowledge (opens nextgenknowledge.org in a new tab)">
+          <img src={ORG_LOGO} alt="" draggable={false} />
+          <span>
+            <span className="hs-org-kicker">A game by</span>
+            <span className="hs-org-name">NextGen Knowledge</span>
           </span>
         </a>
-        <h1 className="st-logo-wrap">
-          <img className="st-logo" src={FIN_LOGO} alt="Fin City" draggable={false} />
-        </h1>
-        <p className="st-tagline">Travel the world and master money on the way.</p>
-        {playerStats.players > 0 && <PlayerCount n={playerStats.players} />}
-        <HomeScreenTip />
+      </header>
 
+      <section className="hs-main">
+        <h1 className="hs-logo-wrap">
+          <img className="hs-logo" src={FIN_LOGO_CUT} alt="Fin City" draggable={false} />
+        </h1>
+        <p className="hs-bubble">
+            {last ? (
+              <>
+                {holiday ? 'Happy holidays' : 'Welcome back'}, <b>{last.nickname || 'friend'}</b>! Ready to keep building your fortune?
+              </>
+            ) : (
+              <>
+                Hi, I&apos;m <b>Narwhal</b>!{holiday ? ' Happy holidays!' : ''} Want to travel the world and learn to make your money grow?
+              </>
+            )}
+          </p>
+        <HomeScreenTip />
         {!newGame && (
-          <div className="st-menu st-panel-in" role="menu">
-            {menu.map((item, i) => (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                className={`st-menu-btn ${item.color} ${i === index ? 'on' : ''}`}
-                onMouseEnter={() => setSelected(i)}
-                onFocus={() => setSelected(i)}
-                onClick={() => {
-                  playSfx('pop');
-                  unlockAudio();
-                  item.action();
-                }}
-              >
-                <span className="st-arrow" aria-hidden>
-                  ▶
-                </span>
-                <span className="st-menu-text">
-                  <span>{item.label}</span>
-                  {item.hint && <span className="st-hint">{item.hint}</span>}
-                </span>
-              </button>
-            ))}
+          <div className="hs-menu" role="menu">
+            {menu.map((item, i) => {
+              const save = item.label === 'Continue' ? last : null;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  className={`hs-item${save ? ' hs-save' : ''}${item.label === 'New Game' && !last ? ' hs-primary' : ''}${i === index ? ' on' : ''}`}
+                  onMouseEnter={() => setSelected(i)}
+                  onFocus={() => setSelected(i)}
+                  onClick={() => {
+                    playSfx('pop');
+                    unlockAudio();
+                    item.action();
+                  }}
+                >
+                  {save ? (
+                    <>
+                      <span className="hs-thumb">{save.thumbnail ? <img src={save.thumbnail} alt="" /> : <img src={FIN_LOGO} alt="" className="hs-thumb-logo" />}</span>
+                      <span className="hs-save-text">
+                        <span className="hs-save-kicker">Continue</span>
+                        <span className="hs-save-name">{save.name}</span>
+                        <span className="hs-save-stats">
+                          Level {save.level} · {money(save.netWorth)} · {timeAgo(save.lastPlayed)}
+                        </span>
+                      </span>
+                      <span className="hs-go" aria-hidden>
+                        ▶
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="hs-label">{item.label}</span>
+                      {item.hint && <span className="hs-hint">{item.hint}</span>}
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </div>
         )}
-
-        <div className="st-words">Earn · Save · Invest · Explore</div>
       </section>
-      <div className="title-foot">
-        <a className="title-foot-logo" href={ORG_SITE} target="_blank" rel="noopener noreferrer" title="nextgenknowledge.org">
-          <img src={ORG_LOGO} alt="NextGen Knowledge" />
-        </a>
-        <span>A NextGen Knowledge game · Your game saves on this device · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/about/`}>About Fin City</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/privacy/`}>Privacy</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/terms/`}>Terms</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/accessibility/`}>Accessibility</a></span>
-      </div>
+
+      <footer className="hs-foot">
+        <span className="hs-links">
+          Your game saves on this device · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/about/`}>About</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/privacy/`}>Privacy</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/terms/`}>Terms</a> · <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/accessibility/`}>Accessibility</a>
+        </span>
+      </footer>
       {newGame && (
         <NewGameFlow
           onCancel={() => setNewGame(false)}
@@ -275,6 +342,9 @@ export function TitleScreen() {
     </div>
   );
 }
+
+/** Narwhal's face for each menu button. */
+const MOODS: Record<string, Mood> = { Continue: 'hyped', 'New Game': 'hyped', 'Load Saved Game': 'confident', Settings: 'skeptical', Credits: 'talking' };
 
 export function CreditsScreen() {
   const setScreen = useUI((s) => s.setScreen);
@@ -316,7 +386,7 @@ export function CreditsScreen() {
                 Next.js, React, three.js, React Three Fiber, drei, Zustand, immer and idb (all MIT). Fonts: Nunito and
                 Montserrat (SIL Open Font License), bundled locally. All 3D models and sound effects are
                 generated in code for this game; the background music comes from the team&apos;s earlier NextGen
-                Financial Hub game. See CREDITS.md for full details.
+                Financial Hub game, and the holiday tune on the home screen is an original piece played live in code. See CREDITS.md for full details.
               </span>
               <b style={{ marginTop: '0.6rem' }}>Privacy</b>
               <span className="muted small">

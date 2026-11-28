@@ -15,6 +15,8 @@ export const revealOnMount = (el: HTMLElement | null) => {
 
 export const ORG_LOGO = asset('/brand/nextgen-knowledge-logo.jpg');
 export const FIN_LOGO = asset('/brand/fin-city-logo.webp');
+/** The logo cut out of its square, with a slim navy outline, for laying over pictures. */
+export const FIN_LOGO_CUT = asset('/brand/fin-city-logo-cut.webp');
 export const EMBLEM = asset('/brand/nextgen-emblem-crop.png');
 export const NARWHAL_SHEET = asset('/brand/nextgen-narwhal-sheet.png');
 

@@ -5,9 +5,9 @@ import { useGame } from '@/store/game';
 import { CITY_META, buildingById } from '@/world/cities';
 import type { LocationId } from '@/game/types';
 import type { Mood } from '@/game/effects';
-import { FIN_LOGO } from '../common';
+import { FIN_LOGO_CUT } from '../common';
 import tips from '@/data/tips.json';
-import { CityBackdrop } from '../screens/CityBackdrop';
+import { LoadingBackdrop } from './LoadingBackdrop';
 import { NARWHAL_ART, narwhalFace } from '../narwhalArt';
 
 /*
@@ -51,10 +51,10 @@ export function LoadingScreen({ loading }: { loading: UIStore['loading']; tip?: 
   const face = FACES[tip % FACES.length];
 
   return (
-    <div className="loading loading-cash" role="status" aria-live="polite">
-      <CityBackdrop coin={false} />
+    <div className="loading loading-cash loading-day" role="status" aria-live="polite">
+      <LoadingBackdrop />
       <div className="lc-center">
-        <img className="lc-logo" src={FIN_LOGO} alt="Fin City" draggable={false} />
+        <img className="lc-logo" src={FIN_LOGO_CUT} alt="Fin City" draggable={false} />
         <div className="lc-bar-wrap">
           <div className="lc-bar-top">
             <span className="lc-label">

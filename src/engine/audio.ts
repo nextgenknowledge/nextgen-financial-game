@@ -3,6 +3,7 @@
  * streams from this site (public/music). Nothing is fetched from anywhere else.
  */
 import type { SfxName } from '@/game/effects';
+import { startWinterTune } from './winterTune';
 
 let ctx: AudioContext | null = null;
 let musicGain: GainNode | null = null;
@@ -44,6 +45,7 @@ if (typeof window !== 'undefined') {
   const wake = () => {
     if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
     if (track?.paused) syncTrack();
+    syncTune();
   };
   for (const ev of ['touchend', 'click', 'keydown']) window.addEventListener(ev, wake, { passive: true });
 }
@@ -52,6 +54,7 @@ export function setVolumes(music: number, sfx: number) {
   musicVol = music;
   sfxVol = sfx;
   syncTrack();
+  syncTune();
   if (ctx && musicGain && sfxGain) {
     musicGain.gain.setTargetAtTime(music * MUSIC_LEVEL, ctx.currentTime, 0.1);
     sfxGain.gain.setTargetAtTime(sfx * 0.6, ctx.currentTime, 0.05);
@@ -223,10 +226,29 @@ function syncTrack() {
   else if (!on && !el.paused) el.pause();
 }
 
+/**
+ * 'winter' plays the home screen's holiday tune (made live, see winterTune.ts) in place of the
+ * track; any other theme plays the track; null stops both.
+ */
 export function playMusic(themeId: string | null) {
   // Every screen shares the one track, so moving between them never restarts it
-  musicWanted = themeId !== null;
+  tuneWanted = themeId === 'winter';
+  musicWanted = themeId !== null && !tuneWanted;
   syncTrack();
+  syncTune();
+}
+
+let tune: { stop: () => void } | null = null;
+let tuneWanted = false;
+function syncTune() {
+  const on = tuneWanted && musicVol > 0.001;
+  if (on && !tune) {
+    const c = ensure();
+    if (c && musicGain) tune = startWinterTune(c, musicGain);
+  } else if (!on && tune) {
+    tune.stop();
+    tune = null;
+  }
 }
 
 /** The audio context and effects bus, for the ambience engine (null until audio is unlocked). */
