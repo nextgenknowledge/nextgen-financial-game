@@ -8,6 +8,7 @@
  * landscape. iPhone Safari does not let a page lock the screen, so there the card does the job.
  */
 import { useEffect } from 'react';
+import { LoadingBackdrop } from './loading/LoadingBackdrop';
 
 export function RotateHint() {
   useEffect(() => {
@@ -16,11 +17,14 @@ export function RotateHint() {
   }, []);
   return (
     <div className="rotate-hint" role="alert" aria-live="polite">
-      <div className="rotate-phone" aria-hidden="true">
-        <span className="rotate-screen" />
+      <LoadingBackdrop />
+      <div className="rotate-card">
+        <div className="rotate-phone" aria-hidden="true">
+          <span className="rotate-screen" />
+        </div>
+        <b className="rotate-title">Turn your phone sideways</b>
+        <p className="rotate-text">Fin City plays in landscape, so you can see the city and use both thumbs.</p>
       </div>
-      <b className="rotate-title">Turn your phone sideways</b>
-      <p className="rotate-text">Fin City plays in landscape, so you can see the city and use both thumbs.</p>
     </div>
   );
 }

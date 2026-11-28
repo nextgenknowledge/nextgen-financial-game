@@ -221,7 +221,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal); height: 2rem; }
 .screen {
   position: fixed; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 120%, #2e5fb8 0%, var(--navy-800) 55%, var(--navy-900) 100%);
+  background: linear-gradient(180deg, #4f9ee3 0%, #8cc2ee 38%, #c4dcef 62%, #d8e6f0 100%);
   color: #fff;
   overflow: auto;
   /* Only ever scroll up and down, and never drag the page behind along with it */
@@ -285,7 +285,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal); height: 2rem; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────── Loading ───────── */
-.loading { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; background: radial-gradient(ellipse at 50% 120%, #2e5fb8 0%, var(--navy-800) 60%); color: #fff; }
+.loading { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; background: linear-gradient(180deg, #4f9ee3 0%, #8cc2ee 38%, #c4dcef 62%, #d8e6f0 100%); color: #fff; }
 .loading img.org { width: min(260px, 50vw); border-radius: 14px; }
 .loading .bar { width: min(380px, 70vw); height: 18px; border: 3px solid #fff; border-radius: 10px; overflow: hidden; }
 .loading .bar div { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width 0.3s; }
@@ -1303,59 +1303,11 @@ button.item-card { cursor: pointer; }
 @media (max-width: 640px) { .ob-actions { grid-template-columns: 1fr; } }
 
 /* ═════════ Start screens (title, new game, level picker, worlds, loading) ═════════
-   Ported from the earlier Fin-City build: a pixel city at night with chunky menu
-   buttons. Flat colors and hard shadows only. Pixel font for headings, Nunito for the rest. */
-
-/* Animated pixel city backdrop */
-.city-backdrop { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.cb-sky { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.cb-sky div { flex: 1; }
-.cb-star { position: absolute; background: #fff; animation: cb-twinkle 3.2s ease-in-out infinite; }
-@keyframes cb-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.cb-moon {
-  position: absolute; right: 8%; top: 10%; width: 150px; height: 150px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  background: #ffd23f;
-  box-shadow: inset -10px -10px 0 #f5a30b, inset 10px 10px 0 #fff3a0, 0 0 0 5px #061233;
-  animation: cb-coin-spin 6s ease-in-out infinite;
-}
-.cb-moon span { font-family: var(--font-pixel); font-weight: 700; font-size: 76px; color: #b86e00; }
-@keyframes cb-coin-spin { 0%, 100% { transform: rotateY(0deg) translateY(0); } 50% { transform: rotateY(180deg) translateY(-8px); } }
-@media (max-width: 640px) { .cb-moon { width: 100px; height: 100px; } .cb-moon span { font-size: 52px; } }
-.cb-cloud { position: absolute; left: 0; width: 120px; height: 36px; animation: cb-cloud linear infinite; }
-.cb-cloud span { position: absolute; height: 16px; background: rgba(42, 91, 191, 0.6); }
-@keyframes cb-cloud { from { left: -160px; } to { left: 100%; } }
-.cb-skyline { position: absolute; left: 0; display: flex; width: 4800px; }
-.cb-skyline svg { display: block; flex-shrink: 0; }
-.cb-skyline.far { bottom: 64px; opacity: 0.8; animation: cb-scroll 90s linear infinite; }
-.cb-skyline.near { bottom: 56px; animation: cb-scroll 45s linear infinite; }
-@keyframes cb-scroll { from { transform: translateX(0); } to { transform: translateX(-1600px); } }
-.cb-blink { animation: cb-window 6s steps(1) infinite; }
-@keyframes cb-window { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.15; } }
-.cb-road { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #071433; overflow: hidden; }
-.cb-grass { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #1f9d4a; }
-.cb-lines { position: absolute; top: 30px; left: 0; height: 4px; width: 4860px; animation: cb-road 1.2s linear infinite; }
-.cb-lines span { position: absolute; top: 0; width: 28px; height: 4px; background: #ffd23f; }
-@keyframes cb-road { from { transform: translateX(0); } to { transform: translateX(-60px); } }
-.cb-drive { position: absolute; animation: linear infinite; }
-.cb-drive.right { bottom: 30px; animation-name: cb-drive-right; }
-.cb-drive.left { bottom: 8px; animation-name: cb-drive-left; }
-@keyframes cb-drive-right { from { left: -80px; } to { left: 100%; } }
-@keyframes cb-drive-left { from { left: 100%; } to { left: -80px; } }
-.cb-car { position: relative; width: 52px; height: 22px; }
-.cb-car.flip { transform: scaleX(-1); }
-.cb-car span { position: absolute; }
-.cb-headlight { background: #fff6b0; box-shadow: 0 0 0 3px rgba(255, 240, 150, 0.35); }
-.cb-coin {
-  position: absolute; bottom: 80px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
-  background: #ffd23f; color: #8a5a00; font-family: var(--font-pixel); font-weight: 700; font-size: 14px;
-  box-shadow: inset -3px -3px 0 #d99a00, inset 3px 3px 0 #fff3a0;
-  opacity: 0; animation: cb-coin ease-in infinite;
-}
-@keyframes cb-coin { 0% { transform: translateY(0) rotateY(0deg); opacity: 0; } 10% { opacity: 1; } 80% { opacity: 0.9; } 100% { transform: translateY(-75vh) rotateY(720deg); opacity: 0; } }
+   A daytime city behind square retro panels and buttons. Flat colors and hard shadows
+   only. Pixel font for headings, Nunito for the rest. */
 
 /* Title screen */
-.start-screen { background: #030b24; flex-direction: column; justify-content: flex-start; padding: 1.2rem 1rem 72px; }
+.start-screen { background: #8cc2ee; flex-direction: column; justify-content: flex-start; padding: 1.2rem 1rem 72px; }
 .st-content { position: relative; z-index: 1; margin: auto 0; width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .st-presents {
   font-family: var(--font-pixel); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; color: #ffd23f;
@@ -1435,12 +1387,12 @@ button.item-card { cursor: pointer; }
 @keyframes st-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .st-panel-in { animation: st-fade-up 0.35s ease-out both; }
 
-/* Dark pixel panels (new game, level picker, worlds) */
+/* Navy retro panels with a hard shadow (new game, level picker, worlds), like the home page */
 .st-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; background: rgba(3, 11, 36, 0.72); }
 .st-panel {
   width: min(520px, 100%); margin: auto; padding: 1.3rem 1.4rem; color: #fff; text-align: left;
-  background: rgba(7, 24, 66, 0.96);
-  box-shadow: 0 0 0 3px #2f7bff, 0 0 0 6px #061233, 10px 10px 0 6px rgba(0, 0, 0, 0.35);
+  background: #0f1a3d;
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.06), 0 0 0 3px #061233, 8px 8px 0 3px #061233;
 }
 .st-panel.wide { width: min(860px, 100%); }
 .st-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; margin-bottom: 1rem; }
@@ -1518,7 +1470,7 @@ button.item-card { cursor: pointer; }
 .worlds-start .panel { background: #071842; color: #fff !important; border: 0; border-radius: 0; box-shadow: 0 0 0 3px #2f7bff, 0 0 0 6px #061233; }
 
 /* Loading screen: a bar that fills with dollar bills */
-.loading-cash { justify-content: center; background: #030b24; overflow: hidden; }
+.loading-cash { justify-content: center; background: #8cc2ee; overflow: hidden; }
 .lc-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: min(560px, 92vw); margin-bottom: 12vh; }
 .lc-logo { height: min(24vh, 210px); width: auto; border: 4px solid #061233; box-shadow: 0 0 0 3px #2f7bff, 8px 8px 0 3px rgba(3, 11, 36, 0.6); animation: st-float 3s ease-in-out infinite; }
 .lc-bar-wrap { width: 100%; margin-top: 1.2rem; }
@@ -2500,8 +2452,11 @@ button.item-card { cursor: pointer; }
   .rotate-hint {
     position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
     padding: calc(24px + var(--safe-t)) calc(28px + var(--safe-r)) calc(24px + var(--safe-b)) calc(28px + var(--safe-l));
-    background: radial-gradient(ellipse at 50% 120%, #2e5fb8 0%, var(--navy-800, #0b1a3a) 62%); color: #fff; text-align: center;
+    background: linear-gradient(180deg, #4f9ee3 0%, #8cc2ee 38%, #c4dcef 62%, #d8e6f0 100%); color: #fff; text-align: center;
   }
+  .rotate-hint:has(.lb-winter) { background: linear-gradient(180deg, #6f97c4 0%, #9db9d8 36%, #c9d7e6 62%, #e3eaf1 100%); }
+  /* The message sits on a navy retro card over the daytime city */
+  .rotate-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-bottom: 14vh; padding: 1.4rem 1.3rem 1.3rem; background: #0f1a3d; border: 3px solid #061233; box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.06), 6px 6px 0 #061233; }
   .rotate-phone {
     position: relative; width: 64px; height: 108px; margin-bottom: 0.6rem; padding: 10px 6px; box-sizing: border-box;
     background: #0b1a3a; border: 4px solid #ffd23f; border-radius: 12px; box-shadow: 4px 4px 0 #061233;
@@ -3347,7 +3302,7 @@ button.item-card { cursor: pointer; }
 }
 
 /* ───────── Home screen: Narwhal on a little island in front of the city ───────── */
-.start-screen.hs { display: block; padding: 0; background: #030b24; overflow: hidden; }
+.start-screen.hs { display: block; padding: 0; background: #8cc2ee; overflow: hidden; }
 .hs-bg, .hs-shade { position: absolute; inset: 0; }
 .hs-bg .hs-canvas { position: absolute !important; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
 .hs-ready .hs-bg .hs-canvas { opacity: 1; }
@@ -3566,3 +3521,7 @@ button.item-card { cursor: pointer; }
 .intro-day .intro-org .presents { font-family: var(--font-pixel); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.24em; color: #ffd23f; background: #0f1a3d; border: 3px solid #061233; padding: 0.5rem 1.1rem; box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.08), 5px 5px 0 #061233; }
 .intro-day .intro-org img { border-radius: 0; border: 4px solid #061233; box-shadow: 8px 8px 0 #061233; }
 @media (max-height: 500px) { .intro-day .intro-org img { width: auto; height: 42vh; } .intro-day .intro-org { gap: 0.8rem; } }
+
+/* The daytime city behind the start screens (Load Saved Game, Credits) */
+.day-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, #4f9ee3 0%, #8cc2ee 38%, #c4dcef 62%, #d8e6f0 100%); }
+.day-backdrop:has(.lb-winter) { background: linear-gradient(180deg, #6f97c4 0%, #9db9d8 36%, #c9d7e6 62%, #e3eaf1 100%); }

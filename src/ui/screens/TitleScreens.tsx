@@ -8,7 +8,6 @@ import { listWorlds, loadWorld, saveWorld } from '@/save/db';
 import type { WorldMeta } from '@/save/format';
 import { createWorld } from '@/game/world';
 import { startWorld } from '../startWorld';
-import { CityBackdrop } from './CityBackdrop';
 import { NewGameFlow } from './NewGame';
 import playerStats from '@/data/players.json';
 import { isIOS, isStandalone } from '../viewport';
@@ -21,9 +20,13 @@ import type { Mood } from '@/game/effects';
 /** NextGen Knowledge's website. Only ever opened by the player clicking the logo; the game itself never goes online. */
 export const ORG_SITE = 'https://nextgenknowledge.org';
 
-/** The animated pixel city behind every start screen. */
+/** The daytime city behind the start screens (Load Saved Game, Credits), snowy in the holidays. */
 export function SkyBackdrop() {
-  return <CityBackdrop />;
+  return (
+    <div className="day-backdrop">
+      <LoadingBackdrop />
+    </div>
+  );
 }
 
 /** "NextGen Knowledge presents" with the org logo, then the title. Click to skip. */
