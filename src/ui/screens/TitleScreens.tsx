@@ -11,6 +11,7 @@ import { startWorld } from '../startWorld';
 import { CityBackdrop } from './CityBackdrop';
 import { NewGameFlow } from './NewGame';
 import playerStats from '@/data/players.json';
+import { isIOS, isStandalone } from '../viewport';
 
 /** NextGen Knowledge's website. Only ever opened by the player clicking the logo; the game itself never goes online. */
 export const ORG_SITE = 'https://nextgenknowledge.org';
@@ -39,6 +40,53 @@ export function IntroScreen() {
 }
 
 /** All-time player count as a little scoreboard whose digits roll into place. */
+const TIP_KEY = 'fincity-home-screen-tip';
+
+/**
+ * On an iPhone or iPad in Safari: how to add Fin City to the Home Screen, where it opens full
+ * screen with no address bar or tab bar over the game. Shown until it's closed.
+ */
+function HomeScreenTip() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let closed = false;
+    try {
+      closed = localStorage.getItem(TIP_KEY) === 'closed';
+    } catch {
+      /* private browsing: just show it */
+    }
+    setShow(isIOS() && !isStandalone() && !closed);
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="st-install" role="note">
+      <span className="st-install-text">
+        <b>Play full screen:</b> tap{' '}
+        <svg className="st-install-share" viewBox="0 0 20 24" width="14" height="17" aria-label="Share">
+          <path d="M10 2v13M5.5 6.5 10 2l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+        </svg>{' '}
+        Share, then <b>Add to Home Screen</b>.
+      </span>
+      <button
+        type="button"
+        className="st-install-close"
+        aria-label="Close this tip"
+        onClick={() => {
+          setShow(false);
+          try {
+            localStorage.setItem(TIP_KEY, 'closed');
+          } catch {
+            /* nothing to remember it in */
+          }
+        }}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 function PlayerCount({ n }: { n: number }) {
   const [rolled, setRolled] = useState(false);
   useEffect(() => {
@@ -175,6 +223,7 @@ export function TitleScreen() {
         </h1>
         <p className="st-tagline">Travel the world and master money on the way.</p>
         {playerStats.players > 0 && <PlayerCount n={playerStats.players} />}
+        <HomeScreenTip />
 
         {!newGame && (
           <div className="st-menu st-panel-in" role="menu">

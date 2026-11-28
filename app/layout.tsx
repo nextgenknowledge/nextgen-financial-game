@@ -45,6 +45,10 @@ export const metadata: Metadata = {
     ],
     apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/apple-touch-icon.png`,
   },
+  // Added to an iPhone's Home Screen, the game opens full screen with no Safari bars
+  appleWebApp: { capable: true, title: 'Fin City', statusBarStyle: 'black-translucent' },
+  // Older iPhones only know Apple's own name for "opens full screen from the Home Screen"
+  other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
 /** Tells search engines what Fin City is (a free educational browser game) and who makes it. */
