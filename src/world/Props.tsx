@@ -672,4 +672,4 @@ export function Birds({ count = 10 }: { count?: number }) {
   return <instancedMesh ref={ref} args={[geo, M.vc, count]} frustumCulled={false} />;
 }
 
-export { sphere };
+export { sphere, waterVert, waterFrag };

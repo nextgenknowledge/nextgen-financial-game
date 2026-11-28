@@ -13,6 +13,8 @@ import { PlayerController } from '@/engine/Player';
 import { OutdoorScene } from '@/world/OutdoorScene';
 import { InteriorScene } from '@/world/InteriorScene';
 import { HomeScene } from '@/world/HomeScene';
+import { VoyageScene } from '@/world/VoyageScene';
+import { RouteMarkers } from '@/world/RouteMarkers';
 import { decorAction } from './hud/DecorPanel';
 import { NarwhalGuide, GoalBeacon, GuideTrail } from '@/world/Narwhal';
 import { CITIES, applyDifficulty, buildingById } from '@/world/cities';
@@ -48,6 +50,7 @@ export default function GameView() {
   const narwhalFollow = useSettings((s) => s.narwhalFollow);
   const location = useScene((s) => s.location);
   const interior = useScene((s) => s.interior);
+  const voyage = useScene((s) => s.voyage);
   const difficulty = useGame((s) => s.world?.difficulty ?? 'entry');
   // Buildings wear their Entry or Advanced identity; idempotent, and must run before the scene builds
   applyDifficulty(difficulty);
@@ -63,6 +66,7 @@ export default function GameView() {
           else if (!ui.panel) interact(rt.nearTrigger);
           break;
         case 'map':
+          if (useScene.getState().voyage) break;
           if (ui.panel?.type === 'map') ui.close();
           else if (!ui.panel) ui.open({ type: 'map' });
           break;
@@ -155,7 +159,7 @@ export default function GameView() {
   const home = interior?.startsWith('home:') ? interior.slice(5) : null;
   const building = interior && !home ? buildingById(interior)?.building : null;
   const indoors = !!building || !!home;
-  const sceneKey = `${location}:${interior ?? ''}:${difficulty}`;
+  const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
   return (
     <div className="game-view">
@@ -178,7 +182,9 @@ export default function GameView() {
         <Suspense fallback={null}>
           <SkyAndLights interior={indoors} />
           <group key={sceneKey}>
-            {home ? (
+            {voyage ? (
+              <VoyageScene voyage={voyage} />
+            ) : home ? (
               <HomeScene propUid={home} />
             ) : building ? (
               <InteriorScene building={building} difficulty={difficulty} />
@@ -193,6 +199,7 @@ export default function GameView() {
           <PlayerPets />
           <GoalBeacon />
           <GuideTrail />
+          <RouteMarkers />
           <Systems />
           <CaptureBinder />
           <WorldActivityRunner />

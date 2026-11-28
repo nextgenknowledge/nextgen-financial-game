@@ -74,6 +74,10 @@ export function rideParked() {
 export function getOff() {
   const v = rt.vehicle;
   if (!v) return;
+  if (rt.sceneKey === 'voyage') {
+    useUI.getState().pushToast({ text: v.type === 'boat' ? 'You are out on the open sea! Carry on, or turn back from the route panel.' : 'You are high over the ocean! Carry on, or turn back from the route panel.', icon: '🌊', tone: 'info' });
+    return;
+  }
   if (Math.abs(v.speed) > 3 || ((v.type === 'plane' || v.type === 'heli') && v.alt > 0.5)) {
     useUI.getState().pushToast({ text: v.type === 'plane' || v.type === 'heli' ? 'Land first! (hold Shift to descend)' : 'Slow down to get off (Space brakes).', icon: '🛑', tone: 'info' });
     return;

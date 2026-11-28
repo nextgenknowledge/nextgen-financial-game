@@ -2,6 +2,7 @@
 import { isDown, virtual } from './input';
 import { rt } from './runtime';
 import { inAirport } from '@/game/airport';
+import { autopilot, takeOver } from './route';
 import * as THREE from 'three';
 
 import { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, type VehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
@@ -67,19 +68,30 @@ export function updateVehicle(dt: number) {
   let throttle = (isDown('forward') ? 1 : 0) - (isDown('back') ? 1 : 0) + virtual.y;
   let steer = (isDown('left') ? 1 : 0) - (isDown('right') ? 1 : 0) - virtual.x;
   throttle = Math.max(-1, Math.min(1, throttle));
-  v.throttle = throttle;
   steer = Math.max(-1, Math.min(1, steer));
+  // On a trip the autopilot can steer; touching the wheel or the brake takes it back
+  if (Math.abs(steer) > 0.2 || throttle < -0.2) takeOver();
+  const ap = autopilot(def.topSpeed);
+  let climb = (isDown('jump') || virtual.jump ? 1 : 0) - (isDown('sprint') && flies(v.type) ? 1 : 0);
+  if (ap) {
+    throttle = ap.throttle;
+    steer = ap.steer;
+    if (flies(v.type)) climb = ap.climb;
+  }
+  v.throttle = throttle;
   // In the helicopter Shift descends, so it doesn't double as a boost
   const boost = isDown('sprint') && v.type !== 'heli' ? 1.15 : 1;
-  const max = def.topSpeed * boost;
+  // Out on the open sea boats open up to a cruising speed, so crossings don't drag on
+  const open = rt.sceneKey === 'voyage' ? (v.type === 'boat' ? 1.6 : 1.25) : 1;
+  const max = def.topSpeed * boost * open;
 
   if (v.type === 'heli') {
     // Hovers in place: Space climbs and Shift descends at any speed, W and S fly forward and back
     v.speed += throttle * def.accel * dt;
     if (throttle === 0) v.speed -= v.speed * 1.2 * dt;
     v.speed = Math.max(-max * 0.35, Math.min(max, v.speed));
-    if (isDown('jump') || virtual.jump) v.alt += 8 * dt;
-    if (isDown('sprint')) v.alt -= 8 * dt;
+    if (climb > 0) v.alt += 8 * dt;
+    if (climb < 0) v.alt -= 8 * dt;
     v.alt = Math.max(0, Math.min(70, v.alt));
     // On the ground it stays put until it lifts off; it can only touch down at an airfield
     if (v.alt < 0.5) v.speed *= Math.max(0, 1 - 4 * dt);
@@ -94,10 +106,12 @@ export function updateVehicle(dt: number) {
   } else if (v.type === 'plane') {
     v.speed += throttle * def.accel * dt;
     v.speed -= v.speed * 0.15 * dt;
+    // The autopilot brakes on the runway after touching down
+    if (ap?.brake && v.alt < 0.5) v.speed -= v.speed * 1.6 * dt;
     v.speed = Math.max(0, Math.min(max, v.speed));
     const lift = v.speed > def.topSpeed * 0.45;
-    if (lift && (isDown('jump') || virtual.jump)) v.alt += 9 * dt;
-    if (isDown('sprint') && v.alt > 0) v.alt -= 9 * dt;
+    if (lift && climb > 0) v.alt += 9 * dt;
+    if (climb < 0 && v.alt > 0) v.alt -= 9 * dt;
     if (!lift) v.alt -= 6 * dt;
     v.alt = Math.max(0, Math.min(70, v.alt));
     // Touch down only at an airfield or on the water: over the city the plane holds a little height
@@ -111,7 +125,7 @@ export function updateVehicle(dt: number) {
       }
     }
   } else {
-    const braking = isDown('jump') || virtual.jump;
+    const braking = isDown('jump') || virtual.jump || !!ap?.brake;
     if (braking) v.speed -= Math.sign(v.speed) * Math.min(Math.abs(v.speed), def.accel * 2.2 * dt);
     else v.speed += throttle * def.accel * dt;
     // Rolling resistance / water drag

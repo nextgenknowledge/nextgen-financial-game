@@ -11,8 +11,10 @@ import { onLandNag, flies } from '@/engine/vehicles';
 import { useScene } from '@/store/scene';
 import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
-import { CITY_META } from '@/world/cities';
-import { flyTo } from '../interact';
+import { CITIES, CITY_META } from '@/world/cities';
+import { cancelTrip, startTrip, toggleAutopilot, tripMode } from '../travel';
+import { getRoute, routeProgress, type Route } from '@/engine/route';
+import { canSail, distanceKm, type RouteMode } from '@/game/routes';
 import type { LocationId } from '@/game/types';
 
 const MPH = 2.237;
@@ -73,9 +75,14 @@ export function Speedometer() {
   );
 }
 
-/** In the air in the seaplane or helicopter: pick another city to fly to. */
-export function FlightPanel() {
-  const [show, setShow] = useState<string | null>(null);
+/**
+ * Trips to other cities. In the air (or on a boat in a harbour that opens to the sea) you can
+ * pick a city; once on the way, this shows the route: where you are between the two cities,
+ * what to do on this leg, the autopilot, and turning back.
+ */
+export function TripPanel() {
+  const [st, setSt] = useState<null | { kind: 'pick'; mode: RouteMode; type: string; kayak: boolean } | { kind: 'route'; r: Route; p: number; auto: boolean; back: boolean; leg: string }>(null);
+  const [open, setOpen] = useState(false);
   const here = useScene((s) => s.location);
   const unlocked = useGame((s) => s.world?.progress.unlocked ?? []);
   useEffect(() => {
@@ -89,22 +96,86 @@ export function FlightPanel() {
     });
     const id = setInterval(() => {
       const v = rt.vehicle;
-      setShow(v && flies(v.type) && v.alt > 2 && !useScene.getState().interior ? v.type : null);
+      const scene = useScene.getState();
+      const r = getRoute();
+      if (r) return setSt({ kind: 'route', r, p: routeProgress(), auto: r.autopilot, back: r.back, leg: r.leg });
+      const mode = v ? tripMode(v.type) : null;
+      if (!v || !mode || scene.interior || scene.voyage) return setSt(null);
+      const ok = mode === 'air' ? v.alt > 2 : rt.collision.inWater(v.pos.x, v.pos.z) && canSail(CITIES[scene.location]);
+      setSt(ok ? { kind: 'pick', mode, type: v.type, kayak: v.itemId === 'kayak' } : null);
     }, 200);
     return () => clearInterval(id);
   }, []);
-  if (!show) return null;
+  if (!st) return null;
+  if (st.kind === 'route') {
+    const r = st.r;
+    const dest = st.back ? r.from : r.to;
+    const left = Math.max(0, Math.round((st.back ? st.p : 1 - st.p) * r.km));
+    const what =
+      st.leg === 'voyage'
+        ? `${r.mode === 'sea' ? 'Open sea' : 'Over the ocean'} · ${left.toLocaleString()} km to ${CITY_META[dest].name}`
+        : st.leg === 'leave'
+          ? r.mode === 'sea'
+            ? 'Follow the buoys out to the open sea'
+            : 'Fly through the rings to leave the city'
+          : r.mode === 'sea'
+            ? 'Follow the buoys in to the dock'
+            : 'Follow the rings in and land';
+    return (
+      <div className="flight-panel trip-panel" role="status">
+        <span className="flight-title">
+          {r.mode === 'sea' ? '🛥️' : '🛩️'} {st.back ? `Heading back to ${CITY_META[dest].name}` : `${CITY_META[r.from].name} → ${CITY_META[r.to].name}`}
+        </span>
+        <div className="trip-bar" aria-label={`${Math.round(st.p * 100)}% of the way`}>
+          <span aria-hidden="true">{CITY_META[r.from].icon}</span>
+          <div className="trip-track">
+            <i style={{ left: `${st.p * 100}%` }} />
+          </div>
+          <span aria-hidden="true">{CITY_META[r.to].icon}</span>
+        </div>
+        <span className="trip-note">{what}</span>
+        <div className="trip-actions">
+          <button type="button" className={`flight-btn${st.auto ? ' on' : ''}`} aria-pressed={st.auto} onClick={toggleAutopilot}>
+            Autopilot {st.auto ? 'on' : 'off'}
+          </button>
+          <button type="button" className="flight-btn" onClick={cancelTrip}>
+            {st.leg === 'voyage' ? (st.back ? 'Carry on' : 'Turn back') : 'Cancel'}
+          </button>
+        </div>
+      </div>
+    );
+  }
   const places = ALL_PLACES.filter((p) => p !== here);
+  const sea = st.mode === 'sea';
+  const title = sea ? '🛥️ Sail to another city' : `${st.type === 'heli' ? '🚁' : '🛩️'} Fly to another city`;
+  if (sea && !open)
+    return (
+      <div className="flight-panel">
+        <button type="button" className="flight-btn" onClick={() => setOpen(true)}>
+          {title} ▾
+        </button>
+      </div>
+    );
   return (
     <div className="flight-panel">
-      <span className="flight-title">{show === 'heli' ? '🚁' : '🛩️'} Fly to another city</span>
-      <div className="flight-list">
-        {places.map((p) => (
-          <button key={p} type="button" className="flight-btn" disabled={!unlocked.includes(p)} title={unlocked.includes(p) ? `Fly to ${CITY_META[p].name}` : 'Still locked'} onClick={() => flyTo(p)}>
-            {CITY_META[p].icon} {CITY_META[p].name}
-          </button>
-        ))}
-      </div>
+      {sea ? (
+        <button type="button" className="flight-title flight-fold" onClick={() => setOpen(false)}>
+          {title} ▴
+        </button>
+      ) : (
+        <span className="flight-title">{title}</span>
+      )}
+      {st.kayak ? (
+        <span className="trip-note">A kayak is for the harbour. A speedboat or jet ski can cross the ocean.</span>
+      ) : (
+        <div className="flight-list">
+          {places.map((p) => (
+            <button key={p} type="button" className="flight-btn" disabled={!unlocked.includes(p)} title={unlocked.includes(p) ? `${sea ? 'Sail' : 'Fly'} to ${CITY_META[p].name} (${distanceKm(here, p).toLocaleString()} km)` : 'Still locked'} onClick={() => startTrip(p)}>
+              {CITY_META[p].icon} {CITY_META[p].name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

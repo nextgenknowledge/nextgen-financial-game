@@ -4,6 +4,7 @@ import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
 import { useScene } from '@/store/scene';
 import { rt } from '@/engine/runtime';
+import { setRoute } from '@/engine/route';
 import { saveWorld, storageMode } from '@/save/db';
 import { stopSpeaking } from './speech';
 import { sendScore } from './leaderboard';
@@ -22,6 +23,7 @@ export function startWorld(w: WorldState) {
   ui.closeAll();
   ui.clearNarwhal();
   rt.vehicle = null;
+  setRoute(null);
   const loaded = { ...w, lastPlayed: Date.now() };
   useGame.getState().load(loaded);
   rt.player.set(w.player.pos[0], 0, w.player.pos[2]);

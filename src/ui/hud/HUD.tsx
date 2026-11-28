@@ -24,7 +24,7 @@ import { RatingPrompt, openRating } from './RatingPrompt';
 import { StreakWatcher, openStreakCalendar } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
-import { FlightPanel, Speedometer } from './Speedometer';
+import { TripPanel, Speedometer } from './Speedometer';
 import { questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
 import { worldRun } from '@/activities/world/delivery';
 import { dayKey, liveStreak } from '@/game/progress/streak';
@@ -62,7 +62,7 @@ export function HUD() {
       <div className="hud-region r-tr">
         <MapCorner />
         <Compass />
-        <FlightPanel />
+        <TripPanel />
         <ArrivalBanner />
         <Toasts inline />
       </div>
@@ -153,15 +153,20 @@ function WalletBar() {
 function MapCorner() {
   const location = useScene((s) => s.location);
   const interior = useScene((s) => s.interior);
+  const voyage = useScene((s) => s.voyage);
   const open = useUI((s) => s.open);
   return (
     <div className="map-corner">
       <Minimap />
       {/* The name doubles as a clear way into the full map, where every place has Show the way */}
-      <button type="button" className="map-corner-name" onClick={() => open({ type: 'map' })}>
-        {interior?.startsWith('home:') ? 'Home' : interior ? 'Inside' : CITY_META[location].name}
-        <span className="map-corner-hint">{forDevice('Click for the map')}</span>
-      </button>
+      {voyage ? (
+        <span className="map-corner-name">{voyage.mode === 'sea' ? 'Open sea' : 'Over the ocean'}</span>
+      ) : (
+        <button type="button" className="map-corner-name" onClick={() => open({ type: 'map' })}>
+          {interior?.startsWith('home:') ? 'Home' : interior ? 'Inside' : CITY_META[location].name}
+          <span className="map-corner-hint">{forDevice('Click for the map')}</span>
+        </button>
+      )}
     </div>
   );
 }

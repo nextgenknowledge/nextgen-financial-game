@@ -2463,6 +2463,16 @@ button.item-card { cursor: pointer; }
 }
 .flight-btn:disabled { opacity: 0.45; cursor: default; }
 .flight-btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+.flight-btn.on { background: #ffcf3f; }
+.flight-fold { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); }
+/* A trip between cities: where you are on the way, what to do now, autopilot and turn back */
+.trip-panel { width: 230px; }
+.trip-bar { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+.trip-track { position: relative; flex: 1; height: 6px; background: #2a3248; border: 2px solid #0b1533; }
+.trip-track > i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #ffcf3f; border: 2px solid #0b1533; transition: left 0.2s linear; }
+.trip-note { font-size: 0.76rem; font-weight: 700; color: #d7e3ff; text-align: center; line-height: 1.25; }
+.trip-actions { display: flex; gap: 5px; }
+.trip-actions .flight-btn { flex: 1; text-align: center; font-size: 0.76rem; padding: 4px 6px; }
 /* Arranging furniture: Narwhal's quest bubble steps aside for the panel */
 .hud:has(.decor-panel) .narwhal-bubble.idle { display: none; }
 /* You don't walk while arranging, so the touch controls step aside, and on narrow screens the
@@ -3213,4 +3223,13 @@ button.item-card { cursor: pointer; }
   .modal.activity-modal .ar-hero .chip { font-size: 0.72rem; padding: 1px 6px; }
   .modal.activity-modal .ar-hero p.small { font-size: 0.8rem; line-height: 1.25; }
   .modal.activity-modal .review-body { padding: 4px 8px 8px; font-size: 0.85rem; }
+}
+
+/* A trip on a phone held sideways: a slim panel that stays clear of the phone in the corner */
+@media (max-height: 500px) and (orientation: landscape) {
+  .trip-panel { width: 200px; gap: 4px; padding: 5px 8px; margin-top: 4px; }
+  .trip-panel .flight-title { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trip-panel .trip-bar { font-size: 0.8rem; }
+  .trip-panel .trip-note { display: none; }
+  .trip-panel .trip-actions .flight-btn { font-size: 0.68rem; padding: 2px 4px; }
 }

@@ -112,6 +112,12 @@ export function setQuestWay(on: boolean) {
 let planned = { goal: '', scene: '', x: 0, z: 0, at: 0 };
 
 export function updateGoalMarker() {
+  // Out between cities there's nothing to walk to: the route shows the way
+  if (rt.sceneKey === 'voyage') {
+    rt.goal = null;
+    rt.guidePath = null;
+    return;
+  }
   setGoal();
   // Route the guide around buildings to the goal. A* over a whole city costs a few milliseconds
   // (much more on a Chromebook), so re-plan only when the goal or scene changes, the player has

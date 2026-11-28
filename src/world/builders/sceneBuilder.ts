@@ -273,13 +273,28 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   }
 
   // ── Water edges (seawall) ──
+  // Where two stretches of water meet (the park's lake and its channel to the sea) the wall
+  // stops, so there's open water between them
+  const openRuns = (a: number, b0: number, cross: number, alongX: boolean, self: Rect): [number, number][] => {
+    let runs: [number, number][] = [[a, b0]];
+    for (const o of water) {
+      if (o === self) continue;
+      const inCross = alongX ? cross > o.minZ + 0.5 && cross < o.maxZ - 0.5 : cross > o.minX + 0.5 && cross < o.maxX - 0.5;
+      if (!inCross) continue;
+      const lo = alongX ? o.minX : o.minZ;
+      const hi = alongX ? o.maxX : o.maxZ;
+      runs = runs.flatMap(([s0, s1]) => [
+        [s0, Math.min(s1, lo)],
+        [Math.max(s0, hi), s1],
+      ]).filter(([s0, s1]) => s1 - s0 > 0.2) as [number, number][];
+    }
+    return runs;
+  };
   for (const w of water) {
     const wall = '#b9b2a0';
     const o = { tex: 'stone' };
-    b.solid.box((w.minX + w.maxX) / 2, -0.4, w.minZ, w.maxX - w.minX + 1, 1.0, 1, wall, o);
-    b.solid.box((w.minX + w.maxX) / 2, -0.4, w.maxZ, w.maxX - w.minX + 1, 1.0, 1, wall, o);
-    b.solid.box(w.minX, -0.4, (w.minZ + w.maxZ) / 2, 1, 1.0, w.maxZ - w.minZ, wall, o);
-    b.solid.box(w.maxX, -0.4, (w.minZ + w.maxZ) / 2, 1, 1.0, w.maxZ - w.minZ, wall, o);
+    for (const z of [w.minZ, w.maxZ]) for (const [x0, x1] of openRuns(w.minX - 0.5, w.maxX + 0.5, z, true, w)) b.solid.box((x0 + x1) / 2, -0.4, z, x1 - x0, 1.0, 1, wall, o);
+    for (const x of [w.minX, w.maxX]) for (const [z0, z1] of openRuns(w.minZ, w.maxZ, x, false, w)) b.solid.box(x, -0.4, (z0 + z1) / 2, 1, 1.0, z1 - z0, wall, o);
   }
 
   // ── Data buildings ──

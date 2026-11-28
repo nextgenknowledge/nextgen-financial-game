@@ -12,6 +12,7 @@ import { playSfx, updateEngine } from './audio';
 import { VehicleModel } from '@/world/Vehicles';
 import { ContactShadow } from '@/world/ContactShadow';
 import { updateVehicle, vehicleDef, CHASE_DIST } from './vehicles';
+import { updateRoute } from './route';
 
 /** Cars with the loud track engine. */
 const LOUD = new Set(['sports']);
@@ -230,6 +231,7 @@ export function PlayerController() {
     if (rt.vehicle) {
       if (!paused) updateVehicle(dt);
       p.copy(rt.vehicle.pos);
+      if (!paused) updateRoute();
       rt.playerRotY = rt.vehicle.yaw;
     } else if (!paused) {
       // Input relative to camera
