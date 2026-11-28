@@ -85,6 +85,44 @@ export function routeProgress(): number {
 
 const PASS = { sea: 14, air: 24 };
 
+/** Highest an aircraft can go: comfortably over the tallest towers in any city. */
+export const CEILING = 110;
+/** How far above a rooftop the route and the autopilot keep. */
+const CLEAR = 12;
+
+/** The tallest thing within `r` metres of a point (0 over open ground or water). */
+export function skyTop(x: number, z: number, r: number): number {
+  let top = 0;
+  for (const b of rt.collision.query(x - r, x + r, z - r, z + r)) top = Math.max(top, b.maxY);
+  return top;
+}
+
+/** The tallest thing along a line, `r` metres either side. */
+function lineTop(x0: number, z0: number, x1: number, z1: number, r: number): number {
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  const n = Math.max(1, Math.ceil(len / 8));
+  let top = 0;
+  for (let i = 0; i <= n; i++) top = Math.max(top, skyTop(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n, r));
+  return top;
+}
+
+/**
+ * Raises a line of air waypoints so every ring, and the way to it, clears the rooftops. Points
+ * low enough to be the touchdown on the runway (4 m or less) are left alone.
+ */
+export function liftOver(pts: RoutePoint[], from: { x: number; z: number }): RoutePoint[] {
+  let px = from.x;
+  let pz = from.z;
+  return pts.map((p) => {
+    // The low approach to the runway passes close by the airport buildings: only what's right under it counts
+    const top = lineTop(px, pz, p[0], p[1], p[2] < 40 ? 4 : 10);
+    px = p[0];
+    pz = p[1];
+    if (p[2] <= 4) return p;
+    return [p[0], p[1], Math.min(CEILING - 4, Math.max(p[2], top > 0 ? top + CLEAR : 0))] as RoutePoint;
+  });
+}
+
 /** Ticks off waypoints as you pass them; reports the end of a leg. */
 export function updateRoute() {
   const r = route;
@@ -150,7 +188,14 @@ export function autopilot(topSpeed: number): { throttle: number; steer: number; 
   let brake = false;
   let climb = 0;
   if (r.mode === 'air') {
-    const dAlt = p[2] - v.alt;
+    // Look ahead along the way you're facing and the way you're going: climb over anything tall
+    const fx = v.pos.x + Math.sin(v.yaw) * 110;
+    const fz = v.pos.z + Math.cos(v.yaw) * 110;
+    // On the low approach to the runway, keep to the glide path (the route was already lifted clear)
+    const approach = r.leg === 'arrive' && p[2] < 40;
+    const ahead = approach ? 0 : Math.max(lineTop(v.pos.x, v.pos.z, fx, fz, 9), lineTop(v.pos.x, v.pos.z, tx, tz, 9));
+    const goal = Math.min(CEILING - 2, Math.max(p[2], ahead > 0 ? ahead + CLEAR : 0));
+    const dAlt = goal - v.alt;
     climb = Math.abs(dAlt) > 1.2 ? Math.sign(dAlt) : 0;
     if (last && r.leg === 'arrive') {
       if (v.type === 'heli') {
@@ -165,6 +210,8 @@ export function autopilot(topSpeed: number): { throttle: number; steer: number; 
         throttle = 0.6;
       }
     }
+    // Coming in to land: ease back to just above stalling speed so the plane can get down in time
+    if (approach && v.type === 'plane' && v.alt > 0.5 && v.speed > topSpeed * 0.55) throttle = 0;
   } else if (last) {
     // Slow right down coming in to the dock
     // Slow right down coming in to the dock: no faster than you could stop in the space left

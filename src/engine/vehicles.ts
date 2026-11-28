@@ -2,7 +2,7 @@
 import { isDown, virtual } from './input';
 import { rt } from './runtime';
 import { inAirport } from '@/game/airport';
-import { autopilot, takeOver } from './route';
+import { autopilot, CEILING, getRoute, skyTop, takeOver } from './route';
 import * as THREE from 'three';
 
 import { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, type VehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
@@ -10,6 +10,13 @@ export { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies };
 export type { VehicleDef, VehicleType };
 
 let lastLandNag = 0;
+let unstuckNag: (() => void) | null = null;
+/** What to say after a boat or aircraft was moved clear of something it was stuck on (set by the UI). */
+export function onUnstuck(fn: () => void) {
+  unstuckNag = fn;
+}
+/** How long a boat or aircraft has been pushing without getting anywhere. */
+let stuckFor = 0;
 let landNag: (() => void) | null = null;
 /** What to say when the plane can't land here (set by the UI). */
 export function onLandNag(fn: () => void) {
@@ -92,7 +99,7 @@ export function updateVehicle(dt: number) {
     v.speed = Math.max(-max * 0.35, Math.min(max, v.speed));
     if (climb > 0) v.alt += 8 * dt;
     if (climb < 0) v.alt -= 8 * dt;
-    v.alt = Math.max(0, Math.min(70, v.alt));
+    v.alt = Math.max(0, Math.min(CEILING, v.alt));
     // On the ground it stays put until it lifts off; it can only touch down at an airfield
     if (v.alt < 0.5) v.speed *= Math.max(0, 1 - 4 * dt);
     if (!inAirport(v.pos.x, v.pos.z) && v.alt < 5) {
@@ -111,9 +118,10 @@ export function updateVehicle(dt: number) {
     v.speed = Math.max(0, Math.min(max, v.speed));
     const lift = v.speed > def.topSpeed * 0.45;
     if (lift && climb > 0) v.alt += 9 * dt;
-    if (climb < 0 && v.alt > 0) v.alt -= 9 * dt;
+    // The autopilot dives a little more steeply on its approach to the runway
+    if (climb < 0 && v.alt > 0) v.alt -= (ap ? 13 : 9) * dt;
     if (!lift) v.alt -= 6 * dt;
-    v.alt = Math.max(0, Math.min(70, v.alt));
+    v.alt = Math.max(0, Math.min(CEILING, v.alt));
     // Touch down only at an airfield or on the water: over the city the plane holds a little height
     const canLand = inAirport(v.pos.x, v.pos.z) || rt.collision.inWater(v.pos.x, v.pos.z, 2);
     if (!canLand && v.alt < 5 && (v.alt > 0.5 || v.speed > 1)) {
@@ -185,5 +193,92 @@ export function updateVehicle(dt: number) {
     v.pos.z = p.z;
     v.pos.y = flies(v.type) ? v.alt : 0;
   }
+  // Safety net: a boat or aircraft that is trying to go but barely moving (wedged against a tower
+  // or a pier) or that ends up inside a building gets moved to the nearest open air or water.
+  const canStick = v.type === 'boat' || flies(v.type);
+  const aloft = !flies(v.type) || v.alt > 0.5;
+  // Only pushing along counts: hovering, climbing or settling straight down is not being stuck
+  const trying = ap ? ap.throttle > 0.3 : Math.abs(throttle) > 0.3;
+  const moved = Math.hypot(v.pos.x - prevX, v.pos.z - prevZ) / Math.max(dt, 1e-3);
+  const inside = flies(v.type) && aloft && buriedIn(v.pos.x, v.pos.z, v.alt, RADIUS[v.type]);
+  if (canStick && aloft && ((trying && moved < 1.5) || inside)) stuckFor += dt;
+  else stuckFor = Math.max(0, stuckFor - dt * 2);
+  if (stuckFor > (inside ? 0.35 : 1.5)) {
+    stuckFor = 0;
+    if (unstick()) unstuckNag?.();
+  }
   rt.playerSpeed = Math.abs(v.speed);
+}
+
+/** Inside a building's box at this height (not just touching its side). */
+function buriedIn(x: number, z: number, alt: number, r: number): boolean {
+  const m = r * 0.5;
+  return rt.collision.query(x - m, x + m, z - m, z + m).some((b) => b.minY < alt + 0.5 && b.maxY > alt + 1 && x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ);
+}
+
+/** Free of every building within r of the point at this height. */
+function openAt(x: number, z: number, alt: number, r: number): boolean {
+  return !rt.collision.query(x - r, x + r, z - r, z + r).some((b) => b.minY < alt + 1.6 && b.maxY > alt + 0.3);
+}
+
+/**
+ * Moves the boat or aircraft you're in to the nearest open space: up over the rooftops for an
+ * aircraft (or sideways if they're too tall), the nearest clear water for a boat. On a trip it
+ * prefers spots toward the next waypoint and points you at it.
+ */
+export function unstick(): boolean {
+  const v = rt.vehicle;
+  if (!v) return false;
+  const r = getRoute();
+  const next = r && !r.busy ? r.pts[r.idx] : null;
+  const def = vehicleDef(v.itemId);
+  const rad = v.type === 'boat' ? boatRadius(v.itemId) : RADIUS[v.type];
+  const face = (x: number, z: number) => {
+    if (next && Math.hypot(next[0] - x, next[1] - z) > 6) v.yaw = Math.atan2(next[0] - x, next[1] - z);
+  };
+  if (flies(v.type)) {
+    // Straight up over whatever is in the way, if that's under the ceiling
+    const top = skyTop(v.pos.x, v.pos.z, rad + 4);
+    if (top + 6 <= CEILING) {
+      v.alt = Math.max(v.alt, top + 6);
+      v.pos.y = v.alt;
+      face(v.pos.x, v.pos.z);
+      if (v.type === 'plane' && def) v.speed = Math.max(v.speed, def.topSpeed * 0.6);
+      return true;
+    }
+  }
+  // Search rings outward for the closest open spot (nudged toward the way you're going)
+  let best: { x: number; z: number; score: number } | null = null;
+  const alt = flies(v.type) ? v.alt : -0.15;
+  for (let d = 4; d <= 120 && !best; d += 4) {
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const x = v.pos.x + Math.sin(a) * d;
+      const z = v.pos.z + Math.cos(a) * d;
+      const ok = v.type === 'boat' ? rt.collision.inWater(x, z, rad + 6) && openAt(x, z, -0.15, rad + 3) : openAt(x, z, alt, rad + 2);
+      if (!ok) continue;
+      const toward = next ? ((next[0] - v.pos.x) * Math.sin(a) + (next[1] - v.pos.z) * Math.cos(a)) / (Math.hypot(next[0] - v.pos.x, next[1] - v.pos.z) || 1) : 0;
+      const score = d - toward * 3;
+      if (!best || score < best.score) best = { x, z, score };
+    }
+  }
+  if (!best) return false;
+  v.pos.x = best.x;
+  v.pos.z = best.z;
+  if (next) face(best.x, best.z);
+  else if (v.type === 'boat') {
+    // No route to follow: point out toward the open middle of this stretch of water
+    const w = (rt.collision.water ?? []).find((r) => best.x >= r.minX && best.x <= r.maxX && best.z >= r.minZ && best.z <= r.maxZ);
+    if (w) {
+      const wide = w.maxX - w.minX > w.maxZ - w.minZ;
+      // Across the narrow way, toward the middle: that's where the open water is
+      const cx = wide ? best.x : (w.minX + w.maxX) / 2;
+      const cz = wide ? (w.minZ + w.maxZ) / 2 : best.z;
+      if (Math.hypot(cx - best.x, cz - best.z) > 2) v.yaw = Math.atan2(cx - best.x, cz - best.z);
+    }
+  }
+  if (v.type === 'boat') v.speed = 0;
+  else if (v.type === 'plane' && def) v.speed = Math.max(v.speed, def.topSpeed * 0.6);
+  else v.speed = 0;
+  return true;
 }

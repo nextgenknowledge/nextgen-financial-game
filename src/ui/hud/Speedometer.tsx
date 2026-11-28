@@ -3,11 +3,11 @@
  * Dashboard while riding: speed in mph on a pixel gauge, the gear and a rev bar for cars, and
  * altitude for the seaplane and the helicopter.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { rt } from '@/engine/runtime';
 import { vehicleDef } from '@/engine/vehicles';
 import { engineRpm } from '@/engine/audio';
-import { onLandNag, flies } from '@/engine/vehicles';
+import { onLandNag, onUnstuck, flies } from '@/engine/vehicles';
 import { useScene } from '@/store/scene';
 import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
@@ -86,6 +86,10 @@ export function TripPanel() {
   const here = useScene((s) => s.location);
   const unlocked = useGame((s) => s.world?.progress.unlocked ?? []);
   useEffect(() => {
+    onUnstuck(() => {
+      const r = getRoute();
+      useUI.getState().pushToast({ text: r ? 'You were stuck, so you have been moved to open space. Carry on along the route!' : 'You were stuck, so you have been moved to open space.', icon: '🧭', tone: 'info' });
+    });
     onLandNag(() => {
       const heli = rt.vehicle?.type === 'heli';
       useUI.getState().pushToast({
@@ -181,3 +185,49 @@ export function TripPanel() {
 }
 
 const ALL_PLACES: LocationId[] = ['park', 'new-york', 'london', 'hong-kong', 'san-francisco', 'singapore'];
+
+/**
+ * On a trip: an arrow at the top of the screen pointing to the next buoy or ring, turned to the
+ * way you're facing, with how far it is. Always shows you which way to go, even when it's
+ * behind you.
+ */
+export function TripArrow() {
+  const box = useRef<HTMLDivElement>(null);
+  const arrow = useRef<HTMLSpanElement>(null);
+  const dist = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const el = box.current;
+      if (!el) return;
+      const r = getRoute();
+      const v = rt.vehicle;
+      const p = r && !r.busy && v ? r.pts[r.idx] : null;
+      if (!r || !v || !p) {
+        el.hidden = true;
+        return;
+      }
+      el.hidden = false;
+      const want = Math.atan2(p[0] - v.pos.x, p[1] - v.pos.z);
+      // Positive is to the left (steering left turns the vehicle that way)
+      const rel = Math.atan2(Math.sin(want - v.yaw), Math.cos(want - v.yaw));
+      if (arrow.current) arrow.current.style.transform = `rotate(${(-rel * 180) / Math.PI}deg)`;
+      const m = Math.hypot(p[0] - v.pos.x, p[1] - v.pos.z);
+      if (dist.current) dist.current.textContent = `${Math.round(m)} m`;
+      el.classList.toggle('behind', Math.abs(rel) > 1.9);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <div ref={box} className="trip-arrow" hidden aria-hidden="true">
+      <span ref={arrow} className="trip-arrow-head">
+        <svg viewBox="0 0 24 24" width="26" height="26">
+          <path d="M12 2 L21 20 L12 15 L3 20 Z" fill="#ffcf3f" stroke="#0b1533" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span ref={dist} className="trip-arrow-dist mono" />
+    </div>
+  );
+}

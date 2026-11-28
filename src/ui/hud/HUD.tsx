@@ -24,7 +24,7 @@ import { RatingPrompt, openRating } from './RatingPrompt';
 import { StreakWatcher, openStreakCalendar } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
-import { TripPanel, Speedometer } from './Speedometer';
+import { TripArrow, TripPanel, Speedometer } from './Speedometer';
 import { questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
 import { worldRun } from '@/activities/world/delivery';
 import { dayKey, liveStreak } from '@/game/progress/streak';
@@ -68,6 +68,7 @@ export function HUD() {
       </div>
       <div className="hud-region r-bc">
         <Speedometer />
+        <TripArrow />
         <DecorPanel />
         {!panel && !talking && !decor?.carrying && <InteractPrompt />}
       </div>

@@ -7,7 +7,7 @@
  */
 import { rt } from '@/engine/runtime';
 import { flies, mountVehicle, vehicleDef } from '@/engine/vehicles';
-import { getRoute, onLegDone, setLeg, setRoute, type Route } from '@/engine/route';
+import { getRoute, liftOver, onLegDone, setLeg, setRoute, type Route } from '@/engine/route';
 import { playMusic, playSfx } from '@/engine/audio';
 import { act, getWorld } from '@/store/game';
 import { useScene } from '@/store/scene';
@@ -55,14 +55,17 @@ export function startTrip(to: LocationId) {
     return;
   }
   const km = distanceKm(here, to);
-  const route: Route = { from: here, to, mode, km, length: voyageLength(km), seed: routeSeed(here, to), leg: 'leave', pts: [], idx: 0, legLen: 1, autopilot: false, back: false, busy: false };
+  const route: Route = { from: here, to, mode, km, length: voyageLength(km), seed: routeSeed(here, to), leg: 'leave', pts: [], idx: 0, legLen: 1, autopilot: true, back: false, busy: false };
   setRoute(route);
-  const pts = mode === 'sea' ? waterPath(def, [v.pos.x, v.pos.z], [gate.x, gate.z]) : airLeave([v.pos.x, v.pos.z], gate);
+  const pts = mode === 'sea' ? waterPath(def, [v.pos.x, v.pos.z], [gate.x, gate.z]) : liftOver(airLeave([v.pos.x, v.pos.z], gate), v.pos);
   setLeg('leave', pts, v.pos);
   ui.closeAll();
   playSfx('whoosh');
   ui.pushToast({
-    text: mode === 'sea' ? `Course set for ${CITY_META[to].name}. Follow the buoys out of the harbour to the open sea.` : `Course set for ${CITY_META[to].name}. Fly through the gold rings to leave the city.`,
+    text:
+      mode === 'sea'
+        ? `Course set for ${CITY_META[to].name}. The autopilot is taking you out past the buoys to the open sea. Steer any time to take the wheel.`
+        : `Course set for ${CITY_META[to].name}. The autopilot is flying you out through the gold rings. Steer any time to take the controls.`,
     icon: icon(mode, v.type),
     tone: 'gold',
   });
@@ -182,13 +185,14 @@ function toCity(r: Route) {
     });
     whenReady(dest, () => {
       const heli = vehicleDef(ride.itemId)?.type === 'heli';
-      remount(ride, gate.x, gate.z, yaw, r.mode === 'air' ? AIR_ALT : 0);
       let pts: RoutePoint[];
-      if (r.mode === 'air') pts = airArrive(gate, heli);
+      if (r.mode === 'air') pts = liftOver(airArrive(gate, heli), gate);
       else {
         const spot = rt.dock ? waterSpot(rt.dock) : { x: gate.x, z: gate.z };
         pts = waterPath(def, [gate.x, gate.z], [spot.x, spot.z]);
       }
+      // Come in at the height of the first ring, which already clears the rooftops by the gate
+      remount(ride, gate.x, gate.z, yaw, r.mode === 'air' ? Math.max(AIR_ALT, pts[0]?.[2] ?? 0) : 0);
       setLeg('arrive', pts, gate);
       ui.pushToast({
         text: r.mode === 'sea' ? `Welcome to ${CITY_META[dest].name}! Follow the buoys in to the dock.` : heli ? `Welcome to ${CITY_META[dest].name}! Follow the rings to the airfield and set down.` : `Welcome to ${CITY_META[dest].name}! Follow the rings to the runway and land (hold Shift to descend).`,
