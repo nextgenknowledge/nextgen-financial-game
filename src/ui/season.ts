@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { inFestivalSeason } from '@/game/festival';
 
 /*
  * The winter holiday theme for the home screen: snow, a lit tree, Narwhal in a hat and scarf, and
@@ -7,12 +8,8 @@ import { useEffect, useState } from 'react';
  * to see it any time of year, or ?season=off to turn it off.
  */
 
-/** 20 November to 6 January. */
-export function isHolidaySeason(now: Date = new Date()): boolean {
-  const m = now.getMonth();
-  const d = now.getDate();
-  return (m === 10 && d >= 20) || m === 11 || (m === 0 && d <= 6);
-}
+/** 20 November to 6 January (the in-game Winter Festival uses the same window). */
+export const isHolidaySeason = inFestivalSeason;
 
 export function useHoliday(): boolean {
   // Off until mounted, so the server-rendered page and the first client render agree

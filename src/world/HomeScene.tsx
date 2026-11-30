@@ -17,6 +17,9 @@ import { M } from './materials';
 import { buildShell, GLASS_MAT } from './InteriorScene';
 import { decorAction } from '@/ui/hud/DecorPanel';
 import { buildHomeInterior, homeStyle, type Collider } from './homeInterior';
+import { xmasTree } from './WinterFestival';
+import { festivalOn } from '@/game/festival';
+import { useSettings } from '@/store/settings';
 import { STOREY } from '@/game/homePlan';
 import { furnitureGeometry, fishbowlGeometry } from './Furniture';
 import type { Layout } from './interiors/plan';
@@ -85,6 +88,8 @@ export function HomeScene({ propUid }: { propUid: string }) {
   const L: Layout = useMemo(() => ({ w: home?.room.w ?? 10, d: home?.room.d ?? 8, h: home?.room.h ?? 3.6, spots: [], sides: false }), [home?.room.w, home?.room.d, home?.room.h]);
   const look = home ? lookFor(home) : null;
 
+  const holiday = useSettings((st) => st.holiday);
+  const festive = festivalOn(holiday);
   const shell = useMemo(() => {
     const b = new VoxelBuilder();
     const g = new VoxelBuilder();
@@ -103,13 +108,20 @@ export function HomeScene({ propUid }: { propUid: string }) {
     // The built-in rooms: kitchen, dining, living room, stairs and the bedroom upstairs
     const glow = new VoxelBuilder();
     const inside = home ? buildHomeInterior(home.prop.houseId ?? home.prop.itemId, L, b, glow, g) : null;
+    // Winter Festival: a tree in the front corner of the living room
+    if (inside && festive) {
+      const tx = L.w / 2 - 1.3;
+      const tz = L.d / 2 - 1.3;
+      xmasTree(b, glow, tx, tz, 0.3, L.w);
+      inside.colliders.push({ x: tx, z: tz, w: 2, d: 2, minY: 0, maxY: 3 });
+    }
     if (inside) {
       // Upstairs is built at floor level and lifted onto the mezzanine
       for (const geo of [inside.upper.solid, inside.upper.glow, inside.upper.glass]) geo.translate(0, STOREY, 0);
     }
     return { geo: b.build(), glass: g.build(), glow: glow.build(), upper: inside?.upper ?? null, colliders: inside?.colliders ?? [] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [L, look?.wall, look?.floor, home?.prop.houseId, home?.prop.itemId]);
+  }, [L, look?.wall, look?.floor, home?.prop.houseId, home?.prop.itemId, festive]);
 
   // New scene, exit door and starting spot, once per visit
   useMemo(() => {

@@ -20,6 +20,8 @@ import { shade } from './builders/buildings';
 import { makeRng, type Rng } from '@/game/rng';
 import { DEFAULT_AVATAR } from '@/game/world';
 import { HAIR_STYLES } from '@/game/look';
+import { xmasTree } from './WinterFestival';
+import { festivalOn } from '@/game/festival';
 import { dressFloor, plant, type Actor, type InteriorKind, type Kit } from './interiors/furnish';
 import { kindFor, layoutFor, zoneFor, type Layout } from './interiors/plan';
 import { worldUniforms } from '@/engine/atlas';
@@ -294,6 +296,8 @@ export function InteriorScene({ building, difficulty }: { building: BuildingDef;
   const kind = useMemo(() => kindFor(building), [building]);
   const L = useMemo(() => layoutFor(stations.length, kind), [stations.length, kind]);
 
+  const holiday = useSettings((st) => st.holiday);
+  const festive = festivalOn(holiday);
   const built = useMemo(() => {
     const b = new VoxelBuilder();
     const g = new VoxelBuilder();
@@ -315,8 +319,15 @@ export function InteriorScene({ building, difficulty }: { building: BuildingDef;
     kind.furnish(k);
     dressFloor(k, kind, L.spots.slice(0, stations.length));
     L.spots.slice(0, stations.length).forEach((s) => buildCounter(b, gl, kind.counter, s));
+    // Winter Festival: a decorated tree just inside the entrance
+    if (festive) {
+      const tx = -(L.w / 2 - 1.6);
+      const tz = L.d / 2 - 1.4;
+      xmasTree(b, g, tx, tz, 0.32, building.id.length);
+      k.solids.push({ x: tx, z: tz, w: 2.2, d: 2.2, h: 3 });
+    }
     return { geo: b.build(), glow: g.build(), glass: gl.build(), solids: k.solids, actors: k.actors };
-  }, [L, kind, stations.length, building.id]);
+  }, [L, kind, stations.length, building.id, festive]);
   const geo = built.geo;
 
   // Indoors: surfaces are cleaned and dry

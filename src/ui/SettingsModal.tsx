@@ -65,6 +65,17 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
       <div className="col" style={{ gap: '1rem' }}>
         {tab === 'game' && (
           <>
+            <Row label="Holiday decorations" hint="Snow, lights, trees and presents to find. Automatic turns them on from 20 November to 6 January.">
+              <Toggle
+                value={s.holiday}
+                options={[
+                  { value: 'auto', label: 'Automatic' },
+                  { value: 'on', label: 'On' },
+                  { value: 'off', label: 'Off' },
+                ]}
+                onChange={(v) => s.set({ holiday: v as 'auto' | 'on' | 'off' })}
+              />
+            </Row>
             <Row label="Narwhal hints" hint="Narwhal gives tips and points the way.">
               <Toggle value={s.hints ? 'on' : 'off'} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} onChange={(v) => s.set({ hints: v === 'on' })} />
             </Row>
