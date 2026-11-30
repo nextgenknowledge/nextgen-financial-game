@@ -134,7 +134,9 @@ function segmentDist(px: number, pz: number, a: [number, number], b: [number, nu
 
 /** Ground plane with gentle color variation (fake grass/pavement texture via vertex colors). */
 function buildGround(def: CityDef): THREE.BufferGeometry {
-  const size = def.half * 2 + 420;
+  // The park's ground also reaches out under the Grand Prix circuit and the hills round it
+  const reach = def.landmarks.some((l) => l.type === 'speedway') ? 2 * (90 - STADIUM.minZ) : 0;
+  const size = Math.max(def.half * 2 + 420, reach);
   // ~4 m cells so the ground can dip cleanly under harbours and rivers
   const seg = Math.ceil(size / 6);
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
@@ -219,7 +221,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
     }
   }
   if (isCity) roadMarkings(def, b, makeRng(def.filler.seed * 17 + 5), inWater);
-  // Fin City Motor Stadium (park): drawn here, and on the map with the other roads
+  // Fin City Grand Prix Circuit (park): drawn here, and on the map with the other roads
   const speedway = def.landmarks.some((l) => l.type === 'speedway');
   if (speedway) roadSegs.push(...buildSpeedway(b));
 

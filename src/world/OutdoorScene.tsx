@@ -2,7 +2,7 @@
 import { STADIUM } from '@/game/speedway';
 import { AIRPORT_WEST } from '@/game/airport';
 import { useEffect, useMemo, useRef } from 'react';
-import { WinterFestival } from './WinterFestival';
+import { WinterFestival, festiveSpawn } from './WinterFestival';
 import { walkTo } from '@/engine/walk';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -70,8 +70,13 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
 
   // Place the player
   useEffect(() => {
-    const sp = useScene.getState().spawn ?? build.spawn;
-    if (!rt.restoreSpot()) rt.teleport(sp.x, sp.z, sp.rot);
+    const custom = useScene.getState().spawn;
+    const sp = custom ?? festiveSpawn(build, def.id, useSettings.getState().holiday);
+    if (!rt.restoreSpot()) {
+      rt.teleport(sp.x, sp.z, sp.rot);
+      // Arriving at the Winter Festival tree: start with the view tipped up to take it in
+      if (!custom && sp !== build.spawn) rt.camPitch = 0.12;
+    }
     // Finish loading after the first frame renders
     const t = setTimeout(() => useUI.getState().setLoading({ active: false, progress: 1 }), 120);
     return () => clearTimeout(t);

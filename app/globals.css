@@ -2386,7 +2386,7 @@ button.item-card { cursor: pointer; }
 @keyframes lb-pop { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .lb-odds { font-size: 0.78rem; color: #8ea0c2; font-weight: 700; }
 
-/* Fin City Motor Stadium lap timer (src/ui/hud/Speedway.tsx) */
+/* Fin City Grand Prix lap timer (src/ui/hud/Speedway.tsx) */
 .speedway-hud {
   display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 8px 12px; width: max-content; max-width: 100%;
   background: #1f2a44; color: #fff; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; pointer-events: none;
@@ -3525,3 +3525,18 @@ button.item-card { cursor: pointer; }
 /* The daytime city behind the start screens (Load Saved Game, Credits) */
 .day-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, #4f9ee3 0%, #8cc2ee 38%, #c4dcef 62%, #d8e6f0 100%); }
 .day-backdrop:has(.lb-winter) { background: linear-gradient(180deg, #6f97c4 0%, #9db9d8 36%, #c9d7e6 62%, #e3eaf1 100%); }
+
+/* Christmas Eve: a link out to a live Santa tracker (src/ui/hud/SantaTracker.tsx) */
+.santa-card {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 10px; width: max-content; max-width: 100%;
+  background: #8e1f22; color: #fff; border: 3px solid #4a0c10; box-shadow: 3px 3px 0 #2a0508; pointer-events: auto;
+}
+.santa-card .sc-text { display: flex; flex-direction: column; gap: 1px; }
+.santa-card .sc-title { font-family: var(--font-pixel); font-size: 0.8rem; color: #ffd23b; }
+.santa-card .sc-sub { font-size: 0.74rem; font-weight: 700; color: #ffe9e9; max-width: 15rem; }
+.santa-card a.sc-go {
+  font-weight: 900; font-size: 0.8rem; color: #1f2a44; background: #ffd23b; border: 2px solid #4a0c10; box-shadow: 2px 2px 0 #2a0508;
+  padding: 6px 10px; text-decoration: none; white-space: nowrap;
+}
+.santa-card a.sc-go:active { transform: translate(2px, 2px); box-shadow: none; }
+.santa-card .sc-x { background: none; border: 0; color: #ffd2d2; font-weight: 900; font-size: 1rem; cursor: pointer; padding: 2px 4px; }
