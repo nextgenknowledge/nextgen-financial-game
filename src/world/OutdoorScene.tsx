@@ -2,6 +2,7 @@
 import { STADIUM } from '@/game/speedway';
 import { AIRPORT_WEST } from '@/game/airport';
 import { useEffect, useMemo, useRef } from 'react';
+import { WinterFestival } from './WinterFestival';
 import { walkTo } from '@/engine/walk';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -136,6 +137,7 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
       {quality !== 'low' && <Clouds count={quality === 'high' ? 16 : 10} spread={def.half + 60} />}
       <Birds count={quality === 'low' ? 4 : 10} />
       <Weather cityId={def.id} />
+      <WinterFestival build={build} cityId={def.id} />
       <Sites sites={build.sites} />
       <Steam vents={build.vents} />
       <Flags flags={build.flags} />

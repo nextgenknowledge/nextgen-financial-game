@@ -8,6 +8,7 @@ import { worldUniforms } from '@/engine/atlas';
 import { hashString, makeRng } from '@/game/rng';
 import { CITIES } from './cities';
 import { useSettings } from '@/store/settings';
+import { SNOWY, festivalOn } from '@/game/festival';
 import { hourOf } from '@/engine/Sky';
 import type { LocationId } from '@/game/types';
 
@@ -18,8 +19,12 @@ export type WeatherKind = 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog' | 'haze';
  * its own climate: London drizzle, San Francisco fog, Singapore haze and tropical downpours,
  * New York snow in winter.
  */
-export function weatherFor(seed: number, month: number, city: LocationId): WeatherKind {
+export function weatherFor(seed: number, month: number, city: LocationId, festive = false): WeatherKind {
   const rng = makeRng(seed ^ hashString(`${city}:${month}`));
+  // Winter Festival: snowy places get snow most days and crisp clear skies the rest
+  if (festive && SNOWY.includes(city)) return rng.next() < 0.65 ? 'snow' : 'clear';
+  // ...and the mild cities get crisp, clear festive days
+  if (festive) return rng.next() < 0.75 ? 'clear' : 'cloudy';
   const def = CITIES[city];
   const rain = def?.weather?.rain ?? 0.2;
   const snow = def?.weather?.snow ?? 0;
@@ -65,7 +70,11 @@ export function Weather({ cityId }: { cityId: LocationId }) {
   const seed = useGame((s) => s.world?.seed ?? 1);
   const reduced = useSettings((s) => s.reducedMotion);
   const quality = useSettings((s) => s.quality);
-  const kind = weatherFor(seed, month, cityId);
+  const holiday = useSettings((s) => s.holiday);
+  const festive = festivalOn(holiday);
+  const kind = weatherFor(seed, month, cityId, festive);
+  // During the festival snow lies on the ground in the snowy places even between snowfalls
+  const lying = festive && SNOWY.includes(cityId) ? 0.62 : 0;
   rt.weather = kind;
   const falling = kind === 'rain' || kind === 'snow';
   const N = quality === 'low' ? 500 : quality === 'medium' ? 1100 : 1800;
@@ -90,7 +99,7 @@ export function Weather({ cityId }: { cityId: LocationId }) {
     const wetTarget = kind === 'rain' ? 0.35 + amt * 0.65 : kind === 'snow' ? 0.15 : kind === 'fog' ? 0.2 * amt : 0;
     const u = worldUniforms;
     u.uWet.value += (wetTarget - u.uWet.value) * Math.min(1, dt * (wetTarget > u.uWet.value ? 0.5 : 0.08));
-    const snowTarget = kind === 'snow' ? 0.5 + amt * 0.4 : 0;
+    const snowTarget = Math.max(lying, kind === 'snow' ? 0.5 + amt * 0.4 : 0);
     u.uSnow.value += (snowTarget - u.uSnow.value) * Math.min(1, dt * 0.2);
 
     const mesh = ref.current;

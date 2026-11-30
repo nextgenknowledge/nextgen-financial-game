@@ -60,6 +60,8 @@ export interface Settings {
   colorblind: 'off' | 'deuteranopia' | 'protanopia' | 'tritanopia';
   reducedMotion: boolean;
   hints: boolean;
+  /** Winter Festival decorations: on automatically from 1 Dec to 6 Jan, or forced on or off. */
+  holiday: 'auto' | 'on' | 'off';
   /** Narwhal walks beside the player in the world. Off keeps the instructions but not the companion. */
   narwhalFollow: boolean;
   monthMinutes: number;
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   colorblind: 'off',
   reducedMotion: false,
   hints: true,
+  holiday: 'auto',
   narwhalFollow: true,
   monthMinutes: 8,
   mouseSensitivity: 1,

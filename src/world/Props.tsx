@@ -10,6 +10,8 @@ import type { SignSpec, } from './builders/buildings';
 import type { Rect } from './builders/sceneBuilder';
 import { rt } from '@/engine/runtime';
 import { useGame } from '@/store/game';
+import { SNOWY, festivalOn } from '@/game/festival';
+import type { LocationId } from '@/game/types';
 import { useSettings } from '@/store/settings';
 import { kitFor, lampGeometry as cityLamp } from './builders/cityKit';
 
@@ -133,7 +135,9 @@ function seasonalKind(kind: string, season: Season, city: string, h: number) {
 
 export function Trees({ trees, city }: { trees: { kind: string; x: number; z: number; s: number; r: number }[]; city: string }) {
   const month = useGame((s) => s.world?.time.month ?? 0);
-  const season = seasonOf(month, city);
+  const holiday = useSettings((s) => s.holiday);
+  // Winter Festival: the snowy places go wintry whatever the game month
+  const season = festivalOn(holiday) && SNOWY.includes(city as LocationId) ? 'winter' : seasonOf(month, city);
   const groups = useMemo(() => {
     const m = new Map<string, typeof trees>();
     trees.forEach((t, i) => {
