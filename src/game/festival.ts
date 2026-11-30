@@ -30,6 +30,19 @@ export function festivalOn(setting: HolidaySetting = 'auto', now = new Date()): 
   return inFestivalSeason(now);
 }
 
+/** The real Santa tracker the Christmas Eve card links to (opened only when the player taps it). */
+export const SANTA_TRACKER_URL = 'https://www.noradsanta.org/';
+
+/** Christmas Eve (24 December, the player's own calendar), or ?santa=on in the address for testing. */
+export function isChristmasEve(now = new Date()): boolean {
+  if (typeof window !== 'undefined') {
+    const q = new URLSearchParams(window.location.search).get('santa');
+    if (q === 'on') return true;
+    if (q === 'off') return false;
+  }
+  return now.getMonth() === 11 && now.getDate() === 24;
+}
+
 /** Places where it snows and the snow settles during the festival. */
 export const SNOWY: LocationId[] = ['park', 'new-york', 'london', 'san-francisco'];
 

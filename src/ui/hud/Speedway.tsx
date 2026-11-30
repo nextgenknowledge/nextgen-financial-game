@@ -1,7 +1,7 @@
 'use client';
 /**
- * Lap timer for Fin City Motor Stadium (src/game/speedway.ts). Drive any car, kart, bike or scooter over
- * the start line, through the three gold arches in order and back over the line. Each lap pays a
+ * Lap timer for the Fin City Grand Prix Circuit (src/game/speedway.ts). Drive any car, kart, bike or scooter over
+ * the start line, through every gold arch in order and back over the line. Each lap pays a
  * little XP (a few laps a day) and a new best time pays more.
  */
 import { useEffect, useState } from 'react';
@@ -33,7 +33,7 @@ export function SpeedwayHud() {
         return;
       }
       // Wander well off the track for a while and the lap is called off
-      if (!onTrack(v.pos.x, v.pos.z, 12)) {
+      if (!onTrack(v.pos.x, v.pos.z, 16)) {
         if (!offTrackSince) offTrackSince = now;
         if (now - offTrackSince > 8) lap = null;
       } else offTrackSince = 0;
@@ -82,7 +82,7 @@ export function SpeedwayHud() {
   const started = !!lap;
   return (
     <div className="speedway-hud" role="status">
-      <span className="sw-title">🏁 Fin City Motor Stadium</span>
+      <span className="sw-title">🏁 Fin City Grand Prix</span>
       <span className="sw-time mono">{started ? lapClock(view.time) : 'Cross the start line'}</span>
       <span className="sw-meta">
         {started && <>Next: {view.next === 0 ? 'Finish line' : CHECKPOINTS[view.next].name} · </>}
