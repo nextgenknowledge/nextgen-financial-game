@@ -37,7 +37,7 @@ export default function GameRoot() {
           v.mountVehicle('dev-' + itemId, itemId, spot?.x ?? r.rt.player.x, spot?.z ?? r.rt.player.z, spot?.rot ?? r.rt.playerRotY);
           pv.useRide.getState().set('dev-' + itemId);
         };
-        (window as unknown as Record<string, unknown>).__fc = { rt: r.rt, game: g.useGame, ui: useUI, scene: sc.useScene, act: g.act, settings: useSettings, ride, getOff: pv.getOff, stepVehicle: v.updateVehicle, virtual: inp.virtual, walkTo: wk.walkTo, uniforms: at.worldUniforms, route: rte, travel: trv, winterTune: wt.startWinterTune };
+        (window as unknown as Record<string, unknown>).__fc = { rt: r.rt, game: g.useGame, ui: useUI, scene: sc.useScene, act: g.act, settings: useSettings, ride, getOff: pv.getOff, summon: pv.summonVehicle, stepVehicle: v.updateVehicle, virtual: inp.virtual, walkTo: wk.walkTo, uniforms: at.worldUniforms, route: rte, travel: trv, winterTune: wt.startWinterTune };
       });
     }
     return unpin;

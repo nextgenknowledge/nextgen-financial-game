@@ -155,7 +155,11 @@ describe('month processing', () => {
     const w = mk('advanced');
     const fx: Fx = [];
     openChecking(w, fx);
-    for (let i = 0; i < 30; i++) workShift(w, fx, 'cashier', 90, 3);
+    // A few shifts a day over many days (each day's shifts run out of pay after a long day)
+    for (let i = 0; i < 30; i++) {
+      for (const k of Object.keys(w.progress.stats)) if (k.startsWith('shifts:')) delete w.progress.stats[k];
+      workShift(w, fx, 'cashier', 90, 3);
+    }
     expect(w.finance.tax.ytdGross).toBeGreaterThan(0);
     for (let i = 0; i < 12; i++) processMonth(w, fx);
     expect(w.finance.tax.w2s).toHaveLength(1);

@@ -5,6 +5,7 @@ import { paycheck, type Paycheck } from './tax';
 import { receive } from './accounts';
 import { round2 } from './interest';
 import { recordEvent } from '../progress/events';
+import { todayKey } from '../progress/challenges';
 
 export interface JobDef {
   id: string;
@@ -33,8 +34,23 @@ export function jobTitle(w: WorldState, j: JobDef) {
 export function shiftGross(w: WorldState, j: JobDef, score: number) {
   const lvl = w.progress.jobs[j.id]?.level ?? 1;
   const perk = w.progress.perks.includes('negotiator') ? 1.05 : 1;
-  const performance = 0.5 + Math.max(0, Math.min(100, score)) / 200; // 50%..100%
+  // No pay for a shift that wasn't really worked (under 1 star); 70%..100% from there
+  const sc = Math.max(0, Math.min(100, score));
+  const performance = sc < 40 ? 0 : 0.5 + sc / 200;
   return round2(j.pay * Math.pow(1.15, lvl - 1) * performance * perk * w.market.priceIndex);
+}
+
+/** Pay for each shift worked today, across every job: a full day's work, then overtime runs out. */
+export const SHIFT_STEPS = [1, 1, 1, 1, 0.5, 0.5, 0.25, 0.25] as const;
+const shiftKey = () => `shifts:${todayKey()}`;
+
+export function shiftsToday(w: WorldState): number {
+  return w.progress.stats[shiftKey()] ?? 0;
+}
+
+/** Share of full pay the next shift earns today (0 once you've worked a long day). */
+export function shiftFactor(w: WorldState): number {
+  return SHIFT_STEPS[shiftsToday(w)] ?? 0;
 }
 
 export interface ShiftResult {
@@ -48,7 +64,10 @@ export function workShift(w: WorldState, fx: Fx, jobId: string, score: number, s
   const j = JOB_BY_ID.get(jobId);
   if (!j) return null;
   const st = (w.progress.jobs[jobId] ??= { shifts: 0, level: 1, best: 0 });
-  const gross = shiftGross(w, j, score);
+  const factor = shiftFactor(w);
+  const gross = round2(shiftGross(w, j, score) * factor);
+  w.progress.stats[shiftKey()] = shiftsToday(w) + 1;
+  if (factor < 1) fx.push({ type: 'toast', text: factor === 0 ? "You've worked a full day! Shifts pay again tomorrow." : 'Long day: overtime shifts pay less. Rest up and come back tomorrow for full pay.', icon: '🕔', tone: 'info' });
   const r = w.finance.retirement;
   const advanced = w.difficulty === 'advanced';
   const pct = r.open && j.board !== 'park' ? r.pct : 0;

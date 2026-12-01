@@ -1,5 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, useMemo } from 'react';
+import { makeRng } from '@/game/rng';
 import type { KindProps } from '../types';
 import data from '@/data/stories.json';
 import { Button, ReadAloud } from '@/ui/common';
@@ -32,6 +33,8 @@ export default function Story({ params, seed, onFinish, addReview }: KindProps<{
   const points = useRef(0);
   const n = s.nodes[node];
   const end = !n.choices?.length;
+  // Choices in a different order each play, so the best one isn't always on top
+  const choices = useMemo(() => (n.choices ? makeRng(seed + node.length * 31 + node.charCodeAt(0)).shuffle([...n.choices]) : []), [n, node, seed]);
   return (
     <div className="col" style={{ gap: 12 }}>
       <b className="pixel">{s.title}</b>
@@ -68,7 +71,7 @@ export default function Story({ params, seed, onFinish, addReview }: KindProps<{
         </Button>
       ) : (
         <div className="col" style={{ gap: 8 }}>
-          {n.choices!.map((c) => (
+          {choices.map((c) => (
             <Button
               key={c.text}
               size="big"

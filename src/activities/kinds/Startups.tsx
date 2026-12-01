@@ -1,8 +1,8 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { KindProps } from '../types';
 import { makeRng } from '@/game/rng';
-import { STARTUPS, sampleOutcome, expectedMultiple, investStartup } from '@/game/finance/startups';
+import { STARTUPS, STAKE_CAP, sampleOutcome, expectedMultiple, investStartup, openStakes } from '@/game/finance/startups';
 import { Button, ReadAloud } from '@/ui/common';
 import { money } from '@/ui/format';
 import { useGame, act } from '@/store/game';
@@ -17,15 +17,20 @@ export default function Startups({ params, onFinish, addReview, seed }: KindProp
   // Real money needs at least $50 of cash; with less, the round uses practice coins so it can
   // still be played (new players start with $20, which couldn't buy even one $25 stake)
   const [cashAtStart] = useState(() => Math.floor(available(w)));
-  const real = params.real && cashAtStart >= 50;
+  // Only so much real money can be riding on startups at once: until stakes pay out, rounds use practice coins
+  const [room] = useState(() => Math.floor(STAKE_CAP - openStakes(w)));
+  const real = params.real && cashAtStart >= 50 && room >= 50;
   const practice = params.real && !real;
-  const budget = real ? Math.min(500, cashAtStart) : 100;
+  const budget = real ? Math.min(room, cashAtStart) : 100;
   const [alloc, setAlloc] = useState<Record<string, number>>({});
   const [done, setDone] = useState<null | { results: { id: string; mult: number }[]; score: number }>(null);
   const used = Object.values(alloc).reduce((a, b) => a + b, 0);
   const step = real ? 25 : 10;
 
+  const submitted = useRef(false);
   const submit = () => {
+    if (submitted.current) return;
+    submitted.current = true;
     const rng = makeRng(seed + 99);
     // Score = quality of choices (expected multiple), with a diversification bonus
     const picks = Object.entries(alloc).filter(([, v]) => v > 0);
@@ -88,7 +93,7 @@ export default function Startups({ params, onFinish, addReview, seed }: KindProp
           Used: {real ? money(used, { cents: false }) : used} / {real ? money(budget, { cents: false }) : budget}
         </span>
       </div>
-      {practice && <div className="card flat small">You need at least $50 of cash to back startups for real, so this round uses 100 practice coins. Earn more at a job and come back to invest for real!</div>}
+      {practice && <div className="card flat small">{room < 50 ? `You already have ${money(STAKE_CAP - room)} riding on startups. Until those pay out, this round uses 100 practice coins.` : 'You need at least $50 of cash to back startups for real, so this round uses 100 practice coins. Earn more at a job and come back to invest for real!'}</div>}
       <div className="item-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))' }}>
         {pitches.map((p) => (
           <div key={p.id} className="item-card" style={{ alignItems: 'stretch', textAlign: 'left' }}>

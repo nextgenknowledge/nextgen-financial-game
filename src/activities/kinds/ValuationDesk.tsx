@@ -59,7 +59,7 @@ function makeCompany(seed: number, k: number): Co {
   const alt = dcf({ ...base, ...(kind === 'wacc' ? { wacc: base.wacc + 0.01 } : { growth: base.growth + 0.02 }) }).enterpriseValue;
   const ch = alt / ev - 1;
   const opts = [ch, -ch, ch * 0.3, ch * 2.4].map((x) => Math.round(x * 1000) / 10);
-  const order = [0, 1, 2, 3].sort(() => rng.next() - 0.5);
+  const order = rng.shuffle([0, 1, 2, 3]);
   const choices = order.map((i) => `${opts[i] > 0 ? 'Rise' : 'Fall'} about ${Math.abs(opts[i]).toFixed(1)}%`);
   return {
     name,

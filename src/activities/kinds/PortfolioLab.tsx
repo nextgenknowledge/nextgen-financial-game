@@ -235,7 +235,7 @@ export default function PortfolioLab({ onFinish, addReview, seed }: KindProps) {
           )}
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
             {!done ? (
-              <Button variant="gold" size="big" onClick={submit}>
+              <Button variant="gold" size="big" onClick={submit} disabled={w.every((x) => x === 0)} title={w.every((x) => x === 0) ? 'Put some money in first' : undefined}>
                 Lock in portfolio
               </Button>
             ) : (

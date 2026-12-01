@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TermText } from '@/ui/learn/LearnBits';
 import type { RuntimeQuestion, Response } from '@/game/questions/engine';
-import { grade, correctAnswerText } from '@/game/questions/engine';
+import { grade, correctAnswerText, shuffleForDisplay } from '@/game/questions/engine';
 import { Button, ReadAloud, revealOnMount } from '@/ui/common';
 import { Calculator } from '@/ui/phone/apps/CalculatorApp';
 import { NarwhalPortrait } from '@/ui/hud/HUD';
@@ -87,7 +87,7 @@ export function CoinIcon({ kind, onClick }: { kind: string; onClick?: () => void
 }
 
 export function QuestionView({
-  q,
+  q: given,
   entry,
   onAnswered,
   allowRetry,
@@ -103,6 +103,8 @@ export function QuestionView({
   index?: number;
   total?: number;
 }) {
+  // Options are shuffled every time a question is shown, so answers can't be learned by position
+  const q = useMemo(() => shuffleForDisplay(given), [given]);
   const [picked, setPicked] = useState<number[]>([]);
   const [numeric, setNumeric] = useState('');
   const [order, setOrder] = useState<number[]>([]);
@@ -292,14 +294,14 @@ export function QuestionView({
           style={{ gap: 8 }}
           onSubmit={(e) => {
             e.preventDefault();
-            const v = Number(numeric.replace(/[$,%\s]/g, ''));
+            const v = Number(numeric.replace(/[\u2212\u2013]/g, '-').replace(/[$,%\s£€]/g, ''));
             if (numeric.trim() && Number.isFinite(v)) submit({ kind: 'numeric', value: v });
           }}
         >
           {q.format === 'money' && <span className="big bold">$</span>}
           <input
             className="input mono numeric-input"
-            inputMode="decimal"
+            inputMode="text"
             value={numeric}
             disabled={!!done}
             autoFocus={!isTouch()}

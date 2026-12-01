@@ -24,6 +24,8 @@ export default function Delivery({ def, params, difficulty }: KindProps<{ orders
         size="huge"
         onClick={() => {
           requestDelivery(def.id, params.orders, params.time, params.fuel);
+          // The run now happens out in the world: drop the in-activity Resume button
+          useUI.getState().setRun(null);
           useUI.getState().closeAll();
           exitBuilding();
         }}
