@@ -7,6 +7,10 @@ import { recordEvent } from './events';
 import { perkBoost } from './lessons';
 import { adaptLevel, type RuntimeQuestion } from '../questions/engine';
 import { todayKey } from './challenges';
+import { ACTIVITY_BY_ID } from '../activities';
+
+/** An Advanced desk and the Entry activity it replaces share one daily allowance (switching difficulty can't reset it). */
+const playsKey = (id: string) => `plays:${todayKey()}:${ACTIVITY_BY_ID.get(id)?.replaces ?? id}`;
 
 export interface ActivityResult {
   /** 0..100 */
@@ -38,14 +42,22 @@ export function starsFor(def: ActivityDef, score: number): number {
   return score >= t[2] ? 3 : score >= t[1] ? 2 : score >= t[0] ? 1 : 0;
 }
 
-/** Full rewards for the first 2 plays each day, then tapering (never below 30%). */
+/** FinBucks paid for an activity by how many times it has already been played today. */
+export const REPEAT_STEPS = [1, 1, 0.5, 0.25] as const;
+
+/**
+ * Full rewards for the first 2 plays each day, then half, then a quarter, then no more FinBucks
+ * from that activity until tomorrow, so replaying the same desk with remembered answers can't be
+ * farmed. XP keeps coming (at a quarter) so practice still counts.
+ */
 export function repeatFactor(w: WorldState, id: string): number {
-  const key = `plays:${todayKey()}:${id}`;
-  const n = w.progress.stats[key] ?? 0;
-  return Math.max(0.3, 1 - Math.max(0, n - 1) * 0.2);
+  const n = w.progress.stats[playsKey(id)] ?? 0;
+  return REPEAT_STEPS[n] ?? 0;
 }
 
 export function finishActivity(w: WorldState, fx: Fx, def: ActivityDef, result: ActivityResult): RewardOutcome {
+  // Scores are percentages: never let an activity report more than 100 (or less than 0)
+  result = { ...result, score: Math.max(0, Math.min(100, Number.isFinite(result.score) ? result.score : 0)) };
   const stars = Math.min(starsFor(def, result.score), result.maxStars ?? 3);
   const st = (w.progress.activities[def.id] ??= { best: 0, stars: 0, plays: 0, last: 0 });
   const firstTime = st.plays === 0;
@@ -56,16 +68,16 @@ export function finishActivity(w: WorldState, fx: Fx, def: ActivityDef, result: 
   let cash = 0;
   let tickets = 0;
   if (stars > 0) {
-    if (def.tickets) tickets = def.tickets[stars - 1];
+    if (def.tickets) tickets = Math.round(def.tickets[stars - 1] * rf);
     else if (!result.noCash) cash = Math.round(def.rewards.cash[stars - 1] * rf * boost * diffMult * w.market.priceIndex);
   }
   if (newBest && stars > st.stars && !def.tickets && !result.noCash) cash += 5 * (stars - st.stars);
-  const xp = Math.round((stars > 0 ? def.rewards.xp[stars - 1] : 5) * Math.max(0.5, rf) * boost);
+  const xp = Math.round((stars > 0 ? def.rewards.xp[stars - 1] : 5) * Math.max(0.25, rf) * boost);
   st.best = Math.max(st.best, result.score);
   st.stars = Math.max(st.stars, stars);
   st.plays++;
   st.last = Date.now();
-  const k = `plays:${todayKey()}:${def.id}`;
+  const k = playsKey(def.id);
   w.progress.stats[k] = (w.progress.stats[k] ?? 0) + 1;
   if (cash > 0) {
     w.finance.cash = Math.round((w.finance.cash + cash) * 100) / 100;

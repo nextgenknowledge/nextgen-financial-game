@@ -58,7 +58,12 @@ function spotFor(type: string): { x: number; z: number; rot: number; bank?: { x:
   // The helicopter waits on the airfield apron (it has no floats for the water)
   if (type === 'heli') return rt.airport ? { ...rt.airport, bank: { ...AIRPORT.stand } } : rt.garage;
   if (type === 'plane') return rt.airport ? { ...rt.airport, bank: { ...AIRPORT.stand } } : rt.dock ? waterSpot(rt.dock) : rt.garage;
-  return rt.garage;
+  // The parking spot itself if it's clear, otherwise the nearest clear ground beside it (city
+  // arrival plazas have planters, and festival decorations, right where the spot is)
+  const g = rt.garage;
+  if (!g) return null;
+  const c = clearSpotNear(g.x, g.z, g.rot, 1.9, true);
+  return c ? { ...g, x: c.x, z: c.z } : g;
 }
 
 export function rideParked() {
@@ -112,6 +117,34 @@ export function dropUnowned(owned: string[]) {
   return wasRiding;
 }
 
+/**
+ * Open ground near (x, z) big enough for a car: nothing solid within `r`, no water, inside the
+ * walkable area. Tries beside you first, then ahead, behind and further out.
+ */
+export function clearSpotNear(x: number, z: number, yaw: number, r = 1.9, start0 = false): { x: number; z: number } | null {
+  const c = rt.collision;
+  const b = c.bounds;
+  const fx = Math.sin(yaw);
+  const fz = Math.cos(yaw);
+  const free = (px: number, pz: number) =>
+    px > b.minX + r && px < b.maxX - r && pz > b.minZ + r && pz < b.maxZ - r &&
+    !c.inWater(px, pz, r) &&
+    !c.query(px - r, px + r, pz - r, pz + r).some((k) => k.maxY > 0.35 && k.minY < 2.5 && px + r > k.minX && px - r < k.maxX && pz + r > k.minZ && pz - r < k.maxZ);
+  if (start0 && free(x, z)) return { x, z };
+  for (const dist of [3.5, 5, 7, 9, 12, 15]) {
+    const steps = Math.max(8, Math.round(dist * 2));
+    for (let k = 0; k < steps; k++) {
+      // Start on your right, then sweep both ways round so the nearest sides come first
+      const turn = Math.ceil(k / 2) * (k % 2 ? 1 : -1) * ((Math.PI * 2) / steps);
+      const a = Math.atan2(fx, -fz) + turn;
+      const px = x + Math.cos(a) * dist;
+      const pz = z + Math.sin(a) * dist;
+      if (free(px, pz)) return { x: px, z: pz };
+    }
+  }
+  return null;
+}
+
 /** Summon your active vehicle next to you (FinPhone garage). */
 export function summonVehicle(uid: string, itemId: string) {
   const def = vehicleDef(itemId);
@@ -131,8 +164,18 @@ export function summonVehicle(uid: string, itemId: string) {
     useUI.getState().pushToast({ text: 'Boats can only be launched at a dock (Fin-City Park, New York, Hong Kong, SF, Singapore).', icon: '⚓', tone: 'info' });
     return false;
   } else {
-    const yaw = rt.playerRotY;
-    rt.parked = { uid, itemId, x: rt.player.x + Math.cos(yaw) * 3, z: rt.player.z - Math.sin(yaw) * 3, rot: yaw, scene: rt.sceneKey };
+    if (rt.sceneKey.startsWith('interior:') || rt.sceneKey.startsWith('home:') || rt.sceneKey === 'voyage') {
+      useUI.getState().pushToast({ text: 'Head outside first, then bring your ride to you.', icon: def.icon, tone: 'info' });
+      return false;
+    }
+    // Already riding it: nothing to bring
+    if (rt.vehicle?.uid === uid) return true;
+    const spot = clearSpotNear(rt.player.x, rt.player.z, rt.playerRotY);
+    if (!spot) {
+      useUI.getState().pushToast({ text: "There's no room for it here. Step out into the open and try again.", icon: def.icon, tone: 'info' });
+      return false;
+    }
+    rt.parked = { uid, itemId, x: spot.x, z: spot.z, rot: rt.playerRotY, scene: rt.sceneKey };
   }
   useRide.getState().bump();
   return true;

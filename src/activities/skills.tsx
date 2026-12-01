@@ -62,7 +62,10 @@ export function MakeChange({ entry, tier, seed, onDone, rounds = 5, timed = true
     }
     return n;
   };
+  const busy = useRef(false);
   const submit = () => {
+    if (busy.current) return;
+    busy.current = true;
     const ok = Math.abs(total - cust.change) < 0.001;
     let p = ok ? 1 : 0;
     if (ok && !entry && given.length > optimal(cust.change)) p = 0.75;
@@ -70,6 +73,7 @@ export function MakeChange({ entry, tier, seed, onDone, rounds = 5, timed = true
     playSfx(ok ? 'cash' : 'wrong');
     setFb(ok ? (p < 1 ? `Correct change! (Could use fewer pieces: ${optimal(cust.change)}.)` : 'Perfect change! 😀') : `Oops, change should be ${money(cust.change)}, you gave ${money(total)}.`);
     setTimeout(() => {
+      busy.current = false;
       setFb(null);
       setGiven([]);
       if (round + 1 >= rounds) onDone((pts.current / rounds) * 100);

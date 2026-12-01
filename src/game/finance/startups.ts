@@ -24,16 +24,23 @@ export function sampleOutcome(s: StartupDef, rng: Rng): number {
   const r = rng.next();
   if (r < s.odds[0]) return 0;
   if (r < s.odds[0] + s.odds[1]) return round2(rng.range(0.5, 1.5));
-  return round2(rng.range(3, 15));
+  return round2(rng.range(2, 8));
 }
 
 export function expectedMultiple(s: StartupDef): number {
-  return s.odds[1] * 1 + s.odds[2] * 9;
+  return s.odds[1] * 1 + s.odds[2] * 5;
+}
+
+/** Most real money you can have riding on startups at once (stakes still waiting on results). */
+export const STAKE_CAP = 500;
+
+export function openStakes(w: WorldState): number {
+  return w.finance.startups.filter((s) => s.outcome === undefined).reduce((t, s) => t + s.amount, 0);
 }
 
 /** Invest real money in a startup; it resolves in 3–6 months. */
 export function investStartup(w: WorldState, fx: Fx, id: string, amount: number, rng: Rng): boolean {
-  if (amount < 10) return false;
+  if (amount < 10 || openStakes(w) + amount > STAKE_CAP + 0.01) return false;
   if (!spend(w, fx, amount, `Startup stake: ${STARTUP_BY_ID.get(id)?.name}`)) return false;
   w.finance.monthSpending -= amount;
   w.finance.startups.push({ uid: uid('stake'), startupId: id, amount: round2(amount), resolveMonth: w.time.month + rng.int(3, 6) });

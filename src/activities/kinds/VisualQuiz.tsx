@@ -62,6 +62,11 @@ export function rq(p: Partial<RuntimeQuestion> & Pick<RuntimeQuestion, 'id' | 'p
 
 /** Shuffle choices deterministically, returning the new index of the right one. */
 export function shuffled(choices: string[], correct: number, r: () => number) {
-  const order = choices.map((_, i) => i).sort(() => r() - 0.5);
+  // Fisher-Yates: every position equally likely (sorting by a random comparator is biased)
+  const order = choices.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
   return { choices: order.map((k) => choices[k]), correct: order.indexOf(correct) };
 }

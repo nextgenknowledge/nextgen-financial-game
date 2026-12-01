@@ -81,6 +81,7 @@ export default function Coding({ params, seed, onFinish }: KindProps<{ levels: n
   const [running, setRunning] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const pts = useRef(0);
+  const levelPts = useRef<number[]>([]);
   const L = levels[li];
 
   const reset = (keepProg = true) => {
@@ -124,7 +125,9 @@ export default function Coding({ params, seed, onFinish }: KindProps<{ levels: n
       const len = cmdCount(prog);
       const par = params.loops ? L.parLoops : L.par;
       const p = len <= par ? 1 : Math.max(0.5, 1 - (len - par) * 0.1);
-      pts.current += p;
+      // Each puzzle counts once, at its best: re-running a solved puzzle earns nothing extra
+      levelPts.current[li] = Math.max(levelPts.current[li] ?? 0, p);
+      pts.current = levelPts.current.reduce((a, b) => a + (b ?? 0), 0);
       playSfx('correct');
       setMsg(`🎉 All coins! Program length ${len} (target ${par}). ${p === 1 ? 'Perfect, efficient code earns full pay!' : 'Shorter programs pay more.'}`);
     } else setMsg(`The robot stopped with ${collected.size}/${L.coins.length} coins. Keep going!`);

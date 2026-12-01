@@ -1,8 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { KindProps } from '../types';
 import { useGame, act } from '@/store/game';
-import { JOBS, jobTitle, shiftGross, workShift, type JobDef, type ShiftResult } from '@/game/finance/jobs';
+import { JOBS, SHIFT_STEPS, jobTitle, shiftFactor, shiftGross, shiftsToday, workShift, type JobDef, type ShiftResult } from '@/game/finance/jobs';
 import { SKILLS } from '../skills';
 import { Button, ReadAloud } from '@/ui/common';
 import { money } from '@/ui/format';
@@ -10,6 +10,7 @@ import { starsFor } from '@/game/progress/activities';
 
 /** Pick a job, play its skill game, get a pay stub. Wages are the reward (no extra cash). */
 export default function Job({ def, params, difficulty, onFinish, seed }: KindProps<{ board: string }>) {
+  const paidRef = useRef(false);
   const w = useGame((s) => s.world!);
   const entry = difficulty === 'entry';
   const [job, setJob] = useState<JobDef | null>(null);
@@ -96,6 +97,9 @@ export default function Job({ def, params, difficulty, onFinish, seed }: KindPro
           tier={tier}
           seed={seed}
           onDone={(score) => {
+            // A skill game can report its end twice (timer and last answer together): pay once
+            if (paidRef.current) return;
+            paidRef.current = true;
             let res: ShiftResult | null = null;
             const stars = starsFor(def, score);
             act((d, fx) => {
@@ -111,7 +115,12 @@ export default function Job({ def, params, difficulty, onFinish, seed }: KindPro
   return (
     <div className="col" style={{ gap: 10 }}>
       <p className="small">
-        {entry ? 'Pick a job! Do your best, better work means better pay.' : 'Choose a job. Pay depends on performance and your title. Good shifts lead to promotions (+15% pay each).'}
+        {entry ? 'Pick a job! Do your best, better work means better pay.' : 'Choose a job. Pay depends on performance and your title. Good shifts lead to promotions (+15% pay each).'}{' '}
+        {shiftFactor(w) === 0
+          ? "You've worked a full day already: shifts pay again tomorrow (you can still practise)."
+          : shiftFactor(w) < 1
+            ? `Overtime: the next shift pays ${Math.round(shiftFactor(w) * 100)}% today.`
+            : `Shifts at full pay left today: ${SHIFT_STEPS.filter((x) => x === 1).length - shiftsToday(w)}.`}
       </p>
       <div className="item-grid">
         {jobs.map((j) => {

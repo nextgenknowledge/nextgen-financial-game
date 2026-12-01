@@ -460,7 +460,14 @@ function ChooseView({ step, rng, onDone }: { step: ChooseStep; rng: Rng; onDone:
 }
 
 function DialView<S>({ step, onDone }: { step: DialStep<S>; onDone: (credit: number, review: ReviewItem, apply?: (s: S) => void) => void }) {
-  const [v, setV] = useState(step.start ?? step.min);
+  // Never start on (or next to) the answer, or leaving the dial alone would score full marks
+  const [v, setV] = useState(() => {
+    const snap = (x: number) => Math.min(step.max, Math.max(step.min, step.min + Math.round((x - step.min) / step.step) * step.step));
+    const s0 = snap(step.start ?? step.min);
+    if (Math.abs(s0 - step.answer) > step.tol * 4) return s0;
+    // Start from whichever end of the scale is further from the answer
+    return step.answer - step.min > step.max - step.answer ? step.min : step.max;
+  });
   const [locked, setLocked] = useState(false);
   const off = Math.abs(v - step.answer);
   const credit = off <= step.tol ? 1 : Math.max(0, 1 - (off - step.tol) / (step.tol * 3));
@@ -513,7 +520,9 @@ export function CaseRunner<S>({ def, seed, onFinish, addReview }: { def: CaseDef
   const [pickers] = useState(() =>
     def.steps.map((slot, j) => {
       const all = [slot, def.alts?.[j] ?? []].flat();
-      return all[variantIndex(`case:${def.kicker}:${j}`, all.length, seed + j * 13)];
+      // Hash the seed per step, so each step's version is picked independently (seed + j*13 kept
+      // every step on the same parity, so a run was always one of just two fixed scenario sets)
+      return all[variantIndex(`case:${def.kicker}:${j}`, all.length, Math.imul((seed ^ (j * 0x9e3779b1)) >>> 0, 2654435761) >>> 8)];
     }),
   );
   if (i < pickers.length && !built.current[i]) built.current[i] = pickers[i]({ s, rng });

@@ -193,7 +193,7 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
                   <FinBucks value={shiftPay ? shiftPay * w.market.priceIndex : def.rewards.cash[2] * (w.difficulty === 'advanced' ? 1.25 : 1) * rf * w.market.priceIndex} cents={false} />
                 )}
               </span>
-              {rf < 1 && <span className="tiny muted">Reduced for repeat plays today</span>}
+              {rf < 1 && <span className="tiny muted">{rf === 0 ? 'Played out for today: no more FinBucks from this one until tomorrow' : 'Reduced for repeat plays today'}</span>}
             </div>
             <div className="ai-stat">
               <span className="ai-stat-label">{def.tickets ? 'Wins up to' : 'Experience'}</span>

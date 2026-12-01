@@ -67,7 +67,8 @@ export default function FraudOps({ onFinish, addReview, seed }: KindProps) {
     const ev = fraudCost(txns, txns.map((x) => x.p * x.amount > FRICTION * (1 - x.p)));
     const none = fraudCost(txns, txns.map(() => false));
     const all = fraudCost(txns, txns.map(() => true));
-    const worst = Math.max(none.cost, all.cost);
+    // Zero marks for doing no better than the better of the two lazy rules (approve all / block all)
+    const worst = Math.min(none.cost, all.cost);
     const score = Math.max(0, Math.min(1, (worst - me.cost) / (worst - ev.cost || 1)));
     return (
       <div className="pro">

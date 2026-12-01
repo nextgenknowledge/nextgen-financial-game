@@ -109,7 +109,8 @@ export default function OrderBook({ onFinish, addReview, seed }: KindProps) {
     const s = state.current;
     const flat = s.pos > 0 ? s.pos * bid * LOT : s.pos < 0 ? s.pos * ask * LOT : 0;
     const pnl = s.cash + flat;
-    const score = Math.max(0, Math.min(100, 50 + pnl / 4));
+    // Sitting out the session scores nothing; trading earns from there
+    const score = fills === 0 && Math.abs(pnl) < 0.01 ? 0 : Math.max(0, Math.min(100, 50 + pnl / 4));
     addReview?.({ q: 'Order book session', ok: pnl > 0, answer: `P&L ${usd(pnl, 2)} with ${fills} limit fills`, explanation: 'Market makers earn the spread by posting limit orders on both sides, and cut inventory fast when the flow turns against them. Crossing the spread on every trade pays it away.' });
     addReview?.({ q: 'Why were you flattened at the end?', ok: s.pos === 0, answer: s.pos === 0 ? 'You finished flat' : `You held ${s.pos * LOT} shares`, explanation: 'Desks close the day flat to avoid overnight risk. Closing with a market order means paying the spread one last time.' });
     setTimeout(() => onFinish({ score, summary: `Session P&L ${usd(pnl, 2)}. ${fills} limit orders filled.`, stats: { bestScalpPnl: Math.round(pnl) } }), 900);

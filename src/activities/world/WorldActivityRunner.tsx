@@ -7,7 +7,7 @@ import { useScene } from '@/store/scene';
 import { useUI } from '@/store/ui';
 import { act } from '@/store/game';
 import { ACTIVITY_BY_ID } from '@/game/activities';
-import { finishActivity } from '@/game/progress/activities';
+import { finishActivity, repeatFactor } from '@/game/progress/activities';
 import { receive } from '@/game/finance/accounts';
 import { makeRng, randomSeed } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
@@ -116,8 +116,10 @@ function finish(run: NonNullable<typeof worldRun.run>, allDone: boolean) {
   const score = Math.max(0, Math.min(100, (earned / max) * 100 * 1.25));
   const def = ACTIVITY_BY_ID.get(run.activityId);
   act((w, fx) => {
-    if (earned > 0) receive(w, earned, 'Delivery earnings');
-    if (def) finishActivity(w, fx, def, { score, noCash: true, earned });
+    // Delivery pay tapers with repeat runs like every other activity's reward
+    const paid = def ? Math.round(earned * repeatFactor(w, def.id) * 100) / 100 : earned;
+    if (paid > 0) receive(w, paid, 'Delivery earnings');
+    if (def) finishActivity(w, fx, def, { score, noCash: true, earned: Math.max(0, paid) });
     fx.push({
       type: 'narwhal',
       text: `${allDone ? 'All orders delivered!' : `Time's up, ${delivered.length}/${run.orders.length} delivered.`} Fees $${(delivered.length * fee).toFixed(2)} + tips $${tips.toFixed(2)} − fuel $${fuel.toFixed(2)} = $${earned.toFixed(2)} profit. ${fuel > tips * 0.4 ? 'Shorter routes would save fuel!' : 'Nice efficient route!'}`,

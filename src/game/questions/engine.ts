@@ -27,6 +27,8 @@ export interface RuntimeQuestion {
   media?: QuestionMedia;
   icon?: string;
   computed: boolean;
+  /** Show the choices in the order given (e.g. a scale like low, medium, high). */
+  keepOrder?: boolean;
 }
 
 export function formatValue(v: number, fmt?: string): string {
@@ -145,8 +147,7 @@ export function instantiate(q: QuestionDef, rng: Rng): RuntimeQuestion {
         base.choices = (q.choices ?? []).map((c) => fillTemplate(c, vars));
         base.correct = typeof q.answer === 'number' ? q.answer : 0;
       }
-      // Keep "All of the above"-style answers in place
-      if (base.choices.some((c) => /of the above|both/i.test(c))) return base;
+      // Shuffled here and again on display, where an "All of the above" option is kept last
       return shuffleChoices(base, rng);
     }
   }
@@ -159,6 +160,22 @@ function fillMedia(m: QuestionMedia, vars: Record<string, number | string>): Que
     rows: m.rows?.map((r) => r.map((c) => (typeof c === 'string' ? fillTemplate(c, vars) : c))),
     lines: m.lines?.map((l) => fillTemplate(l, vars)),
   };
+}
+
+/**
+ * Shuffle a multiple-choice question's options for display (Fisher-Yates), keeping an "all/none of
+ * the above" option last, so the right answer is never always in the same place.
+ */
+export function shuffleForDisplay(q: RuntimeQuestion, rand: () => number = Math.random): RuntimeQuestion {
+  if (q.type !== 'mc' || q.keepOrder || q.choices.length < 2 || typeof q.correct !== 'number') return q;
+  const pinned = q.choices.map((c, i) => (/^\s*(all|none|both|neither)( of the (above|these))?\s*[.!]?\s*$/i.test(c) ? i : -1)).filter((i) => i >= 0);
+  const idx = q.choices.map((_, i) => i).filter((i) => !pinned.includes(i));
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const order = [...idx, ...pinned];
+  return { ...q, choices: order.map((i) => q.choices[i]), correct: order.indexOf(q.correct) };
 }
 
 function shuffleChoices(q: RuntimeQuestion, rng: Rng): RuntimeQuestion {
