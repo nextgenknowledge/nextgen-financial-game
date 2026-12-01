@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { rt } from '@/engine/runtime';
 import { vehicleDef } from '@/engine/vehicles';
 import { engineRpm } from '@/engine/audio';
-import { onLandNag, onUnstuck, flies } from '@/engine/vehicles';
+import { onLandNag, onUnstuck, onCeilingNag, airborne } from '@/engine/vehicles';
 import { useScene } from '@/store/scene';
 import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
@@ -62,7 +62,7 @@ export function Speedometer() {
         <b className="speedo-num mono">{d.mph}</b>
         <span className="speedo-unit">MPH</span>
         {d.gear !== null && <span className="speedo-gear">{d.reverse ? 'R' : `Gear ${d.gear}`}</span>}
-        {flies(d.type) && <span className="speedo-gear">ALT {d.alt.toLocaleString()} ft</span>}
+        {airborne(d.type) && <span className="speedo-gear">ALT {d.alt.toLocaleString()} ft</span>}
       </div>
       {d.gear !== null && (
         <div className="speedo-rpm" aria-hidden="true">
@@ -90,6 +90,7 @@ export function TripPanel() {
       const r = getRoute();
       useUI.getState().pushToast({ text: r ? 'You were stuck, so you have been moved to open space. Carry on along the route!' : 'You were stuck, so you have been moved to open space.', icon: '🧭', tone: 'info' });
     });
+    onCeilingNag(() => useUI.getState().pushToast({ text: "Reindeer fly low: this is as high as they go. Steer round the tall towers!", icon: '🦌', tone: 'info' }));
     onLandNag(() => {
       const heli = rt.vehicle?.type === 'heli';
       useUI.getState().pushToast({

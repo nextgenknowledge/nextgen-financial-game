@@ -25,6 +25,7 @@ import { StreakWatcher, openStreakCalendar } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
 import { SantaTracker } from './SantaTracker';
+import { LimitedRides } from './LimitedRides';
 import { TripArrow, TripPanel, Speedometer } from './Speedometer';
 import { questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
 import { worldRun } from '@/activities/world/delivery';
@@ -59,6 +60,7 @@ export function HUD() {
         <WorldActivityHud />
         <SpeedwayHud />
         <SantaTracker />
+        <LimitedRides />
         <ResumeRun />
       </div>
       <div className="hud-region r-tr">

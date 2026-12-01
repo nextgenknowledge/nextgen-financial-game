@@ -15,6 +15,7 @@ import {
   buyCollectible,
   adoptPet,
   buyVehicle,
+  claimLimitedVehicle,
   vehicleOffer,
   buyPlot,
   buildHouse,
@@ -29,6 +30,7 @@ import { available, cardAvailable } from '@/game/finance/accounts';
 import type { WorldState } from '@/game/types';
 import { STARTER, starterPrice } from '@/game/starter';
 import { StarterTag } from './StarterTag';
+import { festivalOn } from '@/game/festival';
 
 const TITLES: Record<string, string> = {
   outfits: '🛍️ Outfit Shop',
@@ -128,7 +130,7 @@ export function ShopPanel({ id }: { id: string }) {
         </>
       )}
       {base === 'pets' && <PetShop />}
-      {base === 'vehicles' && <AutoDealer card={card} />}
+      {base === 'vehicles' && <AutoDealer card={card} focus={id.split(':')[1]} />}
       {base === 'property' && <RealEstate focusPlot={id.split(':')[1]} />}
     </Modal>
   );
@@ -169,23 +171,34 @@ function PetShop() {
   );
 }
 
-function AutoDealer({ card }: { card: boolean }) {
+function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
   const w = useGame((s) => s.world!);
   const entry = w.difficulty === 'entry';
-  const [sel, setSel] = useState(starterPrice(w, 'ride', STARTER.ride.id) !== null ? STARTER.ride.id : VEHICLES[0].id);
-  const v = VEHICLES.find((x) => x.id === sel)!;
+  // The Winter Festival's free rides head the list while it's on (and stay listed once claimed)
+  const event = festivalOn('auto');
+  const owns = (id: string) => w.assets.vehicles.some((x) => x.itemId === id);
+  const list = [...VEHICLES.filter((x) => x.limited && (event || owns(x.id))), ...VEHICLES.filter((x) => !x.limited)];
+  const firstLimited = list.find((x) => x.limited)?.id;
+  const [sel, setSel] = useState(focus === 'limited' && firstLimited ? firstLimited : starterPrice(w, 'ride', STARTER.ride.id) !== null ? STARTER.ride.id : VEHICLES[0].id);
+  const v = list.find((x) => x.id === sel) ?? list[0];
   const o = vehicleOffer(w, v.id);
   const deal = starterPrice(w, 'ride', v.id);
   const lock = v.unlockLevel && w.progress.level < v.unlockLevel;
   return (
     <div className="row wrap" style={{ gap: 14, alignItems: 'flex-start' }}>
       <div className="col" style={{ gap: 4, minWidth: 220 }}>
-        {VEHICLES.map((x) => (
+        {list.map((x) => (
           <button key={x.id} className={`trade-item ${x.id === sel ? 'on' : ''}`} onClick={() => setSel(x.id)}>
             <span className="trade-icon">{x.icon}</span>
             <b className="small">{x.name}</b>
             <span className="small mono" style={{ marginLeft: 'auto' }}>
-              {starterPrice(w, 'ride', x.id) !== null ? <span className="starter-mini">DEAL {money(STARTER.ride.price, { cents: false })}</span> : money(currentPrice(w, x.price), { cents: false })}
+              {x.limited ? (
+                <span className="limited-mini">{owns(x.id) ? 'YOURS' : 'FREE'}</span>
+              ) : starterPrice(w, 'ride', x.id) !== null ? (
+                <span className="starter-mini">DEAL {money(STARTER.ride.price, { cents: false })}</span>
+              ) : (
+                money(currentPrice(w, x.price), { cents: false })
+              )}
             </span>
           </button>
         ))}
@@ -196,6 +209,10 @@ function AutoDealer({ card }: { card: boolean }) {
         </h3>
         <span className="small">{v.blurb}</span>
         {deal !== null && <StarterTag was={o.price} now={deal} note="Pay in full only. One per player." />}
+        {v.limited ? (
+          <LimitedRide id={v.id} event={event} owned={owns(v.id)} />
+        ) : (
+          <>
         <StatGrid>
           <Stat label="Price" value={money(o.price, { cents: false })} />
           <Stat label="Upkeep" value={`${money(v.upkeep)}/mo`} sub="Fuel, care, parking" tone="bad" />
@@ -244,7 +261,41 @@ function AutoDealer({ card }: { card: boolean }) {
             </Explain>
           </div>
         )}
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** The Winter Festival's free rides: what they do, and claim it (or that it's already yours). */
+function LimitedRide({ id, event, owned }: { id: string; event: boolean; owned: boolean }) {
+  const v = VEHICLES.find((x) => x.id === id)!;
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <div className="limited-tag">Limited edition · Winter Festival</div>
+      <StatGrid>
+        <Stat label="Price" value="Free" />
+        <Stat label="Upkeep" value="$0/mo" sub="Runs on carrots" />
+        <Stat label="Top speed" value={`${Math.round(v.topSpeed * 3.6)} km/h`} />
+        <Stat label="Flies" value={v.type === 'sleigh' ? 'As high as you like' : 'Low, under the towers'} />
+      </StatGrid>
+      <div className="card flat row between wrap">
+        <span>
+          <b>{owned ? 'It is yours' : 'Free to claim'}</b>{' '}
+          <span className="small muted">
+            {owned ? 'Ride it from My Stuff, or bring it to you from the FinPhone.' : event ? 'One per player, only until 6 January. Once claimed it is yours to keep.' : 'This ride is only handed out during the Winter Festival (20 Nov to 6 Jan).'}
+          </span>
+        </span>
+        {!owned && (
+          <Button variant="green" disabled={!event} onClick={() => act((d, fx) => void claimLimitedVehicle(d, fx, id, festivalOn('auto')))}>
+            Claim for free
+          </Button>
+        )}
+      </div>
+      <Explain title="Why is it free?">
+        Shops sometimes give away limited-edition items to bring people in. Free is a great price, but it is worth asking what a free thing costs to keep. These rides cost nothing to run, but a free car would still need fuel, insurance and repairs.
+      </Explain>
     </div>
   );
 }

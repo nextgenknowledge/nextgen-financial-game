@@ -2,7 +2,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { VoxelBuilder, cylinder, trs } from '@/engine/voxel';
+import { VoxelBuilder, cylinder, sphere, trs } from '@/engine/voxel';
 import { vehicleDef, type VehicleDef } from '@/engine/vehicles';
 import type { AvatarConfig } from '@/game/types';
 import { Avatar, type AnimState } from './Avatar';
@@ -65,6 +65,8 @@ export function buildVehicle(def: VehicleDef, colorOverride?: string): VehicleGe
   if (def.id === 'roadster') return finish(key, roadster(b, gl, c), b, gl);
   if (def.id === 'jet-ski') return finish(key, jetSki(b, c), b, gl);
   if (def.type === 'heli') return finish(key, skylark(b, gl, c), b, gl);
+  if (def.type === 'sleigh') return finish(key, sleighRide(b, c), b, gl);
+  if (def.type === 'reindeer') return finish(key, (deer(b, 0, 0, 1, true), false), b, gl);
   switch (def.type) {
     case 'bike': {
       wheel(0, 0.62, 0.36, 0.08);
@@ -526,6 +528,132 @@ function apexTR(b: VoxelBuilder, gl: VoxelBuilder, paint: string) {
  * so a grown-up fits in a car cabin. Heights are worked out from the avatar rig: seated, the
  * hips are 0.41 above the rider origin, the shoulders 0.94 and the top of the head 1.43.
  */
+/* ───────── Winter Festival rides: Santa's sleigh and the reindeer ───────── */
+
+const FUR = '#7a5232';
+const FUR_DARK = '#5a3e2b';
+const FUR_LIGHT = '#c9a77c';
+const ANTLER = '#e9dcc2';
+const GOLD = '#e6bd3a';
+
+/**
+ * A reindeer, nose along +z, standing at (ox, oz) and scaled by k: body, neck and head with
+ * branching antlers, a pale chest and tail, and a harness collar with gold bells. The legs are
+ * drawn separately (DeerLegs) so they can gallop. `saddle` adds the red blanket you ride on.
+ */
+function deer(b: VoxelBuilder, ox: number, oz: number, k: number, saddle: boolean) {
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, col: string) => b.box(ox + x * k, y * k, oz + z * k, w * k, h * k, d * k, col);
+  const at = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => trs(ox + x * k, y * k, oz + z * k, rx, ry, rz);
+  // Body, belly and rump
+  box(0, 1.25, 0, 0.62, 0.62, 1.5, FUR);
+  box(0, 0.99, 0.05, 0.5, 0.12, 1.2, FUR_LIGHT);
+  box(0, 1.2, 0.72, 0.56, 0.5, 0.16, FUR_LIGHT); // chest
+  box(0, 1.36, -0.79, 0.3, 0.26, 0.08, '#efe6d6'); // tail
+  // Neck and head
+  b.geom(new THREE.BoxGeometry(0.34 * k, 0.72 * k, 0.36 * k), at(0, 1.72, 0.7, 0.45), FUR);
+  box(0, 2.05, 0.98, 0.36, 0.34, 0.5, FUR);
+  box(0, 1.96, 1.28, 0.26, 0.24, 0.22, '#a37a52'); // muzzle
+  box(0, 2.0, 1.4, 0.14, 0.1, 0.04, '#2a1d14'); // nose
+  for (const sx of [-1, 1]) {
+    box(sx * 0.185, 2.12, 1.06, 0.02, 0.07, 0.07, '#141414'); // eyes
+    b.geom(new THREE.BoxGeometry(0.06 * k, 0.12 * k, 0.2 * k), at(sx * 0.24, 2.2, 0.86, 0, 0, sx * -0.9), FUR_DARK); // ears
+    // Antlers: a main beam sweeping up and back, with tines off it
+    b.geom(new THREE.BoxGeometry(0.06 * k, 0.6 * k, 0.06 * k), at(sx * 0.2, 2.45, 0.86, -0.35, 0, sx * -0.35), ANTLER);
+    b.geom(new THREE.BoxGeometry(0.05 * k, 0.45 * k, 0.05 * k), at(sx * 0.36, 2.82, 0.72, -0.7, 0, sx * -0.2), ANTLER);
+    b.geom(new THREE.BoxGeometry(0.04 * k, 0.26 * k, 0.04 * k), at(sx * 0.27, 2.75, 0.98, 0.5, 0, sx * -0.3), ANTLER);
+    b.geom(new THREE.BoxGeometry(0.04 * k, 0.24 * k, 0.04 * k), at(sx * 0.44, 3.0, 0.62, -0.2, 0, sx * -0.6), ANTLER);
+  }
+  // Harness collar with bells
+  b.geom(new THREE.BoxGeometry(0.44 * k, 0.12 * k, 0.44 * k), at(0, 1.58, 0.62, 0.45), '#b81f24');
+  for (const sx of [-0.2, 0, 0.2]) b.geom(sphere(0.05 * k, 6, 5), at(sx, 1.47, 0.82), GOLD);
+  if (saddle) {
+    box(0, 1.57, -0.08, 0.68, 0.06, 0.74, '#b81f24');
+    for (const sx of [-1, 1]) box(sx * 0.33, 1.38, -0.08, 0.04, 0.4, 0.74, '#b81f24');
+    for (const sz of [-0.46, 0.3]) box(0, 1.62, sz, 0.66, 0.06, 0.08, GOLD);
+    // Reins from the muzzle back to the rider's hands
+    for (const sx of [-1, 1]) b.geom(new THREE.BoxGeometry(0.03 * k, 0.03 * k, 1.0 * k), at(sx * 0.16, 1.8, 0.75, 0.32), GOLD);
+  }
+}
+
+/** Where the reindeer pulling the sleigh stand (x, z) and their size. */
+const SLEIGH_TEAM = [
+  { x: -0.55, z: 1.75 },
+  { x: 0.55, z: 1.75 },
+];
+const SLEIGH_DEER = 0.8;
+
+/** The player's sleigh: red with gold trim on curled runners, a seat, a sack of presents, and two reindeer in harness. */
+function sleighRide(b: VoxelBuilder, c: string) {
+  const z0 = -1.25;
+  for (const sx of [-0.75, 0.75]) {
+    b.box(sx, 0.1, z0, 0.12, 0.12, 3.2, GOLD, { tex: 'metal' });
+    b.geom(new THREE.BoxGeometry(0.12, 0.12, 0.7), trs(sx, 0.45, z0 + 1.75, -0.9, 0, 0), GOLD, 'metal');
+    for (const zz of [-1, 0.9]) b.box(sx, 0.35, z0 + zz, 0.1, 0.5, 0.1, GOLD);
+  }
+  b.box(0, 0.95, z0, 1.6, 0.9, 2.6, c);
+  b.geom(new THREE.BoxGeometry(1.6, 0.9, 0.3), trs(0, 1.25, z0 + 1.35, 0.5, 0, 0), c);
+  b.box(0, 1.8, z0 - 1.15, 1.6, 1.3, 0.3, c);
+  b.box(0, 1.42, z0, 1.66, 0.1, 2.66, GOLD);
+  b.box(0, 2.47, z0 - 1.15, 1.66, 0.1, 0.36, GOLD);
+  // Seat
+  b.box(0, 1.45, z0 - 0.35, 1.3, 0.16, 0.9, '#2c6b45');
+  b.box(0, 1.85, z0 - 0.9, 1.3, 0.7, 0.14, '#2c6b45');
+  // Sack and presents behind the seat
+  b.geom(sphere(0.45, 8, 6), trs(0.35, 1.95, z0 - 1.55), '#7a5232');
+  b.box(-0.4, 1.75, z0 - 1.5, 0.42, 0.42, 0.42, '#2f7d55');
+  b.box(-0.4, 1.75, z0 - 1.5, 0.44, 0.08, 0.44, GOLD);
+  b.box(-0.05, 2.25, z0 - 1.55, 0.3, 0.3, 0.3, '#2f5fb8');
+  // Traces from the sleigh to the team
+  for (const sx of [-0.55, 0.55]) b.box(sx, 1.25, 0.65, 0.05, 0.05, 1.6, GOLD);
+  b.box(0, 1.28, 1.0, 1.2, 0.06, 0.06, GOLD);
+  for (const d of SLEIGH_TEAM) deer(b, d.x, d.z, SLEIGH_DEER, false);
+  return false;
+}
+
+const legMaterial = new THREE.MeshLambertMaterial({ color: FUR_DARK });
+const hoofMaterial = new THREE.MeshLambertMaterial({ color: '#2a1d14' });
+const LEGS = [
+  { x: -0.18, z: 0.5, phase: 0 },
+  { x: 0.18, z: 0.5, phase: 0.35 },
+  { x: -0.18, z: -0.5, phase: 0.6 },
+  { x: 0.18, z: -0.5, phase: 0.95 },
+];
+
+/**
+ * A reindeer's four legs, swinging from the hips: a gallop that keeps pace with the ride on the
+ * ground, tucked and paddling slowly in the air, and still when parked.
+ */
+function DeerLegs({ ox = 0, oz = 0, k = 1, live }: { ox?: number; oz?: number; k?: number; live: boolean }) {
+  const refs = useRef<(THREE.Group | null)[]>([]);
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    const v = live ? rt.vehicle : null;
+    const speed = v ? Math.abs(v.speed) : 0;
+    const air = !!v && v.alt > 0.5;
+    t.current += dt * (air ? 3 : Math.min(9, 2 + speed * 0.7));
+    refs.current.forEach((g, i) => {
+      if (!g) return;
+      const swing = air ? 0.35 : Math.min(0.75, speed * 0.08);
+      // In the air the legs fold back under the body
+      g.rotation.x = Math.sin(t.current * Math.PI * 2 * 0.5 + LEGS[i].phase * Math.PI * 2) * swing + (air ? (LEGS[i].z > 0 ? -0.9 : 0.9) : 0);
+    });
+  });
+  return (
+    <group position={[ox, 0, oz]} scale={k}>
+      {LEGS.map((l, i) => (
+        <group key={i} ref={(el) => void (refs.current[i] = el)} position={[l.x, 1.05, l.z]}>
+          <mesh position={[0, -0.45, 0]} material={legMaterial}>
+            <boxGeometry args={[0.1, 0.9, 0.12]} />
+          </mesh>
+          <mesh position={[0, -0.95, 0.01]} material={hoofMaterial}>
+            <boxGeometry args={[0.12, 0.1, 0.15]} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 const RIDER_SCALE = 0.85;
 interface Seat {
   x: number;
@@ -560,6 +688,10 @@ function driverSeat(def: VehicleDef): Seat {
       return { x: 0, y: 1.07, z: 1.0, ride: 'drive', reach: 1.3 };
     case 'heli':
       return { x: 0.35, y: 0.6, z: 0.95, ride: 'drive', reach: 1.2 };
+    case 'sleigh':
+      return { x: 0, y: 1.1, z: -1.55, ride: 'drive', reach: 1.6 };
+    case 'reindeer':
+      return { x: 0, y: 1.22, z: -0.12, ride: 'straddle', reach: 0.95, lean: 0.25 };
   }
 }
 
@@ -603,6 +735,15 @@ export function VehicleModel({ itemId, rider, color }: { itemId: string; rider?:
       tilt.current.rotation.x = -Math.min(0.12, rt.vehicle.speed * 0.006);
     } else if (def.type === 'plane') {
       tilt.current.rotation.x = rt.vehicle.alt > 0.5 ? -0.08 : 0;
+    } else if (def.type === 'reindeer' || def.type === 'sleigh') {
+      // Galloping rocks the reindeer; in the air both tip with the climb and sway a little
+      const v = rt.vehicle;
+      const air = v.alt > 0.5;
+      const t = state.clock.elapsedTime;
+      const gait = def.type === 'reindeer' && !air ? Math.min(1, Math.abs(v.speed) / 6) : 0;
+      tilt.current.position.y = gait * Math.abs(Math.sin(t * 7)) * 0.12;
+      tilt.current.rotation.x = air ? -Math.max(-0.15, Math.min(0.15, (v.throttle ?? 0) * 0.08)) : gait * Math.sin(t * 7) * 0.05;
+      tilt.current.rotation.z = air ? Math.sin(t * 1.1) * 0.03 : 0;
     } else if (def.type === 'heli') {
       // Nose dips as it flies forward, with a gentle hover sway
       const air = rt.vehicle.alt > 0.5;
@@ -617,6 +758,8 @@ export function VehicleModel({ itemId, rider, color }: { itemId: string; rider?:
       {geo.glass && <mesh geometry={geo.glass} material={glassMaterial} renderOrder={2} />}
       {def.id === 'kayak' && <Paddle anim={anim} held={!!rider} />}
       {def.type === 'heli' && <Rotor spin={!!rider} />}
+      {def.type === 'reindeer' && <DeerLegs live={!!rider} />}
+      {def.type === 'sleigh' && SLEIGH_TEAM.map((d) => <DeerLegs key={d.x} ox={d.x} oz={d.z} k={SLEIGH_DEER} live={!!rider} />)}
       {rider && (
         <group position={[seat.x, seat.y, seat.z]} scale={RIDER_SCALE}>
           <Avatar config={rider} anim={anim} />

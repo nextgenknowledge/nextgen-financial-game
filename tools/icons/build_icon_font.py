@@ -45,7 +45,7 @@ MAP = {
     '🧑': 'person', '👩': 'woman', '🧓': 'elder', '👵': 'elder', '🧒': 'child', '🤵': 'suit', '👮': 'police', '🕵': 'spy', '🦸': 'hero', '👪': 'family',
     '🏃': 'runner', '🏊': 'swimmer', '🏋': 'lifter', '👋': 'wavehand', '🤝': 'handshake', '💪': 'muscle', '👉': 'point', '👣': 'footprints', '🧠': 'brain', '🩺': 'stethoscope', '♿': 'wheelchair',
     '🐾': 'paw', '🐶': 'dog', '🐕': 'dog', '🐱': 'cat', '🐰': 'rabbit', '🐹': 'hamster', '🦜': 'bird', '🕊': 'dove', '🐟': 'fish', '🐠': 'tropfish', '🦴': 'bone', '🦁': 'lion', '🐂': 'bull', '🐻': 'bear',
-    '🐴': 'horse', '🐢': 'turtle', '🦄': 'unicorn', '🐞': 'bug', '🐝': 'bee', '🦃': 'turkey',
+    '🐴': 'horse', '🐢': 'turtle', '🦄': 'unicorn', '🐞': 'bug', '🐝': 'bee', '🦃': 'turkey', '🦌': 'reindeer', '🛷': 'sleigh',
     '🟩': 'sq_green', '🔵': 'dot_blue', '🟡': 'dot_yellow', '🟢': 'dot_green', '⏸': 'pause', '➖': 'minus', '⬆': 'arrow_up', '🔼': 'triangle_up', '🔁': 'refresh', '🎚': 'slider', '🔟': 'ten',
     '🇧': 'letter_B', '🇪': 'letter_E', '🇬': 'letter_G', '🇭': 'letter_H', '🇯': 'letter_J', '🇰': 'letter_K', '🇵': 'letter_P', '🇸': 'letter_S', '🇺': 'letter_U',
 }

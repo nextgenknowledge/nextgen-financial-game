@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { useGame, act } from '@/store/game';
 import { recordEvent } from '@/game/progress/events';
 import { rt } from '@/engine/runtime';
-import { vehicleDef, mountVehicle, dismountVehicle } from '@/engine/vehicles';
+import { vehicleDef, mountVehicle, dismountVehicle, airborne } from '@/engine/vehicles';
 import { VehicleModel } from './Vehicles';
 import { playSfx } from '@/engine/audio';
 import { useUI } from '@/store/ui';
@@ -83,8 +83,8 @@ export function getOff() {
     useUI.getState().pushToast({ text: v.type === 'boat' ? 'You are out on the open sea! Carry on, or turn back from the route panel.' : 'You are high over the ocean! Carry on, or turn back from the route panel.', icon: '🌊', tone: 'info' });
     return;
   }
-  if (Math.abs(v.speed) > 3 || ((v.type === 'plane' || v.type === 'heli') && v.alt > 0.5)) {
-    useUI.getState().pushToast({ text: v.type === 'plane' || v.type === 'heli' ? 'Land first! (hold Shift to descend)' : 'Slow down to get off (Space brakes).', icon: '🛑', tone: 'info' });
+  if (Math.abs(v.speed) > 3 || (airborne(v.type) && v.alt > 0.5)) {
+    useUI.getState().pushToast({ text: airborne(v.type) && v.alt > 0.5 ? 'Land first! (hold Shift to descend)' : airborne(v.type) ? 'Slow down to get off (S slows you).' : 'Slow down to get off (Space brakes).', icon: '🛑', tone: 'info' });
     return;
   }
   const temp = v.itemId === 'rental-scooter';
@@ -212,7 +212,7 @@ export function ParkedVehicles() {
     rt.triggers = rt.triggers.filter((t) => t.kind !== 'vehicle');
     if (p && !riding) {
       const def = vehicleDef(p.itemId);
-      rt.triggers.push({ id: `vehicle:${p.uid}`, kind: 'vehicle', x: p.x, z: p.z, r: def?.type === 'boat' || def?.type === 'plane' || def?.type === 'heli' ? 6 : 3, label: `Ride ${def?.name ?? 'vehicle'}`, icon: def?.icon });
+      rt.triggers.push({ id: `vehicle:${p.uid}`, kind: 'vehicle', x: p.x, z: p.z, r: def?.type === 'boat' || def?.type === 'plane' || def?.type === 'heli' ? 6 : def?.type === 'sleigh' ? 4.5 : 3, label: `Ride ${def?.name ?? 'vehicle'}`, icon: def?.icon });
     }
   }, [p, riding, rev]);
 

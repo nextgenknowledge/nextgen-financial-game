@@ -54,7 +54,7 @@ export const rt = {
   vehicle: null as null | {
     uid: string;
     itemId: string;
-    type: 'bike' | 'scooter' | 'car' | 'boat' | 'plane' | 'kart' | 'heli';
+    type: import('@/game/sim/vehicleCatalog').VehicleType;
     speed: number;
     yaw: number;
     alt: number;

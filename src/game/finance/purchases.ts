@@ -172,7 +172,7 @@ export function vehicleOffer(w: WorldState, id: string) {
 
 export function buyVehicle(w: WorldState, fx: Fx, id: string, method: PayMethod) {
   const d = vehicleDef(id);
-  if (!d) return false;
+  if (!d || d.limited) return false;
   if (levelLocked(w, fx, d.unlockLevel)) return false;
   const o = vehicleOffer(w, id);
   const ownedUid = uid('veh');
@@ -204,9 +204,40 @@ export function buyVehicle(w: WorldState, fx: Fx, id: string, method: PayMethod)
   return true;
 }
 
+/**
+ * Limited-edition rides (the Winter Festival's sleigh and reindeer): free, one of each per world,
+ * and only while the event is on (`eventOn`, from festivalOn). Once claimed they're yours to keep.
+ */
+export function claimLimitedVehicle(w: WorldState, fx: Fx, id: string, eventOn: boolean) {
+  const d = vehicleDef(id);
+  if (!d?.limited) return false;
+  if (!eventOn) {
+    fx.push({ type: 'toast', text: `The ${d.name} is back for the next Winter Festival (20 Nov to 6 Jan).`, icon: d.icon, tone: 'info' });
+    return false;
+  }
+  if (w.assets.vehicles.some((v) => v.itemId === id)) {
+    fx.push({ type: 'toast', text: `You already have the ${d.name}! Find it in My Stuff.`, icon: d.icon, tone: 'info' });
+    return false;
+  }
+  const ownedUid = uid('veh');
+  w.assets.vehicles.push({ uid: ownedUid, itemId: id, value: 0, price: 0, boughtMonth: w.time.month });
+  w.assets.activeVehicle = ownedUid;
+  boostHappiness(w, d.happiness);
+  w.progress.collection[`vehicle:${id}`] = 1;
+  const how = d.type === 'sleigh' ? 'Hold Space to climb and Shift to come down. It can land anywhere.' : 'Gallop with W, and press Space to take off. Reindeer only fly low, so steer round the tall towers.';
+  fx.push({ type: 'narwhal', text: `Your limited-edition ${d.name} is here! ${d.icon} It's parked by the garage spot: walk up and press E to ride. ${how} It's free and costs nothing to keep.`, mood: 'hyped' });
+  fx.push({ type: 'confetti' });
+  recordEvent(w, fx, { type: 'ownRide', target: id });
+  return true;
+}
+
 export function sellVehicle(w: WorldState, fx: Fx, vUid: string) {
   const v = w.assets.vehicles.find((x) => x.uid === vUid);
   if (!v) return;
+  if (vehicleDef(v.itemId)?.limited) {
+    fx.push({ type: 'toast', text: "Limited-edition rides can't be sold. They're a gift to keep!", icon: vehicleDef(v.itemId)?.icon, tone: 'info' });
+    return;
+  }
   if (v.leased) {
     fx.push({ type: 'toast', text: "Leased vehicles can't be sold, you don't own them!", icon: '📄', tone: 'info' });
     return;

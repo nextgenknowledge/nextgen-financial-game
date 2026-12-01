@@ -173,7 +173,7 @@ export function NarwhalGuide() {
       const yaw = rt.playerRotY;
       // Riding: keep clear of the vehicle (the seaplane's wings, the helicopter's rotor)
       const v = rt.vehicle;
-      const side = !v ? 1.6 : v.type === 'plane' ? 6.2 : v.type === 'heli' ? 3.2 : v.type === 'car' || v.type === 'boat' ? 2.4 : v.type === 'kart' ? 2 : 1.6;
+      const side = !v ? 1.6 : v.type === 'plane' ? 6.2 : v.type === 'heli' ? 3.2 : v.type === 'sleigh' ? 2.6 : v.type === 'car' || v.type === 'boat' ? 2.4 : v.type === 'kart' ? 2 : 1.6;
       const ahead = line ? 1.8 : -0.4;
       target.set(p.x + Math.cos(yaw) * -side + Math.sin(yaw) * ahead, 0, p.z - Math.sin(yaw) * -side + Math.cos(yaw) * ahead);
     }

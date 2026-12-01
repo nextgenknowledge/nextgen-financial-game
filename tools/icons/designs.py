@@ -2066,3 +2066,42 @@ def letter_tile(ch):
 
 for _ch in FONT5:
     D['letter_' + _ch] = letter_tile(_ch)
+
+
+@icon('sleigh')
+def _(i):
+    i.stamp(0, 2, [
+        ' rr             ',
+        ' rrr    gyg     ',
+        ' rrr   ggygg rr ',
+        ' rrrr  ggygg rrr',
+        ' rrrrrrrrrrrrrrr',
+        ' rRyyyyyyyyyyyRr',
+        '  rrrrrrrrrrrrr ',
+        '   Y   Y   Y    ',
+        'y  Y   Y   Y   y',
+        ' yyyyyyyyyyyyyy ',
+    ])
+    return i
+
+
+@icon('reindeer')
+def _(i):
+    i.stamp(0, 0, [
+        'N  N        N  N',
+        'N  N        N  N',
+        ' NNN        NNN ',
+        '   N        N   ',
+        '   NN      NN   ',
+        '     N    N     ',
+        '  nnnnnnnnnnnn  ',
+        '    nnnnnnnn    ',
+        '    nunnnnun    ',
+        '    nnnnnnnn    ',
+        '     nnnnnn     ',
+        '     neeeen     ',
+        '      eeee      ',
+        '      eDDe      ',
+        '       ee       ',
+    ])
+    return i

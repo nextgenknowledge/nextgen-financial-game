@@ -1,8 +1,15 @@
 import vehiclesData from '@/data/shop/vehicles.json';
 
-export type VehicleType = 'bike' | 'scooter' | 'car' | 'boat' | 'plane' | 'kart' | 'heli';
+export type VehicleType = 'bike' | 'scooter' | 'car' | 'boat' | 'plane' | 'kart' | 'heli' | 'sleigh' | 'reindeer';
 /** The seaplane and the helicopter: they fly, take off from airfields and fly between cities. */
 export const flies = (t: string | undefined) => t === 'plane' || t === 'heli';
+/**
+ * Anything that can leave the ground: the aircraft, plus the Winter Festival's sleigh and reindeer.
+ * Those two take off and land anywhere but stay in the city they're in (no trips between cities).
+ */
+export const airborne = (t: string | undefined) => flies(t) || t === 'sleigh' || t === 'reindeer';
+/** How high the reindeer can fly: over lamp posts, trees and the low shops, but not the towers. */
+export const REINDEER_CEILING = 16;
 
 export interface VehicleDef {
   id: string;
@@ -22,6 +29,8 @@ export interface VehicleDef {
   unlockLevel?: number;
   repairRisk?: number;
   bizBoost?: number;
+  /** Limited edition: free to claim, but only during this event (see limitedOpen). */
+  limited?: 'winter';
 }
 
 export const VEHICLES = vehiclesData.items as VehicleDef[];

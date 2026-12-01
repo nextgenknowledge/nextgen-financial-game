@@ -5,8 +5,8 @@ import { inAirport } from '@/game/airport';
 import { autopilot, CEILING, getRoute, skyTop, takeOver } from './route';
 import * as THREE from 'three';
 
-import { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, type VehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
-export { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies };
+import { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, airborne, REINDEER_CEILING, type VehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
+export { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, airborne };
 export type { VehicleDef, VehicleType };
 
 let lastLandNag = 0;
@@ -23,13 +23,20 @@ export function onLandNag(fn: () => void) {
   landNag = fn;
 }
 
-const RADIUS: Record<VehicleType, number> = { bike: 0.5, scooter: 0.5, kart: 0.9, car: 1.2, boat: 1.4, plane: 2.2, heli: 2.0 };
+const RADIUS: Record<VehicleType, number> = { bike: 0.5, scooter: 0.5, kart: 0.9, car: 1.2, boat: 1.4, plane: 2.2, heli: 2.0, sleigh: 1.5, reindeer: 0.7 };
 
 /** Closest the chase camera sits to each kind of vehicle, so small rides stay big on screen. */
 /** The kayak is much slimmer than the speedboat. */
 const boatRadius = (itemId: string) => (itemId === 'kayak' ? 0.7 : itemId === 'jet-ski' ? 0.8 : RADIUS.boat);
 
-export const CHASE_DIST: Record<VehicleType, number> = { bike: 6, scooter: 6, kart: 7, car: 9, boat: 9, plane: 16, heli: 14 };
+export const CHASE_DIST: Record<VehicleType, number> = { bike: 6, scooter: 6, kart: 7, car: 9, boat: 9, plane: 16, heli: 14, sleigh: 12, reindeer: 7 };
+
+let lastCeilingNag = 0;
+let ceilingNag: (() => void) | null = null;
+/** What to say when the reindeer reaches the top of its flight (set by the UI). */
+export function onCeilingNag(fn: () => void) {
+  ceilingNag = fn;
+}
 
 export function mountVehicle(uid: string, itemId: string, x: number, z: number, yaw: number) {
   const def = vehicleDef(itemId);
@@ -79,7 +86,9 @@ export function updateVehicle(dt: number) {
   // On a trip the autopilot can steer; touching the wheel or the brake takes it back
   if (Math.abs(steer) > 0.2 || throttle < -0.2) takeOver();
   const ap = autopilot(def.topSpeed);
-  let climb = (isDown('jump') || virtual.jump ? 1 : 0) - (isDown('sprint') && flies(v.type) ? 1 : 0);
+  // Shift comes down in anything that flies (on the ground the reindeer uses it to gallop faster)
+  const descends = flies(v.type) || v.type === 'sleigh' || (v.type === 'reindeer' && v.alt > 0.5);
+  let climb = (isDown('jump') || virtual.jump ? 1 : 0) - (isDown('sprint') && descends ? 1 : 0);
   if (ap) {
     throttle = ap.throttle;
     steer = ap.steer;
@@ -87,12 +96,33 @@ export function updateVehicle(dt: number) {
   }
   v.throttle = throttle;
   // In the helicopter Shift descends, so it doesn't double as a boost
-  const boost = isDown('sprint') && v.type !== 'heli' ? 1.15 : 1;
+  const boost = isDown('sprint') && !descends ? 1.15 : 1;
   // Out on the open sea boats open up to a cruising speed, so crossings don't drag on
   const open = rt.sceneKey === 'voyage' ? (v.type === 'boat' ? 1.6 : 1.25) : 1;
   const max = def.topSpeed * boost * open;
 
-  if (v.type === 'heli') {
+  if (v.type === 'sleigh' || v.type === 'reindeer') {
+    // Santa's sleigh and the reindeer take off and land anywhere: Space climbs, Shift comes down,
+    // and in the air they hold their height. The sleigh flies as high as any aircraft; the reindeer
+    // keeps low, over the trees and shops but never over the towers.
+    const air = v.alt > 0.5;
+    const top = v.type === 'sleigh' ? CEILING : REINDEER_CEILING;
+    // On the ground the sleigh only slides along on its runners; the reindeer gallops at full pace
+    const cap = air ? max * (v.type === 'reindeer' ? 1.2 : 1) : v.type === 'sleigh' ? max * 0.3 : max;
+    v.speed += throttle * def.accel * dt;
+    if (throttle === 0) v.speed -= v.speed * (air ? 0.5 : 1.4) * dt;
+    v.speed = Math.max(-cap * 0.35, Math.min(cap, v.speed));
+    if (climb > 0) v.alt += (v.type === 'sleigh' ? 7 : 6) * dt;
+    if (climb < 0) v.alt -= 7 * dt;
+    v.alt = Math.max(0, Math.min(top, v.alt));
+    if (v.type === 'reindeer' && climb > 0 && v.alt >= top - 0.01) {
+      const now = performance.now();
+      if (now - lastCeilingNag > 8000) {
+        lastCeilingNag = now;
+        ceilingNag?.();
+      }
+    }
+  } else if (v.type === 'heli') {
     // Hovers in place: Space climbs and Shift descends at any speed, W and S fly forward and back
     v.speed += throttle * def.accel * dt;
     if (throttle === 0) v.speed -= v.speed * 1.2 * dt;
@@ -147,6 +177,8 @@ export function updateVehicle(dt: number) {
   if (v.type === 'boat' && throttle !== 0 && Math.abs(turnScale) < 0.45) turnScale = 0.45 * Math.sign(throttle);
   // The helicopter turns on the spot once it's off the ground
   if (v.type === 'heli') turnScale = v.alt > 0.5 ? 1 : 0;
+  // The sleigh and the reindeer can turn on the spot in the air
+  if ((v.type === 'sleigh' || v.type === 'reindeer') && v.alt > 0.5) turnScale = Math.max(Math.abs(turnScale), 0.6) * (v.speed < -0.3 ? -1 : 1);
   v.yaw += steer * def.turn * dt * turnScale;
 
   const prevX = v.pos.x;
@@ -175,11 +207,13 @@ export function updateVehicle(dt: number) {
       v.pos.z = prevZ;
       v.speed *= -0.2;
     }
-    const p = { x: v.pos.x, y: flies(v.type) ? v.alt : 0, z: v.pos.z };
+    const p = { x: v.pos.x, y: airborne(v.type) ? v.alt : 0, z: v.pos.z };
     const want = Math.hypot(p.x - prevX, p.z - prevZ);
     const hit = rt.collision.resolve(p, RADIUS[v.type], 1.6, 0.3);
-    // Land vehicles stay out of water (the seaplane has floats and may taxi on it)
-    if (!flies(v.type) && rt.collision.inWater(p.x, p.z, -RADIUS[v.type])) {
+    // Land vehicles stay out of water (the seaplane has floats and may taxi on it); the sleigh and
+    // the reindeer can cross it in the air
+    const overhead = (v.type === 'sleigh' || v.type === 'reindeer') && v.alt > 0.5;
+    if (!flies(v.type) && !overhead && rt.collision.inWater(p.x, p.z, -RADIUS[v.type])) {
       p.x = prevX;
       p.z = prevZ;
       v.speed *= -0.3;
@@ -191,16 +225,16 @@ export function updateVehicle(dt: number) {
     }
     v.pos.x = p.x;
     v.pos.z = p.z;
-    v.pos.y = flies(v.type) ? v.alt : 0;
+    v.pos.y = airborne(v.type) ? v.alt : 0;
   }
   // Safety net: a boat or aircraft that is trying to go but barely moving (wedged against a tower
   // or a pier) or that ends up inside a building gets moved to the nearest open air or water.
-  const canStick = v.type === 'boat' || flies(v.type);
-  const aloft = !flies(v.type) || v.alt > 0.5;
+  const canStick = v.type === 'boat' || airborne(v.type);
+  const aloft = !airborne(v.type) || v.alt > 0.5;
   // Only pushing along counts: hovering, climbing or settling straight down is not being stuck
   const trying = ap ? ap.throttle > 0.3 : Math.abs(throttle) > 0.3;
   const moved = Math.hypot(v.pos.x - prevX, v.pos.z - prevZ) / Math.max(dt, 1e-3);
-  const inside = flies(v.type) && aloft && buriedIn(v.pos.x, v.pos.z, v.alt, RADIUS[v.type]);
+  const inside = airborne(v.type) && aloft && buriedIn(v.pos.x, v.pos.z, v.alt, RADIUS[v.type]);
   if (canStick && aloft && ((trying && moved < 1.5) || inside)) stuckFor += dt;
   else stuckFor = Math.max(0, stuckFor - dt * 2);
   if (stuckFor > (inside ? 0.35 : 1.5)) {
@@ -236,10 +270,10 @@ export function unstick(): boolean {
   const face = (x: number, z: number) => {
     if (next && Math.hypot(next[0] - x, next[1] - z) > 6) v.yaw = Math.atan2(next[0] - x, next[1] - z);
   };
-  if (flies(v.type)) {
-    // Straight up over whatever is in the way, if that's under the ceiling
+  if (airborne(v.type)) {
+    // Straight up over whatever is in the way, if that's under the ceiling (the reindeer's is low)
     const top = skyTop(v.pos.x, v.pos.z, rad + 4);
-    if (top + 6 <= CEILING) {
+    if (top + 6 <= (v.type === 'reindeer' ? REINDEER_CEILING : CEILING)) {
       v.alt = Math.max(v.alt, top + 6);
       v.pos.y = v.alt;
       face(v.pos.x, v.pos.z);
@@ -249,7 +283,7 @@ export function unstick(): boolean {
   }
   // Search rings outward for the closest open spot (nudged toward the way you're going)
   let best: { x: number; z: number; score: number } | null = null;
-  const alt = flies(v.type) ? v.alt : -0.15;
+  const alt = airborne(v.type) ? v.alt : -0.15;
   for (let d = 4; d <= 120 && !best; d += 4) {
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2;

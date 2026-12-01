@@ -27,7 +27,7 @@ export function SpeedwayHud() {
       const v = rt.vehicle;
       const sc = useScene.getState();
       const now = performance.now() / 1000;
-      if (!v || v.type === 'boat' || v.type === 'plane' || v.type === 'heli' || sc.location !== 'park' || sc.interior || useUI.getState().loading.active) {
+      if (!v || v.type === 'boat' || v.type === 'plane' || v.type === 'heli' || v.type === 'sleigh' || v.type === 'reindeer' || sc.location !== 'park' || sc.interior || useUI.getState().loading.active) {
         lap = null;
         setView(null);
         return;
