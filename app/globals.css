@@ -3552,3 +3552,26 @@ button.item-card { cursor: pointer; }
 .rides-card .rc-icons { font-size: 1.5rem; letter-spacing: 2px; line-height: 1; white-space: nowrap; flex-shrink: 0; }
 @keyframes rides-in { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rides-card { animation: none; } }
+
+/* Controls guide while riding: see-through, but the text and keys stay crisp */
+.ride-keys {
+  position: absolute; right: calc(14px + var(--safe-r, 0px)); top: 50%; transform: translateY(-50%); z-index: 3;
+  display: flex; flex-direction: column; gap: 5px; padding: 9px 11px 10px; width: max-content; max-width: min(270px, 40vw);
+  background: rgba(14, 22, 44, 0.58); border: 2px solid rgba(255, 255, 255, 0.35); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); pointer-events: none; backdrop-filter: blur(2px);
+}
+.ride-keys .rk-title { font-family: var(--font-pixel); font-size: 0.72rem; color: #ffd23b; letter-spacing: 0.04em; margin-bottom: 1px; }
+.ride-keys .rk-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
+.ride-keys .rk-keys { display: flex; gap: 3px; flex-shrink: 0; min-width: 4.6rem; }
+.ride-keys kbd {
+  font-family: inherit; font-size: 0.72rem; font-weight: 900; color: #1f2a44; text-shadow: none; background: #f3ead2;
+  border: 2px solid #1b2030; box-shadow: 0 2px 0 #1b2030; padding: 1px 5px; min-width: 1.5rem; text-align: center; line-height: 1.2;
+}
+.ride-keys .rk-note { font-size: 0.72rem; font-weight: 700; color: #cfe4ff; max-width: 15rem; margin-top: 2px; }
+.ride-keys.touch .rk-keys { min-width: 3.4rem; }
+@media (max-height: 640px) {
+  .ride-keys { padding: 6px 8px 7px; gap: 3px; max-width: min(230px, 40vw); top: calc(100px + var(--safe-t, 0px)); transform: none; right: auto; left: calc(12px + var(--safe-l, 0px)); }
+  .ride-keys .rk-row { font-size: 0.68rem; }
+  .ride-keys kbd { font-size: 0.64rem; }
+  .ride-keys .rk-note { font-size: 0.64rem; }
+}

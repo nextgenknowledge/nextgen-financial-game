@@ -64,4 +64,4 @@ export function clearKeys() {
 
 /** Virtual joystick / on-screen buttons feed into the same state. */
 /** On-screen touch controls. `jumpTap` latches a tap so one shorter than a frame still jumps. */
-export const virtual = { x: 0, y: 0, sprint: false, jump: false, jumpTap: false };
+export const virtual = { x: 0, y: 0, sprint: false, jump: false, jumpTap: false, down: false };

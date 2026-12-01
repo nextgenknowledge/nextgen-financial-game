@@ -88,7 +88,7 @@ export function updateVehicle(dt: number) {
   const ap = autopilot(def.topSpeed);
   // Shift comes down in anything that flies (on the ground the reindeer uses it to gallop faster)
   const descends = flies(v.type) || v.type === 'sleigh' || (v.type === 'reindeer' && v.alt > 0.5);
-  let climb = (isDown('jump') || virtual.jump ? 1 : 0) - (isDown('sprint') && descends ? 1 : 0);
+  let climb = (isDown('jump') || virtual.jump ? 1 : 0) - ((isDown('sprint') || virtual.down) && descends ? 1 : 0);
   if (ap) {
     throttle = ap.throttle;
     steer = ap.steer;

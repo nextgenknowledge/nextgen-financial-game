@@ -26,6 +26,8 @@ import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
 import { SantaTracker } from './SantaTracker';
 import { LimitedRides } from './LimitedRides';
+import { RideControls, useRiding } from './RideControls';
+import { airborne } from '@/game/sim/vehicleCatalog';
 import { TripArrow, TripPanel, Speedometer } from './Speedometer';
 import { questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
 import { worldRun } from '@/activities/world/delivery';
@@ -90,6 +92,7 @@ export function HUD() {
       <AdminWatcher />
       <QuestSpot />
       <TouchControls />
+      <RideControls />
     </div>
   );
 }
@@ -579,6 +582,11 @@ function TouchControls() {
   const [touch, setTouch] = useState(isTouch);
   const base = useRef<{ x: number; y: number; id: number } | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const riding = useRiding();
+  // Let go of "come down" when getting off, so it never sticks
+  useEffect(() => {
+    if (!riding) virtual.down = false;
+  }, [riding]);
   const release = () => {
     base.current = null;
     setKnob({ x: 0, y: 0 });
@@ -636,6 +644,18 @@ function TouchControls() {
         >
           ⤒
         </button>
+        {riding && airborne(riding) && (
+          <button
+            className="touch-btn"
+            onPointerDown={() => (virtual.down = true)}
+            onPointerUp={() => (virtual.down = false)}
+            onPointerLeave={() => (virtual.down = false)}
+            onPointerCancel={() => (virtual.down = false)}
+            aria-label="Come down"
+          >
+            ⤓
+          </button>
+        )}
         <button className="touch-btn gold" onClick={() => interact(rt.nearTrigger)} aria-label="Interact">
           E
         </button>

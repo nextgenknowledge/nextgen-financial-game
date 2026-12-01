@@ -170,6 +170,16 @@ export function vehicleOffer(w: WorldState, id: string) {
   return { price, down, months, loan, lease, leaseMonths, leaseDown: round2(price * 0.04) };
 }
 
+/**
+ * Where a new ride is waiting, and how to fetch it any time after: every purchase or claim says so.
+ * Boats wait at the dock and aircraft at the airfield, so for those My Stuff takes you to them.
+ */
+function whereRide(d: { name: string; type: string }) {
+  if (d.type === 'boat') return `It's waiting on the water at the dock. To ride it any time, open My Stuff in your FinPhone and click Take me to it, then press E to hop on.`;
+  if (d.type === 'plane' || d.type === 'heli') return `It's waiting at the airfield. To fly it any time, open My Stuff in your FinPhone and click Take me to it, then press E to hop on.`;
+  return `It's parked by the garage spot. To ride it any time, open My Stuff in your FinPhone and click Bring it here: it shows up right next to you. Then press E to hop on.`;
+}
+
 export function buyVehicle(w: WorldState, fx: Fx, id: string, method: PayMethod) {
   const d = vehicleDef(id);
   if (!d || d.limited) return false;
@@ -194,7 +204,7 @@ export function buyVehicle(w: WorldState, fx: Fx, id: string, method: PayMethod)
   w.assets.activeVehicle = ownedUid;
   boostHappiness(w, d.happiness);
   w.progress.collection[`vehicle:${id}`] = 1;
-  fx.push({ type: 'narwhal', text: `Congrats on your ${d.name}! ${d.icon} It's parked by the garage spot, walk up and press E to ride. It costs about ${fmt(d.upkeep)}/month to keep and loses value over time (depreciation).`, mood: 'hyped' });
+  fx.push({ type: 'narwhal', text: `Congrats on your ${d.name}! ${d.icon} ${whereRide(d)} It costs about ${fmt(d.upkeep)}/month to keep and loses value over time (depreciation).`, mood: 'hyped' });
   fx.push({ type: 'confetti' });
   recordEvent(w, fx, { type: 'buy', target: id, value: deal ?? o.price });
   recordEvent(w, fx, { type: 'ownRide', target: id });
@@ -224,8 +234,7 @@ export function claimLimitedVehicle(w: WorldState, fx: Fx, id: string, eventOn: 
   w.assets.activeVehicle = ownedUid;
   boostHappiness(w, d.happiness);
   w.progress.collection[`vehicle:${id}`] = 1;
-  const how = d.type === 'sleigh' ? 'Hold Space to climb and Shift to come down. It can land anywhere.' : 'Gallop with W, and press Space to take off. Reindeer only fly low, so steer round the tall towers.';
-  fx.push({ type: 'narwhal', text: `Your limited-edition ${d.name} is here! ${d.icon} It's parked by the garage spot: walk up and press E to ride. ${how} It's free and costs nothing to keep.`, mood: 'hyped' });
+  fx.push({ type: 'narwhal', text: `Your limited-edition ${d.name} is here! ${d.icon} ${whereRide(d)} It's free and costs nothing to keep.`, mood: 'hyped' });
   fx.push({ type: 'confetti' });
   recordEvent(w, fx, { type: 'ownRide', target: id });
   return true;
