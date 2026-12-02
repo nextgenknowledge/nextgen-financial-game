@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "score-climber": {
+      "ideas": [
+        "Payment history is the biggest part of a credit score: pay on time, every time.",
+        "Use less than 30% of your limit; under 10% is even better.",
+        "Paying only the minimum keeps a balance that charges interest every month."
+      ],
+      "formula": "utilization = card balance ÷ credit limit",
+      "concepts": [
+        "credit-score",
+        "apr",
+        "high-interest-debt"
+      ],
+      "entry": [
+        "Pay your card in full each month to climb.",
+        "Skipping a payment makes you fall!"
+      ]
+    },
     "run-the-bank": {
       "ideas": [
         "Banks earn the gap (the spread) between what borrowers pay and what savers get.",

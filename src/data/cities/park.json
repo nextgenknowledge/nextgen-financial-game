@@ -346,15 +346,9 @@
           "npc": "clerk"
         },
         {
-          "activity": "credit-sim",
-          "label": "Credit Score Simulator",
-          "icon": "🎚️",
-          "npc": "clerk"
-        },
-        {
-          "activity": "score-tanks",
-          "label": "Whose Score Tanks?",
-          "icon": "📉",
+          "activity": "score-climber",
+          "label": "Score Climber",
+          "icon": "📈",
           "npc": "clerk"
         }
       ],
@@ -371,9 +365,9 @@
           "npc": "clerk"
         },
         {
-          "activity": "credit-sim",
-          "label": "Credit Score Simulator",
-          "icon": "🎚️",
+          "activity": "score-climber",
+          "label": "Score Climber",
+          "icon": "📈",
           "npc": "clerk"
         }
       ]

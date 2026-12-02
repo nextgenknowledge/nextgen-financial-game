@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "score-climber", "name": "Score Climber", "kind": "scoreClimber", "icon": "📈", "building": "credit-bureau", "city": "park",
+      "topics": ["credit", "debt", "budgeting"],
+      "blurb": "Two years with your first credit card. Put purchases on the card or pay by debit, then choose how to pay every statement: in full, the minimum, or not at all. Your credit score is how high you climb.",
+      "entryBlurb": "Climb as high as you can! Paying your card in full builds a solid platform. Paying the minimum makes it crack.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "run-the-bank", "name": "Run the Bank", "kind": "runTheBank", "icon": "🏦", "building": "bank", "city": "park",
       "topics": ["banking", "debt", "saving"],
       "blurb": "You're the banker for two years. Set the rate you pay savers and the rate you charge borrowers, approve or turn down loans, and keep enough cash in the vault when withdrawals rush in.",
