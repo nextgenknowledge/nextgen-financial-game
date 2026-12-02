@@ -3674,3 +3674,15 @@ button.item-card { cursor: pointer; }
 .rt-option.on { background: #fff2c2; border-color: #c98a12; box-shadow: 3px 3px 0 #6b4a0a; }
 .rt-icon { font-size: 1.8rem; }
 .rt-sum { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 10px; background: #e6f4ff; border: 2px solid #1f4f8a; }
+/* Run the Bank */
+.bk-rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .bk-rates { grid-template-columns: 1fr; } }
+.bk-rate { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: #fffaf0; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; color: #1f2a44; }
+.bk-rate input { width: 100%; }
+.bk-news { padding: 6px 10px; font-weight: 800; border: 2px solid #1f4f8a; background: #e6f4ff; color: #1f2a44; }
+.bk-news.bad { border-color: #8e1f22; background: #ffe4e0; color: #8e1f22; }
+.bk-stage { display: flex; justify-content: center; min-height: 190px; }
+.bk-app { width: min(520px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #fffaf0; color: #1f2a44; border: 4px solid #0b1533; box-shadow: 6px 6px 0 #060d22; animation: gk-pop 0.2s steps(4); }
+.bk-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
+.bk-facts .good { color: #1d7a4a; }
+.bk-facts .bad { color: #8e1f22; }

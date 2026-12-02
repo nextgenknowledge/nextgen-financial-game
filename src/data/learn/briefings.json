@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "run-the-bank": {
+      "ideas": [
+        "Banks earn the gap (the spread) between what borrowers pay and what savers get.",
+        "Most deposits are lent out, so a bank keeps only a slice as cash: a rush of withdrawals can sink it.",
+        "Lower credit scores and heavier debts mean a loan is more likely to go bad."
+      ],
+      "formula": "profit = loan interest − savings interest − bad loans",
+      "concepts": [
+        "deposit-insurance",
+        "credit-score",
+        "debt-to-income",
+        "default-probability"
+      ],
+      "entry": [
+        "Pay savers a little, charge borrowers a bit more.",
+        "Always keep some cash in the vault!"
+      ]
+    },
     "night-market": {
       "ideas": [
         "Profit = revenue − costs. Every dumpling you make but don't sell is a cost with no revenue.",

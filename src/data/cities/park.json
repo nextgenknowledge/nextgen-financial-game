@@ -272,14 +272,8 @@
           "npc": "banker"
         },
         {
-          "activity": "loan-officer",
-          "label": "Loan Officer Desk",
-          "icon": "🔍",
-          "npc": "banker"
-        },
-        {
-          "activity": "account-showdown",
-          "label": "First Account Showdown",
+          "activity": "run-the-bank",
+          "label": "Run the Bank",
           "icon": "🏦",
           "npc": "banker"
         }
@@ -314,9 +308,9 @@
           "npc": "banker"
         },
         {
-          "activity": "bank-teller",
-          "label": "Teller Trainee Job",
-          "icon": "🧮",
+          "activity": "run-the-bank",
+          "label": "Run the Bank",
+          "icon": "🏦",
           "npc": "banker"
         }
       ]

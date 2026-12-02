@@ -86,7 +86,7 @@ describe('content references', () => {
 
   it('Advanced replacements stand in for real activities and are reachable in Advanced', () => {
     const advanced = new Set(Object.values(CITIES).flatMap((c) => c.buildings.flatMap((b) => b.stations.map((s) => s.activity))));
-    for (const a of ACTIVITIES.filter((x) => x.replaces)) {
+    for (const a of ACTIVITIES.filter((x) => x.replaces && !RETIRED.has(x.id))) {
       expect(ACTIVITY_BY_ID.has(a.replaces!), `${a.id} replaces ${a.replaces}`).toBe(true);
       expect(advanced.has(a.id), `${a.id} is not on an Advanced station`).toBe(true);
       expect(advanced.has(a.replaces), `${a.replaces} should only be in Entry once ${a.id} replaces it`).toBe(false);
