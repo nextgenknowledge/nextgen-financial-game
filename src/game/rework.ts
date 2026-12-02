@@ -17,3 +17,6 @@ export function activityOpen(city: LocationId, activity: string | undefined): bo
   if (!activity) return true;
   return GAME_CITIES.includes(city);
 }
+
+/** Activity kinds that are the new simulation games (no questions: the money idea is the mechanic). */
+export const GAME_KINDS = new Set<string>(['lifeIn60']);

@@ -3662,3 +3662,7 @@ button.item-card { cursor: pointer; }
 .lf-after { max-width: 440px; padding: 14px; text-align: center; font-weight: 800; color: #1f2a44; background: #e6f4ff; border: 3px dashed #1f4f8a; }
 .lf-extra { display: flex; flex-direction: column; gap: 4px; }
 .lf-new { margin-left: 6px; padding: 1px 6px; background: #22d38f; color: #0b1533; border: 2px solid #0b1533; font-size: 0.75rem; }
+.gk-db-stars span:not(.on) { opacity: 0.22; filter: grayscale(1); }
+.lf-card { width: min(520px, 100%); padding: 22px 18px 16px; }
+.lf-text { font-size: 1.2rem; }
+.lf-icon { font-size: 3.6rem; }

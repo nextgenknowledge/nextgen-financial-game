@@ -169,6 +169,10 @@ export function interact(t: Trigger | null) {
 
 export function openService(id: string) {
   const ui = useUI.getState();
+  if (id === 'opening-soon') {
+    ui.pushToast({ text: "This building's new game is being built and opens soon. The Park's games are ready to play now!", icon: '🏗️', tone: 'info' });
+    return;
+  }
   if (id.startsWith('shop:')) ui.open({ type: 'shop', id: id.slice(5) });
   else if (id === 'map') ui.open({ type: 'map' });
   else if (id === 'learn') ui.open({ type: 'learn' });

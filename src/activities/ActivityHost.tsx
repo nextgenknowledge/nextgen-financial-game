@@ -4,6 +4,7 @@ import { useUI } from '@/store/ui';
 import { useGame, act } from '@/store/game';
 import { Button, Modal, ReadAloud, Stars, PixelMeter } from '@/ui/common';
 import { ACTIVITY_BY_ID } from '@/game/activities';
+import { GAME_KINDS } from '@/game/rework';
 import { finishActivity, starsFor, repeatFactor, type ActivityResult, type RewardOutcome } from '@/game/progress/activities';
 import { spend } from '@/game/finance/accounts';
 import { JOBS } from '@/game/finance/jobs';
@@ -186,7 +187,15 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
                 <div className="dialog-portrait" style={{ width: 54, height: 54 }}>
                   <NarwhalPortrait mood="talking" size={50} />
                 </div>
-                <span className="small muted">{entry ? 'Take your time. I will explain every answer!' : 'Every answer comes with the reasoning, so you learn as you play.'}</span>
+                <span className="small muted">
+                  {GAME_KINDS.has(kind)
+                    ? entry
+                      ? 'No questions here: just play, and see what your choices do.'
+                      : 'No questions: the money idea is the game. Every run ends with one takeaway.'
+                    : entry
+                      ? 'Take your time. I will explain every answer!'
+                      : 'Every answer comes with the reasoning, so you learn as you play.'}
+                </span>
               </div>
             </div>
           </div>
