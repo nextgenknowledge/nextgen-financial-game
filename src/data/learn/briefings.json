@@ -1,6 +1,46 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "claw-of-odds": {
+      "ideas": [
+        "Games of chance are built so the house wins on average: that's the house edge.",
+        "Expected value: what a play is worth on average, after all the wins and losses."
+      ],
+      "formula": "expected value = chance of winning × prize − cost to play",
+      "concepts": [
+        "expected-value"
+      ],
+      "entry": [
+        "The machine wins most of the time.",
+        "Stopping early keeps more tokens."
+      ]
+    },
+    "compound-runner": {
+      "ideas": [
+        "Compound growth means your growth earns growth too.",
+        "Money saved early has the longest to grow."
+      ],
+      "concepts": [
+        "compound-interest"
+      ],
+      "entry": [
+        "Grab coins early: they grow the most!",
+        "Shops take a bite of your pile."
+      ]
+    },
+    "scam-smash": {
+      "ideas": [
+        "Scams create urgency, promise prizes, or ask for gift cards, passwords or a small fee.",
+        "Real banks and schools never ask for your password or gift cards."
+      ],
+      "concepts": [
+        "phishing"
+      ],
+      "entry": [
+        "Smash the scams, quick!",
+        "Messages from people you know are usually real."
+      ]
+    },
     "mayor-year": {
       "ideas": [
         "Property taxes pay for schools, clinics, buses and parks.",

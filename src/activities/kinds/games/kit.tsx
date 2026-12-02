@@ -17,6 +17,8 @@ import { Button } from '@/ui/common';
 import { FinBucks } from '@/ui/FinBucks';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
+import { act } from '@/store/game';
+import { spend } from '@/game/finance/accounts';
 
 /** Calls `tick(dt)` every animation frame while `running` and the activity isn't tucked away. */
 export function useGameClock(tick: (dt: number) => void, running: boolean) {
@@ -119,10 +121,18 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
     [payRun, onFinish],
   );
   const again = useCallback(() => {
-    playSfx('click');
+    // Arcade cabinets charge their fee for every game, Play Again included
+    if (def.fee) {
+      let ok = false;
+      act((d, fx) => {
+        ok = spend(d, fx, def.fee!, `${def.name} (arcade)`);
+      });
+      if (!ok) return;
+      playSfx('coin');
+    } else playSfx('click');
     setEnded(null);
     setRun((n) => n + 1);
-  }, []);
+  }, [def.fee, def.name]);
   const done = useCallback(() => {
     const t = totals.current;
     onFinish({ score: best.current, paid: t ?? undefined, summary: `${def.name}: best run ${best.current}%.` });

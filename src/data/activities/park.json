@@ -2,6 +2,30 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "claw-of-odds", "name": "Claw of Odds", "kind": "clawOfOdds", "icon": "🧸", "building": "arcade", "city": "park",
+      "topics": ["investing", "budgeting"],
+      "blurb": "A claw machine that tells you its real payout: about one grab in ten. You start with 20 tokens. Keep grabbing, or cash out and walk away?",
+      "entryBlurb": "This claw machine tells you how often it really pays out. How many tokens will you keep?",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
+      "id": "compound-runner", "name": "Compound Runner", "kind": "compoundRunner", "icon": "🏃", "building": "arcade", "city": "park",
+      "topics": ["saving", "investing"],
+      "blurb": "A 60-second runner: grab coins and dodge impulse-buy shops. Every few seconds your pot grows by 8%, so coins grabbed early grow the most.",
+      "entryBlurb": "Run and grab coins! Your pile grows on its own every few seconds, so grab them early.",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
+      "id": "scam-smash", "name": "Scam Smash", "kind": "scamSmash", "icon": "🔨", "building": "arcade", "city": "park",
+      "topics": ["safety", "banking"],
+      "blurb": "A 60-second cabinet: messages pop up on a wall of phones. Smash every scam, but leave the real messages alone.",
+      "entryBlurb": "Smash the scam messages! Don't hit the real ones from friends and family.",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
       "id": "mayor-year", "name": "Mayor for a Year", "kind": "mayor", "icon": "🏛️", "building": "town-hall", "city": "park",
       "topics": ["taxes", "budgeting", "debt"],
       "blurb": "Run the park's city for a year. Set the property tax, build schools, clinics, bus lines and parks where people need them, answer petitions, and decide how to pay when storms hit: borrow, tax, or cut.",

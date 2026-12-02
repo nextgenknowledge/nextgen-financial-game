@@ -6,10 +6,8 @@ import { join } from 'path';
 describe('building game icons', () => {
   const font = readFileSync(join(__dirname, '../../tools/icons/build_icon_font.py'), 'utf8');
   const known = new Set([...font.matchAll(/'([^'\w\s]{1,3})':\s*'\w+'/g)].map((m) => m[1].replace(/️/g, '')));
-  const files = [
-    ...readdirSync(join(__dirname, '../../src/game/sims')).map((f) => join(__dirname, '../../src/game/sims', f)),
-    ...readdirSync(join(__dirname, '../../src/activities/kinds/games')).map((f) => join(__dirname, '../../src/activities/kinds/games', f)),
-  ];
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  const files = [...walk(join(__dirname, '../../src/game/sims')), ...walk(join(__dirname, '../../src/activities/kinds/games'))];
   it('are all in the icon font', () => {
     const missing = new Set<string>();
     for (const f of files) {

@@ -3744,3 +3744,24 @@ button.item-card { cursor: pointer; }
 .my-event.bad { border-color: #8e1f22; }
 .my-event.good { border-color: #1d7a4a; }
 .my-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Coin Arcade cabinets */
+.ss-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ss-slot { min-height: 96px; background: #1f2a44; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; display: flex; }
+.ss-slot.good { background: #1d7a4a; }
+.ss-slot.bad { background: #8e1f22; }
+.ss-msg { all: unset; cursor: pointer; flex: 1; display: flex; flex-direction: column; gap: 3px; margin: 6px; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; font-size: 0.8rem; animation: gk-pop 0.15s steps(3); }
+.ss-msg b { font-size: 0.72rem; color: #2f6bdb; }
+.cr-track { position: relative; height: 320px; display: grid; grid-template-columns: repeat(3, 1fr); background: #3a3f4a; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; overflow: hidden; }
+.cr-lane { border-right: 2px dashed #8ea0c2; cursor: pointer; }
+.cr-lane:last-child { border-right: 0; }
+.cr-thing { position: absolute; transform: translate(-50%, -50%); font-size: 1.7rem; pointer-events: none; }
+.cr-you { position: absolute; bottom: 4%; transform: translateX(-50%); font-size: 2.2rem; transition: left 0.08s steps(2); pointer-events: none; }
+.cr-pop { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 3px 8px; background: #ffcf3f; color: #0b1533; border: 2px solid #0b1533; font-weight: 900; }
+.co-box { position: relative; height: 230px; background: #2b1f3a; border: 4px solid #0b1533; box-shadow: 4px 4px 0 #060d22; overflow: hidden; }
+.co-claw { position: absolute; top: 0; width: 34px; height: 60px; transform: translateX(-50%); border-left: 4px solid #c9ccd2; border-right: 4px solid #c9ccd2; border-bottom: 0; }
+.co-claw::before { content: ''; position: absolute; left: 50%; top: -40px; width: 4px; height: 56px; background: #c9ccd2; transform: translateX(-50%); }
+.co-claw.down { height: 160px; transition: height 0.4s steps(4); }
+.co-prize { position: absolute; bottom: 10px; transform: translateX(-50%); font-size: 2.4rem; }
+.co-result { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); padding: 4px 10px; font-weight: 900; border: 3px solid #0b1533; background: #ffcf3f; color: #0b1533; }
+.co-result.miss { background: #ff8a7a; }
+.co-odds { padding: 8px 10px; background: #fff2c2; border: 2px dashed #c98a12; color: #1f2a44; font-weight: 700; }

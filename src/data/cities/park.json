@@ -579,19 +579,19 @@
       "blurb": "Play money mini-games for $1 a game and win tickets for prizes.",
       "stations": [
         {
-          "activity": "order-book",
-          "label": "Order Book Scalper",
-          "icon": "📊"
+          "activity": "scam-smash",
+          "label": "Scam Smash",
+          "icon": "🔨"
         },
         {
-          "activity": "market-memory",
-          "label": "Market Memory",
-          "icon": "🃏"
+          "activity": "compound-runner",
+          "label": "Compound Runner",
+          "icon": "🏃"
         },
         {
-          "activity": "rapid-fire",
-          "label": "Rapid-Fire Markets",
-          "icon": "🧮"
+          "activity": "claw-of-odds",
+          "label": "Claw of Odds",
+          "icon": "🧸"
         },
         {
           "service": "arcade-prizes",
@@ -607,19 +607,19 @@
       },
       "entryStations": [
         {
-          "activity": "coin-catcher",
-          "label": "Coin Catcher",
-          "icon": "🪙"
+          "activity": "scam-smash",
+          "label": "Scam Smash",
+          "icon": "🔨"
         },
         {
-          "activity": "money-memory",
-          "label": "Money Memory",
-          "icon": "🃏"
-        },
-        {
-          "activity": "price-dash",
-          "label": "Price Dash",
+          "activity": "compound-runner",
+          "label": "Compound Runner",
           "icon": "🏃"
+        },
+        {
+          "activity": "claw-of-odds",
+          "label": "Claw of Odds",
+          "icon": "🧸"
         },
         {
           "service": "arcade-prizes",
