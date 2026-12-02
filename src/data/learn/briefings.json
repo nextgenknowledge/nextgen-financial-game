@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "mystery-rooms": {
+      "ideas": [
+        "Read every bank statement: duplicate charges and forgotten subscriptions are common.",
+        "Check your pay stub against your timesheet and the deductions you agreed to.",
+        "Read a lease before signing: renewal dates, repair duties and early-exit fees matter."
+      ],
+      "concepts": [
+        "gross-pay",
+        "net-pay",
+        "lease"
+      ],
+      "entry": [
+        "Tap the lines that look wrong.",
+        "Some lines only look wrong. Think before you tap!"
+      ]
+    },
     "drop-day": {
       "ideas": [
         "Profit on each item is the price minus what it cost to make.",

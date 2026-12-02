@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "mystery-rooms", "name": "Money Mystery Rooms", "kind": "mysteryRooms", "icon": "🔍", "building": "library", "city": "park",
+      "topics": ["banking", "budgeting", "taxes"],
+      "blurb": "Five rooms, one clock. Each room is a real-looking document: a bank statement, a pay stub, a lease, a phone bill or a receipt. Find the lines that are really wrong to unlock the door, but watch out for the red herring.",
+      "entryBlurb": "Escape the rooms by spotting what's wrong on each document! Careful: one thing in every room only looks wrong.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "drop-day", "name": "Drop Day", "kind": "dropDay", "icon": "👕", "building": "style-studio", "city": "park",
       "topics": ["business", "shopping", "budgeting"],
       "blurb": "Run three limited drops of your own streetwear. Choose the fabric, how many to make and the price, then reprice, restock or mark down live as hype rises and falls. Leftovers clear below cost.",

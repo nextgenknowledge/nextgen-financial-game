@@ -464,6 +464,12 @@
       "blurb": "Short lessons that unlock bonuses.",
       "stations": [
         {
+          "activity": "mystery-rooms",
+          "label": "Money Mystery Rooms",
+          "icon": "🔍",
+          "npc": "librarian"
+        },
+        {
           "service": "library",
           "label": "Lesson Shelf",
           "icon": "📖",

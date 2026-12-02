@@ -19,4 +19,4 @@ export function activityOpen(city: LocationId, activity: string | undefined): bo
 }
 
 /** Activity kinds that are the new simulation games (no questions: the money idea is the mechanic). */
-export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay']);
+export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay', 'mysteryRooms']);
