@@ -725,15 +725,9 @@
           "npc": "vet"
         },
         {
-          "activity": "vet-practice",
-          "label": "Run the Practice",
-          "icon": "📋",
-          "npc": "vet"
-        },
-        {
-          "activity": "pet-hustle",
-          "label": "Pet Sitting Side Hustle",
-          "icon": "🐶",
+          "activity": "pet-hotel",
+          "label": "Pet Hotel Rush",
+          "icon": "🐾",
           "npc": "vet"
         }
       ],
@@ -750,9 +744,9 @@
           "npc": "vet"
         },
         {
-          "activity": "pet-budget",
-          "label": "Pet Care Budget",
-          "icon": "🦴",
+          "activity": "pet-hotel",
+          "label": "Pet Hotel Rush",
+          "icon": "🐾",
           "npc": "vet"
         }
       ],

@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "pet-hotel", "name": "Pet Hotel Rush", "kind": "petHotel", "icon": "🐾", "building": "pet-shop", "city": "park",
+      "topics": ["business", "insurance", "budgeting"],
+      "blurb": "Run a pet hotel for five busy nights. Set the nightly price, keep every guest fed, walked and played with before their patience runs out, and decide whether to pay for insurance before a vet emergency hits.",
+      "entryBlurb": "Look after the pets at your hotel! Feed them, walk them and play with them before they get impatient.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "flip-room", "name": "Flip This Room", "kind": "flipRoom", "icon": "🛋️", "building": "furniture-store", "city": "park",
       "topics": ["budgeting", "shopping", "needs-wants"],
       "blurb": "Furnish three clients' rooms on a budget. Pieces slide past, new and secondhand, in different styles: grab the ones that fit. Watch for fake sales and a budget that suddenly shrinks.",
