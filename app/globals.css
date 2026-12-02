@@ -3581,3 +3581,32 @@ button.item-card { cursor: pointer; }
 .fp-name span { font-size: 0.75em; opacity: 0.7; }
 .fp-name:hover span, .fp-name:focus-visible span { opacity: 1; }
 .fp-name:focus-visible { outline: 2px solid #ffcf3f; outline-offset: 2px; }
+
+/* Paused for a rework: one card over the daytime city */
+.paused-screen { padding: 16px; align-items: flex-start; justify-content: flex-start; }
+.paused-card {
+  position: relative; z-index: 1; width: min(620px, 100%); margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  background: #fffaf0; color: #1f2a44; border: 4px solid #1b2030; box-shadow: 6px 6px 0 rgba(11, 20, 51, 0.45); padding: 20px 22px 18px;
+}
+.paused-logo { width: min(300px, 70%); height: auto; }
+.paused-body { display: flex; gap: 16px; align-items: flex-start; }
+.paused-face { width: 92px; height: auto; flex-shrink: 0; image-rendering: pixelated; }
+.paused-title { font-family: var(--font-pixel); font-size: 1.15rem; line-height: 1.35; margin: 0 0 8px; color: #1f2a44; }
+.paused-body p { margin: 0 0 8px; font-size: 0.98rem; font-weight: 600; line-height: 1.45; }
+.paused-when {
+  display: inline-block; background: #ffd23b; border: 3px solid #1b2030; box-shadow: 3px 3px 0 #1b2030;
+  padding: 6px 10px; font-weight: 900 !important; font-size: 1.05rem !important;
+}
+.paused-small { color: #4a5260; font-size: 0.86rem !important; }
+.paused-org { display: flex; align-items: center; gap: 8px; color: #4a5260; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.paused-org img { height: 26px; width: auto; }
+@media (max-width: 560px), (max-height: 520px) {
+  .paused-card { padding: 14px; gap: 10px; }
+  .paused-logo { width: min(200px, 60%); }
+}
+@media (max-height: 520px) {
+  .paused-logo { width: 130px; }
+  .paused-face { width: 60px; }
+  .paused-title { font-size: 0.95rem; }
+  .paused-body p { font-size: 0.86rem; }
+}

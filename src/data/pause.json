@@ -1,0 +1,5 @@
+{
+  "$comment": "Pauses the whole game: while paused is true the site shows only a 'come back' screen instead of the game. backOn is the day it returns (YYYY-MM-DD). Saved cities stay on each player's device untouched. Set paused to false to reopen. In development, ?pause=off skips it so the game can still be tested.",
+  "paused": true,
+  "backOn": "2026-12-06"
+}

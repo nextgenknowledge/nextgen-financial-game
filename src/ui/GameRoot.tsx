@@ -15,6 +15,7 @@ import { ORG_LOGO } from './common';
 import GameView from './GameView';
 import { Confetti } from './Confetti';
 import { RotateHint } from './RotateHint';
+import { PausedScreen, gamePaused } from './screens/PausedScreen';
 
 export default function GameRoot() {
   const screen = useUI((s) => s.screen);
@@ -44,6 +45,8 @@ export default function GameRoot() {
   }, []);
   useEffect(() => setVolumes(music, sfx), [music, sfx]);
 
+  // Paused for a rework: only the 'come back' screen, none of the game
+  if (gamePaused()) return <PausedScreen />;
   if (!loaded) return <div className="boot-blank" />;
   return (
     <>
