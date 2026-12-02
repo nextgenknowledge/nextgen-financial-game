@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "landlord-life": {
+      "ideas": [
+        "A mortgage payment is mostly interest at first; the rest pays down the loan and builds your equity.",
+        "Cash flow is rent in minus everything out: the mortgage, tax, insurance, upkeep and repairs.",
+        "Less than 20% down usually means paying mortgage insurance (PMI) too.",
+        "Rentals earn from two places: the rent and the home's rising value."
+      ],
+      "concepts": [
+        "mortgage",
+        "down-payment",
+        "appreciation",
+        "cash-flow"
+      ],
+      "entry": [
+        "Good tenants pay on time.",
+        "Fix things fast before they get worse."
+      ]
+    },
     "pet-hotel": {
       "ideas": [
         "Insurance is a small, certain cost (the premium) that protects you from a big, uncertain one.",

@@ -10,7 +10,7 @@ import type { LocationId } from './types';
 export const GAME_CITIES: LocationId[] = ['park'];
 
 /** Old activities that a new game has replaced. They keep their saved progress but have no station. */
-export const RETIRED = new Set<string>(['first-quiz', 'placement-test', 'park-quiz', 'myth-fact', 'car-deal', 'dealer-playbook', 'loan-officer', 'account-showdown', 'bank-teller', 'credit-sim', 'score-tanks', 'loot-box-lab', 'city-budget', 'vote-on-it', 'civics-sort', 'order-book', 'coin-catcher', 'market-memory', 'money-memory', 'rapid-fire', 'price-dash', 'vet-practice', 'pet-hustle', 'pet-budget']);
+export const RETIRED = new Set<string>(['first-quiz', 'placement-test', 'park-quiz', 'myth-fact', 'car-deal', 'dealer-playbook', 'loan-officer', 'account-showdown', 'bank-teller', 'credit-sim', 'score-tanks', 'loot-box-lab', 'city-budget', 'vote-on-it', 'civics-sort', 'order-book', 'coin-catcher', 'market-memory', 'money-memory', 'rapid-fire', 'price-dash', 'vet-practice', 'pet-hustle', 'pet-budget', 'apartment-hunt', 'mortgage-math']);
 
 /** False for an activity station in a city whose games aren't ready yet. */
 export function activityOpen(city: LocationId, activity: string | undefined): boolean {
@@ -19,4 +19,4 @@ export function activityOpen(city: LocationId, activity: string | undefined): bo
 }
 
 /** Activity kinds that are the new simulation games (no questions: the money idea is the mechanic). */
-export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay', 'mysteryRooms', 'mayor', 'scamSmash', 'compoundRunner', 'clawOfOdds', 'flipRoom', 'petHotel']);
+export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay', 'mysteryRooms', 'mayor', 'scamSmash', 'compoundRunner', 'clawOfOdds', 'flipRoom', 'petHotel', 'landlord']);

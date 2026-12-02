@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "landlord-life", "name": "Landlord Life", "kind": "landlord", "icon": "🏠", "building": "real-estate", "city": "park",
+      "topics": ["housing", "debt", "investing"],
+      "blurb": "Buy a rental with a mortgage, choose your down payment, pick tenants and handle repairs, then watch three years fly by. Rent comes in, the mortgage and upkeep go out. Can you make it pay?",
+      "entryBlurb": "Buy a house, find good tenants and keep it fixed up. Rent comes in, bills go out!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "pet-hotel", "name": "Pet Hotel Rush", "kind": "petHotel", "icon": "🐾", "building": "pet-shop", "city": "park",
       "topics": ["business", "insurance", "budgeting"],
       "blurb": "Run a pet hotel for five busy nights. Set the nightly price, keep every guest fed, walked and played with before their patience runs out, and decide whether to pay for insurance before a vet emergency hits.",

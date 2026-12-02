@@ -3791,3 +3791,16 @@ button.item-card { cursor: pointer; }
 .ph-patience { width: 100%; height: 10px; display: block; }
 .ph-patience span { background: #22d38f; }
 .ph-kennel.urgent .ph-patience span { background: #ff6b5a; }
+
+/* Landlord Life */
+.ll-homes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .ll-homes { grid-template-columns: 1fr; } }
+.ll-home, .ll-app { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; }
+.ll-home.on, .ll-app.on { border-color: #b8860b; background: #fff3c4; cursor: default; }
+.ll-home:active, .ll-app:active { transform: translate(2px, 2px); box-shadow: none; }
+.ll-sums { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; }
+.ll-sums .bad, .ll-app .bad { color: #b3261e; }
+.ll-sums .good { color: #1b7a4b; }
+.ll-board { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.ll-board .bk-app { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 640px) { .ll-board { grid-template-columns: 1fr; } }
