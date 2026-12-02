@@ -52,7 +52,7 @@ class ActivityBoundary extends Component<{ children: ReactNode; onClose: () => v
  * Runs one activity: intro, play, results. Closing it mid-play only tucks it away (`hidden`): it
  * stays mounted with its timers paused, and reopening the same activity picks up where it left off.
  */
-export function ActivityHost({ id, hidden = false }: { id: string; hidden?: boolean }) {
+export function ActivityHost({ id, hidden = false, autostart = false }: { id: string; hidden?: boolean; autostart?: boolean }) {
   const close = useUI((s) => s.close);
   const setRun = useUI((s) => s.setRun);
   const w = useGame((s) => s.world!);
@@ -154,6 +154,15 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
     playMusic('activity');
   };
 
+
+  // Coming straight back to a game's debrief (e.g. after a drive out in the world)
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autostart && !autoStarted.current && phase === 'intro') {
+      autoStarted.current = true;
+      start();
+    }
+  });
 
   return (
     <Modal

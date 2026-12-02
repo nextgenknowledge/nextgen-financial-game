@@ -693,6 +693,19 @@
         "short-squeeze"
       ]
     },
+    "road-trip": {
+      "ideas": [
+        "The real cost of a car is everything you pay plus the value it loses, not the sticker price.",
+        "A loan adds interest; a lease is cheap each month but you own nothing and miles are capped.",
+        "New cars lose about a fifth of their value in the first year."
+      ],
+      "formula": "total cost = payments + fuel + insurance + repairs + value lost",
+      "concepts": ["total-cost-of-ownership", "depreciation", "lease", "total-interest"],
+      "entry": [
+        "Drive a year and watch what the car really costs.",
+        "Cheap gas on the far side of the loop saves money!"
+      ]
+    },
     "life-in-60": {
       "ideas": [
         "Every yes is also a no to something else: that is opportunity cost.",

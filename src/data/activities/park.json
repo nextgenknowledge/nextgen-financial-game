@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "road-trip", "name": "Real Cost Road Trip", "kind": "roadTrip", "icon": "🚗", "building": "auto-dealer", "city": "park",
+      "topics": ["budgeting", "debt", "shopping"],
+      "blurb": "Pick a car and a way to pay, then drive a whole year of it on the park loop in three minutes. Fuel, insurance, repairs, payments and depreciation all tick by, and your ghost drives the choice you didn't make.",
+      "entryBlurb": "Pick a car and drive a year of it in three minutes! Watch how much it really costs, and try to beat your ghost.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "life-in-60", "name": "Life in 60 Seconds", "kind": "lifeIn60", "icon": "⏱️", "building": "welcome-center", "city": "park",
       "topics": ["needs-wants", "saving", "budgeting"],
       "blurb": "You're 16 with a year ahead. Swipe through a year of choices in two minutes and keep cash, savings, happiness and stress in balance. Twenty endings to collect.",

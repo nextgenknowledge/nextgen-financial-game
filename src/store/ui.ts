@@ -25,7 +25,7 @@ export interface NarwhalLine {
 
 export type Panel =
   | { type: 'phone'; app?: string; arg?: string }
-  | { type: 'activity'; id: string; station?: string }
+  | { type: 'activity'; id: string; station?: string; /** Skip the intro and start straight away. */ autostart?: boolean }
   | { type: 'service'; id: string; arg?: string }
   | { type: 'shop'; id: string }
   | { type: 'map' }

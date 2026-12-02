@@ -804,21 +804,15 @@
           "npc": "dealer"
         },
         {
-          "activity": "car-deal",
-          "label": "Buy, Borrow or Lease?",
-          "icon": "🧾",
+          "activity": "road-trip",
+          "label": "Real Cost Road Trip",
+          "icon": "🚗",
           "npc": "dealer"
         },
         {
           "service": "garage",
           "label": "My Garage",
           "icon": "🔑"
-        },
-        {
-          "activity": "dealer-playbook",
-          "label": "The Dealer’s Playbook",
-          "icon": "🚗",
-          "npc": "dealer"
         }
       ],
       "interior": {
@@ -834,9 +828,9 @@
           "npc": "dealer"
         },
         {
-          "activity": "car-deal",
-          "label": "Buy, Borrow or Lease?",
-          "icon": "🧾",
+          "activity": "road-trip",
+          "label": "Real Cost Road Trip",
+          "icon": "🚗",
           "npc": "dealer"
         },
         {
