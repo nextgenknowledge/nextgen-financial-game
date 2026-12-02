@@ -1,6 +1,21 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "flip-room": {
+      "ideas": [
+        "Furniture loses value quickly, so secondhand can be nearly as good for much less.",
+        "A sale is only a deal if the 'was' price was real: check what it usually costs.",
+        "Buy the big, important pieces first so the small ones don't eat the budget."
+      ],
+      "concepts": [
+        "depreciation",
+        "opportunity-cost"
+      ],
+      "entry": [
+        "Stay inside the budget!",
+        "Secondhand furniture can save a lot."
+      ]
+    },
     "claw-of-odds": {
       "ideas": [
         "Games of chance are built so the house wins on average: that's the house edge.",

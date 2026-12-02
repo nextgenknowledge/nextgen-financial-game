@@ -3765,3 +3765,17 @@ button.item-card { cursor: pointer; }
 .co-result { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); padding: 4px 10px; font-weight: 900; border: 3px solid #0b1533; background: #ffcf3f; color: #0b1533; }
 .co-result.miss { background: #ff8a7a; }
 .co-odds { padding: 8px 10px; background: #fff2c2; border: 2px dashed #c98a12; color: #1f2a44; font-weight: 700; }
+/* Flip This Room */
+.fr-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+@media (max-width: 700px) { .fr-wrap { grid-template-columns: 1fr; } }
+.fr-room { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; background: #e8dcc6; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; }
+.fr-slot { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: #fffaf0; border: 2px dashed #8a7a5e; color: #1f2a44; }
+.fr-slot.filled { border-style: solid; border-color: #c98a12; }
+.fr-slot.match { border-color: #1d7a4a; background: #e2f7ea; }
+.fr-belt { display: flex; flex-direction: column; gap: 8px; }
+.fr-offer { animation: fr-slide 0.25s steps(4); }
+@keyframes fr-slide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fr-price { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; }
+.fr-price s { color: #8e1f22; font-size: 0.85rem; }
+.fr-price b { font-size: 1.2rem; }
+.fr-tag { padding: 0 6px; background: #8e1f22; color: #fff; font-size: 0.7rem; font-weight: 900; }

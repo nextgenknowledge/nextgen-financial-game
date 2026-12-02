@@ -671,6 +671,12 @@
       "blurb": "Sofas, lamps, plants and decor for your home.",
       "stations": [
         {
+          "activity": "flip-room",
+          "label": "Flip This Room",
+          "icon": "🛋️",
+          "npc": "clerk"
+        },
+        {
           "service": "shop:furniture",
           "label": "Furniture",
           "icon": "🛋️",

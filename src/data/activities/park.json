@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "flip-room", "name": "Flip This Room", "kind": "flipRoom", "icon": "🛋️", "building": "furniture-store", "city": "park",
+      "topics": ["budgeting", "shopping", "needs-wants"],
+      "blurb": "Furnish three clients' rooms on a budget. Pieces slide past, new and secondhand, in different styles: grab the ones that fit. Watch for fake sales and a budget that suddenly shrinks.",
+      "entryBlurb": "Decorate rooms for your clients! Pick furniture that fits their style without spending more than their budget.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "claw-of-odds", "name": "Claw of Odds", "kind": "clawOfOdds", "icon": "🧸", "building": "arcade", "city": "park",
       "topics": ["investing", "budgeting"],
       "blurb": "A claw machine that tells you its real payout: about one grab in ten. You start with 20 tokens. Keep grabbing, or cash out and walk away?",
