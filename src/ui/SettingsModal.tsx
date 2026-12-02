@@ -6,6 +6,8 @@ import { setVolumes, playSfx } from '@/engine/audio';
 import { englishVoices, onVoicesChanged, speak, speechAvailable } from './speech';
 import { useUI } from '@/store/ui';
 import { startTour } from './hud/HudTour';
+import { useGame, act } from '@/store/game';
+import { renameNickname } from '@/game/leaderboard';
 
 type Tab = 'game' | 'video' | 'audio' | 'access' | 'controls';
 
@@ -65,6 +67,7 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
       <div className="col" style={{ gap: '1rem' }}>
         {tab === 'game' && (
           <>
+            <NicknameRow />
             <Row label="Holiday decorations" hint="Snow, lights, trees and presents to find. Automatic turns them on from 20 November to 6 January.">
               <Toggle
                 value={s.holiday}
@@ -241,6 +244,57 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
         )}
       </div>
     </Modal>
+  );
+}
+
+/** Change the nickname of the world you're playing (only shown in a game). */
+function NicknameRow() {
+  const current = useGame((g) => g.world?.nickname);
+  const [name, setName] = useState(current ?? '');
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  if (current === undefined) return null;
+  const save = () => {
+    let problem: string | null = null;
+    act((w, fx) => {
+      problem = renameNickname(w, name);
+      if (!problem) fx.push({ type: 'toast', text: `You're now ${w.nickname}!`, icon: '✏️', tone: 'good' });
+    });
+    if (problem) {
+      playSfx('wrong');
+      setMsg({ text: problem, ok: false });
+    } else {
+      playSfx('click');
+      setMsg({ text: 'Saved. Your new nickname shows everywhere, including the leaderboard if you share your score.', ok: true });
+    }
+  };
+  const changed = name.trim().replace(/\s+/g, ' ') !== current;
+  return (
+    <Row label="Your nickname" hint="Use a fun nickname, never your real name. 2 to 16 letters, numbers, spaces, dots, dashes or underscores.">
+      <div className="col" style={{ gap: 6 }}>
+        <div className="row" style={{ gap: 6 }}>
+          <input
+            className="input"
+            aria-label="Your nickname"
+            value={name}
+            maxLength={16}
+            autoComplete="off"
+            onChange={(e) => {
+              setName(e.target.value.replace(/[^A-Za-z0-9 _.-]/g, ''));
+              setMsg(null);
+            }}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter' && changed) save();
+            }}
+            style={{ flex: 1, minWidth: 0 }}
+          />
+          <Button size="small" variant="primary" disabled={!changed} onClick={save}>
+            Save
+          </Button>
+        </div>
+        {msg && <span className={`small ${msg.ok ? 'good' : 'bad'}`}>{msg.text}</span>}
+      </div>
+    </Row>
   );
 }
 

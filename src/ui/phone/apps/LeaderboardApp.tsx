@@ -90,7 +90,7 @@ export function LeaderboardApp() {
             {!myRow && share && load.state === 'ok' && <> · not in the top {BOARD_SIZE} yet</>}
           </p>
           {problem ? (
-            <p className="small">{problem} Start a new game with a different nickname to join the leaderboard.</p>
+            <p className="small">{problem} Change your nickname in Settings &gt; Game to join the leaderboard.</p>
           ) : share ? (
             <>
               <p className="small">You&apos;re on the leaderboard as <b>{mine.nickname}</b>. Your level and net worth update by themselves as you play. Nothing else is shared.</p>
