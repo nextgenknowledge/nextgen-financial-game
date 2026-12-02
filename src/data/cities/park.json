@@ -189,12 +189,12 @@
         "trim": "#f4f1ea",
         "accent": "#c9a24a"
       },
-      "blurb": "Start here! Take your first quiz and replay Narwhal's lessons.",
+      "blurb": "Start here! Live a year of money choices in a minute and replay Narwhal's lessons.",
       "stations": [
         {
-          "activity": "placement-test",
-          "label": "Orientation: Placement Test",
-          "icon": "📝",
+          "activity": "life-in-60",
+          "label": "Life in 60 Seconds",
+          "icon": "⏱️",
           "npc": "guide"
         },
         {
@@ -202,18 +202,6 @@
           "label": "Learn Menu",
           "icon": "📚",
           "npc": "teacher"
-        },
-        {
-          "activity": "park-quiz",
-          "label": "Fin City Quiz Show",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "myth-fact",
-          "label": "Myth, Fact or It Depends",
-          "icon": "🤔",
-          "npc": "host"
         }
       ],
       "interior": {
@@ -223,9 +211,9 @@
       },
       "entryStations": [
         {
-          "activity": "first-quiz",
-          "label": "First Quiz",
-          "icon": "📝",
+          "activity": "life-in-60",
+          "label": "Life in 60 Seconds",
+          "icon": "⏱️",
           "npc": "guide"
         },
         {
@@ -233,12 +221,6 @@
           "label": "Learn Menu",
           "icon": "📚",
           "npc": "teacher"
-        },
-        {
-          "activity": "park-quiz",
-          "label": "Fin City Quiz Show",
-          "icon": "🎤",
-          "npc": "host"
         }
       ]
     },

@@ -40,7 +40,7 @@ describe('analytics milestones', () => {
     const w = world();
     const fx: Fx = [];
     w.progress.quests.active = [{ id: 'q1-welcome', step: 5, progress: 0 }];
-    recordEvent(w, fx, { type: 'activityComplete', target: 'first-quiz', stars: 1 });
+    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 1 });
     expect(tracked(fx)).toContain('tutorial_finished');
   });
 

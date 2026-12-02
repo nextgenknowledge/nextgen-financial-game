@@ -1,0 +1,19 @@
+/**
+ * The building-games rework (December 2026): every quiz and old activity is being replaced by a
+ * short simulation game per building, one city at a time. This file says which cities are done
+ * and which old activities are retired. Stations for activities in cities that aren't done yet
+ * show "Opening soon"; utility stations (accounts, shops, the garage…) always stay open.
+ */
+import type { LocationId } from './types';
+
+/** Cities whose buildings all run their new games. The rest show "Opening soon". */
+export const GAME_CITIES: LocationId[] = ['park'];
+
+/** Old activities that a new game has replaced. They keep their saved progress but have no station. */
+export const RETIRED = new Set<string>(['first-quiz', 'placement-test', 'park-quiz', 'myth-fact']);
+
+/** False for an activity station in a city whose games aren't ready yet. */
+export function activityOpen(city: LocationId, activity: string | undefined): boolean {
+  if (!activity) return true;
+  return GAME_CITIES.includes(city);
+}

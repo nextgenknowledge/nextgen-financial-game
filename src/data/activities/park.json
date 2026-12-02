@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "life-in-60", "name": "Life in 60 Seconds", "kind": "lifeIn60", "icon": "⏱️", "building": "welcome-center", "city": "park",
+      "topics": ["needs-wants", "saving", "budgeting"],
+      "blurb": "You're 16 with a year ahead. Swipe through a year of choices in two minutes and keep cash, savings, happiness and stress in balance. Twenty endings to collect.",
+      "entryBlurb": "Live a whole year in two minutes! Swipe left or right on each choice and try to keep your money and your mood healthy.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 70, 88], "rewards": { "cash": [20, 40, 60], "xp": [40, 70, 100] }
+    },
+    {
       "id": "first-quiz", "name": "First Quiz", "kind": "quiz", "icon": "📝", "building": "welcome-center", "city": "park",
       "topics": ["counting", "needs-wants", "saving", "banking"],
       "blurb": "Five warm-up questions about money. Narwhal explains every answer.",
@@ -153,7 +161,6 @@
       "id": "placement-test", "name": "Placement Test", "kind": "placement", "icon": "📝", "building": "welcome-center", "city": "park",
       "topics": ["budgeting", "banking", "credit", "investing", "taxes", "business"],
       "blurb": "An adaptive test across every topic: right answers move you up a level, wrong ones down. Finish with your level in each topic and the lessons to start with.",
-      "replaces": "first-quiz",
       "entry": null, "advanced": {},
       "stars": [35, 60, 80], "rewards": { "cash": [40, 75, 120], "xp": [60, 100, 150] }
     },

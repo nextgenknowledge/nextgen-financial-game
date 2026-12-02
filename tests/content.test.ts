@@ -1,3 +1,4 @@
+import { RETIRED } from '@/game/rework';
 /**
  * Content validation: every data reference (activities → kinds/buildings/sets,
  * stations → activities/services, quests → targets) must resolve, and every city
@@ -80,7 +81,7 @@ describe('content references', () => {
 
   it('every activity is reachable from some station', () => {
     const used = new Set([...OUTDOOR, ...Object.values(CITIES).flatMap((c) => c.buildings.flatMap((b) => [...b.stations, ...(b.entryStations ?? [])].map((s) => s.activity)))]);
-    for (const a of ACTIVITIES) expect(used.has(a.id), `${a.id} has no station`).toBe(true);
+    for (const a of ACTIVITIES) if (!RETIRED.has(a.id)) expect(used.has(a.id), `${a.id} has no station`).toBe(true);
   });
 
   it('Advanced replacements stand in for real activities and are reachable in Advanced', () => {
