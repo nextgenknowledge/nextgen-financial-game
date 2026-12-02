@@ -73,14 +73,27 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
       if (finished.current || !def) return;
       finished.current = true;
       if (helpRef.current) r = { ...r, maxStars: 2 };
-      let out: RewardOutcome | null = null;
-      act((d, fx) => {
-        out = finishActivity(d, fx, def, r);
-      });
+      let out: RewardOutcome | null = r.paid ?? null;
+      if (!out)
+        act((d, fx) => {
+          out = finishActivity(d, fx, def, r);
+        });
       playSfx(Math.min(starsFor(def, r.score), r.maxStars ?? 3) >= 2 ? 'levelup' : 'star');
       setResult({ r, out: out! });
       setPhase('done');
       useUI.getState().setRun(null);
+    },
+    [def],
+  );
+
+  // Simulation games pay each finished run straight away, so Play Again is instant
+  const payRun = useCallback(
+    (r: ActivityResult): RewardOutcome => {
+      let out: RewardOutcome | null = null;
+      act((d, fx) => {
+        out = finishActivity(d, fx, def!, helpRef.current ? { ...r, maxStars: 2 } : r);
+      });
+      return out!;
     },
     [def],
   );
@@ -218,7 +231,7 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
           <Suspense fallback={<p>Loading…</p>}>
             <ActivityPaused.Provider value={hidden}>
               <div className="activity-play" ref={playRef}>
-                <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} addReview={(r) => review.current.push(r)} seed={seed} />
+                <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} payRun={payRun} addReview={(r) => review.current.push(r)} seed={seed} />
               </div>
               {BRIEFINGS[def.id] && (
                 <ConceptHelp
