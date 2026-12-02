@@ -57,6 +57,15 @@ export function nicknameProblem(nickname: string): string | null {
   return null;
 }
 
+/** Change this world's nickname. Returns a problem to show, or null once it's changed. */
+export function renameNickname(w: WorldState, nickname: string): string | null {
+  const n = nickname.trim().replace(/\s+/g, ' ');
+  const problem = nicknameProblem(n);
+  if (problem) return problem;
+  w.nickname = n;
+  return null;
+}
+
 /** What gets sent for this world. */
 export function scoreEntry(w: WorldState): ScoreEntry {
   return {

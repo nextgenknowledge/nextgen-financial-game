@@ -166,7 +166,9 @@ function PhoneProfile() {
       <div className="fp-profile-top">
         <span className="fp-lvl">{level}</span>
         <div className="fp-profile-text">
-          <b>{w.nickname}</b>
+          <button type="button" className="fp-name" title="Change your nickname" onClick={() => open({ type: 'settings' })}>
+            <b>{w.nickname}</b> <span aria-hidden="true">✏️</span>
+          </button>
           <span>{monthLabel(w.time.month)}</span>
         </div>
       </div>

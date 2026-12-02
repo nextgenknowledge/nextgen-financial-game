@@ -3575,3 +3575,9 @@ button.item-card { cursor: pointer; }
   .ride-keys kbd { font-size: 0.64rem; }
   .ride-keys .rk-note { font-size: 0.64rem; }
 }
+
+/* FinPhone profile: tap your nickname to change it (src/ui/phone/Phone.tsx) */
+.fp-name { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.fp-name span { font-size: 0.75em; opacity: 0.7; }
+.fp-name:hover span, .fp-name:focus-visible span { opacity: 1; }
+.fp-name:focus-visible { outline: 2px solid #ffcf3f; outline-offset: 2px; }

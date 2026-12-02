@@ -58,3 +58,20 @@ describe('multiple-choice options', () => {
     expect(seen.size).toBe(4);
   });
 });
+
+import { renameNickname } from '@/game/leaderboard';
+describe('changing your nickname', () => {
+  it('changes it when the new one is fine', () => {
+    const w = createWorld({ name: 'N', nickname: 'Old', difficulty: 'entry', seed: 1 });
+    expect(renameNickname(w, '  Penny   Saver ')).toBeNull();
+    expect(w.nickname).toBe('Penny Saver');
+  });
+  it('keeps the old one and explains why when the new one is not allowed', () => {
+    const w = createWorld({ name: 'N', nickname: 'Old', difficulty: 'entry', seed: 1 });
+    expect(renameNickname(w, 'x')).toMatch(/at least 2/);
+    expect(renameNickname(w, 'a'.repeat(17))).toMatch(/at most 16/);
+    expect(renameNickname(w, 'sh1t lord')).toMatch(/kinder/);
+    expect(renameNickname(w, 'no<emoji>')).toMatch(/letters/);
+    expect(w.nickname).toBe('Old');
+  });
+});
