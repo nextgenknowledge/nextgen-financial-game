@@ -3705,3 +3705,7 @@ button.item-card { cursor: pointer; }
 .sc-pay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .lf-choice.skip { background: #5a6478; }
 .lf-choice:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Drop Day */
+.dd-plan { width: min(640px, 100%); margin: 0 auto; }
+.dd-bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; padding: 4px; background: #1f2a44; border: 3px solid #0b1533; }
+.dd-bars span { flex: 1; min-width: 6px; background: #22d38f; }

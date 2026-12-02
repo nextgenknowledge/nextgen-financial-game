@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "drop-day", "name": "Drop Day", "kind": "dropDay", "icon": "👕", "building": "style-studio", "city": "park",
+      "topics": ["business", "shopping", "budgeting"],
+      "blurb": "Run three limited drops of your own streetwear. Choose the fabric, how many to make and the price, then reprice, restock or mark down live as hype rises and falls. Leftovers clear below cost.",
+      "entryBlurb": "Make your own T-shirt drops! Pick how many to make and the price, then sell them before the time runs out.",
+      "entry": {}, "advanced": {},
+      "stars": [35, 60, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
       "id": "score-climber", "name": "Score Climber", "kind": "scoreClimber", "icon": "📈", "building": "credit-bureau", "city": "park",
       "topics": ["credit", "debt", "budgeting"],
       "blurb": "Two years with your first credit card. Put purchases on the card or pay by debit, then choose how to pay every statement: in full, the minimum, or not at all. Your credit score is how high you climb.",

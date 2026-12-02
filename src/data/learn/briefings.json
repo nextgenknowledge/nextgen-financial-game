@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "drop-day": {
+      "ideas": [
+        "Profit on each item is the price minus what it cost to make.",
+        "Unsold stock is money spent that never comes back in full.",
+        "Selling out in seconds means buyers would have paid more."
+      ],
+      "formula": "profit = (price − cost) × sold − cost of what's left over",
+      "concepts": [
+        "profit-margin",
+        "break-even",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Don't make too many, or you'll be stuck with them.",
+        "If they sell out fast, try a higher price next time!"
+      ]
+    },
     "score-climber": {
       "ideas": [
         "Payment history is the biggest part of a credit score: pay on time, every time.",

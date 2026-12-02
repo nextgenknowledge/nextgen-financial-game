@@ -408,13 +408,19 @@
           "npc": "stylist"
         },
         {
-          "activity": "loot-box-lab",
-          "label": "Loot Box Lab",
-          "icon": "🎁",
+          "activity": "drop-day",
+          "label": "Drop Day",
+          "icon": "👕",
           "npc": "stylist"
         }
       ],
       "entryStations": [
+        {
+          "activity": "drop-day",
+          "label": "Drop Day",
+          "icon": "👕",
+          "npc": "stylist"
+        },
         {
           "service": "style",
           "label": "Mirror: Change Look",
