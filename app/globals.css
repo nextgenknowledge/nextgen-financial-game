@@ -3723,3 +3723,24 @@ button.item-card { cursor: pointer; }
 .mr-line.found { background: #c9f5de; text-decoration: underline wavy #1d7a4a; }
 .mr-line.wrong { background: #ffe4e0; color: #8e1f22; }
 .mr-opened { text-align: center; font-family: var(--font-pixel); color: #22d38f; font-size: 1.2rem; }
+/* Mayor for a Year */
+.my-wrap { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .my-wrap { grid-template-columns: 1fr; } }
+.my-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px; background: #3f6e34; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; }
+.my-tile { all: unset; cursor: pointer; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 4px; border: 2px solid #0b1533; color: #0b1533; font-weight: 800; }
+.my-tile.happy { background: #9be3a4; }
+.my-tile.ok { background: #f2e08a; }
+.my-tile.sad { background: #f3a08f; }
+.my-tile.ask { outline: 3px solid #2f6bdb; animation: my-blink 0.8s steps(2) infinite; }
+.my-tile.hit { outline: 3px solid #8e1f22; }
+@keyframes my-blink { 50% { outline-color: transparent; } }
+.my-name { font-size: 0.62rem; line-height: 1.1; }
+.my-icon { font-size: 1.4rem; text-align: center; }
+.my-pop { font-size: 0.62rem; text-align: right; }
+.my-side { display: flex; flex-direction: column; gap: 8px; }
+.my-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.my-tools .rt-option { padding: 6px 8px; }
+.my-event { gap: 6px; padding: 10px; }
+.my-event.bad { border-color: #8e1f22; }
+.my-event.good { border-color: #1d7a4a; }
+.my-choices { display: flex; flex-wrap: wrap; gap: 6px; }

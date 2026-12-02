@@ -1,6 +1,19 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "mayor-year": {
+      "ideas": [
+        "Property taxes pay for schools, clinics, buses and parks.",
+        "A city bond spreads a big cost over time, but interest makes it cost more in total.",
+        "Raise taxes too far and people grow unhappy; cut too far and services close."
+      ],
+      "formula": "monthly surplus = tax collected − upkeep − bond interest",
+      "concepts": ["public-goods", "municipal-bond"],
+      "entry": [
+        "Build things where people are unhappy.",
+        "Storms cost money: you can borrow, but you pay it back with interest."
+      ]
+    },
     "mystery-rooms": {
       "ideas": [
         "Read every bank statement: duplicate charges and forgotten subscriptions are common.",

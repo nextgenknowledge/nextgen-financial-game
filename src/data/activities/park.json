@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "mayor-year", "name": "Mayor for a Year", "kind": "mayor", "icon": "🏛️", "building": "town-hall", "city": "park",
+      "topics": ["taxes", "budgeting", "debt"],
+      "blurb": "Run the park's city for a year. Set the property tax, build schools, clinics, bus lines and parks where people need them, answer petitions, and decide how to pay when storms hit: borrow, tax, or cut.",
+      "entryBlurb": "Be the mayor! Use tax money to build things people love, and keep the city happy for a whole year.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [30, 60, 95], "xp": [50, 85, 130] }
+    },
+    {
       "id": "mystery-rooms", "name": "Money Mystery Rooms", "kind": "mysteryRooms", "icon": "🔍", "building": "library", "city": "park",
       "topics": ["banking", "budgeting", "taxes"],
       "blurb": "Five rooms, one clock. Each room is a real-looking document: a bank statement, a pay stub, a lease, a phone bill or a receipt. Find the lines that are really wrong to unlock the door, but watch out for the red herring.",

@@ -519,21 +519,15 @@
           "npc": "mayor"
         },
         {
-          "activity": "city-budget",
-          "label": "City Budget Office",
+          "activity": "mayor-year",
+          "label": "Mayor for a Year",
           "icon": "🏛️",
-          "npc": "clerk"
+          "npc": "mayor"
         },
         {
           "service": "hall-of-fame",
           "label": "Leaderboard",
           "icon": "🏆"
-        },
-        {
-          "activity": "vote-on-it",
-          "label": "Vote On It",
-          "icon": "📜",
-          "npc": "mayor"
         }
       ],
       "interior": {
@@ -549,10 +543,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "civics-sort",
-          "label": "What Do Taxes Pay For?",
-          "icon": "🧾",
-          "npc": "clerk"
+          "activity": "mayor-year",
+          "label": "Mayor for a Year",
+          "icon": "🏛️",
+          "npc": "mayor"
         },
         {
           "service": "hall-of-fame",
