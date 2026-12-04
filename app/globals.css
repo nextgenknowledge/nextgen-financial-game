@@ -3804,3 +3804,18 @@ button.item-card { cursor: pointer; }
 .ll-board { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
 .ll-board .bk-app { display: flex; flex-direction: column; gap: 6px; }
 @media (max-width: 640px) { .ll-board { grid-template-columns: 1fr; } }
+
+/* Backpacker Dash */
+.bp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; }
+@media (max-width: 700px) { .bp-wrap { grid-template-columns: 1fr; } .bp-map { height: 200px; } }
+.bp-map { position: relative; height: 320px; background: #bfe0e8; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; image-rendering: pixelated; }
+.bp-map::before { content: ''; position: absolute; inset: 12% 4% 6% 3%; background: #d8e7b8; border: 2px solid #9db878; }
+.bp-city { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 0.72rem; color: #1f2a44; }
+.bp-city i { width: 10px; height: 10px; background: #fffaf0; border: 2px solid #0b1533; }
+.bp-city.seen i { background: #22d38f; }
+.bp-city.start i { background: #6b7a99; }
+.bp-city.here i { background: #ffcf3a; width: 14px; height: 14px; }
+.bp-me { position: absolute; transform: translate(-50%, -110%); font-size: 1.3rem; pointer-events: none; }
+.bp-legs { display: flex; flex-direction: column; gap: 5px; }
+.bp-leg { display: grid; grid-template-columns: 6.5em repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.bp-leg .btn { padding: 4px 4px; font-size: 0.72rem; white-space: nowrap; }

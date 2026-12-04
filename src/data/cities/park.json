@@ -920,14 +920,8 @@
           "npc": "guide"
         },
         {
-          "activity": "travel-desk",
-          "label": "Global Travel Desk",
-          "icon": "🧳",
-          "npc": "guide"
-        },
-        {
-          "activity": "spring-break",
-          "label": "Spring Break on $600",
+          "activity": "backpacker-dash",
+          "label": "Backpacker Dash",
           "icon": "🧳",
           "npc": "guide"
         }
@@ -945,8 +939,8 @@
           "npc": "guide"
         },
         {
-          "activity": "travel-budget",
-          "label": "Trip Planner",
+          "activity": "backpacker-dash",
+          "label": "Backpacker Dash",
           "icon": "🧳",
           "npc": "guide"
         }

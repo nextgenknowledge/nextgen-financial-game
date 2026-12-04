@@ -2,6 +2,14 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "backpacker-dash", "name": "Backpacker Dash", "kind": "backpacker", "icon": "🧳", "building": "map-travel", "city": "park",
+      "topics": ["budgeting", "fees", "economics"],
+      "blurb": "Reach five cities in seven days on a backpacker's budget. Pick cheap-and-slow or fast-and-pricey for every leg, get local money without paying silly fees, and choose which sights are worth the cash.",
+      "entryBlurb": "Race across five cities in a week! Buses are cheap but slow, planes are fast but cost more.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "landlord-life", "name": "Landlord Life", "kind": "landlord", "icon": "🏠", "building": "real-estate", "city": "park",
       "topics": ["housing", "debt", "investing"],
       "blurb": "Buy a rental with a mortgage, choose your down payment, pick tenants and handle repairs, then watch three years fly by. Rent comes in, the mortgage and upkeep go out. Can you make it pay?",

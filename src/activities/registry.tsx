@@ -10,6 +10,7 @@ const L = (f: () => Promise<{ default: K }>) => lazy(f) as unknown as K;
 export const KINDS: Record<string, K> = {
   quiz: Quiz,
   lifeIn60: L(() => import('./kinds/games/LifeIn60')),
+  backpacker: L(() => import('./kinds/games/Backpacker')),
   landlord: L(() => import('./kinds/games/Landlord')),
   petHotel: L(() => import('./kinds/games/PetHotel')),
   flipRoom: L(() => import('./kinds/games/FlipRoom')),
