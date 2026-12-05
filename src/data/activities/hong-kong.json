@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "garage-global", "name": "Garage to Global", "kind": "garageGlobal", "icon": "🔧", "building": "business-registry", "city": "hong-kong",
+      "topics": ["business"],
+      "blurb": "Grow a bike-repair business from a garage over twelve quarters: hire, open branches, market and choose a structure. A co-founder quits, a lawsuit lands, an investor wants a slice and a huge order arrives. An LLC keeps your savings safe; vesting keeps the company with the people who stay.",
+      "entryBlurb": "Start a business in a garage and grow it into a chain! Hire people, open shops and protect your savings.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "cargo-captain", "name": "Cargo Captain", "kind": "cargoCaptain", "icon": "🚢", "building": "harbor-trading", "city": "hong-kong",
       "topics": ["economics", "business"],
       "blurb": "Buy tea, electronics or silk where they're cheap, sail to a port where they sell high, and sell. Every crate you sell pushes the price down. Storms sink uninsured cargo, tariffs land mid-voyage and a buyer offers far too much, to be paid later.",

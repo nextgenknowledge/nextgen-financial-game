@@ -187,15 +187,9 @@
           "npc": "banker"
         },
         {
-          "activity": "biz-structure",
-          "label": "Choose a Structure",
-          "icon": "📜",
-          "npc": "clerk"
-        },
-        {
-          "activity": "cofounder-split",
-          "label": "Co-founder Split",
-          "icon": "🤝",
+          "activity": "garage-global",
+          "label": "Garage to Global",
+          "icon": "🔧",
           "npc": "banker"
         }
       ],
@@ -212,10 +206,10 @@
           "npc": "banker"
         },
         {
-          "activity": "cost-sort",
-          "label": "Fixed or Variable Cost?",
-          "icon": "📌",
-          "npc": "clerk"
+          "activity": "garage-global",
+          "label": "Garage to Global",
+          "icon": "🔧",
+          "npc": "banker"
         }
       ]
     },
