@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "conveyor-chaos", "name": "Conveyor Chaos", "kind": "conveyorChaos", "icon": "🛒", "building": "sorting-center", "city": "san-francisco",
+      "topics": ["needs-wants", "budgeting", "saving"],
+      "blurb": "Things a shopper might buy roll down the belt. Sort each into Need, Want or Save for the shopper on the card before it drops off the end as an impulse buy. Every shopper is different, the belt speeds up, and in the last round their hours are cut.",
+      "entryBlurb": "Sort things into needs, wants and savings before they fall off the belt! Read who is shopping first.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "tax-day-rush", "name": "Tax Day Rush", "kind": "taxDayRush", "icon": "🧾", "building": "tax-office", "city": "san-francisco",
       "topics": ["taxes", "earning"],
       "blurb": "It's the last day of tax season at the free tax help desk. Sort each customer's W-2s, 1099s and receipts into the right boxes on their return before closing time, and see the refund or bill your work produces. Watch out for a missing form and a refund-loan seller at the door.",

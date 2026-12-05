@@ -307,9 +307,9 @@
       "blurb": "Sort items on the conveyor: need, want, or does it depend?",
       "stations": [
         {
-          "activity": "fintech-lab",
-          "label": "Fintech Product Lab",
-          "icon": "🚀",
+          "activity": "conveyor-chaos",
+          "label": "Conveyor Chaos",
+          "icon": "🛒",
           "npc": "grocer"
         }
       ],
@@ -320,16 +320,10 @@
       },
       "entryStations": [
         {
-          "activity": "needs-wants",
-          "label": "Sorting Conveyor",
-          "icon": "⚖️",
+          "activity": "conveyor-chaos",
+          "label": "Conveyor Chaos",
+          "icon": "🛒",
           "npc": "grocer"
-        },
-        {
-          "activity": "first-paycheck",
-          "label": "My First Paycheck",
-          "icon": "💵",
-          "npc": "clerk"
         }
       ],
       "pro": {

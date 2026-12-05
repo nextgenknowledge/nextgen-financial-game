@@ -4125,3 +4125,15 @@ button.item-card { cursor: pointer; }
 .tx-boxes .tx-box:last-child { grid-column: 1 / -1; }
 .tx-return { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
 @media (max-width: 640px) { .tx-desk { grid-template-columns: 1fr; } }
+.cv-card { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: #fff3c8; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #0b1533; }
+.cv-card.fresh { background: #ffe9a8; animation: sd-in 0.18s steps(3); }
+.cv-belt { position: relative; height: 130px; background: #4a4f5a; border: 3px solid #0b1533; overflow: hidden; box-shadow: inset 0 -12px 0 #3a3f48, inset 0 12px 0 #3a3f48; }
+.cv-item { position: absolute; top: 18px; width: 13%; min-width: 88px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; box-shadow: 2px 2px 0 #0b1533; font: inherit; cursor: pointer; transition: left 0.12s steps(1); }
+.cv-item.next { border: 3px solid #1b7a4b; background: #e3f3e3; }
+.cv-item.late { border-color: #b3261e; }
+.cv-icon { font-size: 1.7rem; }
+.cv-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+.cv-edge { position: absolute; right: 0; top: 0; bottom: 0; width: 52px; display: flex; align-items: center; justify-content: center; text-align: center; background: #b3261e; color: #fff; font-weight: 800; }
+.cv-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cv-bin { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; font-size: 1.05rem; }
+@media (max-width: 640px) { .cv-item { min-width: 70px; } }

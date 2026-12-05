@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "conveyor-chaos": {
+      "ideas": [
+        "A need is something you can't do without, like getting to work or a coat in a cold city. A want makes life nicer.",
+        "The same thing can be a need for one person and a want for another.",
+        "Set a fun budget for wants. Once it's spent, the rest of the wants wait, and the money goes to savings.",
+        "Needs come first: skipping a need to save often costs more later."
+      ],
+      "concepts": [
+        "needs-vs-wants",
+        "pay-yourself-first",
+        "opportunity-cost"
+      ],
+      "entry": [
+        "Needs first.",
+        "Wants only while the fun money lasts."
+      ]
+    },
     "tax-day-rush": {
       "ideas": [
         "Employers take tax out of each paycheck (withholding). Filing a return settles up: too much taken out means a refund.",
