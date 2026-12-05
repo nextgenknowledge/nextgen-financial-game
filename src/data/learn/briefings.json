@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "time-machine": {
+      "ideas": [
+        "Every big crash in US market history was followed by a recovery, though some took years.",
+        "Selling in a panic locks in the loss and usually misses the rebound.",
+        "Inflation quietly shrinks cash: what matters is growth after rising prices.",
+        "A long time horizon is what lets you ride out the crashes."
+      ],
+      "concepts": [
+        "inflation",
+        "time-horizon",
+        "compound-interest"
+      ],
+      "entry": [
+        "Markets go down and up again.",
+        "Rising prices make cash worth less over time."
+      ]
+    },
     "fantasy-league": {
       "ideas": [
         "Diversification means owning many companies in different sectors, so one piece of bad news can't sink you.",

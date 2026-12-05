@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "time-machine", "name": "Market Time Machine", "kind": "timeMachine", "icon": "🗼", "building": "ny-quiz-tower", "city": "new-york",
+      "topics": ["investing", "economics"],
+      "blurb": "Ride an elevator through 100 years of real market history with $1,000: 1929, the 1970s inflation, Black Monday, the dot-com bust, 2008, 2020. At every panic, the front page asks: hold or sell?",
+      "entryBlurb": "Take a ride through 100 years of the stock market. When the tower shakes, will you hold on?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "fantasy-league", "name": "Fantasy Stock League", "kind": "fantasyLeague", "icon": "🏅", "building": "ny-investment-club", "city": "new-york",
       "topics": ["investing", "risk"],
       "blurb": "Draft five companies like a fantasy sports team, then race a twelve-week season against two rival managers and the club's Index team. Scandals are injuries, slumps hit whole sectors, and the trade deadline asks: hold your falling star or swap?",
