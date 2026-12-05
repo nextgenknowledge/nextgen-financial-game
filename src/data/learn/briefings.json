@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "dim-sum-dash": {
+      "ideas": [
+        "Gig apps advertise pay before costs. What you keep is pay minus the app's cut, fuel and rent for your scooter.",
+        "Compare jobs by what they earn per minute, not by the biggest fee.",
+        "Fixed costs like scooter rent are paid even when you sit idle.",
+        "Taking on too much at once costs you: late orders lose tips and rating."
+      ],
+      "concepts": [
+        "net-income",
+        "fixed-cost"
+      ],
+      "entry": [
+        "What you keep is pay minus costs.",
+        "Short, quick jobs can beat big slow ones."
+      ]
+    },
     "ledger-detective": {
       "ideas": [
         "Reconciling means checking every bank payment against a real receipt or invoice.",

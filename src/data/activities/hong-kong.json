@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "dim-sum-dash", "name": "Dim Sum Dash", "kind": "dimSumDash", "icon": "🛵", "building": "dim-sum", "city": "hong-kong",
+      "topics": ["earning", "budgeting"],
+      "blurb": "Ride a six-hour delivery shift for Golden Dragon. Accept or skip orders, stack them in your bag, and race the fading tips. The app takes its cut, fuel is on you, and at the end you see what you really earned an hour.",
+      "entryBlurb": "Deliver dim sum on a scooter! Pick the best orders before the tips fade, then see what you really earned.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "ledger-detective", "name": "Ledger Detective", "kind": "ledgerDetective", "icon": "🔍", "building": "accounting-office", "city": "hong-kong",
       "topics": ["business", "safety"],
       "blurb": "Money is missing from a trading company. Match every receipt to the bank payment it explains, flag the fakes, then accuse the culprit. Three cases, with forged receipts and a colleague framed while on leave.",

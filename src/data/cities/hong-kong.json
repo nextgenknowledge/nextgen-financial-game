@@ -281,22 +281,10 @@
       "blurb": "Deliver dim sum around the city on a scooter. Faster deliveries earn bigger tips, but fuel costs money!",
       "stations": [
         {
-          "activity": "supply-chain",
-          "label": "Supply Chain Desk",
-          "icon": "📦",
-          "npc": "trader"
-        },
-        {
-          "activity": "dim-sum-delivery",
-          "label": "Last-Mile Delivery Run",
+          "activity": "dim-sum-dash",
+          "label": "Dim Sum Dash",
           "icon": "🛵",
           "npc": "chef"
-        },
-        {
-          "activity": "delivery-squeeze",
-          "label": "Delivery App Squeeze",
-          "icon": "🛵",
-          "npc": "trader"
         }
       ],
       "interior": {
@@ -306,8 +294,8 @@
       },
       "entryStations": [
         {
-          "activity": "dim-sum-delivery",
-          "label": "Delivery Orders",
+          "activity": "dim-sum-dash",
+          "label": "Dim Sum Dash",
           "icon": "🛵",
           "npc": "chef"
         }
