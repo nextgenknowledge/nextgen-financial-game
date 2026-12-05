@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "sale-day": {
+      "ideas": [
+        "A discount only counts against the price you'd normally pay, not against a \"was\" price the shop chose.",
+        "\"Only 2 left\" and countdown clocks are there to rush you; they say nothing about the price.",
+        "Buy now, pay later still has to be paid, and missed payments bring late fees.",
+        "Store cards often offer 10% off today and then charge high interest, around 30% APR."
+      ],
+      "concepts": [
+        "needs-vs-wants",
+        "apr"
+      ],
+      "entry": [
+        "Know the usual price first.",
+        "Something you didn't need isn't a saving."
+      ]
+    },
     "market-sweep": {
       "ideas": [
         "The unit price (per 100 g, per litre or per item) lets you compare different pack sizes fairly.",

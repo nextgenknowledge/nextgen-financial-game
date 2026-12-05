@@ -3935,3 +3935,20 @@ button.item-card { cursor: pointer; }
 .ms-unit { font-weight: 800; padding: 0 3px; background: #ffe9a8; }
 .ms-off { color: #1b7a4b; font-weight: 800; }
 @media (max-width: 640px) { .ms-stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Sale Day Mayhem (Grand Department Store) */
+.sd-list { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.sd-wish { display: inline-flex; gap: 4px; align-items: center; font-size: 0.88rem; }
+.sd-wish.got { text-decoration: line-through; opacity: 0.65; }
+.sd-card, .sd-till { position: relative; max-width: 440px; width: 100%; margin: 4px auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 10px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #060d22; text-align: center; }
+.sd-card { animation: sd-in 0.18s steps(3); }
+@keyframes sd-in { from { transform: translateX(40px); opacity: 0; } }
+.sd-big { font-size: 2.6rem; line-height: 1; }
+.sd-prices { display: flex; gap: 10px; align-items: baseline; font-size: 1.1rem; }
+.sd-prices s { color: #6b6b6b; }
+.sd-prices b { font-size: 1.4rem; color: #b3261e; }
+.sd-off { padding: 1px 6px; background: #d0302a; color: #fff; font-weight: 900; }
+.sd-banner { position: absolute; top: -12px; right: -8px; padding: 2px 8px; background: #ffcf3f; color: #1f2a44; border: 2px solid #0b1533; font-weight: 900; font-size: 0.82rem; transform: rotate(4deg); }
+.sd-later { color: #6b3fa0; font-weight: 800; }
+.sd-bill { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; max-width: 360px; margin: 0 auto; font-size: 0.85rem; text-align: left; }
+.sd-bill .bad { color: #b3261e; }

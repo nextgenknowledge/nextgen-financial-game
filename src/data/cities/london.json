@@ -136,15 +136,9 @@
       "blurb": "Sales, coupons and 'deals'. Which ones are really good?",
       "stations": [
         {
-          "activity": "retail-analyst",
-          "label": "Retail Analyst Desk",
-          "icon": "🛍️",
-          "npc": "stylist"
-        },
-        {
-          "activity": "pay-later",
-          "label": "Pay Later Trap",
-          "icon": "🛍️",
+          "activity": "sale-day",
+          "label": "Sale Day Mayhem",
+          "icon": "🏷",
           "npc": "stylist"
         }
       ],
@@ -155,9 +149,9 @@
       },
       "entryStations": [
         {
-          "activity": "dept-store",
-          "label": "Is It Really a Deal?",
-          "icon": "🏷️",
+          "activity": "sale-day",
+          "label": "Sale Day Mayhem",
+          "icon": "🏷",
           "npc": "stylist"
         }
       ]
