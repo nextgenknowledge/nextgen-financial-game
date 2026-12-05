@@ -1,6 +1,107 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "investor-chair": {
+      "ideas": [
+        "Equity is a share of a company. Paying $10,000 for 10% values the whole company at $100,000.",
+        "Most startups fail; a few huge winners make up for them all (the power law).",
+        "Because winners are rare and hard to spot, investors spread money across many startups.",
+        "Paying too high a valuation shrinks every win."
+      ],
+      "concepts": [
+        "equity",
+        "market-cap",
+        "diversification"
+      ],
+      "entry": [
+        "Most startups don't make it.",
+        "Back several, not just one."
+      ]
+    },
+    "feed-check": {
+      "ideas": [
+        "Red flags: urgency, guaranteed or giant returns, and anyone selling the secret instead of using it.",
+        "Paid posts should be labelled #ad; an influencer hyping a product with no label may be hiding a payment.",
+        "In a pump-and-dump, promoters hype a small coin or stock, then sell to the fans who rush in.",
+        "Good money advice is usually boring: low fees, diversify, keep an emergency fund."
+      ],
+      "concepts": [
+        "red-flags",
+        "phishing",
+        "diversification"
+      ],
+      "entry": [
+        "If a post rushes you, slow down.",
+        "Too good to be true usually is."
+      ]
+    },
+    "time-machine": {
+      "ideas": [
+        "Every big crash in US market history was followed by a recovery, though some took years.",
+        "Selling in a panic locks in the loss and usually misses the rebound.",
+        "Inflation quietly shrinks cash: what matters is growth after rising prices.",
+        "A long time horizon is what lets you ride out the crashes."
+      ],
+      "concepts": [
+        "inflation",
+        "time-horizon",
+        "compound-interest"
+      ],
+      "entry": [
+        "Markets go down and up again.",
+        "Rising prices make cash worth less over time."
+      ]
+    },
+    "fantasy-league": {
+      "ideas": [
+        "Diversification means owning many companies in different sectors, so one piece of bad news can't sink you.",
+        "Last year's hottest stocks aren't reliably this year's winners.",
+        "An index fund owns every company in its index for a tiny fee.",
+        "Every swap costs a fee, and chasing winners often means selling low and buying high."
+      ],
+      "concepts": [
+        "diversification",
+        "index-fund",
+        "volatility"
+      ],
+      "entry": [
+        "Don't put all your eggs in one basket.",
+        "Owning lots of companies is safer."
+      ]
+    },
+    "fund-manager": {
+      "ideas": [
+        "Your mix should match your time horizon: money needed in a few years shouldn't be mostly stocks.",
+        "Risk tolerance is how big a drop you can live through without selling.",
+        "Selling in a crash locks in the loss; markets have always recovered, but it can take years.",
+        "Fees come off every year, so small differences compound into big ones."
+      ],
+      "concepts": [
+        "diversification",
+        "volatility",
+        "expense-ratio"
+      ],
+      "entry": [
+        "Money you need soon should be safe.",
+        "Don't panic and sell when prices drop."
+      ]
+    },
+    "trading-floor": {
+      "ideas": [
+        "By the time news reaches you, most of the price move has already happened: it's priced in.",
+        "Every trade costs a fee plus the bid-ask spread, so trading a lot eats your returns.",
+        "An index fund owns the whole market for one small cost; most traders and fund managers don't beat it."
+      ],
+      "concepts": [
+        "priced-in",
+        "bid-ask-spread",
+        "efficient-market"
+      ],
+      "entry": [
+        "Every trade costs a little.",
+        "Buying and holding the whole market is hard to beat."
+      ]
+    },
     "backpacker-dash": {
       "ideas": [
         "An exchange rate says how much of one currency you get for another.",

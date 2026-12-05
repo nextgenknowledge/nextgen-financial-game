@@ -1,6 +1,54 @@
 {
   "activities": [
     {
+      "id": "investor-chair", "name": "The Investor's Chair", "kind": "investorChair", "icon": "🚀", "building": "ny-theater", "city": "new-york",
+      "topics": ["investing", "business"],
+      "blurb": "Twelve founders pitch with three quick stats. Offer money for a slice of their company and haggle on the equity slider, but lowball too hard and they walk, and a rival may outbid you. Then five years fly by: most startups fail, and one might be huge.",
+      "entryBlurb": "Founders pitch their startups. Pick who to back and see how they do five years later!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "feed-check", "name": "Feed Check", "kind": "feedCheck", "icon": "📱", "building": "ny-newsroom", "city": "new-york",
+      "topics": ["investing", "safety"],
+      "blurb": "Scroll a feed of money posts and follow or skip each one: every post you follow, your portfolio acts on. Watch out for a pump-and-dump coin, a paid promo with no label, a guru selling a course and a giveaway scam.",
+      "entryBlurb": "Scroll through money posts. Which ones should you trust? Following the wrong one costs you!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "time-machine", "name": "Market Time Machine", "kind": "timeMachine", "icon": "🗼", "building": "ny-quiz-tower", "city": "new-york",
+      "topics": ["investing", "economics"],
+      "blurb": "Ride an elevator through 100 years of real market history with $1,000: 1929, the 1970s inflation, Black Monday, the dot-com bust, 2008, 2020. At every panic, the front page asks: hold or sell?",
+      "entryBlurb": "Take a ride through 100 years of the stock market. When the tower shakes, will you hold on?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "fantasy-league", "name": "Fantasy Stock League", "kind": "fantasyLeague", "icon": "🏅", "building": "ny-investment-club", "city": "new-york",
+      "topics": ["investing", "risk"],
+      "blurb": "Draft five companies like a fantasy sports team, then race a twelve-week season against two rival managers and the club's Index team. Scandals are injuries, slumps hit whole sectors, and the trade deadline asks: hold your falling star or swap?",
+      "entryBlurb": "Pick a team of five companies and see how they do over a season. Can you beat the team that owns them all?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 62, 80], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "fund-manager", "name": "Fund Manager", "kind": "fundManager", "icon": "💼", "building": "ny-brokerage", "city": "new-york",
+      "topics": ["investing", "risk"],
+      "blurb": "Manage money for three clients for ten years: a young saver, someone near retirement and a first-time home buyer. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
+      "entryBlurb": "Look after three people's savings for ten years. When the market drops, help them stay calm!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 82], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "trading-floor", "name": "Trading Floor Frenzy", "kind": "tradingFloor", "icon": "📈", "building": "ny-exchange", "city": "new-york",
+      "topics": ["investing", "markets"],
+      "blurb": "Three days on the trading floor. Hold a stock to own it and let go to sell while the news flashes, and every trade pays a fee. A ghost investor bought the index at the opening bell and never trades. Can you beat it?",
+      "entryBlurb": "Buy and sell stocks as the news flashes. Can you beat the investor who just buys and waits?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 62, 80], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "candle-predict",
       "name": "Up or Down?",
       "kind": "candles",
