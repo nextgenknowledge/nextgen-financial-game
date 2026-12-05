@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "lemonade-empire", "name": "Lemonade to Empire", "kind": "lemonadeEmpire", "icon": "🍋", "building": "trade-hall", "city": "hong-kong",
+      "topics": ["business", "earning"],
+      "blurb": "Grow one lemonade stand into a chain in twelve days. Read the forecast, pick a recipe, make the right number of cups and set the price, then open more stands, sell franchises and buy out the chain that moves in next door.",
+      "entryBlurb": "Start with one lemonade stand and grow it into an empire! Watch the weather, set your price and open more stands.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "dim-sum-dash", "name": "Dim Sum Dash", "kind": "dimSumDash", "icon": "🛵", "building": "dim-sum", "city": "hong-kong",
       "topics": ["earning", "budgeting"],
       "blurb": "Ride a six-hour delivery shift for Golden Dragon. Accept or skip orders, stack them in your bag, and race the fading tips. The app takes its cut, fuel is on you, and at the end you see what you really earned an hour.",

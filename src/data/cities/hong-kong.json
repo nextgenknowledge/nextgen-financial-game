@@ -325,21 +325,9 @@
       "blurb": "A story-based first business for young entrepreneurs, plus a profit puzzle.",
       "stations": [
         {
-          "activity": "franchise-deal",
-          "label": "Franchise & M&A Deal",
-          "icon": "🤝",
-          "npc": "grocer"
-        },
-        {
-          "activity": "profit-puzzle",
-          "label": "Profit Puzzles",
-          "icon": "🧮",
-          "npc": "teacher"
-        },
-        {
-          "activity": "concert-pricing",
-          "label": "Concert Pricing",
-          "icon": "🎤",
+          "activity": "lemonade-empire",
+          "label": "Lemonade to Empire",
+          "icon": "🍋",
           "npc": "grocer"
         }
       ],
@@ -350,16 +338,10 @@
       },
       "entryStations": [
         {
-          "activity": "lemonade-story",
-          "label": "My First Stand",
+          "activity": "lemonade-empire",
+          "label": "Lemonade to Empire",
           "icon": "🍋",
           "npc": "grocer"
-        },
-        {
-          "activity": "profit-puzzle",
-          "label": "Profit Puzzles",
-          "icon": "🧮",
-          "npc": "teacher"
         }
       ]
     }

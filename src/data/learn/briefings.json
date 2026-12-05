@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "lemonade-empire": {
+      "ideas": [
+        "Revenue is price times cups sold; profit is what's left after the cost of the cups and rent.",
+        "Profit margin is the share of each sale you keep. A better recipe costs more but lets you charge more.",
+        "Price too high and the queue disappears; too low and you work for nothing.",
+        "Franchising lets others run stands under your name and pay you a royalty, so you grow without spending your own cash."
+      ],
+      "concepts": [
+        "revenue",
+        "profit-margin",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Make enough cups for the weather.",
+        "A fair price keeps the queue coming."
+      ]
+    },
     "dim-sum-dash": {
       "ideas": [
         "Gig apps advertise pay before costs. What you keep is pay minus the app's cut, fuel and rent for your scooter.",
