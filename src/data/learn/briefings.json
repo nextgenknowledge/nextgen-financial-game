@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "trading-floor": {
+      "ideas": [
+        "By the time news reaches you, most of the price move has already happened: it's priced in.",
+        "Every trade costs a fee plus the bid-ask spread, so trading a lot eats your returns.",
+        "An index fund owns the whole market for one small cost; most traders and fund managers don't beat it."
+      ],
+      "concepts": [
+        "priced-in",
+        "bid-ask-spread",
+        "efficient-market"
+      ],
+      "entry": [
+        "Every trade costs a little.",
+        "Buying and holding the whole market is hard to beat."
+      ]
+    },
     "backpacker-dash": {
       "ideas": [
         "An exchange rate says how much of one currency you get for another.",

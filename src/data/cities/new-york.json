@@ -89,24 +89,12 @@
         "trim": "#1e2840",
         "accent": "#ffcf3f"
       },
-      "blurb": "Read candlestick charts and predict: up or down?",
+      "blurb": "Trade on the floor as the news flashes, and try to beat the investor who never trades.",
       "stations": [
         {
-          "activity": "candle-predict",
-          "label": "Up or Down?",
-          "icon": "🕯️",
-          "npc": "trader"
-        },
-        {
-          "activity": "market-quiz",
-          "label": "Trading Floor Quiz",
-          "icon": "📊",
-          "npc": "trader"
-        },
-        {
-          "activity": "meme-stock",
-          "label": "Meme Stock Week",
-          "icon": "🚀",
+          "activity": "trading-floor",
+          "label": "Trading Floor Frenzy",
+          "icon": "📈",
           "npc": "trader"
         }
       ],
@@ -117,15 +105,9 @@
       },
       "entryStations": [
         {
-          "activity": "candle-predict",
-          "label": "Up or Down?",
-          "icon": "🕯️",
-          "npc": "trader"
-        },
-        {
-          "activity": "market-quiz",
-          "label": "Trading Floor Quiz",
-          "icon": "📊",
+          "activity": "trading-floor",
+          "label": "Trading Floor Frenzy",
+          "icon": "📈",
           "npc": "trader"
         }
       ]

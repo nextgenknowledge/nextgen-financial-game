@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "trading-floor", "name": "Trading Floor Frenzy", "kind": "tradingFloor", "icon": "📈", "building": "ny-exchange", "city": "new-york",
+      "topics": ["investing", "markets"],
+      "blurb": "Three days on the trading floor. Hold a stock to own it and let go to sell while the news flashes, and every trade pays a fee. A ghost investor bought the index at the opening bell and never trades. Can you beat it?",
+      "entryBlurb": "Buy and sell stocks as the news flashes. Can you beat the investor who just buys and waits?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 62, 80], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "candle-predict",
       "name": "Up or Down?",
       "kind": "candles",
