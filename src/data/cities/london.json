@@ -224,20 +224,9 @@
       "blurb": "Trade dollars for pounds, euros and yen, and spot the hidden fees.",
       "stations": [
         {
-          "activity": "currency-exchange",
-          "label": "Exchange Booths",
+          "activity": "exchange-rush",
+          "label": "Exchange Booth Rush",
           "icon": "💱",
-          "npc": "banker"
-        },
-        {
-          "label": "Bond Desk",
-          "icon": "📜",
-          "activity": "bond-desk"
-        },
-        {
-          "activity": "study-abroad",
-          "label": "Study Abroad Wallet",
-          "icon": "🌍",
           "npc": "banker"
         }
       ],
@@ -248,8 +237,8 @@
       },
       "entryStations": [
         {
-          "activity": "currency-exchange",
-          "label": "Exchange Booths",
+          "activity": "exchange-rush",
+          "label": "Exchange Booth Rush",
           "icon": "💱",
           "npc": "banker"
         }

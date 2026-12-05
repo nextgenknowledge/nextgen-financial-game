@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "exchange-rush": {
+      "ideas": [
+        "The exchange rate says how much of one currency you get for another, and it moves every day.",
+        "Booths earn a spread: they buy for less than they sell. \"0% commission\" often means the fee is hidden in a worse rate.",
+        "Always compare the amount of currency you'll actually receive.",
+        "Holding a foreign currency is a bet: if your own currency strengthens, what you hold is worth less."
+      ],
+      "concepts": [
+        "exchange-rate",
+        "spread",
+        "commission"
+      ],
+      "entry": [
+        "Compare what you'll really get, not the sign.",
+        "Rates can jump when there's big news."
+      ]
+    },
     "shopkeeper": {
       "ideas": [
         "Profit is what's left from sales after paying for stock and bills like rent.",
