@@ -4059,3 +4059,20 @@ button.item-card { cursor: pointer; }
 .gg-btns .btn { padding: 3px 8px; min-height: 0; font-size: 0.8rem; }
 .gg-chart { grid-template-columns: repeat(12, minmax(0, 1fr)); height: 60px; }
 @media (max-width: 640px) { .gg-split, .gg-desk { grid-template-columns: 1fr; } }
+
+/* Ledger Detective (Accounting Office) */
+.ld-desk { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; align-items: start; }
+.ld-bank { display: flex; flex-direction: column; gap: 3px; padding: 6px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
+.ld-line { display: grid; grid-template-columns: 52px 1fr 100px 46px; gap: 6px; align-items: center; padding: 3px 6px; background: #f4efe2; color: #1f2a44; border: 2px solid #d6cdb6; cursor: pointer; font: inherit; font-size: 0.82rem; text-align: left; }
+.ld-line:hover:not(:disabled) { background: #fff3c8; border-color: #b8860b; }
+.ld-line.ok { background: #e3f3e3; border-color: #1b7a4b; opacity: 0.7; }
+.ld-line.bad { background: #f6d6d3; border-color: #b3261e; opacity: 1; }
+.ld-payee { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-side { display: flex; flex-direction: column; gap: 6px; }
+.ld-receipt { display: flex; flex-direction: column; gap: 3px; padding: 10px; background: #fff; color: #1f2a44; border: 2px dashed #6b6b6b; box-shadow: 3px 3px 0 #0b1533; animation: sd-in 0.18s steps(3); }
+.ld-amt { font-size: 1.3rem; font-weight: 900; }
+.ld-suspects { display: flex; flex-direction: column; gap: 4px; }
+.ld-suspect { display: flex; flex-direction: column; gap: 1px; cursor: pointer; font: inherit; text-align: left; padding: 6px 8px; }
+.ld-suspect:hover { background: #fff3c8; }
+.ld-leave { color: #1b7a4b; font-weight: 800; }
+@media (max-width: 640px) { .ld-desk { grid-template-columns: 1fr; } }

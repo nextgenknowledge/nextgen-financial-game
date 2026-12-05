@@ -237,15 +237,9 @@
       "blurb": "Balance the books, find the errors, and read an income statement.",
       "stations": [
         {
-          "activity": "accounting",
-          "label": "Ledger Check",
-          "icon": "📒",
-          "npc": "banker"
-        },
-        {
-          "activity": "money-trail",
-          "label": "Where Did the Money Go?",
-          "icon": "🕵️",
+          "activity": "ledger-detective",
+          "label": "Ledger Detective",
+          "icon": "🔍",
           "npc": "banker"
         }
       ],
@@ -256,16 +250,10 @@
       },
       "entryStations": [
         {
-          "activity": "accounting",
-          "label": "Ledger Check",
-          "icon": "📒",
+          "activity": "ledger-detective",
+          "label": "Ledger Detective",
+          "icon": "🔍",
           "npc": "banker"
-        },
-        {
-          "activity": "break-even",
-          "label": "Break-Even Lab",
-          "icon": "⚖️",
-          "npc": "teacher"
         }
       ]
     },

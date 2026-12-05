@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "ledger-detective": {
+      "ideas": [
+        "Reconciling means checking every bank payment against a real receipt or invoice.",
+        "Payments with no receipt, round amounts and vague payee names are fraud red flags.",
+        "Real invoices carry the seller's tax number and an invoice number used only once.",
+        "Evidence beats suspicion: check who approved payments and who was really there."
+      ],
+      "concepts": [
+        "reconcile",
+        "red-flags"
+      ],
+      "entry": [
+        "Every payment needs a real receipt.",
+        "Look for fakes before you match."
+      ]
+    },
     "garage-global": {
       "ideas": [
         "A sole trader and their business are the same in law: business debts can take personal savings.",

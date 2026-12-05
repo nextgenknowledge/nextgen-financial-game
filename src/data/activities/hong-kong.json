@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "ledger-detective", "name": "Ledger Detective", "kind": "ledgerDetective", "icon": "🔍", "building": "accounting-office", "city": "hong-kong",
+      "topics": ["business", "safety"],
+      "blurb": "Money is missing from a trading company. Match every receipt to the bank payment it explains, flag the fakes, then accuse the culprit. Three cases, with forged receipts and a colleague framed while on leave.",
+      "entryBlurb": "Be a money detective! Match receipts to bank payments, spot the fakes and catch the thief.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "garage-global", "name": "Garage to Global", "kind": "garageGlobal", "icon": "🔧", "building": "business-registry", "city": "hong-kong",
       "topics": ["business"],
       "blurb": "Grow a bike-repair business from a garage over twelve quarters: hire, open branches, market and choose a structure. A co-founder quits, a lawsuit lands, an investor wants a slice and a huge order arrives. An LLC keeps your savings safe; vesting keeps the company with the people who stay.",
@@ -18,7 +26,7 @@
     },
     {
       "id": "night-rush", "name": "Night Market Rush", "kind": "nightRush", "icon": "🏮", "building": "night-market", "city": "hong-kong",
-      "topics": ["business", "money-basics"],
+      "topics": ["business", "earning"],
       "blurb": "Run a fish-ball stall on Temple Street for five nights. Each afternoon, read the weather and crowd forecast and buy the night's stock; at night, serve the queue fast and move the chalkboard price as the crowd changes. A rival cuts prices, rain empties the street and a food critic drops by.",
       "entryBlurb": "Run a snack stall at the night market! Buy the right amount, set your price and serve the queue fast.",
       "entry": {}, "advanced": {},
