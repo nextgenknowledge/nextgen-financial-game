@@ -93,16 +93,10 @@
       "blurb": "Run your own snack stall: buy supplies, set prices, read the weather and beat the competition.",
       "stations": [
         {
-          "activity": "futures-pit",
-          "label": "Futures Hedging Pit",
-          "icon": "💹",
+          "activity": "night-rush",
+          "label": "Night Market Rush",
+          "icon": "🏮",
           "npc": "chef"
-        },
-        {
-          "activity": "hk-quiz",
-          "label": "Business Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
       ],
       "interior": {
@@ -112,36 +106,12 @@
       },
       "entryStations": [
         {
-          "activity": "night-market",
-          "label": "Run the Stall",
-          "icon": "🥟",
+          "activity": "night-rush",
+          "label": "Night Market Rush",
+          "icon": "🏮",
           "npc": "chef"
-        },
-        {
-          "activity": "hk-quiz",
-          "label": "Business Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
-      ],
-      "pro": {
-        "name": "Harbour Futures Exchange",
-        "icon": "📈",
-        "blurb": "Hong Kong’s futures exchange: hedgers and speculators trading oil, grain and the Hang Seng index.",
-        "style": "exchange",
-        "size": [
-          24,
-          16,
-          16
-        ],
-        "colors": {
-          "wall": "#e8e4da",
-          "roof": "#2f3a4a",
-          "trim": "#f4f1ea",
-          "accent": "#d0302a"
-        },
-        "interiorKind": "trading-floor"
-      }
+      ]
     },
     {
       "id": "harbor-trading",
@@ -167,21 +137,9 @@
       "blurb": "Buy cargo cheap in one port, ship it, and sell where it's in demand.",
       "stations": [
         {
-          "activity": "harbor-trading",
-          "label": "Trading Desk",
-          "icon": "📦",
-          "npc": "sailor"
-        },
-        {
-          "activity": "tariff-shock",
-          "label": "Tariff Shock",
+          "activity": "cargo-captain",
+          "label": "Cargo Captain",
           "icon": "🚢",
-          "npc": "sailor"
-        },
-        {
-          "activity": "sneaker-flip",
-          "label": "Sneaker Flip",
-          "icon": "👟",
           "npc": "sailor"
         }
       ],
@@ -192,9 +150,9 @@
       },
       "entryStations": [
         {
-          "activity": "harbor-trading",
-          "label": "Trading Desk",
-          "icon": "📦",
+          "activity": "cargo-captain",
+          "label": "Cargo Captain",
+          "icon": "🚢",
           "npc": "sailor"
         }
       ]
@@ -229,15 +187,9 @@
           "npc": "banker"
         },
         {
-          "activity": "biz-structure",
-          "label": "Choose a Structure",
-          "icon": "📜",
-          "npc": "clerk"
-        },
-        {
-          "activity": "cofounder-split",
-          "label": "Co-founder Split",
-          "icon": "🤝",
+          "activity": "garage-global",
+          "label": "Garage to Global",
+          "icon": "🔧",
           "npc": "banker"
         }
       ],
@@ -254,10 +206,10 @@
           "npc": "banker"
         },
         {
-          "activity": "cost-sort",
-          "label": "Fixed or Variable Cost?",
-          "icon": "📌",
-          "npc": "clerk"
+          "activity": "garage-global",
+          "label": "Garage to Global",
+          "icon": "🔧",
+          "npc": "banker"
         }
       ]
     },
@@ -285,15 +237,9 @@
       "blurb": "Balance the books, find the errors, and read an income statement.",
       "stations": [
         {
-          "activity": "accounting",
-          "label": "Ledger Check",
-          "icon": "📒",
-          "npc": "banker"
-        },
-        {
-          "activity": "money-trail",
-          "label": "Where Did the Money Go?",
-          "icon": "🕵️",
+          "activity": "ledger-detective",
+          "label": "Ledger Detective",
+          "icon": "🔍",
           "npc": "banker"
         }
       ],
@@ -304,16 +250,10 @@
       },
       "entryStations": [
         {
-          "activity": "accounting",
-          "label": "Ledger Check",
-          "icon": "📒",
+          "activity": "ledger-detective",
+          "label": "Ledger Detective",
+          "icon": "🔍",
           "npc": "banker"
-        },
-        {
-          "activity": "break-even",
-          "label": "Break-Even Lab",
-          "icon": "⚖️",
-          "npc": "teacher"
         }
       ]
     },
@@ -341,22 +281,10 @@
       "blurb": "Deliver dim sum around the city on a scooter. Faster deliveries earn bigger tips, but fuel costs money!",
       "stations": [
         {
-          "activity": "supply-chain",
-          "label": "Supply Chain Desk",
-          "icon": "📦",
-          "npc": "trader"
-        },
-        {
-          "activity": "dim-sum-delivery",
-          "label": "Last-Mile Delivery Run",
+          "activity": "dim-sum-dash",
+          "label": "Dim Sum Dash",
           "icon": "🛵",
           "npc": "chef"
-        },
-        {
-          "activity": "delivery-squeeze",
-          "label": "Delivery App Squeeze",
-          "icon": "🛵",
-          "npc": "trader"
         }
       ],
       "interior": {
@@ -366,25 +294,12 @@
       },
       "entryStations": [
         {
-          "activity": "dim-sum-delivery",
-          "label": "Delivery Orders",
+          "activity": "dim-sum-dash",
+          "label": "Dim Sum Dash",
           "icon": "🛵",
           "npc": "chef"
         }
-      ],
-      "pro": {
-        "name": "Harbour Logistics Hub",
-        "icon": "🚢",
-        "blurb": "Freight forwarders moving goods out of Hong Kong by sea, rail and air.",
-        "style": "warehouse",
-        "colors": {
-          "wall": "#c9ced8",
-          "roof": "#3a4a5a",
-          "trim": "#1e2840",
-          "accent": "#ffcf3f"
-        },
-        "interiorKind": "warehouse"
-      }
+      ]
     },
     {
       "id": "trade-hall",
@@ -410,21 +325,9 @@
       "blurb": "A story-based first business for young entrepreneurs, plus a profit puzzle.",
       "stations": [
         {
-          "activity": "franchise-deal",
-          "label": "Franchise & M&A Deal",
-          "icon": "🤝",
-          "npc": "grocer"
-        },
-        {
-          "activity": "profit-puzzle",
-          "label": "Profit Puzzles",
-          "icon": "🧮",
-          "npc": "teacher"
-        },
-        {
-          "activity": "concert-pricing",
-          "label": "Concert Pricing",
-          "icon": "🎤",
+          "activity": "lemonade-empire",
+          "label": "Lemonade to Empire",
+          "icon": "🍋",
           "npc": "grocer"
         }
       ],
@@ -435,36 +338,12 @@
       },
       "entryStations": [
         {
-          "activity": "lemonade-story",
-          "label": "My First Stand",
+          "activity": "lemonade-empire",
+          "label": "Lemonade to Empire",
           "icon": "🍋",
           "npc": "grocer"
-        },
-        {
-          "activity": "profit-puzzle",
-          "label": "Profit Puzzles",
-          "icon": "🧮",
-          "npc": "teacher"
         }
-      ],
-      "pro": {
-        "name": "Franchise & M&A Office",
-        "icon": "🤝",
-        "blurb": "Deal-makers buying franchises and whole companies. Read the numbers, set the price, walk away when it is too high.",
-        "style": "glass",
-        "size": [
-          22,
-          16,
-          34
-        ],
-        "colors": {
-          "wall": "#8fa6b4",
-          "roof": "#26303d",
-          "trim": "#ffffff",
-          "accent": "#ffcf3f"
-        },
-        "interiorKind": "club"
-      }
+      ]
     }
   ],
   "landmarks": [
@@ -541,7 +420,10 @@
     },
     {
       "type": "dock",
-      "pos": [10, -107],
+      "pos": [
+        10,
+        -107
+      ],
       "rot": 180
     }
   ],

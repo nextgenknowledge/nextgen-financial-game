@@ -750,17 +750,13 @@
         },
         {
           "id": "stall",
-          "text": "Run the Night Market Stall",
-          "proText": "Hedge a position in the Harbour Futures Exchange",
+          "text": "Play Night Market Rush",
           "goal": {
             "type": "activity",
-            "target": "night-market"
+            "target": "night-rush"
           },
           "say": [
             "Run your own stall at the Night Market. Profit is what's left after you pay for supplies!"
-          ],
-          "proSay": [
-            "Head to the Futures Hedging Pit. Hedgers use futures to lock in prices; size the hedge to the exposure and keep cash ready for margin calls."
           ],
           "entrySay": [
             "Run your own snack stall! Profit is the money left after you pay for supplies."
@@ -1135,11 +1131,10 @@
         },
         {
           "id": "w-hk",
-          "text": "3 stars at the Night Market in Hong Kong",
-          "proText": "3 stars in the Harbour Futures Exchange",
+          "text": "3 stars at Night Market Rush in Hong Kong",
           "goal": {
             "type": "activity",
-            "target": "night-market",
+            "target": "night-rush",
             "value": 3
           },
           "say": [],
