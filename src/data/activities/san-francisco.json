@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "freelance-puzzles", "name": "Freelance Puzzles", "kind": "freelancePuzzles", "icon": "💻", "building": "coding-cafe", "city": "san-francisco",
+      "topics": ["earning", "taxes", "business"],
+      "blurb": "Six weeks as a freelance coder. Set your hourly rate and tax pot each Monday, take on client jobs and solve each one's puzzle to deliver it. Price too high and clients go elsewhere; too low and you burn out. A client pays late, a rush job tempts you, and the tax bill comes due.",
+      "entryBlurb": "Be a freelance coder! Pick your price, take on jobs and solve puzzles to finish them. Save some money for taxes!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "conveyor-chaos", "name": "Conveyor Chaos", "kind": "conveyorChaos", "icon": "🛒", "building": "sorting-center", "city": "san-francisco",
       "topics": ["needs-wants", "budgeting", "saving"],
       "blurb": "Things a shopper might buy roll down the belt. Sort each into Need, Want or Save for the shopper on the card before it drops off the end as an impulse buy. Every shopper is different, the belt speeds up, and in the last round their hours are cut.",

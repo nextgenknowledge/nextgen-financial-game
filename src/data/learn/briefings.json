@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "freelance-puzzles": {
+      "ideas": [
+        "Freelancers set their own price. Too high and clients go elsewhere; too low and you need so many hours you burn out.",
+        "No employer takes tax out of freelance pay, so set some aside from every payment (about 25% here).",
+        "Self-employed people pay estimated tax during the year; paying too little brings a penalty.",
+        "Clients sometimes pay late, so keep a cash buffer for living costs."
+      ],
+      "concepts": [
+        "freelance-income",
+        "self-employment-tax",
+        "emergency-fund"
+      ],
+      "entry": [
+        "Pick a fair price for your time.",
+        "Save some of each payment for taxes."
+      ]
+    },
     "conveyor-chaos": {
       "ideas": [
         "A need is something you can't do without, like getting to work or a coat in a cold city. A want makes life nicer.",

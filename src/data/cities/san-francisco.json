@@ -246,9 +246,9 @@
       "blurb": "Solve logic puzzles for freelance pay.",
       "stations": [
         {
-          "activity": "algo-backtest",
-          "label": "Algo Backtester",
-          "icon": "🤖",
+          "activity": "freelance-puzzles",
+          "label": "Freelance Puzzles",
+          "icon": "💻",
           "npc": "coder"
         },
         {
@@ -265,9 +265,9 @@
       },
       "entryStations": [
         {
-          "activity": "coding-cafe",
+          "activity": "freelance-puzzles",
           "label": "Freelance Puzzles",
-          "icon": "🤖",
+          "icon": "💻",
           "npc": "coder"
         },
         {
@@ -276,12 +276,7 @@
           "icon": "🖼️",
           "npc": "clerk"
         }
-      ],
-      "pro": {
-        "name": "Quant Café",
-        "icon": "☕",
-        "blurb": "Coffee, whiteboards and backtests. Quants testing trading ideas against history."
-      }
+      ]
     },
     {
       "id": "sorting-center",
@@ -325,25 +320,7 @@
           "icon": "🛒",
           "npc": "grocer"
         }
-      ],
-      "pro": {
-        "name": "Fintech Product Lab",
-        "icon": "🚀",
-        "blurb": "A startup studio testing pricing, growth and unit economics for new money apps.",
-        "style": "glass",
-        "size": [
-          24,
-          18,
-          20
-        ],
-        "colors": {
-          "wall": "#a9bcc8",
-          "roof": "#2a2f3d",
-          "trim": "#ffffff",
-          "accent": "#e1653b"
-        },
-        "interiorKind": "tech-office"
-      }
+      ]
     },
     {
       "id": "cyber-lab",
