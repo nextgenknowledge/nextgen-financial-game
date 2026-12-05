@@ -3902,3 +3902,16 @@ button.item-card { cursor: pointer; }
 .fc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
 .fc-row.bad b { color: #b3261e; }
 .fc-row.good b { color: #1b7a4b; }
+
+/* The Investor's Chair */
+.ic-stage { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+@media (max-width: 700px) { .ic-stage { grid-template-columns: 1fr; } }
+.ic-pitch, .ic-offer { display: flex; flex-direction: column; gap: 6px; }
+.ic-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ic-stats > span { display: flex; flex-direction: column; gap: 1px; padding: 6px; background: #f4efe2; border: 2px solid #d6cdb6; text-align: center; }
+.ic-rival { color: #8a5a00; font-weight: 800; }
+.ic-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.ic-result { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 2px 2px 0 #060d22; }
+.ic-result.win { background: #dff7e9; border-color: #1b7a4b; }
+.ic-result.lose { background: #fde4e0; border-color: #b3261e; }
+.ic-result.meh { background: #f4efe2; }

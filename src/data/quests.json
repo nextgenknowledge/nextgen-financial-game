@@ -1111,10 +1111,10 @@
       "steps": [
         {
           "id": "w-ny",
-          "text": "3 stars on Up or Down? in New York",
+          "text": "3 stars on Trading Floor Frenzy in New York",
           "goal": {
             "type": "activity",
-            "target": "candle-predict",
+            "target": "trading-floor",
             "value": 3
           },
           "say": [],
@@ -1196,10 +1196,10 @@
       "steps": [
         {
           "id": "ws-intern",
-          "text": "Intern: 2 stars at the Equity Research Desk (New York)",
+          "text": "Intern: 2 stars as Fund Manager at the Brokerage (New York)",
           "goal": {
             "type": "activity",
-            "target": "valuation-desk",
+            "target": "fund-manager",
             "value": 2
           },
           "say": [],
@@ -1252,10 +1252,10 @@
         },
         {
           "id": "ws-md-desk",
-          "text": "3 stars at the Equity Research Desk",
+          "text": "3 stars as Fund Manager",
           "goal": {
             "type": "activity",
-            "target": "valuation-desk",
+            "target": "fund-manager",
             "value": 3
           },
           "say": [],

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "investor-chair", "name": "The Investor's Chair", "kind": "investorChair", "icon": "🚀", "building": "ny-theater", "city": "new-york",
+      "topics": ["investing", "business"],
+      "blurb": "Twelve founders pitch with three quick stats. Offer money for a slice of their company and haggle on the equity slider, but lowball too hard and they walk, and a rival may outbid you. Then five years fly by: most startups fail, and one might be huge.",
+      "entryBlurb": "Founders pitch their startups. Pick who to back and see how they do five years later!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "feed-check", "name": "Feed Check", "kind": "feedCheck", "icon": "📱", "building": "ny-newsroom", "city": "new-york",
       "topics": ["investing", "safety"],
       "blurb": "Scroll a feed of money posts and follow or skip each one: every post you follow, your portfolio acts on. Watch out for a pump-and-dump coin, a paid promo with no label, a guru selling a course and a giveaway scam.",

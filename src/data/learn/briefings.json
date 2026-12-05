@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "investor-chair": {
+      "ideas": [
+        "Equity is a share of a company. Paying $10,000 for 10% values the whole company at $100,000.",
+        "Most startups fail; a few huge winners make up for them all (the power law).",
+        "Because winners are rare and hard to spot, investors spread money across many startups.",
+        "Paying too high a valuation shrinks every win."
+      ],
+      "concepts": [
+        "equity",
+        "market-cap",
+        "diversification"
+      ],
+      "entry": [
+        "Most startups don't make it.",
+        "Back several, not just one."
+      ]
+    },
     "feed-check": {
       "ideas": [
         "Red flags: urgency, guaranteed or giant returns, and anyone selling the secret instead of using it.",

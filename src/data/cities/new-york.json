@@ -331,15 +331,9 @@
           "npc": "host"
         },
         {
-          "activity": "short-desk",
-          "label": "Short Seller's Desk",
-          "icon": "🔍",
-          "npc": "reporter"
-        },
-        {
-          "activity": "investor-seat",
-          "label": "Investor's Seat",
-          "icon": "💼",
+          "activity": "investor-chair",
+          "label": "The Investor's Chair",
+          "icon": "🚀",
           "npc": "host"
         }
       ],
@@ -356,10 +350,10 @@
           "npc": "host"
         },
         {
-          "activity": "hype-check",
-          "label": "Hype or Real?",
-          "icon": "🎢",
-          "npc": "reporter"
+          "activity": "investor-chair",
+          "label": "The Investor's Chair",
+          "icon": "🚀",
+          "npc": "host"
         }
       ]
     }
