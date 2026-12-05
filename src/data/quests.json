@@ -1209,10 +1209,10 @@
         },
         {
           "id": "ws-associate",
-          "text": "Associate: 2 stars in the Portfolio Lab (Singapore)",
+          "text": "Associate: 2 stars in Future You (Singapore)",
           "goal": {
             "type": "activity",
-            "target": "portfolio-lab",
+            "target": "future-you",
             "value": 2
           },
           "say": [],

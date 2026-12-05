@@ -148,32 +148,15 @@
       "blurb": "Simulate saving from 16 to 65: start early vs. late, employer match, Roth vs. traditional.",
       "stations": [
         {
-          "activity": "retirement-tower",
-          "label": "Future You Simulator",
-          "icon": "👵",
+          "activity": "future-you",
+          "label": "Future You",
+          "icon": "🛗",
           "npc": "banker"
         },
         {
           "service": "retirement",
           "label": "My Retirement Account",
           "icon": "🏖️",
-          "npc": "banker"
-        },
-        {
-          "label": "Portfolio Lab",
-          "icon": "🧪",
-          "activity": "portfolio-lab"
-        },
-        {
-          "activity": "summer-job",
-          "label": "Summer Job $2,000",
-          "icon": "💰",
-          "npc": "banker"
-        },
-        {
-          "activity": "start-early",
-          "label": "Start at 18 or 28?",
-          "icon": "🌱",
           "npc": "banker"
         }
       ],
@@ -184,9 +167,9 @@
       },
       "entryStations": [
         {
-          "activity": "retirement-tower",
-          "label": "Future You Simulator",
-          "icon": "👵",
+          "activity": "future-you",
+          "label": "Future You",
+          "icon": "🛗",
           "npc": "banker"
         },
         {

@@ -4205,3 +4205,19 @@ button.item-card { cursor: pointer; }
 .mg-grove { display: flex; flex-wrap: wrap; gap: 2px; font-size: 1.3rem; min-height: 28px; align-content: flex-end; flex: 1; }
 .mg-pay { display: flex; flex-direction: column; gap: 6px; }
 @media (max-width: 640px) { .mg-beds { grid-template-columns: 1fr; } .mg-bed { min-height: 0; } }
+/* Future You (Retirement Tower) */
+.fy-desk { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; align-items: stretch; }
+.fy-shafts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fy-shaft { position: relative; height: 210px; background: #2a2f3d; border: 3px solid #0b1533; overflow: hidden; }
+.fy-shaft.mine { background: #1f3a5c; }
+.fy-top { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; }
+.fy-car { position: absolute; left: 6px; right: 6px; display: flex; flex-direction: column; align-items: center; padding: 3px; background: #ffcf3f; color: #1f2a44; border: 2px solid #0b1533; font-size: 0.85rem; transition: bottom 0.25s steps(2); }
+.fy-who { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; color: #fff; }
+.fy-dial { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
+.fy-rates { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.fy-rate { padding: 8px 0; background: #fff; color: #1f2a44; border: 2px solid #1f2a44; font: inherit; font-weight: 800; cursor: pointer; }
+.fy-rate.match { background: #e3f3e3; }
+.fy-rate.on { background: #1b7a4b; color: #fff; box-shadow: inset 0 0 0 2px #0b1533; }
+.fy-dial .bad { color: #b3261e; font-weight: 700; }
+@media (max-width: 640px) { .fy-desk { grid-template-columns: 1fr; } .fy-shaft { height: 150px; } }
+@media (prefers-reduced-motion: reduce) { .fy-car { transition: none; } }

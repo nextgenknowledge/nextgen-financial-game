@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "future-you": {
+      "ideas": [
+        "Money saved at 16 has almost 50 years to compound, so small early savings can beat bigger late ones.",
+        "An employer match is free money: save at least enough to get all of it.",
+        "Cashing out a retirement account early costs a 10% penalty plus income tax, and the money stops growing.",
+        "Keep saving through crashes: you're buying at lower prices. Pick a rate you can keep up."
+      ],
+      "concepts": [
+        "starting-early",
+        "employer-match",
+        "early-withdrawal-penalty",
+        "roth"
+      ],
+      "entry": [
+        "Start saving young, even a little.",
+        "If your job adds free money when you save, take it!"
+      ]
+    },
     "money-garden": {
       "ideas": [
         "Compound interest pays interest on your interest, so time matters as much as the rate.",
