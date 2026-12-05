@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "shopkeeper", "name": "Shopkeeper", "kind": "shopkeeper", "icon": "🏪", "building": "corner-shop", "city": "london",
+      "topics": ["business", "money-basics"],
+      "blurb": "Run the corner shop for six days. Order stock and set prices each morning, then make change fast and right. Milk and bread go out of date, a supplier offers a bulk deal that's too good to be true, and a supermarket opens down the road.",
+      "entryBlurb": "Run a corner shop! Order stock, set prices and give the right change.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "sale-day", "name": "Sale Day Mayhem", "kind": "saleDay", "icon": "🏷", "building": "dept-store", "city": "london",
       "topics": ["shopping", "credit"],
       "blurb": "It's sale day and you came for four things. Deal cards fly past with \"was\" prices (some made up), \"only 2 left\" banners, pay-later offers and extras you never planned to buy. Then the till has add-ons. You're scored on what you really saved.",

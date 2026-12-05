@@ -180,9 +180,9 @@
       "blurb": "Work the till: make change fast and right.",
       "stations": [
         {
-          "activity": "fx-dealing",
-          "label": "FX Dealing Desk",
-          "icon": "💱",
+          "activity": "shopkeeper",
+          "label": "Shopkeeper",
+          "icon": "🏪",
           "npc": "clerk"
         }
       ],
@@ -193,9 +193,9 @@
       },
       "entryStations": [
         {
-          "activity": "change-counter",
-          "label": "Change Counter",
-          "icon": "🪙",
+          "activity": "shopkeeper",
+          "label": "Shopkeeper",
+          "icon": "🏪",
           "npc": "clerk"
         }
       ]

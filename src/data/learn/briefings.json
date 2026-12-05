@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "shopkeeper": {
+      "ideas": [
+        "Profit is what's left from sales after paying for stock and bills like rent.",
+        "Stock you can't sell before it goes off is money in the bin, however cheap it was.",
+        "Price too high and shoppers go elsewhere; too low and each sale earns almost nothing.",
+        "When a cheaper competitor opens, customers compare prices."
+      ],
+      "concepts": [
+        "profit",
+        "revenue",
+        "profit-margin"
+      ],
+      "entry": [
+        "Don't order more than you can sell.",
+        "Count the change carefully."
+      ]
+    },
     "sale-day": {
       "ideas": [
         "A discount only counts against the price you'd normally pay, not against a \"was\" price the shop chose.",

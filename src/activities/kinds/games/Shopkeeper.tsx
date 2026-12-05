@@ -1,0 +1,285 @@
+'use client';
+/**
+ * Shopkeeper (Corner Shop): each morning order stock and set prices, then open up. Customers buy
+ * what's on the shelf; some pay with a note and you pick the right change before they get fed up.
+ * Model: src/game/sims/shopkeeper.ts.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KindProps } from '../../types';
+import { makeRng } from '@/game/rng';
+import { playSfx } from '@/engine/audio';
+import { cls } from '@/ui/format';
+import { CHANGE_SECONDS, CUSTOMER_SECONDS, DAYS, DEAL, DEAL_DAY, PRODUCTS, RENT, START_CASH, SUPERMARKET_DAY, changeOptions, closeDay, customersFor, demandFor, giveChange, gbp, lossCause, newShop, orderCost, over, placeOrder, product, profit, refPrice, serve, shopScore, stock, supermarketOpen, takeaway, type Customer, type ProductId, type ShopState } from '@/game/sims/shopkeeper';
+import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+
+export default function Shopkeeper(props: KindProps) {
+  const { run, ended, finish, again, done } = useRuns(props);
+  return <div className="gk-game">{ended ? <Debrief end={ended.end} out={ended.out} onAgain={again} onDone={done} starsDef={props.def} /> : <Shop key={run} seed={props.seed + run * 7919} onEnd={finish} />}</div>;
+}
+
+type Change = { c: Customer; options: number[]; t: number };
+
+function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
+  const rng = useMemo(() => makeRng(seed), [seed]);
+  const s = useRef<ShopState>(newShop());
+  const [, bump] = useState(0);
+  const refresh = () => bump((n) => n + 1);
+  const [phase, setPhase] = useState<'morning' | 'open'>('morning');
+  const [deal, setDeal] = useState(false);
+  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Your corner shop, ${gbp(START_CASH)} in the till and ${gbp(RENT)} rent due every night. Order today's stock and set your prices.`, tone: 'info' });
+  const queue = useRef<Customer[]>([]);
+  const served = useRef(0);
+  const change = useRef<Change | null>(null);
+  const clock = useRef(0);
+  const done = useRef(false);
+
+  const finishRun = () => {
+    if (done.current) return;
+    done.current = true;
+    const v = s.current;
+    const score = shopScore(v);
+    onEnd({
+      score,
+      won: score >= 45,
+      icon: v.broke ? '💸' : score >= 70 ? '🏆' : '🏪',
+      title: v.broke ? `Closed on day ${v.day - 1}: no money for the rent` : `${DAYS} days of trading: profit ${gbp(profit(v))}`,
+      cause: lossCause(v),
+      takeaway: takeaway(v),
+      extra: (
+        <div className="sd-bill">
+          <span>Takings</span>
+          <b>{gbp(v.revenue)}</b>
+          <span>Stock bought</span>
+          <b>-{gbp(v.stockCost)}</b>
+          <span>Rent</span>
+          <b>-{gbp(v.rentPaid)}</b>
+          <span>Out-of-date stock binned</span>
+          <b className={v.waste ? 'bad' : undefined}>{gbp(v.waste)}</b>
+          <span>Change given right</span>
+          <b>
+            {v.changeRight} of {v.changeRight + v.changeWrong}
+          </b>
+        </div>
+      ),
+      summary: `Profit ${gbp(profit(v))} over ${DAYS} days.`,
+    });
+  };
+
+  const open = () => {
+    const v = s.current;
+    if (phase !== 'morning' || done.current) return;
+    if (!placeOrder(v, deal)) {
+      playSfx('wrong');
+      setNote({ text: `That order costs more than the ${gbp(v.cash)} in the till.`, tone: 'bad' });
+      return;
+    }
+    queue.current = customersFor(v, rng);
+    served.current = 0;
+    clock.current = 0;
+    setDeal(false);
+    setPhase('open');
+    setNote(null);
+    playSfx('pop');
+  };
+
+  const endDay = () => {
+    const v = s.current;
+    const before = v.waste;
+    const binned = Object.fromEntries(PRODUCTS.map((p) => [p.id, stock(v, p.id)]));
+    closeDay(v);
+    const d = v.days[v.days.length - 1];
+    if (over(v)) return finishRun();
+    const gone = PRODUCTS.filter((p) => stock(v, p.id) < binned[p.id]).map((p) => `${binned[p.id] - stock(v, p.id)} ${p.name.toLowerCase()}`);
+    setNote({
+      text: `Day ${d.day} closed: ${d.profit >= 0 ? 'made' : 'lost'} ${gbp(Math.abs(d.profit))} after rent.${gone.length ? ` Out of date and binned: ${gone.join(', ')} (${gbp(v.waste - before)}).` : ''}${v.day === SUPERMARKET_DAY ? ' A big supermarket just opened down the road, with lower prices.' : ''}`,
+      tone: v.waste > before || d.profit < 0 ? 'bad' : 'good',
+    });
+    for (const p of PRODUCTS) v.order[p.id] = Math.max(0, Math.round(demandFor(v, p)) - stock(v, p.id));
+    setPhase('morning');
+    refresh();
+  };
+
+  useGameClock((dt) => {
+    if (done.current || phase !== 'open') return;
+    const v = s.current;
+    const ch = change.current;
+    if (ch) {
+      ch.t += dt;
+      if (ch.t >= CHANGE_SECONDS) pick(null);
+      else if (Math.floor((ch.t - dt) * 4) !== Math.floor(ch.t * 4)) refresh();
+      return;
+    }
+    clock.current += dt;
+    if (clock.current < CUSTOMER_SECONDS) return;
+    clock.current = 0;
+    const c = queue.current[served.current];
+    if (!c) return endDay();
+    served.current++;
+    const paid = serve(v, c);
+    if (paid > 0) playSfx('coin');
+    if (c.note && paid > 0 && c.note > paid) change.current = { c, options: changeOptions(paid, c.note, rng), t: 0 };
+    refresh();
+  }, true);
+
+  const pick = (given: number | null) => {
+    const ch = change.current;
+    if (!ch) return;
+    const r = giveChange(s.current, ch.c.total, ch.c.note!, given);
+    const right = Math.round((ch.c.note! - ch.c.total) * 100) / 100;
+    change.current = null;
+    if (r === 'right') playSfx('cash');
+    else playSfx('wrong');
+    setNote(
+      r === 'right'
+        ? { text: `Right change: ${gbp(right)}.`, tone: 'good' }
+        : r === 'over'
+          ? { text: `Too much! The change was ${gbp(right)}; ${gbp(given! - right)} walked out of your till.`, tone: 'bad' }
+          : r === 'under'
+            ? { text: `Short-changed! They wanted ${gbp(right)} and won't be back so often.`, tone: 'bad' }
+            : { text: `Too slow: the customer got fed up waiting for ${gbp(right)}.`, tone: 'bad' },
+    );
+    refresh();
+  };
+
+  const setOrder = (id: ProductId, d: number) => {
+    s.current.order[id] = Math.max(0, Math.min(80, s.current.order[id] + d));
+    refresh();
+  };
+  const setPrice = (id: ProductId, d: number) => {
+    s.current.price[id] = Math.max(0.1, Math.round((s.current.price[id] + d) * 100) / 100);
+    refresh();
+  };
+
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      const ch = change.current;
+      const n = Number(e.key);
+      if (ch && n >= 1 && n <= 4) pick(ch.options[n - 1]);
+      else if (!ch && phase === 'morning' && e.key === 'Enter') open();
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', kd, true);
+    return () => window.removeEventListener('keydown', kd, true);
+  });
+
+  const v = s.current;
+  const meters: MeterSpec[] = [
+    { label: 'Till', icon: '💷', value: v.cash, fill: Math.min(1, v.cash / 120), text: gbp(v.cash), tone: v.cash < RENT * 2 ? 'bad' : undefined },
+    { label: 'Profit', icon: '📈', value: profit(v), fill: Math.max(0, Math.min(1, profit(v) / 60)), text: gbp(profit(v)), tone: profit(v) < 0 ? 'bad' : 'good' },
+    { label: 'Goodwill', icon: '⭐', value: v.rep, fill: v.rep / 1.15, text: `${Math.round(v.rep * 100)}%`, tone: v.rep < 0.9 ? 'warn' : undefined },
+    { label: 'Binned', icon: '🗑', value: v.waste, fill: Math.min(1, v.waste / 20), text: gbp(v.waste), tone: v.waste ? 'bad' : undefined },
+  ];
+  const shelfRows = PRODUCTS.map((p) => {
+    const goesOff = p.life ? v.shelf[p.id].filter((b) => v.day - b.day + 1 >= p.life).reduce((t, b) => t + b.qty, 0) : 0;
+    return { p, n: stock(v, p.id), goesOff };
+  });
+
+  if (phase === 'morning') {
+    const cost = orderCost(v) + (deal ? DEAL.qty * DEAL.each : 0);
+    return (
+      <>
+        <Meters items={meters} />
+        <Progress value={(v.day - 1) / DAYS} label={`Morning of day ${v.day} of ${DAYS}${supermarketOpen(v) ? ' · supermarket open down the road' : ''}`} />
+        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <div className="sk-morning">
+          {shelfRows.map(({ p, n, goesOff }) => (
+            <div key={p.id} className="bk-app sk-prod">
+              <b>
+                <span aria-hidden="true">{p.icon}</span> {p.name}
+              </b>
+              <span className="tiny muted">
+                Costs you {gbp(p.cost)} · {p.life ? `goes off after ${p.life} day${p.life > 1 ? 's' : ''}` : 'keeps'} · {supermarketOpen(v) ? 'supermarket' : 'usual'} price {gbp(refPrice(v, p))}
+              </span>
+              <span className="small">
+                On the shelf: <b>{n}</b>
+                {goesOff ? <span className="sk-warn"> ({goesOff} go off tonight)</span> : null}
+              </span>
+              <div className="sk-step">
+                <span className="small">Order</span>
+                <button type="button" className="btn small" onClick={() => setOrder(p.id, -5)}>
+                  -5
+                </button>
+                <button type="button" className="btn small" onClick={() => setOrder(p.id, -1)}>
+                  -1
+                </button>
+                <b>{v.order[p.id]}</b>
+                <button type="button" className="btn small" onClick={() => setOrder(p.id, 1)}>
+                  +1
+                </button>
+                <button type="button" className="btn small" onClick={() => setOrder(p.id, 5)}>
+                  +5
+                </button>
+              </div>
+              <div className="sk-step">
+                <span className="small">Price</span>
+                <button type="button" className="btn small" onClick={() => setPrice(p.id, -0.1)}>
+                  -10p
+                </button>
+                <b>{gbp(v.price[p.id])}</b>
+                <button type="button" className="btn small" onClick={() => setPrice(p.id, 0.1)}>
+                  +10p
+                </button>
+              </div>
+              <span className="tiny muted">About {Math.round(demandFor(v, p))} shoppers want it at this price.</span>
+            </div>
+          ))}
+        </div>
+        {v.day === DEAL_DAY && (
+          <label className={cls('bk-app sk-deal', deal && 'on')}>
+            <input type="checkbox" checked={deal} onChange={(e) => setDeal(e.target.checked)} />
+            <span>
+              <b>Supplier deal:</b> {DEAL.qty} milk at {gbp(DEAL.each)} each, half price! ({gbp(DEAL.qty * DEAL.each)})
+            </span>
+          </label>
+        )}
+        <button type="button" className="btn primary sk-open" onClick={open}>
+          Pay {gbp(cost)} for stock and open the shop (Enter)
+        </button>
+      </>
+    );
+  }
+
+  const ch = change.current;
+  const q = queue.current;
+  return (
+    <>
+      <Meters items={meters} />
+      <Progress value={served.current / Math.max(1, q.length)} label={`Day ${v.day} of ${DAYS} · customer ${served.current} of ${q.length}`} />
+      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <div className="sk-shelf">
+        {shelfRows.map(({ p, n }) => (
+          <span key={p.id} className={cls('sk-slot', !n && 'empty')}>
+            <span aria-hidden="true">{p.icon}</span> {n} <span className="tiny muted">at {gbp(v.price[p.id])}</span>
+          </span>
+        ))}
+      </div>
+      {ch ? (
+        <div className="bk-app sk-change">
+          <Progress value={ch.t / CHANGE_SECONDS} label="The customer is waiting…" />
+          <b>
+            {ch.c.items.map((it) => `${it.qty} ${product(it.id).name.toLowerCase()}`).join(' and ')} come to {gbp(ch.c.total)}. They pay with a {gbp(ch.c.note!).replace('.00', '')} note.
+          </b>
+          <span className="small">How much change?</span>
+          <div className="sk-opts">
+            {ch.options.map((o, k) => (
+              <button key={k} type="button" className="lf-choice right" onClick={() => pick(o)}>
+                {gbp(o)} ({k + 1})
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="sk-queue">
+          {q.slice(served.current, served.current + 8).map((c, k) => (
+            <span key={served.current + k} className="sk-cust" aria-hidden="true">
+              {c.items.map((it) => product(it.id).icon).join('')}
+            </span>
+          ))}
+          {served.current >= q.length && <span className="small muted">Closing up…</span>}
+        </div>
+      )}
+    </>
+  );
+}

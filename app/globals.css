@@ -3952,3 +3952,23 @@ button.item-card { cursor: pointer; }
 .sd-later { color: #6b3fa0; font-weight: 800; }
 .sd-bill { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; max-width: 360px; margin: 0 auto; font-size: 0.85rem; text-align: left; }
 .sd-bill .bad { color: #b3261e; }
+
+/* Shopkeeper (Corner Shop) */
+.sk-morning { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sk-prod { display: flex; flex-direction: column; gap: 4px; }
+.sk-step { display: flex; align-items: center; gap: 4px; }
+.sk-step > .small { min-width: 44px; }
+.sk-step > b { min-width: 46px; text-align: center; }
+.sk-warn { color: #b3261e; font-weight: 800; }
+.sk-deal { display: flex; gap: 8px; align-items: center; cursor: pointer; border-color: #b8860b; }
+.sk-deal.on { background: #ffe9a8; }
+.sk-open { align-self: center; }
+.sk-shelf { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sk-slot { padding: 4px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; font-weight: 800; }
+.sk-slot.empty { background: #f6d6d3; }
+.sk-change { max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.sk-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sk-queue { display: flex; gap: 6px; justify-content: center; min-height: 52px; align-items: center; }
+.sk-cust { padding: 6px 8px; font-size: 1.4rem; background: #efe5cf; border: 2px solid #6b5a3a; }
+@media (max-width: 640px) { .sk-morning { grid-template-columns: 1fr; } }
+.sk-step .btn { padding: 2px 6px; min-width: 0; min-height: 0; font-size: 0.8rem; }
