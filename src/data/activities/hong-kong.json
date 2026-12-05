@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "cargo-captain", "name": "Cargo Captain", "kind": "cargoCaptain", "icon": "🚢", "building": "harbor-trading", "city": "hong-kong",
+      "topics": ["economics", "business"],
+      "blurb": "Buy tea, electronics or silk where they're cheap, sail to a port where they sell high, and sell. Every crate you sell pushes the price down. Storms sink uninsured cargo, tariffs land mid-voyage and a buyer offers far too much, to be paid later.",
+      "entryBlurb": "Captain a cargo ship! Buy goods where they're cheap and sell them where they cost more.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "night-rush", "name": "Night Market Rush", "kind": "nightRush", "icon": "🏮", "building": "night-market", "city": "hong-kong",
       "topics": ["business", "money-basics"],
       "blurb": "Run a fish-ball stall on Temple Street for five nights. Each afternoon, read the weather and crowd forecast and buy the night's stock; at night, serve the queue fast and move the chalkboard price as the crowd changes. A rival cuts prices, rain empties the street and a food critic drops by.",

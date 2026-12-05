@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "cargo-captain": {
+      "ideas": [
+        "Trade makes money by buying where something is plentiful and selling where it's scarce.",
+        "Selling a lot in one place pushes the price down: supply and demand.",
+        "Insurance costs a little every time so that one disaster can't wipe you out.",
+        "A tariff is a tax on imports; it changes where it pays to sell."
+      ],
+      "concepts": [
+        "supply-and-demand",
+        "tariff",
+        "premium"
+      ],
+      "entry": [
+        "Buy low, sell high.",
+        "Insure your cargo before a long trip."
+      ]
+    },
     "night-rush": {
       "ideas": [
         "Profit is revenue minus every cost: stock, the pitch fee, and stock you have to throw away.",

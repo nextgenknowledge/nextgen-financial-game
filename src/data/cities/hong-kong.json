@@ -137,21 +137,9 @@
       "blurb": "Buy cargo cheap in one port, ship it, and sell where it's in demand.",
       "stations": [
         {
-          "activity": "harbor-trading",
-          "label": "Trading Desk",
-          "icon": "📦",
-          "npc": "sailor"
-        },
-        {
-          "activity": "tariff-shock",
-          "label": "Tariff Shock",
+          "activity": "cargo-captain",
+          "label": "Cargo Captain",
           "icon": "🚢",
-          "npc": "sailor"
-        },
-        {
-          "activity": "sneaker-flip",
-          "label": "Sneaker Flip",
-          "icon": "👟",
           "npc": "sailor"
         }
       ],
@@ -162,9 +150,9 @@
       },
       "entryStations": [
         {
-          "activity": "harbor-trading",
-          "label": "Trading Desk",
-          "icon": "📦",
+          "activity": "cargo-captain",
+          "label": "Cargo Captain",
+          "icon": "🚢",
           "npc": "sailor"
         }
       ]
