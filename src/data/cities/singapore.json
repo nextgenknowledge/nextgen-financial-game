@@ -260,15 +260,9 @@
       "blurb": "How big should your rainy-day fund be? Survive a year of surprises.",
       "stations": [
         {
-          "activity": "stress-test",
-          "label": "Personal Stress Test",
-          "icon": "☔",
-          "npc": "teacher"
-        },
-        {
-          "activity": "life-happens",
-          "label": "Life Happens",
-          "icon": "☔",
+          "activity": "rainy-day-run",
+          "label": "Rainy Day Run",
+          "icon": "☂",
           "npc": "teacher"
         }
       ],
@@ -279,30 +273,12 @@
       },
       "entryStations": [
         {
-          "activity": "emergency-fund",
-          "label": "Rainy Day Challenge",
-          "icon": "☔",
+          "activity": "rainy-day-run",
+          "label": "Rainy Day Run",
+          "icon": "☂",
           "npc": "teacher"
         }
-      ],
-      "pro": {
-        "name": "Risk & Resilience Center",
-        "icon": "🛡️",
-        "blurb": "Stress-test your own finances against the bad year everyone eventually has.",
-        "style": "office",
-        "size": [
-          18,
-          16,
-          14
-        ],
-        "colors": {
-          "wall": "#e6ece4",
-          "roof": "#2f3a4a",
-          "trim": "#1e2840",
-          "accent": "#2ebaba"
-        },
-        "interiorKind": "open-office"
-      }
+      ]
     },
     {
       "id": "borrowing-booth",

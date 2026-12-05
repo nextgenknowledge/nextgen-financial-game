@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "rainy-day-run", "name": "Rainy Day Run", "kind": "rainyDayRun", "icon": "☂", "building": "emergency-center", "city": "singapore",
+      "topics": ["saving", "debt"],
+      "blurb": "Run through a three-minute rainstorm. Catch paychecks for your umbrella fund, dodge the wants, and let the fund pay the emergency bills you can't dodge. Whatever it can't cover goes on a 36% loan that grows and weighs you down, and a job-loss storm stops the paychecks.",
+      "entryBlurb": "Run through the rain, grab your paychecks and dodge the stuff you don't need, so you're ready when a surprise bill hits!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "disaster-year", "name": "Disaster Year", "kind": "disasterYear", "icon": "🛡", "building": "insurance-office", "city": "singapore",
       "topics": ["insurance", "risk"],
       "blurb": "Two years on a board of everyday risks. Before each season, pick your cover for phone, car, health, renters and floods, trading premium against deductible, then roll. Insure what you couldn't afford, read the fine print, and keep cash for deductibles.",

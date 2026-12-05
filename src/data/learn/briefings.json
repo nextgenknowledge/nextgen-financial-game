@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "rainy-day-run": {
+      "ideas": [
+        "An emergency fund is money saved for surprises like a car repair or a doctor's bill.",
+        "Without one, emergencies go on high-interest debt that keeps growing.",
+        "Losing a job stops your income but not your bills; that's why many people aim for three to six months of expenses.",
+        "Every want you skip now is money ready for a rainy day."
+      ],
+      "concepts": [
+        "emergency-fund",
+        "high-interest-debt"
+      ],
+      "entry": [
+        "Save a little from every paycheck for surprises.",
+        "If you don't have savings, surprises turn into debt."
+      ]
+    },
     "disaster-year": {
       "ideas": [
         "A premium is what you pay for cover; the deductible is what you pay first when you claim.",
