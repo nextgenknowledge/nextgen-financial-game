@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "fund-manager", "name": "Fund Manager", "kind": "fundManager", "icon": "💼", "building": "ny-brokerage", "city": "new-york",
+      "topics": ["investing", "risk"],
+      "blurb": "Manage money for three clients for ten years: a young saver, someone near retirement and a first-time home buyer. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
+      "entryBlurb": "Look after three people's savings for ten years. When the market drops, help them stay calm!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 82], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "trading-floor", "name": "Trading Floor Frenzy", "kind": "tradingFloor", "icon": "📈", "building": "ny-exchange", "city": "new-york",
       "topics": ["investing", "markets"],
       "blurb": "Three days on the trading floor. Hold a stock to own it and let go to sell while the news flashes, and every trade pays a fee. A ghost investor bought the index at the opening bell and never trades. Can you beat it?",

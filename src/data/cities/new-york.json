@@ -143,21 +143,10 @@
           "npc": "banker"
         },
         {
-          "activity": "balance-sheet",
-          "label": "Balance Sheet Builder",
-          "icon": "📒",
+          "activity": "fund-manager",
+          "label": "Fund Manager",
+          "icon": "💼",
           "npc": "clerk"
-        },
-        {
-          "label": "Equity Research Desk",
-          "icon": "📊",
-          "activity": "valuation-desk"
-        },
-        {
-          "activity": "which-company",
-          "label": "Which Company Would You Own?",
-          "icon": "🏢",
-          "npc": "banker"
         }
       ],
       "interior": {
@@ -173,9 +162,9 @@
           "npc": "banker"
         },
         {
-          "activity": "asset-sort",
-          "label": "Asset or Liability?",
-          "icon": "💎",
+          "activity": "fund-manager",
+          "label": "Fund Manager",
+          "icon": "💼",
           "npc": "clerk"
         }
       ]

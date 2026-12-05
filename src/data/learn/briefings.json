@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "fund-manager": {
+      "ideas": [
+        "Your mix should match your time horizon: money needed in a few years shouldn't be mostly stocks.",
+        "Risk tolerance is how big a drop you can live through without selling.",
+        "Selling in a crash locks in the loss; markets have always recovered, but it can take years.",
+        "Fees come off every year, so small differences compound into big ones."
+      ],
+      "concepts": [
+        "diversification",
+        "volatility",
+        "expense-ratio"
+      ],
+      "entry": [
+        "Money you need soon should be safe.",
+        "Don't panic and sell when prices drop."
+      ]
+    },
     "trading-floor": {
       "ideas": [
         "By the time news reaches you, most of the price move has already happened: it's priced in.",

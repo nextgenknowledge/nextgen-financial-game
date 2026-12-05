@@ -3835,3 +3835,18 @@ button.item-card { cursor: pointer; }
 .tf-ch.down { color: #b3261e; font-weight: 800; }
 .tf-hold { text-align: center; font-weight: 800; font-size: 0.8rem; padding: 4px; background: #0b1533; color: #fff; }
 .tf-stock.held .tf-hold { background: #b8860b; }
+
+/* Fund Manager */
+.fm-clients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .fm-clients { grid-template-columns: 1fr; } }
+.fm-client { display: flex; flex-direction: column; gap: 4px; }
+.fm-client.gone { opacity: 0.5; }
+.fm-client.ringing { border-color: #b3261e; }
+.fm-client .bad { color: #b3261e; }
+.fm-client .good { color: #1b7a4b; }
+.fm-val { font-size: 1.2rem; }
+.fm-mix { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
+.fm-mix-text { grid-column: 1 / -1; text-align: center; }
+.fm-bar { height: 14px; background: #6f8fc9; border: 2px solid #0b1533; display: block; }
+.fm-bar span { display: block; height: 100%; background: #22b36f; }
+.fm-call { border-color: #b3261e; background: #fff0ec; }
