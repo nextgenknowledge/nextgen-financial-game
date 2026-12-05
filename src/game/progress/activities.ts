@@ -25,6 +25,8 @@ export interface ActivityResult {
   stats?: Record<string, number>;
   /** Highest star rating this run can earn (Concept help during play caps it at 2). */
   maxStars?: number;
+  /** Already paid run by run (simulation games): show this, don't pay again. */
+  paid?: RewardOutcome;
 }
 
 export interface RewardOutcome {

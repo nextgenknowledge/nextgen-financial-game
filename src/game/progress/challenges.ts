@@ -1,3 +1,4 @@
+import { RETIRED, activityOpen } from '../rework';
 import data from '@/data/challenges.json';
 import type { LocationId, WorldState } from '../types';
 import { sameActivity, textFor } from '../activities';
@@ -37,18 +38,32 @@ export function weekKey(d = new Date()): string {
   return `${t.getUTCFullYear()}-W${week}`;
 }
 
+/**
+ * Challenges that can be done right now: the building games have no quiz questions, cities still
+ * building their games show "Opening soon", and retired activities have no station.
+ */
+export function challengePlayable(c: ChallengeDef): boolean {
+  const e = c.event;
+  if (e.type === 'answer') return false;
+  if (e.type === 'activityComplete' && e.city && !activityOpen(e.city as LocationId, 'any')) return false;
+  if (e.target && RETIRED.has(e.target)) return false;
+  return true;
+}
+
 function pick(pool: ChallengeDef[], w: WorldState, seedKey: string, n: number) {
-  const eligible = pool.filter((c) => !c.requires?.unlocked || w.progress.unlocked.includes(c.requires.unlocked as LocationId));
+  const eligible = pool.filter((c) => (!c.requires?.unlocked || w.progress.unlocked.includes(c.requires.unlocked as LocationId)) && challengePlayable(c));
   const rng = makeRng(hashString(seedKey + w.id));
   return rng.shuffle([...eligible]).slice(0, n).map((c) => ({ id: c.id, progress: 0, claimed: false }));
 }
 
 /** Rolls new daily/weekly challenges when the real date changes. Only after onboarding starts London. */
 export function refreshChallenges(w: WorldState, now = new Date()) {
+  // A list rolled before the rework may hold challenges that can't be done any more: roll again
+  const stale = (list: { id: string; claimed: boolean }[]) => list.some((x) => !x.claimed && ALL.get(x.id) && !challengePlayable(ALL.get(x.id)!));
   const dk = todayKey(now);
-  if (w.progress.daily.date !== dk) w.progress.daily = { date: dk, list: pick(DAILY, w, dk, 3) };
+  if (w.progress.daily.date !== dk || stale(w.progress.daily.list)) w.progress.daily = { date: dk, list: pick(DAILY, w, dk, 3) };
   const wk = weekKey(now);
-  if (w.progress.weekly.week !== wk) w.progress.weekly = { week: wk, list: pick(WEEKLY, w, wk, 3) };
+  if (w.progress.weekly.week !== wk || stale(w.progress.weekly.list)) w.progress.weekly = { week: wk, list: pick(WEEKLY, w, wk, 3) };
 }
 
 function matches(c: ChallengeDef, ev: GameEvent): number {

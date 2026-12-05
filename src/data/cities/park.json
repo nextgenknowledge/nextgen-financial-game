@@ -189,12 +189,12 @@
         "trim": "#f4f1ea",
         "accent": "#c9a24a"
       },
-      "blurb": "Start here! Take your first quiz and replay Narwhal's lessons.",
+      "blurb": "Start here! Live a year of money choices in a minute and replay Narwhal's lessons.",
       "stations": [
         {
-          "activity": "placement-test",
-          "label": "Orientation: Placement Test",
-          "icon": "📝",
+          "activity": "life-in-60",
+          "label": "Life in 60 Seconds",
+          "icon": "⏱️",
           "npc": "guide"
         },
         {
@@ -202,18 +202,6 @@
           "label": "Learn Menu",
           "icon": "📚",
           "npc": "teacher"
-        },
-        {
-          "activity": "park-quiz",
-          "label": "Fin City Quiz Show",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "myth-fact",
-          "label": "Myth, Fact or It Depends",
-          "icon": "🤔",
-          "npc": "host"
         }
       ],
       "interior": {
@@ -223,9 +211,9 @@
       },
       "entryStations": [
         {
-          "activity": "first-quiz",
-          "label": "First Quiz",
-          "icon": "📝",
+          "activity": "life-in-60",
+          "label": "Life in 60 Seconds",
+          "icon": "⏱️",
           "npc": "guide"
         },
         {
@@ -233,12 +221,6 @@
           "label": "Learn Menu",
           "icon": "📚",
           "npc": "teacher"
-        },
-        {
-          "activity": "park-quiz",
-          "label": "Fin City Quiz Show",
-          "icon": "🎤",
-          "npc": "host"
         }
       ]
     },
@@ -290,14 +272,8 @@
           "npc": "banker"
         },
         {
-          "activity": "loan-officer",
-          "label": "Loan Officer Desk",
-          "icon": "🔍",
-          "npc": "banker"
-        },
-        {
-          "activity": "account-showdown",
-          "label": "First Account Showdown",
+          "activity": "run-the-bank",
+          "label": "Run the Bank",
           "icon": "🏦",
           "npc": "banker"
         }
@@ -332,9 +308,9 @@
           "npc": "banker"
         },
         {
-          "activity": "bank-teller",
-          "label": "Teller Trainee Job",
-          "icon": "🧮",
+          "activity": "run-the-bank",
+          "label": "Run the Bank",
+          "icon": "🏦",
           "npc": "banker"
         }
       ]
@@ -370,15 +346,9 @@
           "npc": "clerk"
         },
         {
-          "activity": "credit-sim",
-          "label": "Credit Score Simulator",
-          "icon": "🎚️",
-          "npc": "clerk"
-        },
-        {
-          "activity": "score-tanks",
-          "label": "Whose Score Tanks?",
-          "icon": "📉",
+          "activity": "score-climber",
+          "label": "Score Climber",
+          "icon": "📈",
           "npc": "clerk"
         }
       ],
@@ -395,9 +365,9 @@
           "npc": "clerk"
         },
         {
-          "activity": "credit-sim",
-          "label": "Credit Score Simulator",
-          "icon": "🎚️",
+          "activity": "score-climber",
+          "label": "Score Climber",
+          "icon": "📈",
           "npc": "clerk"
         }
       ]
@@ -438,13 +408,19 @@
           "npc": "stylist"
         },
         {
-          "activity": "loot-box-lab",
-          "label": "Loot Box Lab",
-          "icon": "🎁",
+          "activity": "drop-day",
+          "label": "Drop Day",
+          "icon": "👕",
           "npc": "stylist"
         }
       ],
       "entryStations": [
+        {
+          "activity": "drop-day",
+          "label": "Drop Day",
+          "icon": "👕",
+          "npc": "stylist"
+        },
         {
           "service": "style",
           "label": "Mirror: Change Look",
@@ -487,6 +463,12 @@
       },
       "blurb": "Short lessons that unlock bonuses.",
       "stations": [
+        {
+          "activity": "mystery-rooms",
+          "label": "Money Mystery Rooms",
+          "icon": "🔍",
+          "npc": "librarian"
+        },
         {
           "service": "library",
           "label": "Lesson Shelf",
@@ -537,21 +519,15 @@
           "npc": "mayor"
         },
         {
-          "activity": "city-budget",
-          "label": "City Budget Office",
+          "activity": "mayor-year",
+          "label": "Mayor for a Year",
           "icon": "🏛️",
-          "npc": "clerk"
+          "npc": "mayor"
         },
         {
           "service": "hall-of-fame",
           "label": "Leaderboard",
           "icon": "🏆"
-        },
-        {
-          "activity": "vote-on-it",
-          "label": "Vote On It",
-          "icon": "📜",
-          "npc": "mayor"
         }
       ],
       "interior": {
@@ -567,10 +543,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "civics-sort",
-          "label": "What Do Taxes Pay For?",
-          "icon": "🧾",
-          "npc": "clerk"
+          "activity": "mayor-year",
+          "label": "Mayor for a Year",
+          "icon": "🏛️",
+          "npc": "mayor"
         },
         {
           "service": "hall-of-fame",
@@ -603,19 +579,19 @@
       "blurb": "Play money mini-games for $1 a game and win tickets for prizes.",
       "stations": [
         {
-          "activity": "order-book",
-          "label": "Order Book Scalper",
-          "icon": "📊"
+          "activity": "scam-smash",
+          "label": "Scam Smash",
+          "icon": "🔨"
         },
         {
-          "activity": "market-memory",
-          "label": "Market Memory",
-          "icon": "🃏"
+          "activity": "compound-runner",
+          "label": "Compound Runner",
+          "icon": "🏃"
         },
         {
-          "activity": "rapid-fire",
-          "label": "Rapid-Fire Markets",
-          "icon": "🧮"
+          "activity": "claw-of-odds",
+          "label": "Claw of Odds",
+          "icon": "🧸"
         },
         {
           "service": "arcade-prizes",
@@ -631,19 +607,19 @@
       },
       "entryStations": [
         {
-          "activity": "coin-catcher",
-          "label": "Coin Catcher",
-          "icon": "🪙"
+          "activity": "scam-smash",
+          "label": "Scam Smash",
+          "icon": "🔨"
         },
         {
-          "activity": "money-memory",
-          "label": "Money Memory",
-          "icon": "🃏"
-        },
-        {
-          "activity": "price-dash",
-          "label": "Price Dash",
+          "activity": "compound-runner",
+          "label": "Compound Runner",
           "icon": "🏃"
+        },
+        {
+          "activity": "claw-of-odds",
+          "label": "Claw of Odds",
+          "icon": "🧸"
         },
         {
           "service": "arcade-prizes",
@@ -695,6 +671,12 @@
       "blurb": "Sofas, lamps, plants and decor for your home.",
       "stations": [
         {
+          "activity": "flip-room",
+          "label": "Flip This Room",
+          "icon": "🛋️",
+          "npc": "clerk"
+        },
+        {
           "service": "shop:furniture",
           "label": "Furniture",
           "icon": "🛋️",
@@ -743,15 +725,9 @@
           "npc": "vet"
         },
         {
-          "activity": "vet-practice",
-          "label": "Run the Practice",
-          "icon": "📋",
-          "npc": "vet"
-        },
-        {
-          "activity": "pet-hustle",
-          "label": "Pet Sitting Side Hustle",
-          "icon": "🐶",
+          "activity": "pet-hotel",
+          "label": "Pet Hotel Rush",
+          "icon": "🐾",
           "npc": "vet"
         }
       ],
@@ -768,9 +744,9 @@
           "npc": "vet"
         },
         {
-          "activity": "pet-budget",
-          "label": "Pet Care Budget",
-          "icon": "🦴",
+          "activity": "pet-hotel",
+          "label": "Pet Hotel Rush",
+          "icon": "🐾",
           "npc": "vet"
         }
       ],
@@ -822,21 +798,15 @@
           "npc": "dealer"
         },
         {
-          "activity": "car-deal",
-          "label": "Buy, Borrow or Lease?",
-          "icon": "🧾",
+          "activity": "road-trip",
+          "label": "Real Cost Road Trip",
+          "icon": "🚗",
           "npc": "dealer"
         },
         {
           "service": "garage",
           "label": "My Garage",
           "icon": "🔑"
-        },
-        {
-          "activity": "dealer-playbook",
-          "label": "The Dealer’s Playbook",
-          "icon": "🚗",
-          "npc": "dealer"
         }
       ],
       "interior": {
@@ -852,9 +822,9 @@
           "npc": "dealer"
         },
         {
-          "activity": "car-deal",
-          "label": "Buy, Borrow or Lease?",
-          "icon": "🧾",
+          "activity": "road-trip",
+          "label": "Real Cost Road Trip",
+          "icon": "🚗",
           "npc": "dealer"
         },
         {
@@ -894,9 +864,9 @@
           "npc": "agent"
         },
         {
-          "activity": "apartment-hunt",
-          "label": "First Apartment Hunt",
-          "icon": "🔑",
+          "activity": "landlord-life",
+          "label": "Landlord Life",
+          "icon": "🏠",
           "npc": "agent"
         }
       ],
@@ -913,9 +883,9 @@
           "npc": "agent"
         },
         {
-          "activity": "mortgage-math",
-          "label": "Mortgage Math",
-          "icon": "🧮",
+          "activity": "landlord-life",
+          "label": "Landlord Life",
+          "icon": "🏠",
           "npc": "agent"
         }
       ]
@@ -950,14 +920,8 @@
           "npc": "guide"
         },
         {
-          "activity": "travel-desk",
-          "label": "Global Travel Desk",
-          "icon": "🧳",
-          "npc": "guide"
-        },
-        {
-          "activity": "spring-break",
-          "label": "Spring Break on $600",
+          "activity": "backpacker-dash",
+          "label": "Backpacker Dash",
           "icon": "🧳",
           "npc": "guide"
         }
@@ -975,8 +939,8 @@
           "npc": "guide"
         },
         {
-          "activity": "travel-budget",
-          "label": "Trip Planner",
+          "activity": "backpacker-dash",
+          "label": "Backpacker Dash",
           "icon": "🧳",
           "npc": "guide"
         }

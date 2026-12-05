@@ -2,6 +2,118 @@
   "$comment": "Activities in Fin-City Park. kind = component in src/activities/registry.tsx. entry/advanced = parameters per difficulty (a 'kind' inside overrides the component). stars = score thresholds for 1/2/3 stars. rewards are per star count. Arcade games charge `fee` and pay `tickets`.",
   "activities": [
     {
+      "id": "backpacker-dash", "name": "Backpacker Dash", "kind": "backpacker", "icon": "🧳", "building": "map-travel", "city": "park",
+      "topics": ["budgeting", "fees", "economics"],
+      "blurb": "Reach five cities in seven days on a backpacker's budget. Pick cheap-and-slow or fast-and-pricey for every leg, get local money without paying silly fees, and choose which sights are worth the cash.",
+      "entryBlurb": "Race across five cities in a week! Buses are cheap but slow, planes are fast but cost more.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "landlord-life", "name": "Landlord Life", "kind": "landlord", "icon": "🏠", "building": "real-estate", "city": "park",
+      "topics": ["housing", "debt", "investing"],
+      "blurb": "Buy a rental with a mortgage, choose your down payment, pick tenants and handle repairs, then watch three years fly by. Rent comes in, the mortgage and upkeep go out. Can you make it pay?",
+      "entryBlurb": "Buy a house, find good tenants and keep it fixed up. Rent comes in, bills go out!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "pet-hotel", "name": "Pet Hotel Rush", "kind": "petHotel", "icon": "🐾", "building": "pet-shop", "city": "park",
+      "topics": ["business", "insurance", "budgeting"],
+      "blurb": "Run a pet hotel for five busy nights. Set the nightly price, keep every guest fed, walked and played with before their patience runs out, and decide whether to pay for insurance before a vet emergency hits.",
+      "entryBlurb": "Look after the pets at your hotel! Feed them, walk them and play with them before they get impatient.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "flip-room", "name": "Flip This Room", "kind": "flipRoom", "icon": "🛋️", "building": "furniture-store", "city": "park",
+      "topics": ["budgeting", "shopping", "needs-wants"],
+      "blurb": "Furnish three clients' rooms on a budget. Pieces slide past, new and secondhand, in different styles: grab the ones that fit. Watch for fake sales and a budget that suddenly shrinks.",
+      "entryBlurb": "Decorate rooms for your clients! Pick furniture that fits their style without spending more than their budget.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "claw-of-odds", "name": "Claw of Odds", "kind": "clawOfOdds", "icon": "🧸", "building": "arcade", "city": "park",
+      "topics": ["investing", "budgeting"],
+      "blurb": "A claw machine that tells you its real payout: about one grab in ten. You start with 20 tokens. Keep grabbing, or cash out and walk away?",
+      "entryBlurb": "This claw machine tells you how often it really pays out. How many tokens will you keep?",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
+      "id": "compound-runner", "name": "Compound Runner", "kind": "compoundRunner", "icon": "🏃", "building": "arcade", "city": "park",
+      "topics": ["saving", "investing"],
+      "blurb": "A 60-second runner: grab coins and dodge impulse-buy shops. Every few seconds your pot grows by 8%, so coins grabbed early grow the most.",
+      "entryBlurb": "Run and grab coins! Your pile grows on its own every few seconds, so grab them early.",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
+      "id": "scam-smash", "name": "Scam Smash", "kind": "scamSmash", "icon": "🔨", "building": "arcade", "city": "park",
+      "topics": ["safety", "banking"],
+      "blurb": "A 60-second cabinet: messages pop up on a wall of phones. Smash every scam, but leave the real messages alone.",
+      "entryBlurb": "Smash the scam messages! Don't hit the real ones from friends and family.",
+      "entry": {}, "advanced": {}, "fee": 1, "tickets": [8, 16, 30],
+      "stars": [30, 60, 85], "rewards": { "cash": [0, 0, 0], "xp": [15, 25, 35] }
+    },
+    {
+      "id": "mayor-year", "name": "Mayor for a Year", "kind": "mayor", "icon": "🏛️", "building": "town-hall", "city": "park",
+      "topics": ["taxes", "budgeting", "debt"],
+      "blurb": "Run the park's city for a year. Set the property tax, build schools, clinics, bus lines and parks where people need them, answer petitions, and decide how to pay when storms hit: borrow, tax, or cut.",
+      "entryBlurb": "Be the mayor! Use tax money to build things people love, and keep the city happy for a whole year.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [30, 60, 95], "xp": [50, 85, 130] }
+    },
+    {
+      "id": "mystery-rooms", "name": "Money Mystery Rooms", "kind": "mysteryRooms", "icon": "🔍", "building": "library", "city": "park",
+      "topics": ["banking", "budgeting", "taxes"],
+      "blurb": "Five rooms, one clock. Each room is a real-looking document: a bank statement, a pay stub, a lease, a phone bill or a receipt. Find the lines that are really wrong to unlock the door, but watch out for the red herring.",
+      "entryBlurb": "Escape the rooms by spotting what's wrong on each document! Careful: one thing in every room only looks wrong.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "drop-day", "name": "Drop Day", "kind": "dropDay", "icon": "👕", "building": "style-studio", "city": "park",
+      "topics": ["business", "shopping", "budgeting"],
+      "blurb": "Run three limited drops of your own streetwear. Choose the fabric, how many to make and the price, then reprice, restock or mark down live as hype rises and falls. Leftovers clear below cost.",
+      "entryBlurb": "Make your own T-shirt drops! Pick how many to make and the price, then sell them before the time runs out.",
+      "entry": {}, "advanced": {},
+      "stars": [35, 60, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "score-climber", "name": "Score Climber", "kind": "scoreClimber", "icon": "📈", "building": "credit-bureau", "city": "park",
+      "topics": ["credit", "debt", "budgeting"],
+      "blurb": "Two years with your first credit card. Put purchases on the card or pay by debit, then choose how to pay every statement: in full, the minimum, or not at all. Your credit score is how high you climb.",
+      "entryBlurb": "Climb as high as you can! Paying your card in full builds a solid platform. Paying the minimum makes it crack.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "run-the-bank", "name": "Run the Bank", "kind": "runTheBank", "icon": "🏦", "building": "bank", "city": "park",
+      "topics": ["banking", "debt", "saving"],
+      "blurb": "You're the banker for two years. Set the rate you pay savers and the rate you charge borrowers, approve or turn down loans, and keep enough cash in the vault when withdrawals rush in.",
+      "entryBlurb": "Be the bank! Pay savers, lend to borrowers, and always keep enough cash in the vault.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "road-trip", "name": "Real Cost Road Trip", "kind": "roadTrip", "icon": "🚗", "building": "auto-dealer", "city": "park",
+      "topics": ["budgeting", "debt", "shopping"],
+      "blurb": "Pick a car and a way to pay, then drive a whole year of it on the park loop in three minutes. Fuel, insurance, repairs, payments and depreciation all tick by, and your ghost drives the choice you didn't make.",
+      "entryBlurb": "Pick a car and drive a year of it in three minutes! Watch how much it really costs, and try to beat your ghost.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "life-in-60", "name": "Life in 60 Seconds", "kind": "lifeIn60", "icon": "⏱️", "building": "welcome-center", "city": "park",
+      "topics": ["needs-wants", "saving", "budgeting"],
+      "blurb": "You're 16 with a year ahead. Swipe through a year of choices in two minutes and keep cash, savings, happiness and stress in balance. Twenty endings to collect.",
+      "entryBlurb": "Live a whole year in two minutes! Swipe left or right on each choice and try to keep your money and your mood healthy.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 70, 88], "rewards": { "cash": [20, 40, 60], "xp": [40, 70, 100] }
+    },
+    {
       "id": "first-quiz", "name": "First Quiz", "kind": "quiz", "icon": "📝", "building": "welcome-center", "city": "park",
       "topics": ["counting", "needs-wants", "saving", "banking"],
       "blurb": "Five warm-up questions about money. Narwhal explains every answer.",
@@ -153,7 +265,6 @@
       "id": "placement-test", "name": "Placement Test", "kind": "placement", "icon": "📝", "building": "welcome-center", "city": "park",
       "topics": ["budgeting", "banking", "credit", "investing", "taxes", "business"],
       "blurb": "An adaptive test across every topic: right answers move you up a level, wrong ones down. Finish with your level in each topic and the lessons to start with.",
-      "replaces": "first-quiz",
       "entry": null, "advanced": {},
       "stars": [35, 60, 80], "rewards": { "cash": [40, 75, 120], "xp": [60, 100, 150] }
     },

@@ -4,6 +4,7 @@ import { useUI } from '@/store/ui';
 import { useGame, act } from '@/store/game';
 import { Button, Modal, ReadAloud, Stars, PixelMeter } from '@/ui/common';
 import { ACTIVITY_BY_ID } from '@/game/activities';
+import { GAME_KINDS } from '@/game/rework';
 import { finishActivity, starsFor, repeatFactor, type ActivityResult, type RewardOutcome } from '@/game/progress/activities';
 import { spend } from '@/game/finance/accounts';
 import { JOBS } from '@/game/finance/jobs';
@@ -51,7 +52,7 @@ class ActivityBoundary extends Component<{ children: ReactNode; onClose: () => v
  * Runs one activity: intro, play, results. Closing it mid-play only tucks it away (`hidden`): it
  * stays mounted with its timers paused, and reopening the same activity picks up where it left off.
  */
-export function ActivityHost({ id, hidden = false }: { id: string; hidden?: boolean }) {
+export function ActivityHost({ id, hidden = false, autostart = false }: { id: string; hidden?: boolean; autostart?: boolean }) {
   const close = useUI((s) => s.close);
   const setRun = useUI((s) => s.setRun);
   const w = useGame((s) => s.world!);
@@ -73,14 +74,27 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
       if (finished.current || !def) return;
       finished.current = true;
       if (helpRef.current) r = { ...r, maxStars: 2 };
-      let out: RewardOutcome | null = null;
-      act((d, fx) => {
-        out = finishActivity(d, fx, def, r);
-      });
+      let out: RewardOutcome | null = r.paid ?? null;
+      if (!out)
+        act((d, fx) => {
+          out = finishActivity(d, fx, def, r);
+        });
       playSfx(Math.min(starsFor(def, r.score), r.maxStars ?? 3) >= 2 ? 'levelup' : 'star');
       setResult({ r, out: out! });
       setPhase('done');
       useUI.getState().setRun(null);
+    },
+    [def],
+  );
+
+  // Simulation games pay each finished run straight away, so Play Again is instant
+  const payRun = useCallback(
+    (r: ActivityResult): RewardOutcome => {
+      let out: RewardOutcome | null = null;
+      act((d, fx) => {
+        out = finishActivity(d, fx, def!, helpRef.current ? { ...r, maxStars: 2 } : r);
+      });
+      return out!;
     },
     [def],
   );
@@ -141,6 +155,15 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
   };
 
 
+  // Coming straight back to a game's debrief (e.g. after a drive out in the world)
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autostart && !autoStarted.current && phase === 'intro') {
+      autoStarted.current = true;
+      start();
+    }
+  });
+
   return (
     <Modal
       hidden={hidden}
@@ -173,7 +196,15 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
                 <div className="dialog-portrait" style={{ width: 54, height: 54 }}>
                   <NarwhalPortrait mood="talking" size={50} />
                 </div>
-                <span className="small muted">{entry ? 'Take your time. I will explain every answer!' : 'Every answer comes with the reasoning, so you learn as you play.'}</span>
+                <span className="small muted">
+                  {GAME_KINDS.has(kind)
+                    ? entry
+                      ? 'No questions here: just play, and see what your choices do.'
+                      : 'No questions: the money idea is the game. Every run ends with one takeaway.'
+                    : entry
+                      ? 'Take your time. I will explain every answer!'
+                      : 'Every answer comes with the reasoning, so you learn as you play.'}
+                </span>
               </div>
             </div>
           </div>
@@ -218,7 +249,7 @@ export function ActivityHost({ id, hidden = false }: { id: string; hidden?: bool
           <Suspense fallback={<p>Loading…</p>}>
             <ActivityPaused.Provider value={hidden}>
               <div className="activity-play" ref={playRef}>
-                <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} addReview={(r) => review.current.push(r)} seed={seed} />
+                <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} payRun={payRun} addReview={(r) => review.current.push(r)} seed={seed} />
               </div>
               {BRIEFINGS[def.id] && (
                 <ConceptHelp
