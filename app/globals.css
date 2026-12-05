@@ -3850,3 +3850,23 @@ button.item-card { cursor: pointer; }
 .fm-bar { height: 14px; background: #6f8fc9; border: 2px solid #0b1533; display: block; }
 .fm-bar span { display: block; height: 100%; background: #22b36f; }
 .fm-call { border-color: #b3261e; background: #fff0ec; }
+
+/* Fantasy Stock League */
+.fl-pool { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 700px) { .fl-pool { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fl-co { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 2px 2px 0 #060d22; font-size: 0.85rem; }
+.fl-co.small { padding: 4px 6px; font-size: 0.8rem; }
+.fl-co:disabled { cursor: default; }
+.fl-co.taken { opacity: 0.45; }
+.fl-co.mine { background: #fff3c4; border-color: #b8860b; opacity: 1; }
+.fl-co.hurt { border-color: #b3261e; }
+.fl-sector { font-size: 0.7rem; font-weight: 800; padding: 0 4px; align-self: flex-start; color: #fff; }
+.fl-sector.tech { background: #3f5fb0; }
+.fl-sector.energy { background: #b5761b; }
+.fl-sector.retail { background: #9a3f86; }
+.fl-sector.health { background: #1d8a6b; }
+.fl-season { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; }
+@media (max-width: 700px) { .fl-season { grid-template-columns: 1fr; } }
+.fl-season .bk-app { display: flex; flex-direction: column; gap: 4px; }
+.fl-row { display: flex; justify-content: space-between; gap: 6px; font-size: 0.85rem; }
+.fl-row.me { font-weight: 900; color: #8a5a00; }

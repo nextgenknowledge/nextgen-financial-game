@@ -193,21 +193,9 @@
       "blurb": "The Portfolio Challenge: can your mix of investments beat inflation over 10 years?",
       "stations": [
         {
-          "activity": "portfolio-challenge",
-          "label": "Portfolio Challenge",
-          "icon": "🧺",
-          "npc": "banker"
-        },
-        {
-          "activity": "dca-lab",
-          "label": "Dollar-Cost Averaging Lab",
-          "icon": "📅",
-          "npc": "teacher"
-        },
-        {
-          "activity": "beat-index",
-          "label": "Beat the Index",
-          "icon": "🏆",
+          "activity": "fantasy-league",
+          "label": "Fantasy Stock League",
+          "icon": "🏅",
           "npc": "banker"
         }
       ],
@@ -218,16 +206,10 @@
       },
       "entryStations": [
         {
-          "activity": "portfolio-challenge",
-          "label": "Portfolio Challenge",
-          "icon": "🧺",
+          "activity": "fantasy-league",
+          "label": "Fantasy Stock League",
+          "icon": "🏅",
           "npc": "banker"
-        },
-        {
-          "activity": "dca-lab",
-          "label": "Dollar-Cost Averaging Lab",
-          "icon": "📅",
-          "npc": "teacher"
         }
       ]
     },

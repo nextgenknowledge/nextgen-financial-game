@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "fantasy-league": {
+      "ideas": [
+        "Diversification means owning many companies in different sectors, so one piece of bad news can't sink you.",
+        "Last year's hottest stocks aren't reliably this year's winners.",
+        "An index fund owns every company in its index for a tiny fee.",
+        "Every swap costs a fee, and chasing winners often means selling low and buying high."
+      ],
+      "concepts": [
+        "diversification",
+        "index-fund",
+        "volatility"
+      ],
+      "entry": [
+        "Don't put all your eggs in one basket.",
+        "Owning lots of companies is safer."
+      ]
+    },
     "fund-manager": {
       "ideas": [
         "Your mix should match your time horizon: money needed in a few years shouldn't be mostly stocks.",

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "fantasy-league", "name": "Fantasy Stock League", "kind": "fantasyLeague", "icon": "🏅", "building": "ny-investment-club", "city": "new-york",
+      "topics": ["investing", "risk"],
+      "blurb": "Draft five companies like a fantasy sports team, then race a twelve-week season against two rival managers and the club's Index team. Scandals are injuries, slumps hit whole sectors, and the trade deadline asks: hold your falling star or swap?",
+      "entryBlurb": "Pick a team of five companies and see how they do over a season. Can you beat the team that owns them all?",
+      "entry": {}, "advanced": {},
+      "stars": [45, 62, 80], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "fund-manager", "name": "Fund Manager", "kind": "fundManager", "icon": "💼", "building": "ny-brokerage", "city": "new-york",
       "topics": ["investing", "risk"],
       "blurb": "Manage money for three clients for ten years: a young saver, someone near retirement and a first-time home buyer. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
