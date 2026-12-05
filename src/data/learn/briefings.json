@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "scam-defender": {
+      "ideas": [
+        "Scams rush you, offer something too good, or pretend to be someone you trust.",
+        "Phishing links lead to lookalike websites that steal your login. Two-factor sign-in keeps a stolen password useless.",
+        "Check the sender's real address: one wrong letter or a strange ending gives it away.",
+        "If a call asks for money or a code, hang up and call back on a number you already know. AI can copy voices."
+      ],
+      "concepts": [
+        "phishing",
+        "red-flags"
+      ],
+      "entry": [
+        "Real people never rush you for codes or gift cards.",
+        "Hang up and call back on a number you know."
+      ]
+    },
     "lemonade-empire": {
       "ideas": [
         "Revenue is price times cups sold; profit is what's left after the cost of the cups and rent.",

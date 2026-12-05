@@ -375,21 +375,9 @@
       "blurb": "Spot phishing, scams and identity-theft tricks before they get you.",
       "stations": [
         {
-          "activity": "cyber-lab",
-          "label": "Scam Detector",
-          "icon": "🕵️",
-          "npc": "guard"
-        },
-        {
-          "activity": "fraud-ops",
-          "label": "Fraud & Risk Ops",
-          "icon": "🕵️",
-          "npc": "coder"
-        },
-        {
-          "activity": "deepfake-desk",
-          "label": "Deepfake Desk",
-          "icon": "🤖",
+          "activity": "scam-defender",
+          "label": "Scam Defender",
+          "icon": "🛡",
           "npc": "guard"
         }
       ],
@@ -400,16 +388,10 @@
       },
       "entryStations": [
         {
-          "activity": "cyber-lab",
-          "label": "Scam Detector",
-          "icon": "🕵️",
+          "activity": "scam-defender",
+          "label": "Scam Defender",
+          "icon": "🛡",
           "npc": "guard"
-        },
-        {
-          "activity": "password-lab",
-          "label": "Password Strength Lab",
-          "icon": "🔐",
-          "npc": "coder"
         }
       ]
     },

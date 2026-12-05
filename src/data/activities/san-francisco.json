@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "scam-defender", "name": "Scam Defender", "kind": "scamDefender", "icon": "🛡", "building": "cyber-lab", "city": "san-francisco",
+      "topics": ["safety"],
+      "blurb": "Scams race down three lanes toward your savings: fake login links, lookalike senders, pay-up-front tricks and impostor calls. Read each message, spot the red flag and switch in the defence that stops it. Five waves, with a voice-clone boss.",
+      "entryBlurb": "Protect your savings from scams! Read each message, spot the trick and pick the right defence.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "job-center",
       "name": "Job Center",
       "kind": "job",
