@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "market-sweep", "name": "Market Sweep", "kind": "marketSweep", "icon": "🛒", "building": "london-market", "city": "london",
+      "topics": ["budgeting", "shopping"],
+      "blurb": "Four timed shopping trips around the Covered Market. Walk between stalls, compare the unit price on every tag and dodge shrunken packs, \"3 for\" deals that cost more and prices that crept up. Anything you miss comes from the pricey express shop.",
+      "entryBlurb": "Race around the market and buy your list for the least money. Check the small unit price on each tag!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "grocery",
       "name": "Grocery Challenge",
       "kind": "grocery",

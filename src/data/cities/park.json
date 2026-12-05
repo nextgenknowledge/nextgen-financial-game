@@ -627,25 +627,7 @@
           "icon": "🎟️",
           "npc": "clerk"
         }
-      ],
-      "pro": {
-        "name": "Trading Simulator Lounge",
-        "icon": "💹",
-        "blurb": "A sim lounge with real order books and trader drills. Practise the speed and discipline of a trading desk.",
-        "style": "glass",
-        "size": [
-          16,
-          14,
-          16
-        ],
-        "colors": {
-          "wall": "#2a3442",
-          "roof": "#1b222c",
-          "trim": "#c9d3df",
-          "accent": "#22d38f"
-        },
-        "interiorKind": "trading-floor"
-      }
+      ]
     },
     {
       "id": "furniture-store",

@@ -3915,3 +3915,23 @@ button.item-card { cursor: pointer; }
 .ic-result.win { background: #dff7e9; border-color: #1b7a4b; }
 .ic-result.lose { background: #fde4e0; border-color: #b3261e; }
 .ic-result.meh { background: #f4efe2; }
+
+/* Market Sweep (Covered Market) */
+.ms-top { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.ms-list { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.ms-need { display: inline-flex; gap: 4px; align-items: center; font-size: 0.85rem; }
+.ms-need.got { text-decoration: line-through; opacity: 0.6; }
+.ms-coupon { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; background: #ffe9a8; color: #1f2a44; border: 2px dashed #8a5a00; cursor: pointer; animation: ms-wobble 0.6s steps(2) infinite; }
+@keyframes ms-wobble { 50% { transform: rotate(-2deg); } }
+.ms-stalls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ms-stall { display: flex; flex-direction: column; gap: 3px; padding: 4px 6px; background: #efe5cf; color: #1f2a44; border: 3px solid #6b5a3a; box-shadow: 2px 2px 0 #3d321f; }
+.ms-stall.here { border-color: #1b7a4b; background: #e3f3e3; }
+.ms-stall.going { border-style: dashed; border-color: #2f6fd8; }
+.ms-you { margin-left: 4px; padding: 0 4px; font-size: 0.7rem; background: #1b7a4b; color: #fff; }
+.ms-offer { display: flex; flex-direction: column; gap: 0; padding: 2px 6px; line-height: 1.25; text-align: left; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.ms-offer:hover:not(:disabled) { background: #fff3c8; }
+.ms-offer.done { opacity: 0.4; }
+.ms-offer.mine { opacity: 1; border-color: #1b7a4b; }
+.ms-unit { font-weight: 800; padding: 0 3px; background: #ffe9a8; }
+.ms-off { color: #1b7a4b; font-weight: 800; }
+@media (max-width: 640px) { .ms-stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

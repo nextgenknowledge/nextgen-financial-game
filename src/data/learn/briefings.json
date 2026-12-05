@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "market-sweep": {
+      "ideas": [
+        "The unit price (per 100 g, per litre or per item) lets you compare different pack sizes fairly.",
+        "Shrinkflation: the pack gets smaller but the price stays the same.",
+        "A multibuy like \"3 for £2\" only saves money if it's cheaper than buying singles, and only if you need three.",
+        "Prices creep up over time (inflation), so last week's bargain may not be one now."
+      ],
+      "concepts": [
+        "unit-price",
+        "inflation"
+      ],
+      "entry": [
+        "Look at the small unit price on each tag.",
+        "Bigger packs aren't always cheaper."
+      ]
+    },
     "investor-chair": {
       "ideas": [
         "Equity is a share of a company. Paying $10,000 for 10% values the whole company at $100,000.",
