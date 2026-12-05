@@ -3983,3 +3983,17 @@ button.item-card { cursor: pointer; }
 @keyframes xr-blink { 50% { background: #ff8f3f; } }
 .xr-bank { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 @media (max-width: 640px) { .xr-hall { grid-template-columns: 1fr; } }
+
+/* Twin Lives (Rent vs Buy Office) */
+.tl-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tl-side { display: flex; flex-direction: column; gap: 4px; min-height: 150px; }
+.tl-side.asking { border-color: #b8860b; box-shadow: 3px 3px 0 #b8860b; }
+.tl-side.dim { opacity: 0.55; }
+.tl-debt { color: #b3261e; }
+.tl-card { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 8px; background: #ffe9a8; border: 2px solid #0b1533; }
+.tl-chart { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; height: 80px; padding: 4px; background: #fffaf0; border: 2px solid #0b1533; }
+.tl-year { display: flex; align-items: flex-end; gap: 1px; height: 100%; }
+.tl-bar { flex: 1; display: block; }
+.tl-bar.r { background: #2f6fd8; }
+.tl-bar.b { background: #d0302a; }
+@media (max-width: 640px) { .tl-split { grid-template-columns: 1fr; } }

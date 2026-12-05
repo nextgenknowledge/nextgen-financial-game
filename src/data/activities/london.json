@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "twin-lives", "name": "Twin Lives", "kind": "twinLives", "icon": "🏠", "building": "rent-buy-office", "city": "london",
+      "topics": ["housing", "investing"],
+      "blurb": "Twins with the same job and savings: one rents and invests the difference, the other buys a flat. Steer both through fifteen years of house-price slumps, rent rises, broken boilers, rate shocks and a market crash.",
+      "entryBlurb": "Two twins: one rents, one buys a home. Help them both make good choices for fifteen years!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "exchange-rush", "name": "Exchange Booth Rush", "kind": "exchangeRush", "icon": "💱", "building": "currency-exchange", "city": "london",
       "topics": ["economics", "travel"],
       "blurb": "Run a currency booth at a busy station. Quote each traveller a margin before they cross the hall to the rival's \"0% commission\" booth, which hides 8% in its rate. Keep euros in the drawer and watch for the Bank of England news.",

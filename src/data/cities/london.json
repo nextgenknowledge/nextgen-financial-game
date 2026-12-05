@@ -268,8 +268,8 @@
       "blurb": "Should you rent or buy? Simulate years of rent, mortgage, upkeep and home values.",
       "stations": [
         {
-          "activity": "rent-vs-buy",
-          "label": "Rent or Buy?",
+          "activity": "twin-lives",
+          "label": "Twin Lives",
           "icon": "🏠",
           "npc": "agent"
         },
@@ -277,12 +277,6 @@
           "service": "shop:property",
           "label": "City Condos",
           "icon": "🏙️",
-          "npc": "agent"
-        },
-        {
-          "activity": "roommate-split",
-          "label": "Roommate Split",
-          "icon": "🛏️",
           "npc": "agent"
         }
       ],
@@ -293,8 +287,8 @@
       },
       "entryStations": [
         {
-          "activity": "rent-vs-buy",
-          "label": "Rent or Buy?",
+          "activity": "twin-lives",
+          "label": "Twin Lives",
           "icon": "🏠",
           "npc": "agent"
         },
