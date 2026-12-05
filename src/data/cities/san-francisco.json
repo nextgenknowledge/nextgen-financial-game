@@ -104,27 +104,9 @@
           "npc": "banker"
         },
         {
-          "activity": "sf-quiz",
-          "label": "Career Quiz",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "offer-showdown",
-          "label": "Offer Letter Showdown",
-          "icon": "💵",
-          "npc": "clerk"
-        },
-        {
-          "activity": "gig-or-job",
-          "label": "Gig or Job?",
-          "icon": "🚗",
-          "npc": "clerk"
-        },
-        {
-          "activity": "college-roi",
-          "label": "College ROI",
-          "icon": "🎓",
+          "activity": "shift-games",
+          "label": "Shift Games",
+          "icon": "💼",
           "npc": "clerk"
         }
       ],
@@ -147,10 +129,10 @@
           "npc": "banker"
         },
         {
-          "activity": "sf-quiz",
-          "label": "Career Quiz",
-          "icon": "🎤",
-          "npc": "host"
+          "activity": "shift-games",
+          "label": "Shift Games",
+          "icon": "💼",
+          "npc": "clerk"
         }
       ]
     },

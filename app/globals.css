@@ -4164,3 +4164,30 @@ button.item-card { cursor: pointer; }
 .si-bug { position: absolute; top: 34px; width: 44px; height: 44px; font-size: 1.8rem; background: #fffaf0; border: 2px solid #b3261e; box-shadow: 2px 2px 0 #0b1533; cursor: pointer; animation: sd-in 0.18s steps(3); }
 .si-bug.late { background: #ffe0dc; }
 @media (max-width: 640px) { .si-desk { grid-template-columns: 1fr; } }
+/* Shift Games (Job Center) */
+.sg-board { display: flex; flex-direction: column; gap: 6px; }
+.sg-job { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; box-shadow: 2px 2px 0 #0b1533; font: inherit; text-align: left; cursor: pointer; }
+.sg-job:hover { border-color: #1b7a4b; }
+.sg-job.test { border: 3px solid #c9952a; background: #fff4d6; }
+.sg-job.raised { border: 3px solid #1b7a4b; background: #e3f3e3; }
+.sg-jobtext { display: flex; flex-direction: column; gap: 2px; }
+.sg-icon { font-size: 1.8rem; line-height: 1; }
+.sg-shift { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
+.sg-shift.right { border-color: #1b7a4b; background: #e3f3e3; }
+.sg-shift.wrong { border-color: #b3261e; background: #ffe0dc; }
+.sg-prompt { font-weight: 800; font-size: 1.15rem; text-align: center; }
+.sg-code { display: block; padding: 6px 8px; background: #1f2a44; color: #a8e6a0; font-family: ui-monospace, monospace; font-size: 1.05rem; text-align: center; }
+.sg-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sg-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 72px; padding: 6px; background: #fff; color: #1f2a44; border: 2px solid #1f2a44; box-shadow: 2px 2px 0 #0b1533; font: inherit; font-weight: 700; cursor: pointer; }
+.sg-opt:active { transform: translate(2px, 2px); box-shadow: none; }
+.sg-opt.mono span:first-child { font-family: ui-monospace, monospace; font-size: 1.8rem; }
+.sg-pay { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sg-pinata { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 26px; background: #f28ab0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #0b1533; font: inherit; cursor: pointer; animation: sg-swing 1.2s steps(4) infinite alternate; }
+.sg-pinata b { font-size: 1.6rem; }
+.sg-pinata:disabled { animation: none; cursor: default; background: #a8e6a0; }
+@keyframes sg-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.sg-chunks { display: grid; grid-template-columns: 1fr; gap: 4px; width: 100%; max-width: 420px; }
+.sg-chunk { display: flex; justify-content: space-between; padding: 4px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; }
+.sg-chunk.off { background: #ffe0dc; border-color: #b3261e; }
+@media (max-width: 640px) { .sg-options { grid-template-columns: 1fr; } .sg-opt { min-height: 48px; flex-direction: row; } }
+@media (prefers-reduced-motion: reduce) { .sg-pinata { animation: none; } }

@@ -1,6 +1,22 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "shift-games": {
+      "ideas": [
+        "Gross pay is hours times your hourly rate, plus tips; take-home (net) pay is what's left after taxes.",
+        "Federal income tax, Social Security, Medicare and state taxes are withheld from every paycheck.",
+        "Hours past 40 in a week are overtime, paid at 1.5 times your normal rate.",
+        "Training for a better-paid role can beat the job that pays more today."
+      ],
+      "concepts": [
+        "gross-pay",
+        "withholding"
+      ],
+      "entry": [
+        "Your paycheck is smaller than what you earned because taxes come out first.",
+        "Working past 40 hours a week pays extra."
+      ]
+    },
     "ship-it": {
       "ideas": [
         "A startup's burn rate is how much cash it spends a month; runway is how many months the cash will last.",

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "shift-games", "name": "Shift Games", "kind": "shiftGames", "icon": "💼", "building": "sf-job-center", "city": "san-francisco",
+      "topics": ["earning", "taxes"],
+      "blurb": "Work a week of quick job games: barista, hospital aide or trainee coder. Pass a promotion test for a raise, decide on a double shift paid at time and a half, then watch taxes knock chunks off your gross pay on Friday.",
+      "entryBlurb": "Try three jobs in one week, earn a raise and see how much of your paycheck you actually keep.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "ship-it", "name": "Ship It", "kind": "shipIt", "icon": "🚀", "building": "tech-campus", "city": "san-francisco",
       "topics": ["business", "investing", "earning"],
       "blurb": "Run a startup for twelve months. Salaries burn cash every month and the runway counter shows how long you have. Choose what to build, size the team, launch, squash bugs and decide which investors to take: each round buys runway with a slice of your company.",
