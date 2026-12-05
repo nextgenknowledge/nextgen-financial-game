@@ -104,27 +104,9 @@
           "npc": "banker"
         },
         {
-          "activity": "sf-quiz",
-          "label": "Career Quiz",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "offer-showdown",
-          "label": "Offer Letter Showdown",
-          "icon": "💵",
-          "npc": "clerk"
-        },
-        {
-          "activity": "gig-or-job",
-          "label": "Gig or Job?",
-          "icon": "🚗",
-          "npc": "clerk"
-        },
-        {
-          "activity": "college-roi",
-          "label": "College ROI",
-          "icon": "🎓",
+          "activity": "shift-games",
+          "label": "Shift Games",
+          "icon": "💼",
           "npc": "clerk"
         }
       ],
@@ -147,10 +129,10 @@
           "npc": "banker"
         },
         {
-          "activity": "sf-quiz",
-          "label": "Career Quiz",
-          "icon": "🎤",
-          "npc": "host"
+          "activity": "shift-games",
+          "label": "Shift Games",
+          "icon": "💼",
+          "npc": "clerk"
         }
       ]
     },
@@ -179,27 +161,10 @@
       "entryBlurb": "Learn to ask for fair pay!",
       "stations": [
         {
-          "activity": "salary-negotiation",
-          "label": "Salary Negotiation",
-          "icon": "🤝",
-          "npc": "agent"
-        },
-        {
-          "activity": "stock-options",
-          "label": "Stock Options Desk",
-          "icon": "📜",
-          "npc": "coder"
-        },
-        {
-          "label": "Venture Round",
+          "activity": "ship-it",
+          "label": "Ship It",
           "icon": "🚀",
-          "activity": "venture-round"
-        },
-        {
-          "activity": "creator-economy",
-          "label": "Creator Economy",
-          "icon": "🎬",
-          "npc": "agent"
+          "npc": "coder"
         }
       ],
       "interior": {
@@ -209,15 +174,9 @@
       },
       "entryStations": [
         {
-          "activity": "salary-negotiation",
-          "label": "Salary Negotiation",
-          "icon": "🤝",
-          "npc": "agent"
-        },
-        {
-          "activity": "stock-options",
-          "label": "Stock Options Desk",
-          "icon": "📜",
+          "activity": "ship-it",
+          "label": "Ship It",
+          "icon": "🚀",
           "npc": "coder"
         }
       ]
@@ -246,9 +205,9 @@
       "blurb": "Solve logic puzzles for freelance pay.",
       "stations": [
         {
-          "activity": "algo-backtest",
-          "label": "Algo Backtester",
-          "icon": "🤖",
+          "activity": "freelance-puzzles",
+          "label": "Freelance Puzzles",
+          "icon": "💻",
           "npc": "coder"
         },
         {
@@ -265,9 +224,9 @@
       },
       "entryStations": [
         {
-          "activity": "coding-cafe",
+          "activity": "freelance-puzzles",
           "label": "Freelance Puzzles",
-          "icon": "🤖",
+          "icon": "💻",
           "npc": "coder"
         },
         {
@@ -276,12 +235,7 @@
           "icon": "🖼️",
           "npc": "clerk"
         }
-      ],
-      "pro": {
-        "name": "Quant Café",
-        "icon": "☕",
-        "blurb": "Coffee, whiteboards and backtests. Quants testing trading ideas against history."
-      }
+      ]
     },
     {
       "id": "sorting-center",
@@ -307,9 +261,9 @@
       "blurb": "Sort items on the conveyor: need, want, or does it depend?",
       "stations": [
         {
-          "activity": "fintech-lab",
-          "label": "Fintech Product Lab",
-          "icon": "🚀",
+          "activity": "conveyor-chaos",
+          "label": "Conveyor Chaos",
+          "icon": "🛒",
           "npc": "grocer"
         }
       ],
@@ -320,36 +274,12 @@
       },
       "entryStations": [
         {
-          "activity": "needs-wants",
-          "label": "Sorting Conveyor",
-          "icon": "⚖️",
+          "activity": "conveyor-chaos",
+          "label": "Conveyor Chaos",
+          "icon": "🛒",
           "npc": "grocer"
-        },
-        {
-          "activity": "first-paycheck",
-          "label": "My First Paycheck",
-          "icon": "💵",
-          "npc": "clerk"
         }
-      ],
-      "pro": {
-        "name": "Fintech Product Lab",
-        "icon": "🚀",
-        "blurb": "A startup studio testing pricing, growth and unit economics for new money apps.",
-        "style": "glass",
-        "size": [
-          24,
-          18,
-          20
-        ],
-        "colors": {
-          "wall": "#a9bcc8",
-          "roof": "#2a2f3d",
-          "trim": "#ffffff",
-          "accent": "#e1653b"
-        },
-        "interiorKind": "tech-office"
-      }
+      ]
     },
     {
       "id": "cyber-lab",
@@ -375,21 +305,9 @@
       "blurb": "Spot phishing, scams and identity-theft tricks before they get you.",
       "stations": [
         {
-          "activity": "cyber-lab",
-          "label": "Scam Detector",
-          "icon": "🕵️",
-          "npc": "guard"
-        },
-        {
-          "activity": "fraud-ops",
-          "label": "Fraud & Risk Ops",
-          "icon": "🕵️",
-          "npc": "coder"
-        },
-        {
-          "activity": "deepfake-desk",
-          "label": "Deepfake Desk",
-          "icon": "🤖",
+          "activity": "scam-defender",
+          "label": "Scam Defender",
+          "icon": "🛡",
           "npc": "guard"
         }
       ],
@@ -400,16 +318,10 @@
       },
       "entryStations": [
         {
-          "activity": "cyber-lab",
-          "label": "Scam Detector",
-          "icon": "🕵️",
+          "activity": "scam-defender",
+          "label": "Scam Defender",
+          "icon": "🛡",
           "npc": "guard"
-        },
-        {
-          "activity": "password-lab",
-          "label": "Password Strength Lab",
-          "icon": "🔐",
-          "npc": "coder"
         }
       ]
     },
@@ -438,36 +350,18 @@
       "entryBlurb": "Learn why we pay taxes and where the money goes.",
       "stations": [
         {
-          "activity": "tax-return",
-          "label": "File a Return",
-          "icon": "🧾",
-          "npc": "banker"
-        },
-        {
-          "activity": "paycheck-decoder",
-          "label": "Paycheck Decoder",
-          "icon": "🔍",
-          "npc": "clerk"
-        },
-        {
-          "activity": "side-hustle-tax",
-          "label": "Side Hustle Tax Surprise",
+          "activity": "tax-day-rush",
+          "label": "Tax Day Rush",
           "icon": "🧾",
           "npc": "banker"
         }
       ],
       "entryStations": [
         {
-          "activity": "tax-return",
-          "label": "Why Taxes?",
-          "icon": "🏛️",
-          "npc": "mayor"
-        },
-        {
-          "activity": "civics-sort",
-          "label": "Taxes Pay For…",
+          "activity": "tax-day-rush",
+          "label": "Tax Day Rush",
           "icon": "🧾",
-          "npc": "clerk"
+          "npc": "banker"
         }
       ],
       "interior": {

@@ -1,6 +1,107 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "shift-games": {
+      "ideas": [
+        "Gross pay is hours times your hourly rate, plus tips; take-home (net) pay is what's left after taxes.",
+        "Federal income tax, Social Security, Medicare and state taxes are withheld from every paycheck.",
+        "Hours past 40 in a week are overtime, paid at 1.5 times your normal rate.",
+        "Training for a better-paid role can beat the job that pays more today."
+      ],
+      "concepts": [
+        "gross-pay",
+        "withholding"
+      ],
+      "entry": [
+        "Your paycheck is smaller than what you earned because taxes come out first.",
+        "Working past 40 hours a week pays extra."
+      ]
+    },
+    "ship-it": {
+      "ideas": [
+        "A startup's burn rate is how much cash it spends a month; runway is how many months the cash will last.",
+        "Investors give cash for a share of the company, so your slice gets smaller (dilution).",
+        "A liquidation preference lets investors take their money back (or more) before founders get anything in a sale.",
+        "Build what users will pay for, and ship before competitors do."
+      ],
+      "concepts": [
+        "burn-rate",
+        "runway",
+        "dilution"
+      ],
+      "entry": [
+        "Don't spend money faster than you can make it.",
+        "Investors' cash costs a slice of your company."
+      ]
+    },
+    "freelance-puzzles": {
+      "ideas": [
+        "Freelancers set their own price. Too high and clients go elsewhere; too low and you need so many hours you burn out.",
+        "No employer takes tax out of freelance pay, so set some aside from every payment (about 25% here).",
+        "Self-employed people pay estimated tax during the year; paying too little brings a penalty.",
+        "Clients sometimes pay late, so keep a cash buffer for living costs."
+      ],
+      "concepts": [
+        "freelance-income",
+        "self-employment-tax",
+        "emergency-fund"
+      ],
+      "entry": [
+        "Pick a fair price for your time.",
+        "Save some of each payment for taxes."
+      ]
+    },
+    "conveyor-chaos": {
+      "ideas": [
+        "A need is something you can't do without, like getting to work or a coat in a cold city. A want makes life nicer.",
+        "The same thing can be a need for one person and a want for another.",
+        "Set a fun budget for wants. Once it's spent, the rest of the wants wait, and the money goes to savings.",
+        "Needs come first: skipping a need to save often costs more later."
+      ],
+      "concepts": [
+        "needs-vs-wants",
+        "pay-yourself-first",
+        "opportunity-cost"
+      ],
+      "entry": [
+        "Needs first.",
+        "Wants only while the fun money lasts."
+      ]
+    },
+    "tax-day-rush": {
+      "ideas": [
+        "Employers take tax out of each paycheck (withholding). Filing a return settles up: too much taken out means a refund.",
+        "The standard deduction ($14,600 for a single filer in 2024) is income you pay no federal income tax on.",
+        "Side-hustle income has no tax taken out and adds self-employment tax, about 15% of the profit.",
+        "Every W-2 and 1099 also goes to the IRS, so leaving one off leads to a bill with a penalty."
+      ],
+      "concepts": [
+        "withholding",
+        "standard-deduction",
+        "self-employment-tax",
+        "tax-refund"
+      ],
+      "entry": [
+        "Tax taken from your pay can come back as a refund.",
+        "Side-hustle money is income too."
+      ]
+    },
+    "scam-defender": {
+      "ideas": [
+        "Scams rush you, offer something too good, or pretend to be someone you trust.",
+        "Phishing links lead to lookalike websites that steal your login. Two-factor sign-in keeps a stolen password useless.",
+        "Check the sender's real address: one wrong letter or a strange ending gives it away.",
+        "If a call asks for money or a code, hang up and call back on a number you already know. AI can copy voices."
+      ],
+      "concepts": [
+        "phishing",
+        "red-flags"
+      ],
+      "entry": [
+        "Real people never rush you for codes or gift cards.",
+        "Hang up and call back on a number you know."
+      ]
+    },
     "lemonade-empire": {
       "ideas": [
         "Revenue is price times cups sold; profit is what's left after the cost of the cups and rent.",

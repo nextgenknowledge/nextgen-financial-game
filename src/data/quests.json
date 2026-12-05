@@ -1228,10 +1228,10 @@
         },
         {
           "id": "ws-vp",
-          "text": "Vice President: 3 stars on the Venture Round (San Francisco)",
+          "text": "Vice President: 3 stars in Ship It (San Francisco)",
           "goal": {
             "type": "activity",
-            "target": "venture-round",
+            "target": "ship-it",
             "value": 3
           },
           "say": [],
