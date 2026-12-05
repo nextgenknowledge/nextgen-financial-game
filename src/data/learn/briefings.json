@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "night-rush": {
+      "ideas": [
+        "Profit is revenue minus every cost: stock, the pitch fee, and stock you have to throw away.",
+        "Demand falls as price rises; a long queue means you can charge a little more.",
+        "Forecasts help you plan stock, but they're not certain.",
+        "A cheaper rival pulls customers unless your price is close to theirs."
+      ],
+      "concepts": [
+        "revenue",
+        "profit-margin",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Buy about as much as you think you'll sell.",
+        "Serve fast so no one gives up."
+      ]
+    },
     "budget-survival": {
       "ideas": [
         "A budget gives every pound a job before you spend it.",

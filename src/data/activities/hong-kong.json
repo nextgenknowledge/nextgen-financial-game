@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "night-rush", "name": "Night Market Rush", "kind": "nightRush", "icon": "🏮", "building": "night-market", "city": "hong-kong",
+      "topics": ["business", "money-basics"],
+      "blurb": "Run a fish-ball stall on Temple Street for five nights. Each afternoon, read the weather and crowd forecast and buy the night's stock; at night, serve the queue fast and move the chalkboard price as the crowd changes. A rival cuts prices, rain empties the street and a food critic drops by.",
+      "entryBlurb": "Run a snack stall at the night market! Buy the right amount, set your price and serve the queue fast.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "night-market", "name": "Night Market Stall", "kind": "nightMarket", "icon": "🥟", "building": "night-market", "city": "hong-kong",
       "topics": ["business", "economics"],
       "blurb": "Five nights running a dumpling stall: buy supplies, set prices, read the weather forecast and competitors, and buy upgrades. Profit = revenue − costs.",

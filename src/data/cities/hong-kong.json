@@ -93,16 +93,10 @@
       "blurb": "Run your own snack stall: buy supplies, set prices, read the weather and beat the competition.",
       "stations": [
         {
-          "activity": "futures-pit",
-          "label": "Futures Hedging Pit",
-          "icon": "💹",
+          "activity": "night-rush",
+          "label": "Night Market Rush",
+          "icon": "🏮",
           "npc": "chef"
-        },
-        {
-          "activity": "hk-quiz",
-          "label": "Business Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
       ],
       "interior": {
@@ -112,36 +106,12 @@
       },
       "entryStations": [
         {
-          "activity": "night-market",
-          "label": "Run the Stall",
-          "icon": "🥟",
+          "activity": "night-rush",
+          "label": "Night Market Rush",
+          "icon": "🏮",
           "npc": "chef"
-        },
-        {
-          "activity": "hk-quiz",
-          "label": "Business Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
-      ],
-      "pro": {
-        "name": "Harbour Futures Exchange",
-        "icon": "📈",
-        "blurb": "Hong Kong’s futures exchange: hedgers and speculators trading oil, grain and the Hang Seng index.",
-        "style": "exchange",
-        "size": [
-          24,
-          16,
-          16
-        ],
-        "colors": {
-          "wall": "#e8e4da",
-          "roof": "#2f3a4a",
-          "trim": "#f4f1ea",
-          "accent": "#d0302a"
-        },
-        "interiorKind": "trading-floor"
-      }
+      ]
     },
     {
       "id": "harbor-trading",
@@ -371,20 +341,7 @@
           "icon": "🛵",
           "npc": "chef"
         }
-      ],
-      "pro": {
-        "name": "Harbour Logistics Hub",
-        "icon": "🚢",
-        "blurb": "Freight forwarders moving goods out of Hong Kong by sea, rail and air.",
-        "style": "warehouse",
-        "colors": {
-          "wall": "#c9ced8",
-          "roof": "#3a4a5a",
-          "trim": "#1e2840",
-          "accent": "#ffcf3f"
-        },
-        "interiorKind": "warehouse"
-      }
+      ]
     },
     {
       "id": "trade-hall",
@@ -446,25 +403,7 @@
           "icon": "🧮",
           "npc": "teacher"
         }
-      ],
-      "pro": {
-        "name": "Franchise & M&A Office",
-        "icon": "🤝",
-        "blurb": "Deal-makers buying franchises and whole companies. Read the numbers, set the price, walk away when it is too high.",
-        "style": "glass",
-        "size": [
-          22,
-          16,
-          34
-        ],
-        "colors": {
-          "wall": "#8fa6b4",
-          "roof": "#26303d",
-          "trim": "#ffffff",
-          "accent": "#ffcf3f"
-        },
-        "interiorKind": "club"
-      }
+      ]
     }
   ],
   "landmarks": [
@@ -541,7 +480,10 @@
     },
     {
       "type": "dock",
-      "pos": [10, -107],
+      "pos": [
+        10,
+        -107
+      ],
       "rot": 180
     }
   ],

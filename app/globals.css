@@ -4016,3 +4016,21 @@ button.item-card { cursor: pointer; }
 .bs-perk { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font: inherit; text-align: center; }
 .bs-perk:hover { background: #fff3c8; }
 @media (max-width: 640px) { .bs-jars { grid-template-columns: 1fr; } }
+
+/* Night Market Rush (Temple Street Night Market) */
+.nr-prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nr-forecast, .nr-order { display: flex; flex-direction: column; gap: 5px; }
+.nr-order .row, .nr-board .row { display: flex; align-items: center; gap: 8px; }
+.nr-price { font-size: 1.3rem; min-width: 70px; text-align: center; }
+.nr-rival { color: #b3261e; font-weight: 800; }
+.nr-board { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 10px; background: #26302b; color: #f4f1ea; border: 3px solid #5b3a1e; }
+.nr-board .btn { padding: 2px 8px; min-height: 0; }
+.nr-open { align-self: center; }
+.nr-night { display: grid; grid-template-columns: 1fr 200px; gap: 8px; align-items: start; }
+.nr-queue { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; min-height: 120px; padding: 8px; background: #2a1f3d; border: 3px solid #0b0716; }
+.nr-cust { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 44px; padding: 4px 2px; font-size: 1.5rem; background: #3d2f57; border: 2px solid #0b0716; }
+.nr-cust.front { background: #ffcf3f; }
+.nr-wait { display: block; height: 4px; background: #3cc45a; align-self: flex-start; }
+.nr-side { display: flex; flex-direction: column; gap: 8px; }
+.nr-serve { min-height: 72px; font-size: 1.1rem; }
+@media (max-width: 640px) { .nr-prep, .nr-night { grid-template-columns: 1fr; } }
