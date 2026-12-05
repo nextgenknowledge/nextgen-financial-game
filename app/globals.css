@@ -3915,3 +3915,104 @@ button.item-card { cursor: pointer; }
 .ic-result.win { background: #dff7e9; border-color: #1b7a4b; }
 .ic-result.lose { background: #fde4e0; border-color: #b3261e; }
 .ic-result.meh { background: #f4efe2; }
+
+/* Market Sweep (Covered Market) */
+.ms-top { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.ms-list { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.ms-need { display: inline-flex; gap: 4px; align-items: center; font-size: 0.85rem; }
+.ms-need.got { text-decoration: line-through; opacity: 0.6; }
+.ms-coupon { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; background: #ffe9a8; color: #1f2a44; border: 2px dashed #8a5a00; cursor: pointer; animation: ms-wobble 0.6s steps(2) infinite; }
+@keyframes ms-wobble { 50% { transform: rotate(-2deg); } }
+.ms-stalls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ms-stall { display: flex; flex-direction: column; gap: 3px; padding: 4px 6px; background: #efe5cf; color: #1f2a44; border: 3px solid #6b5a3a; box-shadow: 2px 2px 0 #3d321f; }
+.ms-stall.here { border-color: #1b7a4b; background: #e3f3e3; }
+.ms-stall.going { border-style: dashed; border-color: #2f6fd8; }
+.ms-you { margin-left: 4px; padding: 0 4px; font-size: 0.7rem; background: #1b7a4b; color: #fff; }
+.ms-offer { display: flex; flex-direction: column; gap: 0; padding: 2px 6px; line-height: 1.25; text-align: left; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.ms-offer:hover:not(:disabled) { background: #fff3c8; }
+.ms-offer.done { opacity: 0.4; }
+.ms-offer.mine { opacity: 1; border-color: #1b7a4b; }
+.ms-unit { font-weight: 800; padding: 0 3px; background: #ffe9a8; }
+.ms-off { color: #1b7a4b; font-weight: 800; }
+@media (max-width: 640px) { .ms-stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Sale Day Mayhem (Grand Department Store) */
+.sd-list { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.sd-wish { display: inline-flex; gap: 4px; align-items: center; font-size: 0.88rem; }
+.sd-wish.got { text-decoration: line-through; opacity: 0.65; }
+.sd-card, .sd-till { position: relative; max-width: 440px; width: 100%; margin: 4px auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 10px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #060d22; text-align: center; }
+.sd-card { animation: sd-in 0.18s steps(3); }
+@keyframes sd-in { from { transform: translateX(40px); opacity: 0; } }
+.sd-big { font-size: 2.6rem; line-height: 1; }
+.sd-prices { display: flex; gap: 10px; align-items: baseline; font-size: 1.1rem; }
+.sd-prices s { color: #6b6b6b; }
+.sd-prices b { font-size: 1.4rem; color: #b3261e; }
+.sd-off { padding: 1px 6px; background: #d0302a; color: #fff; font-weight: 900; }
+.sd-banner { position: absolute; top: -12px; right: -8px; padding: 2px 8px; background: #ffcf3f; color: #1f2a44; border: 2px solid #0b1533; font-weight: 900; font-size: 0.82rem; transform: rotate(4deg); }
+.sd-later { color: #6b3fa0; font-weight: 800; }
+.sd-bill { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; max-width: 360px; margin: 0 auto; font-size: 0.85rem; text-align: left; }
+.sd-bill .bad { color: #b3261e; }
+
+/* Shopkeeper (Corner Shop) */
+.sk-morning { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sk-prod { display: flex; flex-direction: column; gap: 4px; }
+.sk-step { display: flex; align-items: center; gap: 4px; }
+.sk-step > .small { min-width: 44px; }
+.sk-step > b { min-width: 46px; text-align: center; }
+.sk-warn { color: #b3261e; font-weight: 800; }
+.sk-deal { display: flex; gap: 8px; align-items: center; cursor: pointer; border-color: #b8860b; }
+.sk-deal.on { background: #ffe9a8; }
+.sk-open { align-self: center; }
+.sk-shelf { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sk-slot { padding: 4px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; font-weight: 800; }
+.sk-slot.empty { background: #f6d6d3; }
+.sk-change { max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.sk-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sk-queue { display: flex; gap: 6px; justify-content: center; min-height: 52px; align-items: center; }
+.sk-cust { padding: 6px 8px; font-size: 1.4rem; background: #efe5cf; border: 2px solid #6b5a3a; }
+@media (max-width: 640px) { .sk-morning { grid-template-columns: 1fr; } }
+.sk-step .btn { padding: 2px 6px; min-width: 0; min-height: 0; font-size: 0.8rem; }
+
+/* Exchange Booth Rush (Currency Exchange) */
+.xr-hall { display: grid; grid-template-columns: 1fr 180px; gap: 8px; align-items: start; }
+.xr-person { display: flex; flex-direction: column; gap: 6px; }
+.xr-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.xr-quotes .lf-choice { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.xr-rival { display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 10px 8px; background: #2a1f3d; color: #fff; border: 3px solid #0b0716; box-shadow: 3px 3px 0 #000; text-align: center; }
+.xr-sign { padding: 4px 6px; background: #ffcf3f; color: #b3261e; font-weight: 900; border: 2px solid #0b0716; animation: xr-blink 0.8s steps(1) infinite; }
+@keyframes xr-blink { 50% { background: #ff8f3f; } }
+.xr-bank { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 640px) { .xr-hall { grid-template-columns: 1fr; } }
+
+/* Twin Lives (Rent vs Buy Office) */
+.tl-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tl-side { display: flex; flex-direction: column; gap: 4px; min-height: 150px; }
+.tl-side.asking { border-color: #b8860b; box-shadow: 3px 3px 0 #b8860b; }
+.tl-side.dim { opacity: 0.55; }
+.tl-debt { color: #b3261e; }
+.tl-card { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 8px; background: #ffe9a8; border: 2px solid #0b1533; }
+.tl-chart { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; height: 80px; padding: 4px; background: #fffaf0; border: 2px solid #0b1533; }
+.tl-year { display: flex; align-items: flex-end; gap: 1px; height: 100%; }
+.tl-bar { flex: 1; display: block; }
+.tl-bar.r { background: #2f6fd8; }
+.tl-bar.b { background: #d0302a; }
+@media (max-width: 640px) { .tl-split { grid-template-columns: 1fr; } }
+
+/* Budget Survival (Budget Planner Hall) */
+.bs-jars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bs-jar { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; background: #eaf3fb; color: #1f2a44; border: 3px solid #0b1533; border-top-width: 6px; box-shadow: 2px 2px 0 #060d22; text-align: center; }
+.bs-jar.neg { background: #f6d6d3; }
+.bs-amt { font-size: 1.3rem; }
+.bs-icon { font-size: 1.8rem; line-height: 1; }
+.bs-coins { display: flex; gap: 4px; margin-top: 4px; }
+.bs-coins .btn { padding: 2px 6px; min-height: 0; font-size: 0.8rem; }
+.bs-pay { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bs-go { align-self: center; }
+.bs-card { max-width: 460px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #060d22; text-align: center; animation: sd-in 0.18s steps(3); }
+.bs-card.emergency { background: #fde3dc; }
+.bs-card.trial { background: #efe4fb; }
+.bs-card.free { background: #e3f3e3; }
+.bs-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bs-perk { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font: inherit; text-align: center; }
+.bs-perk:hover { background: #fff3c8; }
+@media (max-width: 640px) { .bs-jars { grid-template-columns: 1fr; } }

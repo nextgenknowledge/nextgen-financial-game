@@ -92,21 +92,9 @@
       "blurb": "Shop for a week of groceries on a budget. Unit prices and coupons matter!",
       "stations": [
         {
-          "activity": "commodities",
-          "label": "Commodities & Inflation",
-          "icon": "🌱",
-          "npc": "grocer"
-        },
-        {
-          "activity": "london-quiz",
-          "label": "Market Quiz",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "shrinkflation",
-          "label": "Shrinkflation Detective",
-          "icon": "🔍",
+          "activity": "market-sweep",
+          "label": "Market Sweep",
+          "icon": "🛒",
           "npc": "grocer"
         }
       ],
@@ -117,36 +105,12 @@
       },
       "entryStations": [
         {
-          "activity": "grocery",
-          "label": "Grocery Challenge",
+          "activity": "market-sweep",
+          "label": "Market Sweep",
           "icon": "🛒",
           "npc": "grocer"
-        },
-        {
-          "activity": "london-quiz",
-          "label": "Market Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
-      ],
-      "pro": {
-        "name": "Commodities Exchange",
-        "icon": "📈",
-        "blurb": "Where metals, oil and grain change hands, and where inflation starts.",
-        "style": "exchange",
-        "size": [
-          26,
-          18,
-          14
-        ],
-        "colors": {
-          "wall": "#d8cdb6",
-          "roof": "#2f5a5a",
-          "trim": "#f4f1ea",
-          "accent": "#c9a24a"
-        },
-        "interiorKind": "trading-floor"
-      }
+      ]
     },
     {
       "id": "dept-store",
@@ -172,15 +136,9 @@
       "blurb": "Sales, coupons and 'deals'. Which ones are really good?",
       "stations": [
         {
-          "activity": "retail-analyst",
-          "label": "Retail Analyst Desk",
-          "icon": "🛍️",
-          "npc": "stylist"
-        },
-        {
-          "activity": "pay-later",
-          "label": "Pay Later Trap",
-          "icon": "🛍️",
+          "activity": "sale-day",
+          "label": "Sale Day Mayhem",
+          "icon": "🏷",
           "npc": "stylist"
         }
       ],
@@ -191,9 +149,9 @@
       },
       "entryStations": [
         {
-          "activity": "dept-store",
-          "label": "Is It Really a Deal?",
-          "icon": "🏷️",
+          "activity": "sale-day",
+          "label": "Sale Day Mayhem",
+          "icon": "🏷",
           "npc": "stylist"
         }
       ]
@@ -222,9 +180,9 @@
       "blurb": "Work the till: make change fast and right.",
       "stations": [
         {
-          "activity": "fx-dealing",
-          "label": "FX Dealing Desk",
-          "icon": "💱",
+          "activity": "shopkeeper",
+          "label": "Shopkeeper",
+          "icon": "🏪",
           "npc": "clerk"
         }
       ],
@@ -235,30 +193,12 @@
       },
       "entryStations": [
         {
-          "activity": "change-counter",
-          "label": "Change Counter",
-          "icon": "🪙",
+          "activity": "shopkeeper",
+          "label": "Shopkeeper",
+          "icon": "🏪",
           "npc": "clerk"
         }
-      ],
-      "pro": {
-        "name": "FX Dealing Room",
-        "icon": "💱",
-        "blurb": "A bank dealing room on the City’s busiest corner, quoting currencies to the world.",
-        "style": "office",
-        "size": [
-          16,
-          14,
-          18
-        ],
-        "colors": {
-          "wall": "#2f3a4a",
-          "roof": "#1e2840",
-          "trim": "#c9d3df",
-          "accent": "#ffcf3f"
-        },
-        "interiorKind": "open-office"
-      }
+      ]
     },
     {
       "id": "currency-exchange",
@@ -284,20 +224,9 @@
       "blurb": "Trade dollars for pounds, euros and yen, and spot the hidden fees.",
       "stations": [
         {
-          "activity": "currency-exchange",
-          "label": "Exchange Booths",
+          "activity": "exchange-rush",
+          "label": "Exchange Booth Rush",
           "icon": "💱",
-          "npc": "banker"
-        },
-        {
-          "label": "Bond Desk",
-          "icon": "📜",
-          "activity": "bond-desk"
-        },
-        {
-          "activity": "study-abroad",
-          "label": "Study Abroad Wallet",
-          "icon": "🌍",
           "npc": "banker"
         }
       ],
@@ -308,8 +237,8 @@
       },
       "entryStations": [
         {
-          "activity": "currency-exchange",
-          "label": "Exchange Booths",
+          "activity": "exchange-rush",
+          "label": "Exchange Booth Rush",
           "icon": "💱",
           "npc": "banker"
         }
@@ -339,8 +268,8 @@
       "blurb": "Should you rent or buy? Simulate years of rent, mortgage, upkeep and home values.",
       "stations": [
         {
-          "activity": "rent-vs-buy",
-          "label": "Rent or Buy?",
+          "activity": "twin-lives",
+          "label": "Twin Lives",
           "icon": "🏠",
           "npc": "agent"
         },
@@ -348,12 +277,6 @@
           "service": "shop:property",
           "label": "City Condos",
           "icon": "🏙️",
-          "npc": "agent"
-        },
-        {
-          "activity": "roommate-split",
-          "label": "Roommate Split",
-          "icon": "🛏️",
           "npc": "agent"
         }
       ],
@@ -364,8 +287,8 @@
       },
       "entryStations": [
         {
-          "activity": "rent-vs-buy",
-          "label": "Rent or Buy?",
+          "activity": "twin-lives",
+          "label": "Twin Lives",
           "icon": "🏠",
           "npc": "agent"
         },
@@ -402,27 +325,9 @@
       "entryBlurb": "Split your money into Save, Spend and Share jars!",
       "stations": [
         {
-          "activity": "budget-planner",
-          "label": "Budget Planner",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "client-plans",
-          "label": "Client Plans",
-          "icon": "💼",
-          "npc": "teacher"
-        },
-        {
-          "activity": "first-year-out",
-          "label": "First Year Out",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "subscription-purge",
-          "label": "Subscription Purge",
-          "icon": "✂️",
+          "activity": "budget-survival",
+          "label": "Budget Survival",
+          "icon": "🐷",
           "npc": "teacher"
         }
       ],
@@ -433,24 +338,12 @@
       },
       "entryStations": [
         {
-          "activity": "budget-planner",
-          "label": "Budget Planner",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "jars",
-          "label": "Save · Spend · Share Jars",
-          "icon": "🫙",
+          "activity": "budget-survival",
+          "label": "Budget Survival",
+          "icon": "🐷",
           "npc": "teacher"
         }
-      ],
-      "pro": {
-        "name": "Wealth Advisory",
-        "icon": "💼",
-        "blurb": "Private advisers building plans for real clients with real goals.",
-        "interiorKind": "lounge"
-      }
+      ]
     }
   ],
   "landmarks": [
@@ -527,7 +420,10 @@
     },
     {
       "type": "dock",
-      "pos": [-40, -106],
+      "pos": [
+        -40,
+        -106
+      ],
       "rot": 180
     }
   ],
