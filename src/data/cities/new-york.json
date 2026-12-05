@@ -281,15 +281,9 @@
       "blurb": "Read headlines and predict how the market reacts.",
       "stations": [
         {
-          "activity": "newsroom",
-          "label": "Breaking News Desk",
-          "icon": "📰",
-          "npc": "reporter"
-        },
-        {
-          "activity": "headline-hype",
-          "label": "Headline or Hype?",
-          "icon": "📰",
+          "activity": "feed-check",
+          "label": "Feed Check",
+          "icon": "📱",
           "npc": "reporter"
         }
       ],
@@ -300,9 +294,9 @@
       },
       "entryStations": [
         {
-          "activity": "newsroom",
-          "label": "Breaking News Desk",
-          "icon": "📰",
+          "activity": "feed-check",
+          "label": "Feed Check",
+          "icon": "📱",
           "npc": "reporter"
         }
       ]

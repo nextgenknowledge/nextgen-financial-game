@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "feed-check", "name": "Feed Check", "kind": "feedCheck", "icon": "📱", "building": "ny-newsroom", "city": "new-york",
+      "topics": ["investing", "safety"],
+      "blurb": "Scroll a feed of money posts and follow or skip each one: every post you follow, your portfolio acts on. Watch out for a pump-and-dump coin, a paid promo with no label, a guru selling a course and a giveaway scam.",
+      "entryBlurb": "Scroll through money posts. Which ones should you trust? Following the wrong one costs you!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "time-machine", "name": "Market Time Machine", "kind": "timeMachine", "icon": "🗼", "building": "ny-quiz-tower", "city": "new-york",
       "topics": ["investing", "economics"],
       "blurb": "Ride an elevator through 100 years of real market history with $1,000: 1929, the 1970s inflation, Black Monday, the dot-com bust, 2008, 2020. At every panic, the front page asks: hold or sell?",

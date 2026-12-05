@@ -3887,3 +3887,18 @@ button.item-card { cursor: pointer; }
 .tm-pages { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 .tm-page { padding: 3px 6px; font-size: 0.72rem; font-weight: 800; border: 2px solid #0b1533; background: #e8e2cf; color: #8a8f96; }
 .tm-page.got { background: #f6f1e3; color: #1f1f1f; box-shadow: 2px 2px 0 #060d22; }
+
+/* Feed Check */
+.fc-phone { max-width: 460px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #1f2a44; border: 3px solid #060d22; box-shadow: 3px 3px 0 #060d22; }
+.fc-post { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.fc-post.faded { opacity: 0.45; max-height: 52px; overflow: hidden; }
+.fc-now { display: flex; flex-direction: column; gap: 6px; }
+.fc-avatar { width: 32px; height: 32px; display: grid; place-items: center; background: #6f8fc9; color: #fff; font-weight: 900; border: 2px solid #0b1533; }
+.fc-tick { margin-left: 4px; padding: 0 3px; font-size: 0.7rem; background: #2f6fd8; color: #fff; }
+.fc-tag { align-self: flex-start; font-size: 0.72rem; font-weight: 800; padding: 1px 5px; background: #ffe9a8; border: 1px solid #b8860b; }
+.fc-text { font-size: 0.98rem; line-height: 1.35; }
+.fc-timer { height: 8px; display: block; }
+.fc-trusted { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.fc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
+.fc-row.bad b { color: #b3261e; }
+.fc-row.good b { color: #1b7a4b; }
