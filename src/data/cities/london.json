@@ -325,27 +325,9 @@
       "entryBlurb": "Split your money into Save, Spend and Share jars!",
       "stations": [
         {
-          "activity": "budget-planner",
-          "label": "Budget Planner",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "client-plans",
-          "label": "Client Plans",
-          "icon": "💼",
-          "npc": "teacher"
-        },
-        {
-          "activity": "first-year-out",
-          "label": "First Year Out",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "subscription-purge",
-          "label": "Subscription Purge",
-          "icon": "✂️",
+          "activity": "budget-survival",
+          "label": "Budget Survival",
+          "icon": "🐷",
           "npc": "teacher"
         }
       ],
@@ -356,15 +338,9 @@
       },
       "entryStations": [
         {
-          "activity": "budget-planner",
-          "label": "Budget Planner",
-          "icon": "📋",
-          "npc": "teacher"
-        },
-        {
-          "activity": "jars",
-          "label": "Save · Spend · Share Jars",
-          "icon": "🫙",
+          "activity": "budget-survival",
+          "label": "Budget Survival",
+          "icon": "🐷",
           "npc": "teacher"
         }
       ]

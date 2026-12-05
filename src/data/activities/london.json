@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "budget-survival", "name": "Budget Survival", "kind": "budgetSurvival", "icon": "🐷", "building": "budget-hall", "city": "london",
+      "topics": ["budgeting", "saving"],
+      "blurb": "Four weeks on your first pay. Split each payday into Needs, Wants and Savings jars, then face a card a day: nights out, cracked phones, free trials that turn into subscriptions. Spend nothing on fun and you'll splurge; spend it all and the overdraft bites. Pick a perk every week.",
+      "entryBlurb": "Split your pay into Needs, Wants and Savings jars and get through a whole month!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "twin-lives", "name": "Twin Lives", "kind": "twinLives", "icon": "🏠", "building": "rent-buy-office", "city": "london",
       "topics": ["housing", "investing"],
       "blurb": "Twins with the same job and savings: one rents and invests the difference, the other buys a flat. Steer both through fifteen years of house-price slumps, rent rises, broken boilers, rate shocks and a market crash.",

@@ -3997,3 +3997,22 @@ button.item-card { cursor: pointer; }
 .tl-bar.r { background: #2f6fd8; }
 .tl-bar.b { background: #d0302a; }
 @media (max-width: 640px) { .tl-split { grid-template-columns: 1fr; } }
+
+/* Budget Survival (Budget Planner Hall) */
+.bs-jars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bs-jar { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; background: #eaf3fb; color: #1f2a44; border: 3px solid #0b1533; border-top-width: 6px; box-shadow: 2px 2px 0 #060d22; text-align: center; }
+.bs-jar.neg { background: #f6d6d3; }
+.bs-amt { font-size: 1.3rem; }
+.bs-icon { font-size: 1.8rem; line-height: 1; }
+.bs-coins { display: flex; gap: 4px; margin-top: 4px; }
+.bs-coins .btn { padding: 2px 6px; min-height: 0; font-size: 0.8rem; }
+.bs-pay { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bs-go { align-self: center; }
+.bs-card { max-width: 460px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 4px 4px 0 #060d22; text-align: center; animation: sd-in 0.18s steps(3); }
+.bs-card.emergency { background: #fde3dc; }
+.bs-card.trial { background: #efe4fb; }
+.bs-card.free { background: #e3f3e3; }
+.bs-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bs-perk { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font: inherit; text-align: center; }
+.bs-perk:hover { background: #fff3c8; }
+@media (max-width: 640px) { .bs-jars { grid-template-columns: 1fr; } }

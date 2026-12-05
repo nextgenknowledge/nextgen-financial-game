@@ -705,17 +705,13 @@
         },
         {
           "id": "budget",
-          "text": "Make a budget at the Budget Planner Hall",
-          "proText": "Make a budget at the Budget Planner in Wealth Advisory",
+          "text": "Play Budget Survival at the Budget Planner Hall",
           "goal": {
             "type": "activity",
-            "target": "budget-planner"
+            "target": "budget-survival"
           },
           "say": [
-            "A budget is a plan for your money before you spend it. Follow the light to the Budget Planner Hall and try the Budget Planner!"
-          ],
-          "proSay": [
-            "A budget is a plan for your money before you spend it. Follow the light to Wealth Advisory, then use the Budget Planner desk inside."
+            "A budget is a plan for your money before you spend it. Follow the light to the Budget Planner Hall and try to survive a month on your first pay!"
           ],
           "entrySay": [
             "A budget is a money plan! Follow the light to the Budget Planner Hall."
@@ -1125,11 +1121,10 @@
         },
         {
           "id": "w-ldn",
-          "text": "3 stars on the Budget Planner in London",
-          "proText": "3 stars on the Budget Planner in Wealth Advisory (London)",
+          "text": "3 stars on Budget Survival in London",
           "goal": {
             "type": "activity",
-            "target": "budget-planner",
+            "target": "budget-survival",
             "value": 3
           },
           "say": [],

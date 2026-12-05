@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "budget-survival": {
+      "ideas": [
+        "A budget gives every pound a job before you spend it.",
+        "The 50/30/20 rule: about half on needs, 30% on wants and 20% saved.",
+        "Savings are a buffer: without them, a surprise bill goes on an overdraft with fees.",
+        "Free trials become subscriptions unless you cancel, and small weekly costs add up over a year."
+      ],
+      "concepts": [
+        "budget-50-30-20",
+        "needs-vs-wants",
+        "emergency-fund"
+      ],
+      "entry": [
+        "Put some money in every jar.",
+        "A little fun keeps the plan going."
+      ]
+    },
     "twin-lives": {
       "ideas": [
         "Buying means a deposit, a mortgage, repairs and upkeep; renting means rent that usually rises each year.",
