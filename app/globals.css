@@ -4221,3 +4221,16 @@ button.item-card { cursor: pointer; }
 .fy-dial .bad { color: #b3261e; font-weight: 700; }
 @media (max-width: 640px) { .fy-desk { grid-template-columns: 1fr; } .fy-shaft { height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .fy-car { transition: none; } }
+/* Disaster Year (Insurance Office) */
+.dy-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.dy-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; font-size: 1.4rem; }
+.dy-tile .tiny { font-size: 0.7rem; }
+.dy-tile.next { border: 3px solid #c9952a; background: #fff4d6; }
+.dy-tile.seen { background: #e3f3e3; }
+.dy-tile.hit { background: #ffe0dc; border-color: #b3261e; }
+.dy-plan { display: flex; flex-direction: column; gap: 5px; }
+.dy-card { display: flex; gap: 10px; align-items: center; padding: 4px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; box-shadow: 2px 2px 0 #0b1533; font: inherit; text-align: left; cursor: pointer; font-size: 1rem; }
+.dy-card > span:first-child { font-size: 1.5rem; }
+.dy-card.on { border-color: #1b7a4b; background: #e3f3e3; }
+.dy-cardtext { display: flex; flex-direction: column; gap: 1px; }
+@media (max-width: 640px) { .dy-board { grid-template-columns: repeat(3, 1fr); } }

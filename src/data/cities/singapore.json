@@ -204,20 +204,14 @@
       "blurb": "Choose a policy, then live through a year of random events. Premiums vs. deductibles!",
       "stations": [
         {
-          "activity": "insurance-sim",
-          "label": "Insurance Year",
-          "icon": "🎲",
+          "activity": "disaster-year",
+          "label": "Disaster Year",
+          "icon": "🛡",
           "npc": "agent"
         },
         {
           "service": "insurance",
           "label": "Buy Real Insurance",
-          "icon": "☂️",
-          "npc": "agent"
-        },
-        {
-          "activity": "claim-denied",
-          "label": "Claim Denied?",
           "icon": "☂️",
           "npc": "agent"
         }
@@ -229,9 +223,9 @@
       },
       "entryStations": [
         {
-          "activity": "insurance-sim",
-          "label": "Insurance Year",
-          "icon": "🎲",
+          "activity": "disaster-year",
+          "label": "Disaster Year",
+          "icon": "🛡",
           "npc": "agent"
         },
         {

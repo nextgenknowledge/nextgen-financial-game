@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "disaster-year", "name": "Disaster Year", "kind": "disasterYear", "icon": "🛡", "building": "insurance-office", "city": "singapore",
+      "topics": ["insurance", "risk"],
+      "blurb": "Two years on a board of everyday risks. Before each season, pick your cover for phone, car, health, renters and floods, trading premium against deductible, then roll. Insure what you couldn't afford, read the fine print, and keep cash for deductibles.",
+      "entryBlurb": "Roll across a board full of surprises! Pick which insurance to buy before each season and see what it saves you.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "future-you", "name": "Future You", "kind": "futureYou", "icon": "🛗", "building": "retirement-tower", "city": "singapore",
       "topics": ["saving", "investing"],
       "blurb": "Ride the elevator from 16 to 65. Put summer-job money in a Roth IRA, set your 401(k) saving dial, grab the employer match, and make the calls on raises, a job change, a crash and a dream trip. A twin who starts at 32 races you up the other shaft.",

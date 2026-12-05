@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "disaster-year": {
+      "ideas": [
+        "A premium is what you pay for cover; the deductible is what you pay first when you claim.",
+        "Insurance pools many people's premiums to pay for the few who have a disaster.",
+        "Insure the losses you couldn't survive; pay small ones yourself (self-insure).",
+        "Read what's covered: renters insurance usually doesn't cover floods."
+      ],
+      "concepts": [
+        "premium",
+        "deductible",
+        "self-insure",
+        "insurance-types"
+      ],
+      "entry": [
+        "Insurance pays for big disasters, after you pay a small part.",
+        "Check what your insurance covers before you need it."
+      ]
+    },
     "future-you": {
       "ideas": [
         "Money saved at 16 has almost 50 years to compound, so small early savings can beat bigger late ones.",
