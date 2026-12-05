@@ -92,9 +92,9 @@
       "blurb": "Plant money and watch compound interest grow a tree. Your real CDs grow here too!",
       "stations": [
         {
-          "activity": "sovereign-fund",
-          "label": "Sovereign Fund Mandate",
-          "icon": "🏦",
+          "activity": "money-garden",
+          "label": "Money Garden",
+          "icon": "🌳",
           "npc": "gardener"
         },
         {
@@ -111,9 +111,9 @@
       },
       "entryStations": [
         {
-          "activity": "savings-garden",
-          "label": "Plant a Money Tree",
-          "icon": "🌱",
+          "activity": "money-garden",
+          "label": "Money Garden",
+          "icon": "🌳",
           "npc": "gardener"
         },
         {
@@ -122,25 +122,7 @@
           "icon": "🔒",
           "npc": "banker"
         }
-      ],
-      "pro": {
-        "name": "Sovereign Wealth Fund",
-        "icon": "🏦",
-        "blurb": "The tower that invests a nation’s savings for the next generation.",
-        "style": "tower",
-        "size": [
-          26,
-          20,
-          40
-        ],
-        "colors": {
-          "wall": "#cfd8dc",
-          "roof": "#2f3a4a",
-          "trim": "#ffffff",
-          "accent": "#2ebaba"
-        },
-        "interiorKind": "club"
-      }
+      ]
     },
     {
       "id": "retirement-tower",
@@ -545,7 +527,10 @@
     },
     {
       "type": "dock",
-      "pos": [0, -110],
+      "pos": [
+        0,
+        -110
+      ],
       "rot": 180
     }
   ],

@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "money-garden": {
+      "ideas": [
+        "Compound interest pays interest on your interest, so time matters as much as the rate.",
+        "A savings account is safe and easy to reach but grows slowly; a CD pays a little more for locking money away.",
+        "An index fund grows more on average but falls in some years; selling in a crash locks in the loss.",
+        "Keep some savings within reach so an emergency doesn't go on a credit card."
+      ],
+      "concepts": [
+        "compound-interest",
+        "index-fund",
+        "buy-and-hold"
+      ],
+      "entry": [
+        "The earlier you plant money, the bigger it grows.",
+        "Don't dig up your trees in a storm: they grow back."
+      ]
+    },
     "shift-games": {
       "ideas": [
         "Gross pay is hours times your hourly rate, plus tips; take-home (net) pay is what's left after taxes.",

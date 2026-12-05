@@ -4191,3 +4191,17 @@ button.item-card { cursor: pointer; }
 .sg-chunk.off { background: #ffe0dc; border-color: #b3261e; }
 @media (max-width: 640px) { .sg-options { grid-template-columns: 1fr; } .sg-opt { min-height: 48px; flex-direction: row; } }
 @media (prefers-reduced-motion: reduce) { .sg-pinata { animation: none; } }
+/* Money Garden (Savings Garden) */
+.mg-sky { position: relative; height: 70px; background: #cfe9f7; border: 3px solid #0b1533; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mg-seed { position: absolute; left: 50%; transform: translateX(-50%); padding: 2px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #1b7a4b; font-weight: 800; box-shadow: 2px 2px 0 #0b1533; }
+.mg-storm { position: absolute; right: 12px; top: 6px; font-size: 1.8rem; }
+.mg-beds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mg-bed { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; min-height: 140px; background: #e9f5df; color: #1f2a44; border: 3px solid #5b3a1e; box-shadow: 2px 2px 0 #0b1533; font: inherit; text-align: left; cursor: pointer; }
+.mg-bed.cd { background: #fdf1dc; }
+.mg-bed.index { background: #dff0e4; }
+.mg-bed.storm { background: #c9d3dc; border-color: #4a5260; }
+.mg-bed:disabled { cursor: default; }
+.mg-bed:not(:disabled):hover { border-color: #1b7a4b; }
+.mg-grove { display: flex; flex-wrap: wrap; gap: 2px; font-size: 1.3rem; min-height: 28px; align-content: flex-end; flex: 1; }
+.mg-pay { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 640px) { .mg-beds { grid-template-columns: 1fr; } .mg-bed { min-height: 0; } }

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "money-garden", "name": "Money Garden", "kind": "moneyGarden", "icon": "🌳", "building": "savings-garden", "city": "singapore",
+      "topics": ["saving", "investing"],
+      "blurb": "Grow money for 25 years. Plant each seed in a savings account, a CD or an index-fund grove, ride out the storms that knock the index trees down, and decide which bed pays when an emergency hits. Compound growth does the rest.",
+      "entryBlurb": "Plant your money and watch it grow! Savings are safe, CDs are locked, and index trees grow fastest but shake in storms.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "savings-garden",
       "name": "Plant a Money Tree",
       "kind": "garden",
