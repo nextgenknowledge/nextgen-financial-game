@@ -10,8 +10,7 @@
       ],
       "concepts": [
         "exchange-rate",
-        "spread",
-        "commission"
+        "bid-ask-spread"
       ],
       "entry": [
         "Compare what you'll really get, not the sign.",
