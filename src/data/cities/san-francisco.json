@@ -420,36 +420,18 @@
       "entryBlurb": "Learn why we pay taxes and where the money goes.",
       "stations": [
         {
-          "activity": "tax-return",
-          "label": "File a Return",
-          "icon": "🧾",
-          "npc": "banker"
-        },
-        {
-          "activity": "paycheck-decoder",
-          "label": "Paycheck Decoder",
-          "icon": "🔍",
-          "npc": "clerk"
-        },
-        {
-          "activity": "side-hustle-tax",
-          "label": "Side Hustle Tax Surprise",
+          "activity": "tax-day-rush",
+          "label": "Tax Day Rush",
           "icon": "🧾",
           "npc": "banker"
         }
       ],
       "entryStations": [
         {
-          "activity": "tax-return",
-          "label": "Why Taxes?",
-          "icon": "🏛️",
-          "npc": "mayor"
-        },
-        {
-          "activity": "civics-sort",
-          "label": "Taxes Pay For…",
+          "activity": "tax-day-rush",
+          "label": "Tax Day Rush",
           "icon": "🧾",
-          "npc": "clerk"
+          "npc": "banker"
         }
       ],
       "interior": {

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "tax-day-rush", "name": "Tax Day Rush", "kind": "taxDayRush", "icon": "🧾", "building": "tax-office", "city": "san-francisco",
+      "topics": ["taxes", "earning"],
+      "blurb": "It's the last day of tax season at the free tax help desk. Sort each customer's W-2s, 1099s and receipts into the right boxes on their return before closing time, and see the refund or bill your work produces. Watch out for a missing form and a refund-loan seller at the door.",
+      "entryBlurb": "Help people do their taxes! Put each paper in the right box before the office closes.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "scam-defender", "name": "Scam Defender", "kind": "scamDefender", "icon": "🛡", "building": "cyber-lab", "city": "san-francisco",
       "topics": ["safety"],
       "blurb": "Scams race down three lanes toward your savings: fake login links, lookalike senders, pay-up-front tricks and impostor calls. Read each message, spot the red flag and switch in the defence that stops it. Five waves, with a voice-clone boss.",

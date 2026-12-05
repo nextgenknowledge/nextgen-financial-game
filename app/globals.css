@@ -4116,3 +4116,12 @@ button.item-card { cursor: pointer; }
 .sdf-defs .btn { padding: 3px 4px; min-height: 0; font-size: 0.74rem; }
 .sdf-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
 @media (max-width: 640px) { .sdf-lanes { grid-template-columns: 1fr; } .sdf-track { height: 200px; } }
+.tx-desk { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; align-items: start; }
+.tx-left { display: flex; flex-direction: column; gap: 6px; }
+.tx-paper { display: flex; flex-direction: column; gap: 4px; min-height: 96px; padding: 12px; background: #fff; color: #1f2a44; border: 2px solid #6b6b6b; box-shadow: 4px 4px 0 #0b1533; animation: sd-in 0.18s steps(3); }
+.tx-form { font-size: 1.3rem; }
+.tx-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.tx-box { min-height: 44px; }
+.tx-boxes .tx-box:last-child { grid-column: 1 / -1; }
+.tx-return { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
+@media (max-width: 640px) { .tx-desk { grid-template-columns: 1fr; } }

@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "tax-day-rush": {
+      "ideas": [
+        "Employers take tax out of each paycheck (withholding). Filing a return settles up: too much taken out means a refund.",
+        "The standard deduction ($14,600 for a single filer in 2024) is income you pay no federal income tax on.",
+        "Side-hustle income has no tax taken out and adds self-employment tax, about 15% of the profit.",
+        "Every W-2 and 1099 also goes to the IRS, so leaving one off leads to a bill with a penalty."
+      ],
+      "concepts": [
+        "withholding",
+        "standard-deduction",
+        "self-employment-tax",
+        "tax-refund"
+      ],
+      "entry": [
+        "Tax taken from your pay can come back as a refund.",
+        "Side-hustle money is income too."
+      ]
+    },
     "scam-defender": {
       "ideas": [
         "Scams rush you, offer something too good, or pretend to be someone you trust.",
