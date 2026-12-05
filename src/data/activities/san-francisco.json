@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "ship-it", "name": "Ship It", "kind": "shipIt", "icon": "🚀", "building": "tech-campus", "city": "san-francisco",
+      "topics": ["business", "investing", "earning"],
+      "blurb": "Run a startup for twelve months. Salaries burn cash every month and the runway counter shows how long you have. Choose what to build, size the team, launch, squash bugs and decide which investors to take: each round buys runway with a slice of your company.",
+      "entryBlurb": "Start a tech company! Build your app, hire a team and don't run out of money.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "freelance-puzzles", "name": "Freelance Puzzles", "kind": "freelancePuzzles", "icon": "💻", "building": "coding-cafe", "city": "san-francisco",
       "topics": ["earning", "taxes", "business"],
       "blurb": "Six weeks as a freelance coder. Set your hourly rate and tax pot each Monday, take on client jobs and solve each one's puzzle to deliver it. Price too high and clients go elsewhere; too low and you burn out. A client pays late, a rush job tempts you, and the tax bill comes due.",

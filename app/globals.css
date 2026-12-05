@@ -4153,3 +4153,14 @@ button.item-card { cursor: pointer; }
 .fl-tile { height: 64px; font: inherit; font-size: 1.5rem; font-weight: 900; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #0b1533; cursor: pointer; }
 .fl-tile.done { background: #1b7a4b; color: #fff; box-shadow: none; }
 @media (max-width: 640px) { .fl-monday { grid-template-columns: 1fr; } }
+.si-desk { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; align-items: start; }
+.si-col { display: flex; flex-direction: column; gap: 5px; }
+.si-feature { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; font: inherit; text-align: left; cursor: pointer; }
+.si-feature.on { border: 3px solid #1b7a4b; background: #e3f3e3; }
+.si-feature.shipped { opacity: 0.6; cursor: default; }
+.si-bar { display: block; height: 8px; background: #e6dfcd; border: 2px solid #0b1533; }
+.si-bar span { display: block; height: 100%; background: #2f6fd8; }
+.si-app { position: relative; height: 110px; background: #1f2a44; border: 3px solid #0b1533; overflow: hidden; }
+.si-bug { position: absolute; top: 34px; width: 44px; height: 44px; font-size: 1.8rem; background: #fffaf0; border: 2px solid #b3261e; box-shadow: 2px 2px 0 #0b1533; cursor: pointer; animation: sd-in 0.18s steps(3); }
+.si-bug.late { background: #ffe0dc; }
+@media (max-width: 640px) { .si-desk { grid-template-columns: 1fr; } }

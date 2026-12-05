@@ -1,6 +1,23 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "ship-it": {
+      "ideas": [
+        "A startup's burn rate is how much cash it spends a month; runway is how many months the cash will last.",
+        "Investors give cash for a share of the company, so your slice gets smaller (dilution).",
+        "A liquidation preference lets investors take their money back (or more) before founders get anything in a sale.",
+        "Build what users will pay for, and ship before competitors do."
+      ],
+      "concepts": [
+        "burn-rate",
+        "runway",
+        "dilution"
+      ],
+      "entry": [
+        "Don't spend money faster than you can make it.",
+        "Investors' cash costs a slice of your company."
+      ]
+    },
     "freelance-puzzles": {
       "ideas": [
         "Freelancers set their own price. Too high and clients go elsewhere; too low and you need so many hours you burn out.",

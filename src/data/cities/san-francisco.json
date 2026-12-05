@@ -179,27 +179,10 @@
       "entryBlurb": "Learn to ask for fair pay!",
       "stations": [
         {
-          "activity": "salary-negotiation",
-          "label": "Salary Negotiation",
-          "icon": "🤝",
-          "npc": "agent"
-        },
-        {
-          "activity": "stock-options",
-          "label": "Stock Options Desk",
-          "icon": "📜",
-          "npc": "coder"
-        },
-        {
-          "label": "Venture Round",
+          "activity": "ship-it",
+          "label": "Ship It",
           "icon": "🚀",
-          "activity": "venture-round"
-        },
-        {
-          "activity": "creator-economy",
-          "label": "Creator Economy",
-          "icon": "🎬",
-          "npc": "agent"
+          "npc": "coder"
         }
       ],
       "interior": {
@@ -209,15 +192,9 @@
       },
       "entryStations": [
         {
-          "activity": "salary-negotiation",
-          "label": "Salary Negotiation",
-          "icon": "🤝",
-          "npc": "agent"
-        },
-        {
-          "activity": "stock-options",
-          "label": "Stock Options Desk",
-          "icon": "📜",
+          "activity": "ship-it",
+          "label": "Ship It",
+          "icon": "🚀",
           "npc": "coder"
         }
       ]
