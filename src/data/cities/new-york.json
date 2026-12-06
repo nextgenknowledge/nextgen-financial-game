@@ -2,7 +2,7 @@
   "id": "new-york",
   "name": "New York",
   "tagline": "Investing & markets",
-  "theme": "Read charts, trade fictional companies, beat inflation, climb the Quiz Tower and back startups.",
+  "theme": "Read charts, trade fictional companies, beat inflation, ride the Market History Tower and back startups.",
   "music": "new-york",
   "icon": "🗽",
   "half": 110,
@@ -89,24 +89,12 @@
         "trim": "#1e2840",
         "accent": "#ffcf3f"
       },
-      "blurb": "Read candlestick charts and predict: up or down?",
+      "blurb": "Trade on the floor as the news flashes, and try to beat the investor who never trades.",
       "stations": [
         {
-          "activity": "candle-predict",
-          "label": "Up or Down?",
-          "icon": "🕯️",
-          "npc": "trader"
-        },
-        {
-          "activity": "market-quiz",
-          "label": "Trading Floor Quiz",
-          "icon": "📊",
-          "npc": "trader"
-        },
-        {
-          "activity": "meme-stock",
-          "label": "Meme Stock Week",
-          "icon": "🚀",
+          "activity": "trading-floor",
+          "label": "Trading Floor Frenzy",
+          "icon": "📈",
           "npc": "trader"
         }
       ],
@@ -117,15 +105,9 @@
       },
       "entryStations": [
         {
-          "activity": "candle-predict",
-          "label": "Up or Down?",
-          "icon": "🕯️",
-          "npc": "trader"
-        },
-        {
-          "activity": "market-quiz",
-          "label": "Trading Floor Quiz",
-          "icon": "📊",
+          "activity": "trading-floor",
+          "label": "Trading Floor Frenzy",
+          "icon": "📈",
           "npc": "trader"
         }
       ]
@@ -161,21 +143,10 @@
           "npc": "banker"
         },
         {
-          "activity": "balance-sheet",
-          "label": "Balance Sheet Builder",
-          "icon": "📒",
+          "activity": "fund-manager",
+          "label": "Fund Manager",
+          "icon": "💼",
           "npc": "clerk"
-        },
-        {
-          "label": "Equity Research Desk",
-          "icon": "📊",
-          "activity": "valuation-desk"
-        },
-        {
-          "activity": "which-company",
-          "label": "Which Company Would You Own?",
-          "icon": "🏢",
-          "npc": "banker"
         }
       ],
       "interior": {
@@ -191,9 +162,9 @@
           "npc": "banker"
         },
         {
-          "activity": "asset-sort",
-          "label": "Asset or Liability?",
-          "icon": "💎",
+          "activity": "fund-manager",
+          "label": "Fund Manager",
+          "icon": "💼",
           "npc": "clerk"
         }
       ]
@@ -222,21 +193,9 @@
       "blurb": "The Portfolio Challenge: can your mix of investments beat inflation over 10 years?",
       "stations": [
         {
-          "activity": "portfolio-challenge",
-          "label": "Portfolio Challenge",
-          "icon": "🧺",
-          "npc": "banker"
-        },
-        {
-          "activity": "dca-lab",
-          "label": "Dollar-Cost Averaging Lab",
-          "icon": "📅",
-          "npc": "teacher"
-        },
-        {
-          "activity": "beat-index",
-          "label": "Beat the Index",
-          "icon": "🏆",
+          "activity": "fantasy-league",
+          "label": "Fantasy Stock League",
+          "icon": "🏅",
           "npc": "banker"
         }
       ],
@@ -247,22 +206,16 @@
       },
       "entryStations": [
         {
-          "activity": "portfolio-challenge",
-          "label": "Portfolio Challenge",
-          "icon": "🧺",
+          "activity": "fantasy-league",
+          "label": "Fantasy Stock League",
+          "icon": "🏅",
           "npc": "banker"
-        },
-        {
-          "activity": "dca-lab",
-          "label": "Dollar-Cost Averaging Lab",
-          "icon": "📅",
-          "npc": "teacher"
         }
       ]
     },
     {
       "id": "ny-quiz-tower",
-      "name": "Wall Street Quiz Tower",
+      "name": "Market History Tower",
       "icon": "🗼",
       "pos": [
         44,
@@ -281,18 +234,12 @@
         "trim": "#ffffff",
         "accent": "#ffcf3f"
       },
-      "blurb": "Every floor gets harder. How high can you climb?",
+      "blurb": "Ride an elevator through 100 years of real market history, one floor per decade.",
       "stations": [
         {
-          "activity": "quiz-tower",
-          "label": "Elevator to Floor 1",
-          "icon": "🛗",
-          "npc": "host"
-        },
-        {
-          "activity": "crash-stories",
-          "label": "Crash Stories",
-          "icon": "📉",
+          "activity": "time-machine",
+          "label": "Market Time Machine",
+          "icon": "🗼",
           "npc": "host"
         }
       ],
@@ -303,9 +250,9 @@
       },
       "entryStations": [
         {
-          "activity": "quiz-tower",
-          "label": "Elevator to Floor 1",
-          "icon": "🛗",
+          "activity": "time-machine",
+          "label": "Market Time Machine",
+          "icon": "🗼",
           "npc": "host"
         }
       ]
@@ -334,15 +281,9 @@
       "blurb": "Read headlines and predict how the market reacts.",
       "stations": [
         {
-          "activity": "newsroom",
-          "label": "Breaking News Desk",
-          "icon": "📰",
-          "npc": "reporter"
-        },
-        {
-          "activity": "headline-hype",
-          "label": "Headline or Hype?",
-          "icon": "📰",
+          "activity": "feed-check",
+          "label": "Feed Check",
+          "icon": "📱",
           "npc": "reporter"
         }
       ],
@@ -353,9 +294,9 @@
       },
       "entryStations": [
         {
-          "activity": "newsroom",
-          "label": "Breaking News Desk",
-          "icon": "📰",
+          "activity": "feed-check",
+          "label": "Feed Check",
+          "icon": "📱",
           "npc": "reporter"
         }
       ]
@@ -390,15 +331,9 @@
           "npc": "host"
         },
         {
-          "activity": "short-desk",
-          "label": "Short Seller's Desk",
-          "icon": "🔍",
-          "npc": "reporter"
-        },
-        {
-          "activity": "investor-seat",
-          "label": "Investor's Seat",
-          "icon": "💼",
+          "activity": "investor-chair",
+          "label": "The Investor's Chair",
+          "icon": "🚀",
           "npc": "host"
         }
       ],
@@ -415,10 +350,10 @@
           "npc": "host"
         },
         {
-          "activity": "hype-check",
-          "label": "Hype or Real?",
-          "icon": "🎢",
-          "npc": "reporter"
+          "activity": "investor-chair",
+          "label": "The Investor's Chair",
+          "icon": "🚀",
+          "npc": "host"
         }
       ]
     }

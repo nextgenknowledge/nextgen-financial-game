@@ -7,10 +7,10 @@
 import type { LocationId } from './types';
 
 /** Cities whose buildings all run their new games. The rest show "Opening soon". */
-export const GAME_CITIES: LocationId[] = ['park'];
+export const GAME_CITIES: LocationId[] = ['park', 'new-york'];
 
 /** Old activities that a new game has replaced. They keep their saved progress but have no station. */
-export const RETIRED = new Set<string>(['first-quiz', 'placement-test', 'park-quiz', 'myth-fact', 'car-deal', 'dealer-playbook', 'loan-officer', 'account-showdown', 'bank-teller', 'credit-sim', 'score-tanks', 'loot-box-lab', 'city-budget', 'vote-on-it', 'civics-sort', 'order-book', 'coin-catcher', 'market-memory', 'money-memory', 'rapid-fire', 'price-dash', 'vet-practice', 'pet-hustle', 'pet-budget', 'apartment-hunt', 'mortgage-math', 'travel-desk', 'spring-break', 'travel-budget']);
+export const RETIRED = new Set<string>(['first-quiz', 'placement-test', 'park-quiz', 'myth-fact', 'car-deal', 'dealer-playbook', 'loan-officer', 'account-showdown', 'bank-teller', 'credit-sim', 'score-tanks', 'loot-box-lab', 'city-budget', 'vote-on-it', 'civics-sort', 'order-book', 'coin-catcher', 'market-memory', 'money-memory', 'rapid-fire', 'price-dash', 'vet-practice', 'pet-hustle', 'pet-budget', 'apartment-hunt', 'mortgage-math', 'travel-desk', 'spring-break', 'travel-budget', 'candle-predict', 'market-quiz', 'meme-stock', 'balance-sheet', 'valuation-desk', 'which-company', 'asset-sort', 'portfolio-challenge', 'dca-lab', 'beat-index', 'quiz-tower', 'crash-stories', 'newsroom', 'headline-hype', 'short-desk', 'investor-seat', 'hype-check']);
 
 /** False for an activity station in a city whose games aren't ready yet. */
 export function activityOpen(city: LocationId, activity: string | undefined): boolean {
@@ -19,4 +19,4 @@ export function activityOpen(city: LocationId, activity: string | undefined): bo
 }
 
 /** Activity kinds that are the new simulation games (no questions: the money idea is the mechanic). */
-export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay', 'mysteryRooms', 'mayor', 'scamSmash', 'compoundRunner', 'clawOfOdds', 'flipRoom', 'petHotel', 'landlord', 'backpacker']);
+export const GAME_KINDS = new Set<string>(['lifeIn60', 'roadTrip', 'runTheBank', 'scoreClimber', 'dropDay', 'mysteryRooms', 'mayor', 'scamSmash', 'compoundRunner', 'clawOfOdds', 'flipRoom', 'petHotel', 'landlord', 'backpacker', 'tradingFloor', 'fundManager', 'fantasyLeague', 'timeMachine', 'feedCheck', 'investorChair']);

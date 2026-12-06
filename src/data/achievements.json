@@ -51,7 +51,7 @@
     { "id": "entrepreneur", "entryOnly": true, "name": "Night Market Pro", "desc": "Earn $500 profit in one Night Market game", "icon": "🏮", "condition": { "stat": "bestStallProfit", "gte": 500 }, "xp": 150 },
     { "id": "market-maker", "advanced": true, "name": "Market Maker", "desc": "Make $150 in one Order Book Scalper session", "icon": "📊", "condition": { "stat": "bestScalpPnl", "gte": 150 }, "xp": 100 },
     { "id": "risk-manager", "advanced": true, "name": "Risk Manager", "desc": "Score 90% or more in the Futures Hedging Pit", "icon": "💹", "condition": { "stat": "bestHedgeScore", "gte": 90 }, "xp": 120 },
-    { "id": "tower-top", "name": "Top of the Tower", "desc": "Clear floor 10 of the Wall Street Quiz Tower", "icon": "🗼", "condition": { "stat": "towerFloor", "gte": 10 }, "xp": 300 },
+    { "id": "tower-top", "name": "Top of the Tower", "desc": "Ride to the top of the Market History Tower", "icon": "🗼", "condition": { "stat": "towerFloor", "gte": 10 }, "xp": 300 },
     { "id": "happy", "name": "Living Well", "desc": "Reach 95 happiness", "icon": "😊", "condition": { "stat": "bestHappiness", "gte": 95 }, "xp": 100 }
   ]
 }
