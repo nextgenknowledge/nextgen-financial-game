@@ -1,6 +1,106 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "lemonade-empire": {
+      "ideas": [
+        "Revenue is price times cups sold; profit is what's left after the cost of the cups and rent.",
+        "Profit margin is the share of each sale you keep. A better recipe costs more but lets you charge more.",
+        "Price too high and the queue disappears; too low and you work for nothing.",
+        "Franchising lets others run stands under your name and pay you a royalty, so you grow without spending your own cash."
+      ],
+      "concepts": [
+        "revenue",
+        "profit-margin",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Make enough cups for the weather.",
+        "A fair price keeps the queue coming."
+      ]
+    },
+    "dim-sum-dash": {
+      "ideas": [
+        "Gig apps advertise pay before costs. What you keep is pay minus the app's cut, fuel and rent for your scooter.",
+        "Compare jobs by what they earn per minute, not by the biggest fee.",
+        "Fixed costs like scooter rent are paid even when you sit idle.",
+        "Taking on too much at once costs you: late orders lose tips and rating."
+      ],
+      "concepts": [
+        "net-income",
+        "fixed-cost"
+      ],
+      "entry": [
+        "What you keep is pay minus costs.",
+        "Short, quick jobs can beat big slow ones."
+      ]
+    },
+    "ledger-detective": {
+      "ideas": [
+        "Reconciling means checking every bank payment against a real receipt or invoice.",
+        "Payments with no receipt, round amounts and vague payee names are fraud red flags.",
+        "Real invoices carry the seller's tax number and an invoice number used only once.",
+        "Evidence beats suspicion: check who approved payments and who was really there."
+      ],
+      "concepts": [
+        "reconcile",
+        "red-flags"
+      ],
+      "entry": [
+        "Every payment needs a real receipt.",
+        "Look for fakes before you match."
+      ]
+    },
+    "garage-global": {
+      "ideas": [
+        "A sole trader and their business are the same in law: business debts can take personal savings.",
+        "A limited company (LLC) is separate, so its debts usually stop at what the company owns.",
+        "Vesting means a co-founder earns their share over time, so someone who leaves early keeps less.",
+        "Selling a slice of the company brings cash to grow, but you own less of what you build."
+      ],
+      "concepts": [
+        "limited-liability",
+        "llc",
+        "vesting"
+      ],
+      "entry": [
+        "Hire only when you have the customers.",
+        "Protect your savings with a company."
+      ]
+    },
+    "cargo-captain": {
+      "ideas": [
+        "Trade makes money by buying where something is plentiful and selling where it's scarce.",
+        "Selling a lot in one place pushes the price down: supply and demand.",
+        "Insurance costs a little every time so that one disaster can't wipe you out.",
+        "A tariff is a tax on imports; it changes where it pays to sell."
+      ],
+      "concepts": [
+        "supply-and-demand",
+        "tariff",
+        "premium"
+      ],
+      "entry": [
+        "Buy low, sell high.",
+        "Insure your cargo before a long trip."
+      ]
+    },
+    "night-rush": {
+      "ideas": [
+        "Profit is revenue minus every cost: stock, the pitch fee, and stock you have to throw away.",
+        "Demand falls as price rises; a long queue means you can charge a little more.",
+        "Forecasts help you plan stock, but they're not certain.",
+        "A cheaper rival pulls customers unless your price is close to theirs."
+      ],
+      "concepts": [
+        "revenue",
+        "profit-margin",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Buy about as much as you think you'll sell.",
+        "Serve fast so no one gives up."
+      ]
+    },
     "budget-survival": {
       "ideas": [
         "A budget gives every pound a job before you spend it.",

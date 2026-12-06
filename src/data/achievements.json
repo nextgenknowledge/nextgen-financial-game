@@ -48,9 +48,9 @@
     { "id": "survivor", "name": "Rainy Day Hero", "desc": "Pay for a surprise expense without borrowing", "icon": "☔", "condition": { "stat": "eventsCovered", "gte": 1 }, "xp": 100 },
     { "id": "year-one", "name": "One Year In", "desc": "Play through 12 Fin City months", "icon": "📅", "condition": { "stat": "ev:month", "gte": 12 }, "xp": 250 },
     { "id": "challenger", "name": "Challenger", "desc": "Claim 20 daily or weekly challenges", "icon": "🏅", "condition": { "stat": "challengesClaimed", "gte": 20 }, "xp": 300 },
-    { "id": "entrepreneur", "entryOnly": true, "name": "Night Market Pro", "desc": "Earn $500 profit in one Night Market game", "icon": "🏮", "condition": { "stat": "bestStallProfit", "gte": 500 }, "xp": 150 },
+    { "id": "entrepreneur", "name": "Night Market Pro", "desc": "Earn HK$500 profit in one run of Night Market Rush", "icon": "🏮", "condition": { "stat": "bestStallProfit", "gte": 500 }, "xp": 150 },
     { "id": "market-maker", "advanced": true, "name": "Market Maker", "desc": "Make $150 in one Order Book Scalper session", "icon": "📊", "condition": { "stat": "bestScalpPnl", "gte": 150 }, "xp": 100 },
-    { "id": "risk-manager", "advanced": true, "name": "Risk Manager", "desc": "Score 90% or more in the Futures Hedging Pit", "icon": "💹", "condition": { "stat": "bestHedgeScore", "gte": 90 }, "xp": 120 },
+    { "id": "risk-manager", "name": "Stall Master", "desc": "Score 90% or more in Night Market Rush", "icon": "💹", "condition": { "stat": "bestHedgeScore", "gte": 90 }, "xp": 120 },
     { "id": "tower-top", "name": "Top of the Tower", "desc": "Ride to the top of the Market History Tower", "icon": "🗼", "condition": { "stat": "towerFloor", "gte": 10 }, "xp": 300 },
     { "id": "happy", "name": "Living Well", "desc": "Reach 95 happiness", "icon": "😊", "condition": { "stat": "bestHappiness", "gte": 95 }, "xp": 100 }
   ]
