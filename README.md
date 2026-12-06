@@ -35,7 +35,7 @@ npm run dev            # http://localhost:3100
 | `npm run dev` | Dev server on port 3100 |
 | `npm run build` | Static export to `out/` (no server needed) |
 | `npm start` | Serve `out/` locally |
-| `npm test` | Unit tests: finance math, saves, expressions, simulation, questions, content |
+| `npm test` | Unit tests: finance math, saves, expressions, simulation, building games, content |
 | `npm run lint` | Type-check (`tsc --noEmit`) |
 | `npm run validate-content` | Only the data/content validation tests |
 
@@ -59,9 +59,10 @@ public/brand/        Logos and character art. Use exactly as provided; never rec
 src/
   game/              Pure, tested game logic (no React)
     finance/         interest, loans, credit, tax, accounts, purchases, jobs, housing…
-    market/          securities, ticks, trading, candlestick generator
-    sim/             time, month processing, catalogs, night-market sim
-    questions/       expression parser, template engine, bank loader
+    market/          securities, ticks, trading
+    sim/             time, month processing, catalogs
+    sims/            the building games' pure models (one per game)
+    questions/       expression parser and template engine (job skill games, calculator)
     progress/        xp, events, quests, challenges, achievements, lessons, report
   data/              ALL content as JSON (see "Adding content")
   store/             Zustand stores: game (immer), ui, settings, scene
@@ -69,7 +70,7 @@ src/
   engine/            audio, input, collision, voxel builder, player, vehicles, sky
   world/             3D scenes built from city JSON (outdoor, interiors, NPCs, portals…)
   ui/                HUD, phone apps, panels, services, shops, title/worlds screens
-  activities/        ActivityHost + one component per activity "kind"
+  activities/        ActivityHost + kinds: kinds/games/ (one per building game), Job, Startups
 tests/               Vitest suites
 docs/DESIGN.md       Design doc
 ```
@@ -91,111 +92,38 @@ docs/DESIGN.md       Design doc
 ## Adding content
 
 Everything a designer would want to change lives in `src/data/`. After editing, run
-`npm run validate-content`. It checks that every reference resolves and that each city has at
-least 50 questions per difficulty.
+`npm run validate-content`. It checks that every reference resolves.
 
-### Questions: `src/data/questions/<city>.<entry|advanced>.json`
-
-```jsonc
-{
-  "questions": [
-    {
-      "id": "sga-01",                 // unique across all banks
-      "city": "singapore",
-      "topic": "interest",            // one of the topics in src/game/topics.ts
-      "difficulty": "advanced",       // "entry" | "advanced"
-      "level": 2,                     // 1–5; Entry uses this for adaptive difficulty
-      "type": "numeric",              // "mc" | "tf" | "numeric" | "multi" | "order"
-      "prompt": "${P} at {rP:pct} compounded yearly for {t} years. Final balance?",
-      "vars": {                       // randomized each time
-        "P": { "min": 1000, "max": 10000, "step": 500 },
-        "r": { "choices": [0.03, 0.05, 0.07] },
-        "t": { "min": 5, "max": 20 }
-      },
-      "derived": { "rP": "r*100" },   // computed from vars
-      "answerExpr": "fv(P, r, t)",    // numeric answer
-      "format": "money",              // money | money0 | pct | int | years | months
-      "toleranceAbs": 0.02,           // optional; toleranceRel also supported
-      "explanation": "${P} × (1 + {rP:pct})^{t} = ${ANSWER}.",
-      "hint": "A = P(1 + r)^t"        // optional
-    },
-    {
-      "id": "sge-01", "city": "singapore", "topic": "saving", "difficulty": "entry", "level": 1,
-      "type": "mc",
-      "prompt": "Money you keep for later is called…",
-      "choices": ["Savings", "A bill", "A fine"],
-      "answer": 0,                    // index of the correct choice (choices are shuffled)
-      "explanation": "Savings is money you put aside for later.",
-      "icon": "🐷"                    // optional
-    }
-  ]
-}
-```
-
-**Template syntax.**
-- `${x}` formats `x` as money.
-- `{x}` inserts the raw value.
-- `{x:pct|int|money|years|months}` uses an explicit format. `pct` does **not** multiply by
-  100, so add a derived `xP: "x*100"` for fractional rates.
-- `{ANSWER}` / `${ANSWER}` insert the computed answer.
-
-**Expressions** (`answerExpr`, `derived`, `choiceExprs`) support `+ - * / ^`, parentheses and:
-`round floor ceil abs min max sqrt log ln exp pow`, plus finance helpers:
-
-| Function | Meaning |
-| --- | --- |
-| `fv(P, i, n)` | P·(1+i)^n |
-| `fvs(pmt, i, n)` | future value of n end-of-period payments |
-| `pmt(P, apr, months)` | loan payment (pass the **annual** rate) |
-| `totint(P, apr, months, extra?)` | total interest on an amortizing loan |
-| `tax(income)` / `marginal(income)` | game tax brackets |
-| `coins(amount)` | fewest coins to make an amount |
-
-The evaluator is a small safe parser. It never uses `eval`, and identifiers resolve only to
-your own vars.
-
-Optional `media` attaches a table, chart or document (receipt, pay stub, statement) to a
-question. See `QuestionMedia` in `src/game/content.ts`.
+Every building runs one short simulation game (the December 2026 rework): the money idea is the
+mechanic, with no quiz questions. A game is a pure model in `src/game/sims/<name>.ts` (tested in
+`tests/sims/`) plus a screen in `src/activities/kinds/games/` built on the shared kit
+(`games/kit.tsx`).
 
 ### Activities: `src/data/activities/<city>.json`
 
 ```jsonc
 {
-  "id": "savings-garden",
-  "name": "Plant a Money Tree",
-  "kind": "garden",                 // must be registered in src/activities/registry.tsx
-  "icon": "🌱",
+  "id": "money-garden",
+  "name": "Money Garden",
+  "kind": "moneyGarden",            // must be registered in src/activities/registry.tsx
+  "icon": "🌳",
   "building": "savings-garden",     // building id in the same city
   "city": "singapore",
-  "topics": ["saving", "interest"],
+  "topics": ["saving", "investing"],
   "blurb": "Advanced description…",
-  "entryBlurb": "Kid-friendly description…",
-  "entry":    { "rounds": 3, "advanced": false },   // kind params, or null if not offered
-  "advanced": { "rounds": 3, "advanced": true },
-  "stars": [40, 70, 90],            // score needed for 1/2/3 stars (0–100)
-  "rewards": { "cash": [20, 35, 55], "xp": [30, 50, 75] },
+  "entryBlurb": "Younger-player description…",
+  "entry": {}, "advanced": {},      // kind params ({} for the games: one version for both)
+  "stars": [45, 70, 88],            // score needed for 1/2/3 stars (0–100)
+  "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] },
   "fee": 5, "tickets": [5, 10, 20]  // optional, arcade games only
 }
 ```
 
-Common kinds and their params:
-
-| Kind | Params |
-| --- | --- |
-| `quiz` | `count`, `cities` |
-| `tower` | quiz-tower variant of `quiz` |
-| `sort` | `set` (from `sorts.json`) |
-| `allocate` | `scenario` (from `allocate.json`) |
-| `story` | `story` (from `stories.json`) |
-| `memory` | `set` (`coins` or `terms`) |
-| `teller` | `mode` (`count` or `reconcile`) |
-| `job` | `board` |
-
-The bespoke kinds take only simple numbers such as `rounds` or `months`. To add a new kind,
-create `src/activities/kinds/MyKind.tsx`, export a default component taking
-`KindProps<Params>`, call `onFinish({ score })`, and register it in `registry.tsx`.
-`QuestionRounds` and `synthQ` in `QuestionSeq.tsx` make computed-question activities quick to
-write.
+Besides the games, `job` (the job boards, param `board`) and `startups` (Pitch Night) remain.
+To add a game, write its model in `src/game/sims/`, its screen in `src/activities/kinds/games/`
+(default export taking `KindProps`, using `useRuns` and `useGameClock` from the kit), register
+the kind in `registry.tsx` and `GAME_KINDS` in `src/game/rework.ts`, and add a briefing in
+`src/data/learn/briefings.json`.
 
 ### Cities: `src/data/cities/<city>.json`
 
@@ -212,7 +140,7 @@ write.
     "colors": { "wall": "#…", "roof": "#…", "trim": "#…", "accent": "#…" },
     "blurb": "…",
     "stations": [
-      { "activity": "savings-garden", "label": "Plant a Money Tree", "icon": "🌱", "npc": "gardener" },
+      { "activity": "money-garden", "label": "Money Garden", "icon": "🌱", "npc": "gardener" },
       { "service": "cds", "label": "Open a CD", "icon": "🔒", "npc": "banker" }
     ],
     "interior": { "floor": "#…", "wall": "#…" }
@@ -240,7 +168,6 @@ write.
 | `events.json` | Monthly life events (cost ranges, weights, insurance category) |
 | `insurance.json`, `subscriptions.json` | Policies and subscriptions players can buy |
 | `jobs.json`, `startups.json`, `companies.json`, `news.json` | Jobs, startup pitches, market securities, headlines |
-| `sorts.json`, `allocate.json`, `stories.json`, `scams.json` | Data for the matching activity kinds |
 | `shop/*.json` | Outfits, furniture, collectibles, pets, vehicles, property, businesses |
 | `tips.json`, `npcs.json`, `community.json` | Loading tips, NPC lines, Town Hall community projects |
 
@@ -284,8 +211,9 @@ The test files are:
 | `sim.test.ts` | Market bounds, month processing, saver-vs-spender balance |
 | `expr.test.ts` | Expression parser safety and functions |
 | `saves.test.ts` | IndexedDB round-trips and migration |
-| `questions.test.ts` | Every template instantiates and grades, many times over |
-| `content.test.ts` | Every data reference resolves, question counts, the report, candles, rent-vs-buy |
+| `questions.test.ts` | Template filling and adaptive levels |
+| `content.test.ts` | Every data reference resolves, and the teacher report |
+| `sims/*.test.ts` | Each building game's model: rules, balance bots, icons |
 
 See [CREDITS.md](CREDITS.md) for credits and licences.
 

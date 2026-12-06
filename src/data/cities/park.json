@@ -731,24 +731,7 @@
           "icon": "🐾",
           "npc": "vet"
         }
-      ],
-      "pro": {
-        "name": "Veterinary Clinic",
-        "icon": "🐾",
-        "blurb": "A busy animal hospital. Adopt a pet, or take over the books and run the practice.",
-        "style": "office",
-        "size": [
-          14,
-          12,
-          9
-        ],
-        "colors": {
-          "wall": "#eef2f3",
-          "roof": "#3d4a52",
-          "trim": "#2f8a8a",
-          "accent": "#2f8a8a"
-        }
-      }
+      ]
     },
     {
       "id": "auto-dealer",

@@ -166,14 +166,14 @@ fin-city-game/
     data/                   ALL content (JSON) — see README for schemas
       cities/*.json         layout, buildings, landmarks, NPCs, music theme
       activities/*.json     activity definitions (entry/advanced params, rewards)
-      questions/*.json      question banks per city × difficulty
       shop/*.json           vehicles, properties, furniture, pets, collectibles, art, outfits, businesses
       quests.json  dialogue.json  tips.json  events.json  achievements.json  challenges.json
       lessons.json  jobs.json  news.json  companies.json  seasonal.json  insurance.json
     game/                   Pure TypeScript rules (no React, no three) — fully unit-tested
       finance/              interest, loans, credit, tax, inflation, insurance, netWorth
-      market/               market simulation, candlestick generator
-      questions/            expression evaluator, template instantiation, selection, grading
+      market/               market simulation
+      questions/            expression evaluator and template filling (job skill games)
+      sims/                 the building games' pure models, one per game
       sim/                  processMonth, life events, businesses, properties
       progress/             xp/levels, quests, achievements, challenges, stats, badges
       world.ts              WorldState type + createWorld + migrations
@@ -184,8 +184,8 @@ fin-city-game/
                             sky/day-night, weather, crowds, traffic, audio, input
     world/                  Scene builders: Park, City (data → geometry), Interior; Narwhal & avatar models
     ui/                     DOM overlay: screens, HUD, FinPhone apps, dialogs, toasts, read-aloud
-    activities/             Activity host + one component per activity kind
-  tests/                    Vitest: finance, market, questions, saves, content validation, balance
+    activities/             Activity host; kinds/games/ holds one screen per building game
+  tests/                    Vitest: finance, market, saves, content validation, balance, sims/ (games)
 ```
 
 ### Runtime flow
@@ -307,3 +307,4 @@ check the FPS overlay.
 | Time pauses in menus/activities | Reading and thinking is never punished |
 | Real-calendar daily/weekly challenges | "Daily" means today, like other games kids know |
 | Coins & bills are drawn as original simple shapes, not images of real currency | Originality + clarity |
+| Quizzes, pro desks and case files replaced by one simulation game per building (December 2026) | The money idea is the mechanic: players learn by deciding every few seconds, not by answering questions. One version serves Entry and Advanced; retired activity ids stay in `RETIRED` so old saves and quests skip them |
