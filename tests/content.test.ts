@@ -1,23 +1,16 @@
 import { RETIRED } from '@/game/rework';
 /**
  * Content validation: every data reference (activities → kinds/buildings/sets,
- * stations → activities/services, quests → targets) must resolve, and every city
- * must ship at least 50 questions per difficulty.
+ * stations → activities/services, quests → targets) must resolve.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ACTIVITIES, ACTIVITY_BY_ID } from '@/game/activities';
-import { QUESTION_BANK } from '@/game/questions/bank';
 import { CITIES } from '@/world/cities';
-import sorts from '@/data/sorts.json';
-import allocate from '@/data/allocate.json';
-import stories from '@/data/stories.json';
 import quests from '@/data/quests.json';
 import { buildTeacherReport, topicBand } from '@/game/progress/report';
 import { createWorld } from '@/game/world';
-import { generateCandles, sma } from '@/game/market/candles';
-import { rentVsBuy } from '@/game/finance/housing';
 
 const root = join(import.meta.dirname, '..');
 const src = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -43,29 +36,6 @@ describe('content references', () => {
       expect(cityIds, `${a.id}: city`).toContain(a.city);
       if (!OUTDOOR.has(a.id)) expect(CITIES[a.city].buildings.some((b) => b.id === a.building), `${a.id}: building ${a.building} in ${a.city}`).toBe(true);
       expect(a.entry || a.advanced, `${a.id}: needs at least one difficulty`).toBeTruthy();
-    }
-  });
-
-  it('activity params reference existing sort sets, scenarios and stories', () => {
-    for (const a of ACTIVITIES) {
-      for (const p of [a.entry, a.advanced]) {
-        if (!p) continue;
-        if (a.kind === 'sort') expect(sorts.sets, `${a.id}: sort set ${p.set}`).toHaveProperty([p.set as string]);
-        if (a.kind === 'allocate') for (const sc of [p.scenario].flat() as string[]) expect(allocate.scenarios, `${a.id}: scenario ${sc}`).toHaveProperty([sc]);
-        for (const st of [p.story ?? []].flat() as string[]) expect(stories.stories, `${a.id}: story ${st}`).toHaveProperty([st]);
-      }
-    }
-  });
-
-  it('story and budget activities rotate between at least four scenarios', () => {
-    for (const a of ACTIVITIES) {
-      for (const p of [a.entry, a.advanced]) {
-        if (!p) continue;
-        const kind = (p.kind as string | undefined) ?? a.kind;
-        const list = kind === 'story' ? p.story : kind === 'allocate' ? p.scenario : undefined;
-        if (list === undefined) continue;
-        expect(Array.isArray(list) ? new Set(list as string[]).size : 1, `${a.id} (${kind})`).toBeGreaterThanOrEqual(4);
-      }
     }
   });
 
@@ -103,19 +73,6 @@ describe('content references', () => {
       }
   });
 
-  it('every city has at least 50 questions per difficulty', () => {
-    for (const city of cityIds) {
-      if (city === 'park') continue; // the park is the tutorial hub with a smaller bank
-      for (const d of ['entry', 'advanced'] as const) {
-        const n = QUESTION_BANK.filter((q) => q.city === city && q.difficulty === d).length;
-        expect(n, `${city} ${d}`).toBeGreaterThanOrEqual(50);
-      }
-    }
-  });
-
-  it('question ids are unique', () => {
-    expect(new Set(QUESTION_BANK.map((q) => q.id)).size).toBe(QUESTION_BANK.length);
-  });
 });
 
 describe('teacher report', () => {
@@ -137,27 +94,5 @@ describe('teacher report', () => {
     expect(topicBand(17, 20)).toBe('Mastered');
     expect(topicBand(8, 10)).toBe('Proficient');
     expect(topicBand(1, 10)).toBe('Getting started');
-  });
-});
-
-describe('candles & housing', () => {
-  it('candles are internally consistent', () => {
-    const { past, future } = generateCandles(3, 60, 3);
-    expect(past.length).toBe(60);
-    expect(future.length).toBe(3);
-    const c = [...past, ...future];
-    for (const k of c) {
-      expect(k.h).toBeGreaterThanOrEqual(Math.max(k.o, k.c));
-      expect(k.l).toBeLessThanOrEqual(Math.min(k.o, k.c));
-      expect(k.l).toBeGreaterThan(0);
-    }
-    const s = sma(c.map((k) => k.c), 5);
-    expect(s.length).toBe(63);
-    expect(s[3]).toBeNull();
-  });
-
-  it('rent vs buy produces finite comparable totals', () => {
-    const r = rentVsBuy({ price: 400000, downPct: 0.2, apr: 0.065, years: 7, rent: 2200, rentGrowth: 0.03, appreciation: 0.03, propertyTaxPct: 0.011, maintenancePct: 0.01, closingPct: 0.03, sellingPct: 0.06, investReturn: 0.06 });
-    for (const v of Object.values(r)) if (typeof v === 'number') expect(Number.isFinite(v)).toBe(true);
   });
 });

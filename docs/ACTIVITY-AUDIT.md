@@ -1,5 +1,10 @@
 # Activity audit (December 2026)
 
+> **Update (December 2026):** the building-games rework retired every activity this audit covered
+> except the jobs and Pitch Night, and deleted their code, question banks and data. The fixes
+> below to rewards (`repeatFactor`, job shift steps, `STAKE_CAP`) still apply. The content work
+> that was left is no longer needed: the games ask no questions.
+
 All 124 activities were played through by 40 review bots (about 3 each), each one trying to learn
 from it and to game it: farm money, replay the same answers, break the scoring. This page brings
 their findings together: what was fixed straight away, and the content work that is left.
@@ -45,30 +50,12 @@ their findings together: what was fixed straight away, and the content work that
   spawned stuck. Cars now park on the nearest clear ground. "Bring it here" also checks for clear
   ground (it used to drop the car into walls, water or even indoor rooms).
 
-## Left to do (content work)
+## Left to do
 
-These are about the questions themselves and need writing, not code:
+Nothing from this audit. The content items it listed (long right answers in case desks, fixed
+scenarios, answers shown on screen, sort sets, small quiz pools and per-desk content bugs) all
+belonged to activities the building games replaced. Playtest notes on the new games belong in a
+fresh audit.
 
-- **The longest option is usually right** in the case desks (often 8/8 or 10/10 per activity).
-  Rewrite wrong options to the same length as the right one. A content test that flags it would
-  stop it coming back.
-- **Only 2 versions per case step.** With the engine fix runs now mix them, but a third version per
-  step, plus more numbers randomised from the seed, would stop memorising.
-- **Fixed scenarios** with one best answer every time: Stress Test, Budget Planner, City Budget,
-  Insurance Year, Credit Sim, Car Deal, Retirement Tower, Salary Negotiation, Start Early, Sovereign Fund
-  (score shown before you commit), Fintech Lab (fixed
-  seed), Loan Officer (applicants in a fixed risk order), Paycheck Decoder (error always in
-  scenarios 2 and 4).
-- **Answers shown on screen**: Impact Desk (Q3 bar, Q4 table), Commodities Q2, Retail Analyst Q3,
-  Franchise Deal equity bar, DCA average cost, Night Market's customer estimate.
-- **Sort sets**: hype-check's hype cards all start with a quote mark; duplicate cards; childish
-  Entry cards (teddy bears, cupcakes); 1-star threshold of 50 on 2-bin sorts is reachable by
-  guessing.
-- **Smaller pools**: Entry quizzes for New York, Hong Kong, London and SF repeat about half their
-  questions by the sixth play; profit-puzzle draws from a subset of hk-quiz's pool.
-- **Content bugs** worth a quick pass: Concert Pricing face value mismatch, Crash Stories
-  wording, Apartment Hunt roommate story, Cofounder Split story branches, Study Abroad exchange
-  rate, Score Tanks card limits, Which Company cash figure, Tax Return ignores pretax 401(k).
-
-The full per-activity reports, with file and line references, are in [docs/activity-audit/](activity-audit/)
-(one file per group of about 3 activities). They describe the code before the fixes above.
+The per-activity reports in [docs/activity-audit/](activity-audit/) describe the old activities
+and are kept for history.

@@ -18,7 +18,7 @@ describe('analytics milestones', () => {
       recordEvent(w, fx, ev);
       recordEvent(w, fx, ev);
     };
-    twice({ type: 'activityComplete', target: 'first-quiz', stars: 3 });
+    twice({ type: 'activityComplete', target: 'life-in-60', stars: 3 });
     twice({ type: 'buy', target: 'x', value: 5 });
     twice({ type: 'invest', target: 'FCX', value: 5 });
     twice({ type: 'travel', target: 'new-york' });

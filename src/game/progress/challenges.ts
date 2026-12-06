@@ -1,4 +1,4 @@
-import { RETIRED, activityOpen } from '../rework';
+import { RETIRED } from '../rework';
 import data from '@/data/challenges.json';
 import type { LocationId, WorldState } from '../types';
 import { sameActivity, textFor } from '../activities';
@@ -39,13 +39,12 @@ export function weekKey(d = new Date()): string {
 }
 
 /**
- * Challenges that can be done right now: the building games have no quiz questions, cities still
- * building their games show "Opening soon", and retired activities have no station.
+ * Challenges that can be done right now: the building games have no quiz questions, and retired
+ * activities have no station.
  */
 export function challengePlayable(c: ChallengeDef): boolean {
   const e = c.event;
   if (e.type === 'answer') return false;
-  if (e.type === 'activityComplete' && e.city && !activityOpen(e.city as LocationId, 'any')) return false;
   if (e.target && RETIRED.has(e.target)) return false;
   return true;
 }

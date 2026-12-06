@@ -1,7 +1,7 @@
 import questsData from '@/data/quests.json';
 import type { QuestDef, QuestStep } from '../content';
-import { ACTIVITY_BY_ID, PRO_TWIN, sameActivity } from '../activities';
-import { RETIRED, activityOpen } from '../rework';
+import { PRO_TWIN, sameActivity } from '../activities';
+import { RETIRED } from '../rework';
 import type { LocationId, WorldState } from '../types';
 import type { Fx } from '../effects';
 import { grantXp } from './xp';
@@ -75,13 +75,11 @@ function stepProgress(w: WorldState, step: QuestStep, ev: GameEvent): number {
  * action the player did earlier, before the quest asked for it. Every event is tallied in
  * `stats['ev:<type>:<target>']`, so out-of-order play never leaves a step impossible to finish.
  */
-/** An activity goal that can't be played right now (retired, or its city shows "Opening soon"). */
+/** An activity goal that can't be played: its activity was retired by the building-games rework. */
 export function stepUnavailable(step: QuestStep): boolean {
   const g = step.goal;
-  if (g.type !== 'activity' || !g.target || g.target === '*' || g.target === 'odd-jobs') return false;
-  const def = ACTIVITY_BY_ID.get(g.target);
-  if (!def) return false;
-  return RETIRED.has(g.target) || !activityOpen(def.city as LocationId, def.id);
+  if (g.type !== 'activity' || !g.target || g.target === '*') return false;
+  return RETIRED.has(g.target);
 }
 
 function stateComplete(w: WorldState, step: QuestStep): boolean {

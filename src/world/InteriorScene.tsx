@@ -25,18 +25,10 @@ import { festivalOn } from '@/game/festival';
 import { dressFloor, plant, type Actor, type InteriorKind, type Kit } from './interiors/furnish';
 import { kindFor, layoutFor, zoneFor, type Layout } from './interiors/plan';
 import { worldUniforms } from '@/engine/atlas';
-import { activityOpen } from '@/game/rework';
-import type { LocationId } from '@/game/types';
 
-export function stationsFor(b: BuildingDef, difficulty: Difficulty, city?: LocationId): StationDef[] {
-  const list = difficulty === 'entry' && b.entryStations ? b.entryStations : b.stations;
-  // Cities whose new building games aren't ready yet: the old quiz and activity stations give
-  // way to one "Opening soon" counter; accounts, shops and other utility stations stay
-  if (!city || list.every((st) => activityOpen(city, st.activity))) return list;
-  return [...list.filter((st) => !st.activity), OPENING_SOON];
+export function stationsFor(b: BuildingDef, difficulty: Difficulty): StationDef[] {
+  return difficulty === 'entry' && b.entryStations ? b.entryStations : b.stations;
 }
-
-const OPENING_SOON: StationDef = { service: 'opening-soon', label: 'New game: opening soon', icon: '🏗️', npc: 'guide' };
 
 export const GLASS_MAT = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false });
 
@@ -300,7 +292,7 @@ function buildCounter(b: VoxelBuilder, g: VoxelBuilder, style: InteriorKind['cou
 
 export function InteriorScene({ building, difficulty }: { building: BuildingDef; difficulty: Difficulty }) {
   const city = useScene((s) => s.location);
-  const stations = useMemo(() => stationsFor(building, difficulty, city), [building, difficulty, city]);
+  const stations = useMemo(() => stationsFor(building, difficulty), [building, difficulty]);
   const kind = useMemo(() => kindFor(building), [building]);
   const L = useMemo(() => layoutFor(stations.length, kind), [stations.length, kind]);
 

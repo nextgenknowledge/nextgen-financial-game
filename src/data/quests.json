@@ -353,7 +353,6 @@
         {
           "id": "starter-pet",
           "text": "Adopt the starter Dog at the Pet Shop ($10 deal)",
-          "proText": "Adopt the starter Dog at the Veterinary Clinic ($10 deal)",
           "goal": {
             "type": "event",
             "target": "ownPet"
@@ -630,7 +629,6 @@
         {
           "id": "buy-something",
           "text": "Buy something you like (Style Studio, Pet Shop, Furniture or Auto Dealer)",
-          "proText": "Buy something you like (Style Studio, Veterinary Clinic, Furniture or Auto Dealer)",
           "goal": {
             "type": "event",
             "target": "buy"
