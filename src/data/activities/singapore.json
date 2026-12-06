@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "impact-mission", "name": "Impact Mission", "kind": "impactMission", "icon": "💝", "building": "giving-center", "city": "singapore",
+      "topics": ["giving", "safety"],
+      "blurb": "Direct a $10,000 giving fund. Sixteen charities ask for a grant: compare what each $1,000 really achieves, check the register and the red flags, fund the best, pass on the rest and report the fakes. A matching donor doubles one cause for a while.",
+      "entryBlurb": "You have $10,000 to give away! Find the charities that help the most people, and don't fall for the fakes.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "debt-knockdown", "name": "Debt Knockdown", "kind": "debtKnockdown", "icon": "🎯", "building": "borrowing-booth", "city": "singapore",
       "topics": ["debt", "credit"],
       "blurb": "Knock down a tower of four debts in two years. Minimums are paid each month; aim the extra at one block while interest makes them all grow. Try highest-rate-first or smallest-first, skip the wants that tempt you, and decide what to do when a payday lender offers easy money.",

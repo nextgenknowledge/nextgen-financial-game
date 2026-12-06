@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "impact-mission": {
+      "ideas": [
+        "Effective giving compares what each dollar achieves: the cost per person helped can differ by a hundred times.",
+        "Low running costs are good, but results matter most.",
+        "Fake charities copy real names, push you to give right now, and ask for gift cards, crypto or a personal account.",
+        "A matching gift doubles your donation, and gifts to registered charities can be tax-deductible."
+      ],
+      "concepts": [
+        "cost-per-outcome",
+        "overhead-ratio",
+        "matching-gift",
+        "red-flags"
+      ],
+      "entry": [
+        "Pick charities that help the most people with your money.",
+        "Check that a charity is real before you give."
+      ]
+    },
     "debt-knockdown": {
       "ideas": [
         "APR is the yearly cost of borrowing; a higher APR makes a balance grow faster.",

@@ -4260,3 +4260,15 @@ button.item-card { cursor: pointer; }
 .dk-aim { padding: 1px 4px; background: #ffcf3f; border: 2px solid #0b1533; font-weight: 800; }
 .dk-min { display: flex; gap: 6px; align-items: center; }
 @media (max-width: 640px) { .dk-block { height: 180px; } .dk-label { font-size: 0.8rem; } }
+/* Impact Mission (Charity & Giving Center) */
+.im-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #0b1533; }
+.im-card.match { border-color: #1b7a4b; background: #eef8ea; }
+.im-head { display: flex; align-items: center; gap: 10px; }
+.im-icon { font-size: 2rem; }
+.im-badge { margin-left: auto; padding: 2px 8px; background: #1b7a4b; color: #fff; font-weight: 800; border: 2px solid #0b1533; }
+.im-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 0.95rem; }
+.im-facts .bad { color: #b3261e; }
+.im-notes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.im-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 640px) { .im-actions { grid-template-columns: 1fr; } .im-facts { grid-template-columns: 1fr; } }
+.im-actions .im-pass { background: #d3d8df; color: #1f2a44; }

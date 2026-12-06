@@ -366,22 +366,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "impact-desk",
-          "label": "Impact Investing Desk",
+          "activity": "impact-mission",
+          "label": "Impact Mission",
           "icon": "💝",
           "npc": "reporter"
-        },
-        {
-          "activity": "sg-quiz",
-          "label": "Long-Term Quiz",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "give-thousand",
-          "label": "$1,000 to Give",
-          "icon": "💝",
-          "npc": "mayor"
         }
       ],
       "interior": {
@@ -397,16 +385,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "charity-check",
-          "label": "Real or Red Flag?",
-          "icon": "🚩",
+          "activity": "impact-mission",
+          "label": "Impact Mission",
+          "icon": "💝",
           "npc": "reporter"
-        },
-        {
-          "activity": "sg-quiz",
-          "label": "Long-Term Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
       ]
     }
