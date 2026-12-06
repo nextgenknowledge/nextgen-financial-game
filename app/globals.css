@@ -4248,3 +4248,15 @@ button.item-card { cursor: pointer; }
 .rd-runner { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-size: 1.9rem; line-height: 1; pointer-events: none; transition: top 0.08s steps(2); }
 .rd-runner.heavy { filter: grayscale(0.5); }
 @media (prefers-reduced-motion: reduce) { .rd-runner { transition: none; } }
+/* Debt Knockdown (Borrowing Booth) */
+.dk-tower { display: flex; gap: 6px; align-items: stretch; }
+.dk-block { position: relative; flex: 1; height: 230px; padding: 0; display: flex; flex-direction: column; justify-content: flex-start; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 2px 2px 0 #0b1533; font: inherit; cursor: pointer; overflow: hidden; }
+.dk-block.aim { border-color: #c9952a; box-shadow: 0 0 0 3px #ffcf3f; }
+.dk-block.gone { background: #e3f3e3; cursor: default; }
+.dk-block.payday .dk-fill { background: #e5533d; }
+.dk-fill { position: absolute; left: 0; right: 0; bottom: 0; background: #f2a65a; border-top: 3px solid #0b1533; }
+.dk-label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 0.95rem; background: #fffaf0e6; border-bottom: 2px solid #d6cdb6; }
+.dk-label > span:first-child { font-size: 1.6rem; }
+.dk-aim { padding: 1px 4px; background: #ffcf3f; border: 2px solid #0b1533; font-weight: 800; }
+.dk-min { display: flex; gap: 6px; align-items: center; }
+@media (max-width: 640px) { .dk-block { height: 180px; } .dk-label { font-size: 0.8rem; } }

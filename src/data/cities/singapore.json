@@ -304,21 +304,15 @@
       "blurb": "Compare loan offers: APR, term, fees, monthly payment and total cost.",
       "stations": [
         {
-          "activity": "borrowing-booth",
-          "label": "Compare Loan Offers",
-          "icon": "📝",
+          "activity": "debt-knockdown",
+          "label": "Debt Knockdown",
+          "icon": "🎯",
           "npc": "banker"
         },
         {
           "service": "loans",
           "label": "Real Loans",
           "icon": "💳",
-          "npc": "banker"
-        },
-        {
-          "activity": "loan-signing",
-          "label": "Loan Signing Day",
-          "icon": "📝",
           "npc": "banker"
         }
       ],
@@ -329,9 +323,9 @@
       },
       "entryStations": [
         {
-          "activity": "borrowing-booth",
-          "label": "Compare Loan Offers",
-          "icon": "📝",
+          "activity": "debt-knockdown",
+          "label": "Debt Knockdown",
+          "icon": "🎯",
           "npc": "banker"
         },
         {

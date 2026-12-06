@@ -1,6 +1,24 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "debt-knockdown": {
+      "ideas": [
+        "APR is the yearly cost of borrowing; a higher APR makes a balance grow faster.",
+        "Paying only the minimum keeps you in debt for years and costs the most interest.",
+        "Debt avalanche: pay extra on the highest APR first to pay the least interest. Debt snowball: smallest balance first for quick wins.",
+        "Payday loans charge fees that work out to hundreds of percent a year."
+      ],
+      "concepts": [
+        "apr",
+        "minimum-payment",
+        "debt-avalanche",
+        "total-interest"
+      ],
+      "entry": [
+        "Pay more than the minimum when you can.",
+        "Pay off the debt with the highest interest rate first."
+      ]
+    },
     "rainy-day-run": {
       "ideas": [
         "An emergency fund is money saved for surprises like a car repair or a doctor's bill.",

@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "debt-knockdown", "name": "Debt Knockdown", "kind": "debtKnockdown", "icon": "🎯", "building": "borrowing-booth", "city": "singapore",
+      "topics": ["debt", "credit"],
+      "blurb": "Knock down a tower of four debts in two years. Minimums are paid each month; aim the extra at one block while interest makes them all grow. Try highest-rate-first or smallest-first, skip the wants that tempt you, and decide what to do when a payday lender offers easy money.",
+      "entryBlurb": "Knock down your debts like a tower of blocks! Aim your extra money at one block at a time, and watch out for the payday lender.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "rainy-day-run", "name": "Rainy Day Run", "kind": "rainyDayRun", "icon": "☂", "building": "emergency-center", "city": "singapore",
       "topics": ["saving", "debt"],
       "blurb": "Run through a three-minute rainstorm. Catch paychecks for your umbrella fund, dodge the wants, and let the fund pay the emergency bills you can't dodge. Whatever it can't cover goes on a 36% loan that grows and weighs you down, and a job-loss storm stops the paychecks.",
