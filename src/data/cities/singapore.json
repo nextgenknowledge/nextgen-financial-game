@@ -92,9 +92,9 @@
       "blurb": "Plant money and watch compound interest grow a tree. Your real CDs grow here too!",
       "stations": [
         {
-          "activity": "sovereign-fund",
-          "label": "Sovereign Fund Mandate",
-          "icon": "🏦",
+          "activity": "money-garden",
+          "label": "Money Garden",
+          "icon": "🌳",
           "npc": "gardener"
         },
         {
@@ -111,9 +111,9 @@
       },
       "entryStations": [
         {
-          "activity": "savings-garden",
-          "label": "Plant a Money Tree",
-          "icon": "🌱",
+          "activity": "money-garden",
+          "label": "Money Garden",
+          "icon": "🌳",
           "npc": "gardener"
         },
         {
@@ -122,25 +122,7 @@
           "icon": "🔒",
           "npc": "banker"
         }
-      ],
-      "pro": {
-        "name": "Sovereign Wealth Fund",
-        "icon": "🏦",
-        "blurb": "The tower that invests a nation’s savings for the next generation.",
-        "style": "tower",
-        "size": [
-          26,
-          20,
-          40
-        ],
-        "colors": {
-          "wall": "#cfd8dc",
-          "roof": "#2f3a4a",
-          "trim": "#ffffff",
-          "accent": "#2ebaba"
-        },
-        "interiorKind": "club"
-      }
+      ]
     },
     {
       "id": "retirement-tower",
@@ -166,32 +148,15 @@
       "blurb": "Simulate saving from 16 to 65: start early vs. late, employer match, Roth vs. traditional.",
       "stations": [
         {
-          "activity": "retirement-tower",
-          "label": "Future You Simulator",
-          "icon": "👵",
+          "activity": "future-you",
+          "label": "Future You",
+          "icon": "🛗",
           "npc": "banker"
         },
         {
           "service": "retirement",
           "label": "My Retirement Account",
           "icon": "🏖️",
-          "npc": "banker"
-        },
-        {
-          "label": "Portfolio Lab",
-          "icon": "🧪",
-          "activity": "portfolio-lab"
-        },
-        {
-          "activity": "summer-job",
-          "label": "Summer Job $2,000",
-          "icon": "💰",
-          "npc": "banker"
-        },
-        {
-          "activity": "start-early",
-          "label": "Start at 18 or 28?",
-          "icon": "🌱",
           "npc": "banker"
         }
       ],
@@ -202,9 +167,9 @@
       },
       "entryStations": [
         {
-          "activity": "retirement-tower",
-          "label": "Future You Simulator",
-          "icon": "👵",
+          "activity": "future-you",
+          "label": "Future You",
+          "icon": "🛗",
           "npc": "banker"
         },
         {
@@ -239,20 +204,14 @@
       "blurb": "Choose a policy, then live through a year of random events. Premiums vs. deductibles!",
       "stations": [
         {
-          "activity": "insurance-sim",
-          "label": "Insurance Year",
-          "icon": "🎲",
+          "activity": "disaster-year",
+          "label": "Disaster Year",
+          "icon": "🛡",
           "npc": "agent"
         },
         {
           "service": "insurance",
           "label": "Buy Real Insurance",
-          "icon": "☂️",
-          "npc": "agent"
-        },
-        {
-          "activity": "claim-denied",
-          "label": "Claim Denied?",
           "icon": "☂️",
           "npc": "agent"
         }
@@ -264,9 +223,9 @@
       },
       "entryStations": [
         {
-          "activity": "insurance-sim",
-          "label": "Insurance Year",
-          "icon": "🎲",
+          "activity": "disaster-year",
+          "label": "Disaster Year",
+          "icon": "🛡",
           "npc": "agent"
         },
         {
@@ -301,15 +260,9 @@
       "blurb": "How big should your rainy-day fund be? Survive a year of surprises.",
       "stations": [
         {
-          "activity": "stress-test",
-          "label": "Personal Stress Test",
-          "icon": "☔",
-          "npc": "teacher"
-        },
-        {
-          "activity": "life-happens",
-          "label": "Life Happens",
-          "icon": "☔",
+          "activity": "rainy-day-run",
+          "label": "Rainy Day Run",
+          "icon": "☂",
           "npc": "teacher"
         }
       ],
@@ -320,30 +273,12 @@
       },
       "entryStations": [
         {
-          "activity": "emergency-fund",
-          "label": "Rainy Day Challenge",
-          "icon": "☔",
+          "activity": "rainy-day-run",
+          "label": "Rainy Day Run",
+          "icon": "☂",
           "npc": "teacher"
         }
-      ],
-      "pro": {
-        "name": "Risk & Resilience Center",
-        "icon": "🛡️",
-        "blurb": "Stress-test your own finances against the bad year everyone eventually has.",
-        "style": "office",
-        "size": [
-          18,
-          16,
-          14
-        ],
-        "colors": {
-          "wall": "#e6ece4",
-          "roof": "#2f3a4a",
-          "trim": "#1e2840",
-          "accent": "#2ebaba"
-        },
-        "interiorKind": "open-office"
-      }
+      ]
     },
     {
       "id": "borrowing-booth",
@@ -369,21 +304,15 @@
       "blurb": "Compare loan offers: APR, term, fees, monthly payment and total cost.",
       "stations": [
         {
-          "activity": "borrowing-booth",
-          "label": "Compare Loan Offers",
-          "icon": "📝",
+          "activity": "debt-knockdown",
+          "label": "Debt Knockdown",
+          "icon": "🎯",
           "npc": "banker"
         },
         {
           "service": "loans",
           "label": "Real Loans",
           "icon": "💳",
-          "npc": "banker"
-        },
-        {
-          "activity": "loan-signing",
-          "label": "Loan Signing Day",
-          "icon": "📝",
           "npc": "banker"
         }
       ],
@@ -394,9 +323,9 @@
       },
       "entryStations": [
         {
-          "activity": "borrowing-booth",
-          "label": "Compare Loan Offers",
-          "icon": "📝",
+          "activity": "debt-knockdown",
+          "label": "Debt Knockdown",
+          "icon": "🎯",
           "npc": "banker"
         },
         {
@@ -437,22 +366,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "impact-desk",
-          "label": "Impact Investing Desk",
+          "activity": "impact-mission",
+          "label": "Impact Mission",
           "icon": "💝",
           "npc": "reporter"
-        },
-        {
-          "activity": "sg-quiz",
-          "label": "Long-Term Quiz",
-          "icon": "🎤",
-          "npc": "host"
-        },
-        {
-          "activity": "give-thousand",
-          "label": "$1,000 to Give",
-          "icon": "💝",
-          "npc": "mayor"
         }
       ],
       "interior": {
@@ -468,16 +385,10 @@
           "npc": "mayor"
         },
         {
-          "activity": "charity-check",
-          "label": "Real or Red Flag?",
-          "icon": "🚩",
+          "activity": "impact-mission",
+          "label": "Impact Mission",
+          "icon": "💝",
           "npc": "reporter"
-        },
-        {
-          "activity": "sg-quiz",
-          "label": "Long-Term Quiz",
-          "icon": "🎤",
-          "npc": "host"
         }
       ]
     }
@@ -545,7 +456,10 @@
     },
     {
       "type": "dock",
-      "pos": [0, -110],
+      "pos": [
+        0,
+        -110
+      ],
       "rot": 180
     }
   ],

@@ -4191,3 +4191,84 @@ button.item-card { cursor: pointer; }
 .sg-chunk.off { background: #ffe0dc; border-color: #b3261e; }
 @media (max-width: 640px) { .sg-options { grid-template-columns: 1fr; } .sg-opt { min-height: 48px; flex-direction: row; } }
 @media (prefers-reduced-motion: reduce) { .sg-pinata { animation: none; } }
+/* Money Garden (Savings Garden) */
+.mg-sky { position: relative; height: 70px; background: #cfe9f7; border: 3px solid #0b1533; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mg-seed { position: absolute; left: 50%; transform: translateX(-50%); padding: 2px 8px; background: #fffaf0; color: #1f2a44; border: 2px solid #1b7a4b; font-weight: 800; box-shadow: 2px 2px 0 #0b1533; }
+.mg-storm { position: absolute; right: 12px; top: 6px; font-size: 1.8rem; }
+.mg-beds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mg-bed { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; min-height: 140px; background: #e9f5df; color: #1f2a44; border: 3px solid #5b3a1e; box-shadow: 2px 2px 0 #0b1533; font: inherit; text-align: left; cursor: pointer; }
+.mg-bed.cd { background: #fdf1dc; }
+.mg-bed.index { background: #dff0e4; }
+.mg-bed.storm { background: #c9d3dc; border-color: #4a5260; }
+.mg-bed:disabled { cursor: default; }
+.mg-bed:not(:disabled):hover { border-color: #1b7a4b; }
+.mg-grove { display: flex; flex-wrap: wrap; gap: 2px; font-size: 1.3rem; min-height: 28px; align-content: flex-end; flex: 1; }
+.mg-pay { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 640px) { .mg-beds { grid-template-columns: 1fr; } .mg-bed { min-height: 0; } }
+/* Future You (Retirement Tower) */
+.fy-desk { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; align-items: stretch; }
+.fy-shafts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fy-shaft { position: relative; height: 210px; background: #2a2f3d; border: 3px solid #0b1533; overflow: hidden; }
+.fy-shaft.mine { background: #1f3a5c; }
+.fy-top { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; }
+.fy-car { position: absolute; left: 6px; right: 6px; display: flex; flex-direction: column; align-items: center; padding: 3px; background: #ffcf3f; color: #1f2a44; border: 2px solid #0b1533; font-size: 0.85rem; transition: bottom 0.25s steps(2); }
+.fy-who { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; color: #fff; }
+.fy-dial { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; }
+.fy-rates { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.fy-rate { padding: 8px 0; background: #fff; color: #1f2a44; border: 2px solid #1f2a44; font: inherit; font-weight: 800; cursor: pointer; }
+.fy-rate.match { background: #e3f3e3; }
+.fy-rate.on { background: #1b7a4b; color: #fff; box-shadow: inset 0 0 0 2px #0b1533; }
+.fy-dial .bad { color: #b3261e; font-weight: 700; }
+@media (max-width: 640px) { .fy-desk { grid-template-columns: 1fr; } .fy-shaft { height: 150px; } }
+@media (prefers-reduced-motion: reduce) { .fy-car { transition: none; } }
+/* Disaster Year (Insurance Office) */
+.dy-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.dy-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; font-size: 1.4rem; }
+.dy-tile .tiny { font-size: 0.7rem; }
+.dy-tile.next { border: 3px solid #c9952a; background: #fff4d6; }
+.dy-tile.seen { background: #e3f3e3; }
+.dy-tile.hit { background: #ffe0dc; border-color: #b3261e; }
+.dy-plan { display: flex; flex-direction: column; gap: 5px; }
+.dy-card { display: flex; gap: 10px; align-items: center; padding: 4px 10px; background: #fffaf0; color: #1f2a44; border: 2px solid #d6cdb6; box-shadow: 2px 2px 0 #0b1533; font: inherit; text-align: left; cursor: pointer; font-size: 1rem; }
+.dy-card > span:first-child { font-size: 1.5rem; }
+.dy-card.on { border-color: #1b7a4b; background: #e3f3e3; }
+.dy-cardtext { display: flex; flex-direction: column; gap: 1px; }
+@media (max-width: 640px) { .dy-board { grid-template-columns: repeat(3, 1fr); } }
+/* Rainy Day Run (Emergency Fund Center) */
+.rd-track { position: relative; height: 240px; background: #5d6b7a; border: 3px solid #0b1533; overflow: hidden; }
+.rd-track.storm { background: #3a4452; }
+.rd-lane { position: absolute; left: 0; right: 0; background: transparent; border: 0; border-bottom: 2px dashed #f3ead2; cursor: pointer; }
+.rd-lane:last-of-type { border-bottom: 0; }
+.rd-track.storm .rd-lane { border-bottom-color: #a6d8f5; }
+.rd-item { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-size: 1.7rem; line-height: 1; pointer-events: none; }
+.rd-item.bill { font-size: 1.5rem; }
+.rd-tag { margin-top: 2px; padding: 1px 4px; font-size: 0.7rem; font-weight: 800; white-space: nowrap; background: #fffaf0; color: #1f2a44; border: 2px solid #0b1533; }
+.rd-item.want .rd-tag { border-color: #b3261e; }
+.rd-item.bill .rd-tag { background: #ffe0dc; border-color: #b3261e; }
+.rd-runner { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-size: 1.9rem; line-height: 1; pointer-events: none; transition: top 0.08s steps(2); }
+.rd-runner.heavy { filter: grayscale(0.5); }
+@media (prefers-reduced-motion: reduce) { .rd-runner { transition: none; } }
+/* Debt Knockdown (Borrowing Booth) */
+.dk-tower { display: flex; gap: 6px; align-items: stretch; }
+.dk-block { position: relative; flex: 1; height: 230px; padding: 0; display: flex; flex-direction: column; justify-content: flex-start; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 2px 2px 0 #0b1533; font: inherit; cursor: pointer; overflow: hidden; }
+.dk-block.aim { border-color: #c9952a; box-shadow: 0 0 0 3px #ffcf3f; }
+.dk-block.gone { background: #e3f3e3; cursor: default; }
+.dk-block.payday .dk-fill { background: #e5533d; }
+.dk-fill { position: absolute; left: 0; right: 0; bottom: 0; background: #f2a65a; border-top: 3px solid #0b1533; }
+.dk-label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 0.95rem; background: #fffaf0e6; border-bottom: 2px solid #d6cdb6; }
+.dk-label > span:first-child { font-size: 1.6rem; }
+.dk-aim { padding: 1px 4px; background: #ffcf3f; border: 2px solid #0b1533; font-weight: 800; }
+.dk-min { display: flex; gap: 6px; align-items: center; }
+@media (max-width: 640px) { .dk-block { height: 180px; } .dk-label { font-size: 0.8rem; } }
+/* Impact Mission (Charity & Giving Center) */
+.im-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #0b1533; }
+.im-card.match { border-color: #1b7a4b; background: #eef8ea; }
+.im-head { display: flex; align-items: center; gap: 10px; }
+.im-icon { font-size: 2rem; }
+.im-badge { margin-left: auto; padding: 2px 8px; background: #1b7a4b; color: #fff; font-weight: 800; border: 2px solid #0b1533; }
+.im-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 0.95rem; }
+.im-facts .bad { color: #b3261e; }
+.im-notes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.im-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 640px) { .im-actions { grid-template-columns: 1fr; } .im-facts { grid-template-columns: 1fr; } }
+.im-actions .im-pass { background: #d3d8df; color: #1f2a44; }

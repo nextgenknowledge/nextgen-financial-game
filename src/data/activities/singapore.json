@@ -1,6 +1,54 @@
 {
   "activities": [
     {
+      "id": "impact-mission", "name": "Impact Mission", "kind": "impactMission", "icon": "💝", "building": "giving-center", "city": "singapore",
+      "topics": ["giving", "safety"],
+      "blurb": "Direct a $10,000 giving fund. Sixteen charities ask for a grant: compare what each $1,000 really achieves, check the register and the red flags, fund the best, pass on the rest and report the fakes. A matching donor doubles one cause for a while.",
+      "entryBlurb": "You have $10,000 to give away! Find the charities that help the most people, and don't fall for the fakes.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "debt-knockdown", "name": "Debt Knockdown", "kind": "debtKnockdown", "icon": "🎯", "building": "borrowing-booth", "city": "singapore",
+      "topics": ["debt", "credit"],
+      "blurb": "Knock down a tower of four debts in two years. Minimums are paid each month; aim the extra at one block while interest makes them all grow. Try highest-rate-first or smallest-first, skip the wants that tempt you, and decide what to do when a payday lender offers easy money.",
+      "entryBlurb": "Knock down your debts like a tower of blocks! Aim your extra money at one block at a time, and watch out for the payday lender.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "rainy-day-run", "name": "Rainy Day Run", "kind": "rainyDayRun", "icon": "☂", "building": "emergency-center", "city": "singapore",
+      "topics": ["saving", "debt"],
+      "blurb": "Run through a three-minute rainstorm. Catch paychecks for your umbrella fund, dodge the wants, and let the fund pay the emergency bills you can't dodge. Whatever it can't cover goes on a 36% loan that grows and weighs you down, and a job-loss storm stops the paychecks.",
+      "entryBlurb": "Run through the rain, grab your paychecks and dodge the stuff you don't need, so you're ready when a surprise bill hits!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "disaster-year", "name": "Disaster Year", "kind": "disasterYear", "icon": "🛡", "building": "insurance-office", "city": "singapore",
+      "topics": ["insurance", "risk"],
+      "blurb": "Two years on a board of everyday risks. Before each season, pick your cover for phone, car, health, renters and floods, trading premium against deductible, then roll. Insure what you couldn't afford, read the fine print, and keep cash for deductibles.",
+      "entryBlurb": "Roll across a board full of surprises! Pick which insurance to buy before each season and see what it saves you.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "future-you", "name": "Future You", "kind": "futureYou", "icon": "🛗", "building": "retirement-tower", "city": "singapore",
+      "topics": ["saving", "investing"],
+      "blurb": "Ride the elevator from 16 to 65. Put summer-job money in a Roth IRA, set your 401(k) saving dial, grab the employer match, and make the calls on raises, a job change, a crash and a dream trip. A twin who starts at 32 races you up the other shaft.",
+      "entryBlurb": "Save for when you're old, starting now! Your boss adds free money, and starting early beats your twin.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "money-garden", "name": "Money Garden", "kind": "moneyGarden", "icon": "🌳", "building": "savings-garden", "city": "singapore",
+      "topics": ["saving", "investing"],
+      "blurb": "Grow money for 25 years. Plant each seed in a savings account, a CD or an index-fund grove, ride out the storms that knock the index trees down, and decide which bed pays when an emergency hits. Compound growth does the rest.",
+      "entryBlurb": "Plant your money and watch it grow! Savings are safe, CDs are locked, and index trees grow fastest but shake in storms.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 88], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "savings-garden",
       "name": "Plant a Money Tree",
       "kind": "garden",

@@ -1,6 +1,111 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "impact-mission": {
+      "ideas": [
+        "Effective giving compares what each dollar achieves: the cost per person helped can differ by a hundred times.",
+        "Low running costs are good, but results matter most.",
+        "Fake charities copy real names, push you to give right now, and ask for gift cards, crypto or a personal account.",
+        "A matching gift doubles your donation, and gifts to registered charities can be tax-deductible."
+      ],
+      "concepts": [
+        "cost-per-outcome",
+        "overhead-ratio",
+        "matching-gift",
+        "red-flags"
+      ],
+      "entry": [
+        "Pick charities that help the most people with your money.",
+        "Check that a charity is real before you give."
+      ]
+    },
+    "debt-knockdown": {
+      "ideas": [
+        "APR is the yearly cost of borrowing; a higher APR makes a balance grow faster.",
+        "Paying only the minimum keeps you in debt for years and costs the most interest.",
+        "Debt avalanche: pay extra on the highest APR first to pay the least interest. Debt snowball: smallest balance first for quick wins.",
+        "Payday loans charge fees that work out to hundreds of percent a year."
+      ],
+      "concepts": [
+        "apr",
+        "minimum-payment",
+        "debt-avalanche",
+        "total-interest"
+      ],
+      "entry": [
+        "Pay more than the minimum when you can.",
+        "Pay off the debt with the highest interest rate first."
+      ]
+    },
+    "rainy-day-run": {
+      "ideas": [
+        "An emergency fund is money saved for surprises like a car repair or a doctor's bill.",
+        "Without one, emergencies go on high-interest debt that keeps growing.",
+        "Losing a job stops your income but not your bills; that's why many people aim for three to six months of expenses.",
+        "Every want you skip now is money ready for a rainy day."
+      ],
+      "concepts": [
+        "emergency-fund",
+        "high-interest-debt"
+      ],
+      "entry": [
+        "Save a little from every paycheck for surprises.",
+        "If you don't have savings, surprises turn into debt."
+      ]
+    },
+    "disaster-year": {
+      "ideas": [
+        "A premium is what you pay for cover; the deductible is what you pay first when you claim.",
+        "Insurance pools many people's premiums to pay for the few who have a disaster.",
+        "Insure the losses you couldn't survive; pay small ones yourself (self-insure).",
+        "Read what's covered: renters insurance usually doesn't cover floods."
+      ],
+      "concepts": [
+        "premium",
+        "deductible",
+        "self-insure",
+        "insurance-types"
+      ],
+      "entry": [
+        "Insurance pays for big disasters, after you pay a small part.",
+        "Check what your insurance covers before you need it."
+      ]
+    },
+    "future-you": {
+      "ideas": [
+        "Money saved at 16 has almost 50 years to compound, so small early savings can beat bigger late ones.",
+        "An employer match is free money: save at least enough to get all of it.",
+        "Cashing out a retirement account early costs a 10% penalty plus income tax, and the money stops growing.",
+        "Keep saving through crashes: you're buying at lower prices. Pick a rate you can keep up."
+      ],
+      "concepts": [
+        "starting-early",
+        "employer-match",
+        "early-withdrawal-penalty",
+        "roth"
+      ],
+      "entry": [
+        "Start saving young, even a little.",
+        "If your job adds free money when you save, take it!"
+      ]
+    },
+    "money-garden": {
+      "ideas": [
+        "Compound interest pays interest on your interest, so time matters as much as the rate.",
+        "A savings account is safe and easy to reach but grows slowly; a CD pays a little more for locking money away.",
+        "An index fund grows more on average but falls in some years; selling in a crash locks in the loss.",
+        "Keep some savings within reach so an emergency doesn't go on a credit card."
+      ],
+      "concepts": [
+        "compound-interest",
+        "index-fund",
+        "buy-and-hold"
+      ],
+      "entry": [
+        "The earlier you plant money, the bigger it grows.",
+        "Don't dig up your trees in a storm: they grow back."
+      ]
+    },
     "shift-games": {
       "ideas": [
         "Gross pay is hours times your hourly rate, plus tips; take-home (net) pay is what's left after taxes.",

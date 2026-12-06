@@ -795,17 +795,13 @@
         },
         {
           "id": "garden",
-          "text": "Grow a money tree in the Savings Garden",
-          "proText": "Set the mandate at the Sovereign Wealth Fund",
+          "text": "Grow a money tree in the Money Garden at the Savings Garden",
           "goal": {
             "type": "activity",
-            "target": "savings-garden"
+            "target": "money-garden"
           },
           "say": [
             "Plant money in the Savings Garden and watch compound interest make it grow!"
-          ],
-          "proSay": [
-            "The Sovereign Wealth Fund invests a nation's savings for decades. Compounding, diversification and a sustainable payout all matter."
           ],
           "entrySay": [
             "Plant money in the Savings Garden and watch it grow!"
@@ -1159,11 +1155,10 @@
         },
         {
           "id": "w-sg",
-          "text": "3 stars in the Savings Garden in Singapore",
-          "proText": "3 stars at the Sovereign Wealth Fund in Singapore",
+          "text": "3 stars in Money Garden in Singapore",
           "goal": {
             "type": "activity",
-            "target": "savings-garden",
+            "target": "money-garden",
             "value": 3
           },
           "say": []
@@ -1214,10 +1209,10 @@
         },
         {
           "id": "ws-associate",
-          "text": "Associate: 2 stars in the Portfolio Lab (Singapore)",
+          "text": "Associate: 2 stars in Future You (Singapore)",
           "goal": {
             "type": "activity",
-            "target": "portfolio-lab",
+            "target": "future-you",
             "value": 2
           },
           "say": [],
