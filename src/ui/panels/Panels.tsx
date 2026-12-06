@@ -17,7 +17,7 @@ export function Panels() {
   const live = run?.id ?? activity;
   return (
     <>
-      {live && <ActivityHost key={live} id={live} hidden={activity !== live} />}
+      {live && <ActivityHost key={live} id={live} hidden={activity !== live} autostart={panel?.type === 'activity' && !!panel.autostart} />}
       {panel && panel.type !== 'activity' && <PanelFor panel={panel} />}
     </>
   );

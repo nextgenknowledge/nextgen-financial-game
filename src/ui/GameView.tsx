@@ -36,6 +36,7 @@ import { Panels } from './panels/Panels';
 import { updateGoalMarker } from './goal';
 import { getOff } from '@/world/ParkedVehicles';
 import { WorldActivityRunner } from '@/activities/world/WorldActivityRunner';
+import { RoadTripRunner, RoadTripBeacons } from '@/activities/world/roadTrip';
 import { PlayerPets } from '@/world/Pets';
 
 export default function GameView() {
@@ -203,6 +204,8 @@ export default function GameView() {
           <Systems />
           <CaptureBinder />
           <WorldActivityRunner />
+          <RoadTripRunner />
+          <RoadTripBeacons />
           {quality !== 'low' && <PostFX quality={quality} interior={indoors} />}
         </Suspense>
       </Canvas>

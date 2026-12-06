@@ -106,20 +106,16 @@
         },
         {
           "id": "first-quiz",
-          "text": "Take the First Quiz at the counter",
-          "proText": "Take the Placement Test at the Orientation desk",
+          "text": "Play Life in 60 Seconds at the Welcome Center",
           "goal": {
             "type": "activity",
-            "target": "first-quiz"
+            "target": "life-in-60"
           },
           "say": [
-            "Walk up to the First Quiz counter and press E. Don't worry about mistakes, I'll explain every answer!"
-          ],
-          "proSay": [
-            "Walk up to the Orientation desk and press E. The placement test adapts to you and shows where to start."
+            "Walk up to Life in 60 Seconds and press E. You get a whole year of choices in two minutes. Swipe left or right and watch what happens!"
           ],
           "entrySay": [
-            "Walk to the First Quiz and press E. It's okay to make mistakes. I'll help!"
+            "Walk to Life in 60 Seconds and press E. Swipe left or right on each card. Have fun!"
           ]
         }
       ],

@@ -37,8 +37,8 @@ describe('quests tolerate out-of-order play', () => {
     expect(cur(w)).toBe('first-quiz');
     expect(fx.filter((e) => e.type === 'narwhal').length).toBeGreaterThan(0); // the quiz is announced
     // And finishing the quiz completes the quest
-    w.progress.activities['first-quiz'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'first-quiz', stars: 2 });
+    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
+    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
     expect(w.progress.quests.completed).toContain('q1-welcome');
   });
 
@@ -65,8 +65,8 @@ describe('quests tolerate out-of-order play', () => {
     w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
     recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
     expect(w.progress.unlocked).not.toContain('new-york');
-    w.progress.activities['first-quiz'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'first-quiz', stars: 2 });
+    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
+    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
     expect(w.progress.unlocked).toContain('new-york');
     expect(cur(w)).toBe('travel-ny');
     w.player.location = 'new-york';
@@ -93,8 +93,8 @@ describe('quests tolerate out-of-order play', () => {
       recordEvent(w, fx, ev);
     w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
     recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
-    w.progress.activities['first-quiz'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'first-quiz', stars: 2 });
+    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
+    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
     expect(w.progress.quests.completed).toContain('q1-welcome');
     expect(cur(w)).toBe('travel-ny');
     w.player.location = 'new-york';

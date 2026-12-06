@@ -1,6 +1,7 @@
 import questsData from '@/data/quests.json';
 import type { QuestDef, QuestStep } from '../content';
-import { PRO_TWIN, sameActivity } from '../activities';
+import { ACTIVITY_BY_ID, PRO_TWIN, sameActivity } from '../activities';
+import { RETIRED, activityOpen } from '../rework';
 import type { LocationId, WorldState } from '../types';
 import type { Fx } from '../effects';
 import { grantXp } from './xp';
@@ -74,6 +75,15 @@ function stepProgress(w: WorldState, step: QuestStep, ev: GameEvent): number {
  * action the player did earlier, before the quest asked for it. Every event is tallied in
  * `stats['ev:<type>:<target>']`, so out-of-order play never leaves a step impossible to finish.
  */
+/** An activity goal that can't be played right now (retired, or its city shows "Opening soon"). */
+export function stepUnavailable(step: QuestStep): boolean {
+  const g = step.goal;
+  if (g.type !== 'activity' || !g.target || g.target === '*' || g.target === 'odd-jobs') return false;
+  const def = ACTIVITY_BY_ID.get(g.target);
+  if (!def) return false;
+  return RETIRED.has(g.target) || !activityOpen(def.city as LocationId, def.id);
+}
+
 function stateComplete(w: WorldState, step: QuestStep): boolean {
   const g = step.goal;
   const st = w.progress.stats;
@@ -202,6 +212,18 @@ export function questsOnEvent(w: WorldState, fx: Fx, ev: GameEvent): boolean {
     while (guard++ < 30) {
       const step = q.steps[a.step];
       if (!step) break;
+      // A step whose activity isn't playable yet (its city's new game is still being built)
+      // is passed over quietly, without its reward, so the quest never gets stuck
+      if (stepUnavailable(step)) {
+        a.step++;
+        a.progress = 0;
+        changed = true;
+        if (a.step >= q.steps.length) {
+          completeQuest(w, fx, q);
+          break;
+        }
+        continue;
+      }
       const inc = stepProgress(w, step, ev);
       let done = false;
       if (inc > 0) {

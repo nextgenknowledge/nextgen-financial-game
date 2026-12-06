@@ -1,6 +1,192 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "backpacker-dash": {
+      "ideas": [
+        "An exchange rate says how much of one currency you get for another.",
+        "Fees hide in the rate as well as in the fee line: a kiosk with 'no fee' can cost more than an ATM with one.",
+        "When a card machine abroad offers to charge you in dollars, say no: its rate is worse.",
+        "Cheaper travel usually costs time; faster travel costs money."
+      ],
+      "concepts": [
+        "exchange-rate",
+        "fx-fee",
+        "opportunity-cost"
+      ],
+      "entry": [
+        "Buses are cheap but slow.",
+        "Pay in the local money, not in dollars."
+      ]
+    },
+    "landlord-life": {
+      "ideas": [
+        "A mortgage payment is mostly interest at first; the rest pays down the loan and builds your equity.",
+        "Cash flow is rent in minus everything out: the mortgage, tax, insurance, upkeep and repairs.",
+        "Less than 20% down usually means paying mortgage insurance (PMI) too.",
+        "Rentals earn from two places: the rent and the home's rising value."
+      ],
+      "concepts": [
+        "mortgage",
+        "down-payment",
+        "appreciation",
+        "cash-flow"
+      ],
+      "entry": [
+        "Good tenants pay on time.",
+        "Fix things fast before they get worse."
+      ]
+    },
+    "pet-hotel": {
+      "ideas": [
+        "Insurance is a small, certain cost (the premium) that protects you from a big, uncertain one.",
+        "The deductible is the part of a claim you still pay yourself.",
+        "Set prices too high and customers go elsewhere; too low and busy nights barely cover costs."
+      ],
+      "concepts": [
+        "premium",
+        "deductible"
+      ],
+      "entry": [
+        "Help each pet before its bar runs out.",
+        "Insurance helps when something big goes wrong."
+      ]
+    },
+    "flip-room": {
+      "ideas": [
+        "Furniture loses value quickly, so secondhand can be nearly as good for much less.",
+        "A sale is only a deal if the 'was' price was real: check what it usually costs.",
+        "Buy the big, important pieces first so the small ones don't eat the budget."
+      ],
+      "concepts": [
+        "depreciation",
+        "opportunity-cost"
+      ],
+      "entry": [
+        "Stay inside the budget!",
+        "Secondhand furniture can save a lot."
+      ]
+    },
+    "claw-of-odds": {
+      "ideas": [
+        "Games of chance are built so the house wins on average: that's the house edge.",
+        "Expected value: what a play is worth on average, after all the wins and losses."
+      ],
+      "formula": "expected value = chance of winning × prize − cost to play",
+      "concepts": [
+        "expected-value"
+      ],
+      "entry": [
+        "The machine wins most of the time.",
+        "Stopping early keeps more tokens."
+      ]
+    },
+    "compound-runner": {
+      "ideas": [
+        "Compound growth means your growth earns growth too.",
+        "Money saved early has the longest to grow."
+      ],
+      "concepts": [
+        "compound-interest"
+      ],
+      "entry": [
+        "Grab coins early: they grow the most!",
+        "Shops take a bite of your pile."
+      ]
+    },
+    "scam-smash": {
+      "ideas": [
+        "Scams create urgency, promise prizes, or ask for gift cards, passwords or a small fee.",
+        "Real banks and schools never ask for your password or gift cards."
+      ],
+      "concepts": [
+        "phishing"
+      ],
+      "entry": [
+        "Smash the scams, quick!",
+        "Messages from people you know are usually real."
+      ]
+    },
+    "mayor-year": {
+      "ideas": [
+        "Property taxes pay for schools, clinics, buses and parks.",
+        "A city bond spreads a big cost over time, but interest makes it cost more in total.",
+        "Raise taxes too far and people grow unhappy; cut too far and services close."
+      ],
+      "formula": "monthly surplus = tax collected − upkeep − bond interest",
+      "concepts": ["public-goods", "municipal-bond"],
+      "entry": [
+        "Build things where people are unhappy.",
+        "Storms cost money: you can borrow, but you pay it back with interest."
+      ]
+    },
+    "mystery-rooms": {
+      "ideas": [
+        "Read every bank statement: duplicate charges and forgotten subscriptions are common.",
+        "Check your pay stub against your timesheet and the deductions you agreed to.",
+        "Read a lease before signing: renewal dates, repair duties and early-exit fees matter."
+      ],
+      "concepts": [
+        "gross-pay",
+        "net-pay",
+        "lease"
+      ],
+      "entry": [
+        "Tap the lines that look wrong.",
+        "Some lines only look wrong. Think before you tap!"
+      ]
+    },
+    "drop-day": {
+      "ideas": [
+        "Profit on each item is the price minus what it cost to make.",
+        "Unsold stock is money spent that never comes back in full.",
+        "Selling out in seconds means buyers would have paid more."
+      ],
+      "formula": "profit = (price − cost) × sold − cost of what's left over",
+      "concepts": [
+        "profit-margin",
+        "break-even",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "Don't make too many, or you'll be stuck with them.",
+        "If they sell out fast, try a higher price next time!"
+      ]
+    },
+    "score-climber": {
+      "ideas": [
+        "Payment history is the biggest part of a credit score: pay on time, every time.",
+        "Use less than 30% of your limit; under 10% is even better.",
+        "Paying only the minimum keeps a balance that charges interest every month."
+      ],
+      "formula": "utilization = card balance ÷ credit limit",
+      "concepts": [
+        "credit-score",
+        "apr",
+        "high-interest-debt"
+      ],
+      "entry": [
+        "Pay your card in full each month to climb.",
+        "Skipping a payment makes you fall!"
+      ]
+    },
+    "run-the-bank": {
+      "ideas": [
+        "Banks earn the gap (the spread) between what borrowers pay and what savers get.",
+        "Most deposits are lent out, so a bank keeps only a slice as cash: a rush of withdrawals can sink it.",
+        "Lower credit scores and heavier debts mean a loan is more likely to go bad."
+      ],
+      "formula": "profit = loan interest − savings interest − bad loans",
+      "concepts": [
+        "deposit-insurance",
+        "credit-score",
+        "debt-to-income",
+        "default-probability"
+      ],
+      "entry": [
+        "Pay savers a little, charge borrowers a bit more.",
+        "Always keep some cash in the vault!"
+      ]
+    },
     "night-market": {
       "ideas": [
         "Profit = revenue − costs. Every dumpling you make but don't sell is a cost with no revenue.",
@@ -691,6 +877,36 @@
         "short-selling",
         "borrow-fee",
         "short-squeeze"
+      ]
+    },
+    "road-trip": {
+      "ideas": [
+        "The real cost of a car is everything you pay plus the value it loses, not the sticker price.",
+        "A loan adds interest; a lease is cheap each month but you own nothing and miles are capped.",
+        "New cars lose about a fifth of their value in the first year."
+      ],
+      "formula": "total cost = payments + fuel + insurance + repairs + value lost",
+      "concepts": ["total-cost-of-ownership", "depreciation", "lease", "total-interest"],
+      "entry": [
+        "Drive a year and watch what the car really costs.",
+        "Cheap gas on the far side of the loop saves money!"
+      ]
+    },
+    "life-in-60": {
+      "ideas": [
+        "Every yes is also a no to something else: that is opportunity cost.",
+        "Small monthly bills (phone plans, subscriptions) add up to big yearly numbers.",
+        "Savings are a cushion: surprises hurt less when you have some."
+      ],
+      "concepts": [
+        "needs-vs-wants",
+        "opportunity-cost",
+        "emergency-fund",
+        "compound-interest"
+      ],
+      "entry": [
+        "Swipe left or right on each choice.",
+        "Try to keep money saved and stay happy at the same time."
       ]
     },
     "first-quiz": {
