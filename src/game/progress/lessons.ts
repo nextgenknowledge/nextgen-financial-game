@@ -23,7 +23,7 @@ export const LESSONS = data.lessons as LessonDef[];
 export const PERK_ACTIVITY_BOOST: Record<string, { activities?: string[]; cities?: string[]; boost: number }> = {
   'budget-boss': { activities: ['budget-planner', 'budget-survival', 'market-sweep', 'sale-day', 'shopkeeper', 'grocery', 'pet-budget', 'travel-budget', 'client-plans', 'commodities', 'vet-practice', 'travel-desk', 'life-in-60', 'flip-room', 'pet-hotel', 'backpacker-dash', 'mayor-year'], boost: 0.1 },
   'market-eye': { activities: ['exchange-rush', 'twin-lives', 'candle-predict', 'newsroom', 'portfolio-challenge', 'order-book', 'algo-backtest', 'short-desk', 'trading-floor', 'feed-check', 'fantasy-league', 'fund-manager', 'time-machine', 'investor-chair'], boost: 0.1 },
-  'safe-surfer': { activities: ['cyber-lab', 'fraud-ops', 'scam-smash', 'feed-check'], boost: 0.1 },
+  'safe-surfer': { activities: ['scam-defender', 'scam-smash', 'feed-check'], boost: 0.1 },
   'biz-savvy': { cities: ['hong-kong'], boost: 0.1 },
 };
 

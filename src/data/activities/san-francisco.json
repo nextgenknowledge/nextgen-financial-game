@@ -1,6 +1,54 @@
 {
   "activities": [
     {
+      "id": "shift-games", "name": "Shift Games", "kind": "shiftGames", "icon": "💼", "building": "sf-job-center", "city": "san-francisco",
+      "topics": ["earning", "taxes"],
+      "blurb": "Work a week of quick job games: barista, hospital aide or trainee coder. Pass a promotion test for a raise, decide on a double shift paid at time and a half, then watch taxes knock chunks off your gross pay on Friday.",
+      "entryBlurb": "Try three jobs in one week, earn a raise and see how much of your paycheck you actually keep.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "ship-it", "name": "Ship It", "kind": "shipIt", "icon": "🚀", "building": "tech-campus", "city": "san-francisco",
+      "topics": ["business", "investing", "earning"],
+      "blurb": "Run a startup for twelve months. Salaries burn cash every month and the runway counter shows how long you have. Choose what to build, size the team, launch, squash bugs and decide which investors to take: each round buys runway with a slice of your company.",
+      "entryBlurb": "Start a tech company! Build your app, hire a team and don't run out of money.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "freelance-puzzles", "name": "Freelance Puzzles", "kind": "freelancePuzzles", "icon": "💻", "building": "coding-cafe", "city": "san-francisco",
+      "topics": ["earning", "taxes", "business"],
+      "blurb": "Six weeks as a freelance coder. Set your hourly rate and tax pot each Monday, take on client jobs and solve each one's puzzle to deliver it. Price too high and clients go elsewhere; too low and you burn out. A client pays late, a rush job tempts you, and the tax bill comes due.",
+      "entryBlurb": "Be a freelance coder! Pick your price, take on jobs and solve puzzles to finish them. Save some money for taxes!",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "conveyor-chaos", "name": "Conveyor Chaos", "kind": "conveyorChaos", "icon": "🛒", "building": "sorting-center", "city": "san-francisco",
+      "topics": ["needs-wants", "budgeting", "saving"],
+      "blurb": "Things a shopper might buy roll down the belt. Sort each into Need, Want or Save for the shopper on the card before it drops off the end as an impulse buy. Every shopper is different, the belt speeds up, and in the last round their hours are cut.",
+      "entryBlurb": "Sort things into needs, wants and savings before they fall off the belt! Read who is shopping first.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "tax-day-rush", "name": "Tax Day Rush", "kind": "taxDayRush", "icon": "🧾", "building": "tax-office", "city": "san-francisco",
+      "topics": ["taxes", "earning"],
+      "blurb": "It's the last day of tax season at the free tax help desk. Sort each customer's W-2s, 1099s and receipts into the right boxes on their return before closing time, and see the refund or bill your work produces. Watch out for a missing form and a refund-loan seller at the door.",
+      "entryBlurb": "Help people do their taxes! Put each paper in the right box before the office closes.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
+      "id": "scam-defender", "name": "Scam Defender", "kind": "scamDefender", "icon": "🛡", "building": "cyber-lab", "city": "san-francisco",
+      "topics": ["safety"],
+      "blurb": "Scams race down three lanes toward your savings: fake login links, lookalike senders, pay-up-front tricks and impostor calls. Read each message, spot the red flag and switch in the defence that stops it. Five waves, with a voice-clone boss.",
+      "entryBlurb": "Protect your savings from scams! Read each message, spot the trick and pick the right defence.",
+      "entry": {}, "advanced": {},
+      "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
+    },
+    {
       "id": "job-center",
       "name": "Job Center",
       "kind": "job",
