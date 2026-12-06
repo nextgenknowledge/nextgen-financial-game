@@ -15,7 +15,9 @@ import { updateVehicle, vehicleDef, CHASE_DIST } from './vehicles';
 import { updateRoute } from './route';
 
 /** Cars with the loud track engine. */
-const LOUD = new Set(['sports']);
+// Cars with a synthesized engine sound (updateEngine in audio.ts). Empty for now: the Kestrel Apex
+// TR's engine is off until it sounds right. Put 'sports' back in to turn it on again.
+const LOUD = new Set<string>([]);
 import { useRide } from '@/world/ParkedVehicles';
 
 const RADIUS = 0.38;
@@ -224,7 +226,7 @@ export function PlayerController() {
     const p = rt.player;
     const v = rt.playerVel;
 
-    // The Kestrel Apex TR's engine roars while you drive it
+    // Cars in LOUD play their engine sound while you drive them
     const loud = rt.vehicle && LOUD.has(rt.vehicle.itemId) && !paused;
     if (loud) updateEngine(true, Math.abs(rt.vehicle!.speed) / (vehicleDef(rt.vehicle!.itemId)?.topSpeed ?? 30), rt.vehicle!.throttle ?? 0);
     else updateEngine(false);
