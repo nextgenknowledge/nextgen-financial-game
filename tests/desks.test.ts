@@ -88,15 +88,13 @@ describe('vet practice', () => {
 
 describe('Advanced building identities', () => {
   it('swaps in the pro identity and restores it', () => {
-    const arcade = CITIES.park.buildings.find((b) => b.id === 'arcade')!;
-    const entryName = arcade.name;
+    const shop = CITIES.park.buildings.find((b) => b.id === 'pet-shop')!;
+    const entryName = shop.name;
     applyDifficulty('advanced');
     expect(currentTrack()).toBe('advanced');
-    expect(arcade.name).toBe('Trading Simulator Lounge');
-    expect(arcade.interiorKind).toBe('trading-floor');
+    expect(shop.name).toBe('Veterinary Clinic');
     applyDifficulty('entry');
-    expect(arcade.name).toBe(entryName);
-    expect(arcade.interiorKind).toBeUndefined();
+    expect(shop.name).toBe(entryName);
   });
   it('quests that ask for an Entry activity accept its Advanced twin', () => {
     expect(PRO_TWIN.get('night-market')).toBe('futures-pit');

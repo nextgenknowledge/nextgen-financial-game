@@ -1,6 +1,105 @@
 {
   "$comment": "Desk briefings: what to know before each activity. ideas/formula/concepts are for Advanced (concept ids come from the lesson terms in src/data/learn/units). entry is a simpler version for Entry players, given for every activity that has an Entry mode. Checked by tests/learn.test.ts.",
   "briefings": {
+    "budget-survival": {
+      "ideas": [
+        "A budget gives every pound a job before you spend it.",
+        "The 50/30/20 rule: about half on needs, 30% on wants and 20% saved.",
+        "Savings are a buffer: without them, a surprise bill goes on an overdraft with fees.",
+        "Free trials become subscriptions unless you cancel, and small weekly costs add up over a year."
+      ],
+      "concepts": [
+        "budget-50-30-20",
+        "needs-vs-wants",
+        "emergency-fund"
+      ],
+      "entry": [
+        "Put some money in every jar.",
+        "A little fun keeps the plan going."
+      ]
+    },
+    "twin-lives": {
+      "ideas": [
+        "Buying means a deposit, a mortgage, repairs and upkeep; renting means rent that usually rises each year.",
+        "Renting can keep up with buying only if the money saved really gets invested.",
+        "Selling in a slump or a crash locks in the loss and misses the recovery.",
+        "Paying for repairs with a credit card at 24% costs far more than having an emergency fund."
+      ],
+      "concepts": [
+        "mortgage",
+        "down-payment",
+        "emergency-fund"
+      ],
+      "entry": [
+        "Keep saving, even when it's tempting to spend.",
+        "Don't panic when prices fall."
+      ]
+    },
+    "exchange-rush": {
+      "ideas": [
+        "The exchange rate says how much of one currency you get for another, and it moves every day.",
+        "Booths earn a spread: they buy for less than they sell. \"0% commission\" often means the fee is hidden in a worse rate.",
+        "Always compare the amount of currency you'll actually receive.",
+        "Holding a foreign currency is a bet: if your own currency strengthens, what you hold is worth less."
+      ],
+      "concepts": [
+        "exchange-rate",
+        "bid-ask-spread"
+      ],
+      "entry": [
+        "Compare what you'll really get, not the sign.",
+        "Rates can jump when there's big news."
+      ]
+    },
+    "shopkeeper": {
+      "ideas": [
+        "Profit is what's left from sales after paying for stock and bills like rent.",
+        "Stock you can't sell before it goes off is money in the bin, however cheap it was.",
+        "Price too high and shoppers go elsewhere; too low and each sale earns almost nothing.",
+        "When a cheaper competitor opens, customers compare prices."
+      ],
+      "concepts": [
+        "net-income",
+        "revenue",
+        "profit-margin"
+      ],
+      "entry": [
+        "Don't order more than you can sell.",
+        "Count the change carefully."
+      ]
+    },
+    "sale-day": {
+      "ideas": [
+        "A discount only counts against the price you'd normally pay, not against a \"was\" price the shop chose.",
+        "\"Only 2 left\" and countdown clocks are there to rush you; they say nothing about the price.",
+        "Buy now, pay later still has to be paid, and missed payments bring late fees.",
+        "Store cards often offer 10% off today and then charge high interest, around 30% APR."
+      ],
+      "concepts": [
+        "needs-vs-wants",
+        "apr"
+      ],
+      "entry": [
+        "Know the usual price first.",
+        "Something you didn't need isn't a saving."
+      ]
+    },
+    "market-sweep": {
+      "ideas": [
+        "The unit price (per 100 g, per litre or per item) lets you compare different pack sizes fairly.",
+        "Shrinkflation: the pack gets smaller but the price stays the same.",
+        "A multibuy like \"3 for £2\" only saves money if it's cheaper than buying singles, and only if you need three.",
+        "Prices creep up over time (inflation), so last week's bargain may not be one now."
+      ],
+      "concepts": [
+        "unit-price",
+        "inflation"
+      ],
+      "entry": [
+        "Look at the small unit price on each tag.",
+        "Bigger packs aren't always cheaper."
+      ]
+    },
     "investor-chair": {
       "ideas": [
         "Equity is a share of a company. Paying $10,000 for 10% values the whole company at $100,000.",
