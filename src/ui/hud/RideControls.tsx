@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { rt } from '@/engine/runtime';
 import { useSettings, keyLabel, type KeyAction } from '@/store/settings';
 import { useUI } from '@/store/ui';
-import type { VehicleType } from '@/game/sim/vehicleCatalog';
+import { vehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
 import { isTouch } from '../touch';
 
 /** The type of vehicle the player is on, or null on foot. Polled, since the ride lives outside React. */
@@ -21,6 +21,18 @@ export function useRiding(): VehicleType | null {
   }, []);
   return type;
 }
+
+/** Whether the car the player is driving can drift (the five priciest cars). */
+function useCanDrift(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setOn(!!(rt.vehicle && vehicleDef(rt.vehicle.itemId)?.drift)), 250);
+    return () => clearInterval(id);
+  }, []);
+  return on;
+}
+
+const DRIFT = 'Brake (hold and steer at speed to drift)';
 
 type Row = { keys: string[]; what: string };
 
@@ -125,10 +137,12 @@ export function RideControls() {
   const type = useRiding();
   const keys = useSettings((s) => s.keys);
   const panel = useUI((s) => s.panel);
+  const drifts = useCanDrift();
   if (!type || panel) return null;
   const k = (a: KeyAction) => keyLabel(keys[a]);
   const touch = isTouch();
   const guide = touch ? touchRows(type) : rows(type, k);
+  if (drifts) guide.rows = guide.rows.map((r) => (r.what === 'Brake' ? { ...r, what: DRIFT } : r));
   return (
     <div className={`ride-keys${touch ? ' touch' : ''}`} aria-label="Vehicle controls">
       <div className="rk-title">Controls</div>

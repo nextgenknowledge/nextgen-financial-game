@@ -20,7 +20,7 @@ import type { LocationId } from '@/game/types';
 const MPH = 2.237;
 const FT = 3.281;
 
-type Dash = { mph: number; frac: number; type: string; gear: number | null; rpm: number; alt: number; reverse: boolean };
+type Dash = { mph: number; frac: number; type: string; gear: number | null; rpm: number; alt: number; reverse: boolean; drift: boolean };
 
 export function Speedometer() {
   const [d, setD] = useState<Dash | null>(null);
@@ -41,6 +41,7 @@ export function Speedometer() {
         rpm: car ? engineRpm(sf) / 9000 : 0,
         alt: Math.round(v.alt * FT),
         reverse: v.speed < -0.3,
+        drift: !!v.drifting,
       });
     }, 80);
     return () => clearInterval(id);
@@ -62,6 +63,7 @@ export function Speedometer() {
         <b className="speedo-num mono">{d.mph}</b>
         <span className="speedo-unit">MPH</span>
         {d.gear !== null && <span className="speedo-gear">{d.reverse ? 'R' : `Gear ${d.gear}`}</span>}
+        {d.drift && <span className="speedo-drift">DRIFT</span>}
         {airborne(d.type) && <span className="speedo-gear">ALT {d.alt.toLocaleString()} ft</span>}
       </div>
       {d.gear !== null && (

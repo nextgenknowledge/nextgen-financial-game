@@ -4,6 +4,7 @@ import { rt } from './runtime';
 import { inAirport } from '@/game/airport';
 import { autopilot, CEILING, getRoute, skyTop, takeOver } from './route';
 import * as THREE from 'three';
+import { driftStep, DRIFT_MIN_SPEED } from '@/game/sim/drift';
 
 import { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, airborne, REINDEER_CEILING, type VehicleDef, type VehicleType } from '@/game/sim/vehicleCatalog';
 export { vehicleDef, VEHICLES, RENTAL_SCOOTER, flies, airborne };
@@ -41,7 +42,7 @@ export function onCeilingNag(fn: () => void) {
 export function mountVehicle(uid: string, itemId: string, x: number, z: number, yaw: number) {
   const def = vehicleDef(itemId);
   if (!def) return;
-  rt.vehicle = { uid, itemId, type: def.type, speed: 0, yaw, alt: 0, pos: new THREE.Vector3(x, 0, z) };
+  rt.vehicle = { uid, itemId, type: def.type, speed: 0, yaw, alt: 0, slip: 0, pos: new THREE.Vector3(x, 0, z) };
   rt.walkTarget = null;
 }
 
@@ -100,6 +101,7 @@ export function updateVehicle(dt: number) {
   // Out on the open sea boats open up to a cruising speed, so crossings don't drag on
   const open = rt.sceneKey === 'voyage' ? (v.type === 'boat' ? 1.6 : 1.25) : 1;
   const max = def.topSpeed * boost * open;
+  let handbrake = false;
 
   if (v.type === 'sleigh' || v.type === 'reindeer') {
     // Santa's sleigh and the reindeer take off and land anywhere: Space climbs, Shift comes down,
@@ -164,7 +166,10 @@ export function updateVehicle(dt: number) {
     }
   } else {
     const braking = isDown('jump') || virtual.jump || !!ap?.brake;
-    if (braking) v.speed -= Math.sign(v.speed) * Math.min(Math.abs(v.speed), def.accel * 2.2 * dt);
+    // In a car that can drift, the brake while steering at speed is a handbrake slide, not a stop
+    handbrake = !!def.drift && !ap && braking && v.speed > DRIFT_MIN_SPEED;
+    if (handbrake && steer !== 0) v.speed -= def.accel * 0.12 * dt;
+    else if (braking) v.speed -= Math.sign(v.speed) * Math.min(Math.abs(v.speed), def.accel * 2.2 * dt);
     else v.speed += throttle * def.accel * dt;
     // Rolling resistance / water drag
     const drag = v.type === 'boat' ? 0.6 : 0.35;
@@ -180,11 +185,20 @@ export function updateVehicle(dt: number) {
   // The sleigh and the reindeer can turn on the spot in the air
   if ((v.type === 'sleigh' || v.type === 'reindeer') && v.alt > 0.5) turnScale = Math.max(Math.abs(turnScale), 0.6) * (v.speed < -0.3 ? -1 : 1);
   v.yaw += steer * def.turn * dt * turnScale;
+  // Drifting: the nose swings past the way the car is going, which lags behind by the slip angle
+  if (def.drift) {
+    const d = driftStep(v.slip ?? 0, { speed: v.speed, steer, throttle, handbrake, topSpeed: def.topSpeed, turn: def.turn }, dt);
+    v.yaw += d.yawRate * dt;
+    v.slip = d.slip;
+    v.speed -= d.scrub;
+    v.drifting = d.drifting;
+  }
+  const travel = v.yaw - (v.slip ?? 0);
 
   const prevX = v.pos.x;
   const prevZ = v.pos.z;
-  v.pos.x += Math.sin(v.yaw) * v.speed * dt;
-  v.pos.z += Math.cos(v.yaw) * v.speed * dt;
+  v.pos.x += Math.sin(travel) * v.speed * dt;
+  v.pos.z += Math.cos(travel) * v.speed * dt;
 
   if (v.type === 'boat') {
     // Piers and moored things block boats too
@@ -221,7 +235,11 @@ export function updateVehicle(dt: number) {
       // Slow down by how much the wall actually blocked us: scraping along it barely costs
       // speed, driving straight into it stops you.
       const got = Math.hypot(p.x - prevX, p.z - prevZ) / want;
-      if (got < 0.95) v.speed *= Math.max(0.3, got);
+      if (got < 0.95) {
+        v.speed *= Math.max(0.3, got);
+        // A wall straightens out a slide
+        v.slip = 0;
+      }
     }
     v.pos.x = p.x;
     v.pos.z = p.z;

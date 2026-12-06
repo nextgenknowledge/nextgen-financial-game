@@ -335,7 +335,7 @@ function Tutorials() {
           <li>Move: W A S D or arrow keys · Sprint: Shift · Jump: Space · Interact: E</li>
           <li>Look around: drag with the mouse (or one finger). Zoom: mouse wheel. Click the ground to walk there.</li>
           <li>FinPhone: P · Map: M · Bag: I · Pause: Esc. Every button can also be clicked.</li>
-          <li>Vehicles: W/S gas & reverse, A/D steer, Space brake (fly up in a plane), Shift boost (fly down), E get off.</li>
+          <li>Vehicles: W/S gas & reverse, A/D steer, Space brake (fly up in a plane; in the five priciest cars hold it while steering at speed to drift), Shift boost (fly down), E get off.</li>
         </ul>
       </Section>
       <Section title="Getting around">

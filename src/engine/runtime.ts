@@ -61,6 +61,10 @@ export const rt = {
     pos: THREE.Vector3;
     /** -1..1 from the pedals this frame (engine sound). */
     throttle?: number;
+    /** Drift slip angle: heading minus direction of travel (cars that can drift). */
+    slip?: number;
+    /** Sliding sideways right now (shown on the speedometer). */
+    drifting?: boolean;
   },
   /** Where parked vehicles spawn in the current scene. */
   garage: { x: 0, z: 0, rot: 0 },

@@ -2412,6 +2412,7 @@ button.item-card { cursor: pointer; }
 .speedo-num { font-family: var(--font-pixel); font-size: 1.9rem; }
 .speedo-unit { font-size: 0.7rem; font-weight: 900; color: #9fb4e0; letter-spacing: 0.08em; }
 .speedo-gear { font-size: 0.78rem; font-weight: 900; color: #ffcf3f; margin-top: 2px; }
+.speedo-drift { font-size: 0.78rem; font-weight: 900; color: #1b1f2e; background: #ff8a3d; padding: 0 5px; margin-top: 2px; }
 .speedo-rpm { display: flex; gap: 2px; flex-basis: 100%; }
 .speedo-rpm span { flex: 1; height: 7px; background: #2a3248; }
 .speedo-rpm span.on { background: #3cc45a; }

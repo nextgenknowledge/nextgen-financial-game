@@ -31,6 +31,8 @@ export interface VehicleDef {
   bizBoost?: number;
   /** Limited edition: free to claim, but only during this event (see limitedOpen). */
   limited?: 'winter';
+  /** Can do handbrake drifts (Space + steer at speed; see drift.ts). */
+  drift?: boolean;
 }
 
 export const VEHICLES = vehiclesData.items as VehicleDef[];
