@@ -34,6 +34,14 @@ const BLOCKED = [
   'nigg', 'fag', 'retard', 'kys', 'killyourself', 'wank', 'twat', 'prick', 'dildo',
 ];
 
+/** Everyday words that happen to contain a blocked one (peacock, grape, Sussex, LuckyStar...). */
+const ALLOWED = [
+  'lucky', 'jacky', 'ricky', 'rocky', 'nicky', 'micky', 'mickey', 'vicky', 'becky', 'sky', 'kyson',
+  'peacock', 'hancock', 'cockatoo', 'cockpit', 'shuttlecock', 'woodcock', 'babcock',
+  'grape', 'drape', 'scrape', 'skyscraper', 'trapeze', 'parapet',
+  'sussex', 'essex', 'sextant', 'sextet', 'dickens', 'scunthorpe', 'shitake', 'shiitake', 'prickly',
+].sort((a, b) => b.length - a.length); // longest first, so sky can't split skyscraper
+
 function fold(s: string) {
   return s
     .toLowerCase()
@@ -52,7 +60,8 @@ export function nicknameProblem(nickname: string): string | null {
   if (n.length < 2) return 'Nicknames need at least 2 characters.';
   if (n.length > 16) return 'Nicknames can be at most 16 characters.';
   if (!/^[A-Za-z0-9 _.-]+$/.test(n)) return 'Use letters, numbers, spaces, dots, dashes or underscores.';
-  const f = fold(n);
+  // Allowed words become a gap, so nothing on either side can join across them into a blocked word
+  const f = ALLOWED.reduce((x, a) => x.split(a).join('_'), fold(n));
   if (BLOCKED.some((w) => f.includes(w))) return 'Please pick a kinder nickname.';
   return null;
 }
@@ -84,7 +93,7 @@ export function sharesScore(w: WorldState): boolean {
 }
 
 /** How often a score can go out during play, and when the player is leaving. */
-export const SEND_GAP = 10 * 60_000;
+export const SEND_GAP = 2 * 60_000;
 export const LEAVING_GAP = 60_000;
 
 export interface LastSend {

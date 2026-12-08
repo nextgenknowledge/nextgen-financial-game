@@ -50,6 +50,11 @@ export async function onRequestPost({ request }: Ctx) {
   if (body.length > MAX_BODY) return json({ error: 'too big' }, 413);
   const upstream = await fetch(config.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => null);
   if (!upstream?.ok) return json({ error: 'unavailable' }, 502);
+  // Google answers a busy or crashed script with an HTML page and a 200, so only JSON counts. A 502
+  // makes the game try again on its next tick; a real no from the sheet (rude name, hidden) is final.
+  const reply = (await upstream.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!reply) return json({ error: 'unavailable' }, 502);
+  if (reply.ok !== true) return json({ ok: false, error: reply.error ?? 'rejected' });
   // A player's own change should show on their next look at the board
   const { origin } = new URL(request.url);
   await Promise.all(MODES.map((m) => edgeCache().delete(cacheKey(origin, m))));

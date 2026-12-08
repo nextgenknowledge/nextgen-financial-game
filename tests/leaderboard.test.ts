@@ -18,6 +18,12 @@ describe('leaderboard nicknames', () => {
   });
 });
 
+it('lets everyday names through that only look rude once squashed together', () => {
+  for (const n of ['LuckyStar', 'Peacock22', 'Grape Ape', 'Sussex Sam', 'Skyscraper', 'Dickens', 'Rocky55', 'SkyHigh'])
+    expect(nicknameProblem(n), n).toBeNull();
+  for (const n of ['sky sex', 'lucky dick', 'kys', 'grapes h1t']) expect(nicknameProblem(n), n).not.toBeNull();
+});
+
 describe('leaderboard scores', () => {
   it('sends only nickname, level, net worth and mode, keyed by the world id', () => {
     const w = createWorld({ name: 'My Real Name World', nickname: 'CoinCaptain42', difficulty: 'entry', seed: 1 });
@@ -109,6 +115,11 @@ describe('leaderboard Google Sheet script', () => {
     const board = s.get('entry').rows;
     expect(board.map((r: { nickname: string; netWorth: number }) => [r.nickname, r.netWorth])).toEqual([['Ann', 5000], ['Bo', 900]]);
     expect(s.get('advanced').rows).toEqual([]);
+  });
+  it('takes the same everyday names the game allows', () => {
+    const s = sheetScript();
+    expect(s.post({ id: 'world_fff', nickname: 'LuckyStar', level: 2, netWorth: 10, difficulty: 'entry' }).ok).toBe(true);
+    expect(s.post({ id: 'world_ggg', nickname: 'lucky dick', level: 2, netWorth: 10, difficulty: 'entry' }).ok).toBe(false);
   });
   it('rejects rude nicknames and silly numbers, and respects the Hidden column', () => {
     const s = sheetScript();

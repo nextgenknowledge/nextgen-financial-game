@@ -21,6 +21,7 @@ import { CITIES, applyDifficulty, buildingById } from '@/world/cities';
 import { rt } from '@/engine/runtime';
 import { isTyping, onAction } from '@/engine/input';
 import { sendScore } from './leaderboard';
+import { nicknameProblem, scoreEntry, sharesScore } from '@/game/leaderboard';
 import { playMusic } from '@/engine/audio';
 import { startAmbience, stopAmbience } from '@/engine/ambience';
 import { advanceTime } from '@/game/sim/time';
@@ -139,6 +140,10 @@ export default function GameView() {
     // visible hitch on slow Chromebooks) is only retaken every 5 minutes
     let n = 0;
     sendScore();
+    // A nickname the board won't take used to fail silently; say so once per visit
+    const w = getWorld();
+    if (w && sharesScore(w) && nicknameProblem(scoreEntry(w).nickname))
+      useUI.getState().pushToast({ text: 'Your nickname can\'t go on the leaderboard. Pick a new one in Settings > Game.', icon: '🏆', tone: 'info' });
     const id = setInterval(() => {
       saveNow(++n % 10 === 0);
       sendScore();

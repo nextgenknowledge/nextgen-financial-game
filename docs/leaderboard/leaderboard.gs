@@ -19,6 +19,16 @@ var BLOCKED = [
   'nigg', 'fag', 'retard', 'kys', 'killyourself', 'wank', 'twat', 'prick', 'dildo'
 ];
 
+// Everyday words that happen to contain a blocked one (peacock, grape, Sussex, LuckyStar...)
+var ALLOWED = [
+  'lucky', 'jacky', 'ricky', 'rocky', 'nicky', 'micky', 'mickey', 'vicky', 'becky', 'sky', 'kyson',
+  'peacock', 'hancock', 'cockatoo', 'cockpit', 'shuttlecock', 'woodcock', 'babcock',
+  'grape', 'drape', 'scrape', 'skyscraper', 'trapeze', 'parapet',
+  'sussex', 'essex', 'sextant', 'sextet', 'dickens', 'scunthorpe', 'shitake', 'shiitake', 'prickly'
+].sort(function (a, b) {
+  return b.length - a.length; // longest first, so sky can't split skyscraper
+});
+
 function fold_(s) {
   return String(s)
     .toLowerCase()
@@ -35,6 +45,7 @@ function nicknameOk_(n) {
   n = String(n || '').trim();
   if (n.length < 2 || n.length > 16 || !/^[A-Za-z0-9 _.-]+$/.test(n)) return false;
   var f = fold_(n);
+  for (var a = 0; a < ALLOWED.length; a++) f = f.split(ALLOWED[a]).join('_');
   for (var i = 0; i < BLOCKED.length; i++) if (f.indexOf(BLOCKED[i]) >= 0) return false;
   return true;
 }

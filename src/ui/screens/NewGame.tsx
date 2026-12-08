@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_AVATAR } from '@/game/world';
+import { nicknameProblem } from '@/game/leaderboard';
 import type { AvatarConfig, Difficulty } from '@/game/types';
 import { playSfx } from '@/engine/audio';
 import { trackEvent } from '../analytics';
@@ -63,7 +64,9 @@ export function NewGameFlow({ onCancel, onCreate }: { onCancel: () => void; onCr
     return () => window.removeEventListener('keydown', h);
   }, [step, onCancel]);
 
-  const ready = name.trim().length > 0 && nickname.trim().length > 0;
+  // The same check the leaderboard uses, so a name that can't go on the board is caught here
+  const nickIssue = nickname.trim() ? nicknameProblem(nickname.trim().replace(/\s+/g, ' ').slice(0, 16)) : null;
+  const ready = name.trim().length > 0 && nickname.trim().length > 0 && !nickIssue;
 
   return (
     <div className="st-overlay" ref={overlay}>
@@ -104,11 +107,13 @@ export function NewGameFlow({ onCancel, onCreate }: { onCancel: () => void; onCr
               id="st-nickname"
               className="st-input"
               value={nickname}
-              maxLength={20}
+              maxLength={16}
               autoComplete="off"
               onChange={(e) => setNickname(e.target.value.replace(/[^\w\- ]/g, ''))}
             />
-            <div className="st-note">Use a fun nickname, never your real name. It shows on the public leaderboard.</div>
+            <div className="st-note" role={nickIssue ? 'alert' : undefined}>
+              {nickIssue ?? 'Use a fun nickname, never your real name. It shows on the public leaderboard.'}
+            </div>
 
             <div className="st-perks" aria-label="What you can do in Fin City">
               {[

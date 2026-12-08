@@ -42,12 +42,27 @@ describe('leaderboard route', () => {
 
   it('forwards only the score, and refreshes the saved board', async () => {
     await onRequestGet({ request: new Request(site), waitUntil });
+    upstream.mockResolvedValue(new Response('{"ok":true}'));
     const res = await onRequestPost({ request: post('{"id":"abcd"}', 'https://fincity.dev', { 'CF-Connecting-IP': '1.2.3.4', Cookie: 'a=b' }), waitUntil });
     expect(res.status).toBe(200);
     const init = upstream.mock.calls[1][1];
     expect(init.body).toBe('{"id":"abcd"}');
     expect(Object.keys(init.headers)).toEqual(['Content-Type']);
     expect(store.size).toBe(0);
+  });
+
+  it('asks the game to try again when Google sends an error page instead of saving', async () => {
+    upstream.mockResolvedValue(new Response('<html>Service busy</html>'));
+    expect((await onRequestPost({ request: post('{"id":"abcd"}'), waitUntil })).status).toBe(502);
+  });
+
+  it("passes on the sheet's no without asking for a retry", async () => {
+    await onRequestGet({ request: new Request(site), waitUntil });
+    upstream.mockResolvedValue(new Response('{"ok":false,"error":"hidden"}'));
+    const res = await onRequestPost({ request: post('{"id":"abcd"}'), waitUntil });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: false, error: 'hidden' });
+    expect(store.size).toBe(1);
   });
 
   it('refuses scores from other sites and oversized bodies', async () => {
