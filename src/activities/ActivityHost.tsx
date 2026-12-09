@@ -20,6 +20,7 @@ import { TOPIC_INFO } from '@/game/topics';
 import { LESSONS } from '@/game/progress/lessons';
 import { FinBucks } from '@/ui/FinBucks';
 import { ActivityPaused } from './paused';
+import { HowToPlay, HowToOverlay } from './HowToPlay';
 import { ConceptHelp, DeskBriefing, openLesson } from '@/ui/learn/LearnBits';
 import { BRIEFINGS, conceptsIn, lessonsFor } from '@/game/learn';
 
@@ -64,6 +65,8 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
   const playRef = useRef<HTMLDivElement>(null);
   // Concept help used this run: caps the stars at 2
   const [helpUsed, setHelpUsed] = useState(false);
+  // How to play card open during a run (pauses it)
+  const [guide, setGuide] = useState(false);
   const helpRef = useRef(false);
   const location = useScene((s) => s.location);
   const interior = useScene((s) => s.interior);
@@ -148,6 +151,7 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
     finished.current = false;
     helpRef.current = false;
     setHelpUsed(false);
+    setGuide(false);
     setSeed(randomSeed());
     setPhase('play');
     setRun({ id: def.id, name: def.name });
@@ -231,8 +235,11 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
               <span className="ai-stat-value">{def.tickets ? `🎟️ ${def.tickets[2]}` : `+${def.rewards.xp[2]} XP`}</span>
             </div>
           </div>
-          <DeskBriefing def={def} entry={entry} />
-          <div className="row wrap" style={{ justifyContent: 'center', marginTop: 18, gap: 12 }}>
+          <div className="intro-guide">
+            <HowToPlay kind={kind} />
+            <DeskBriefing def={def} entry={entry} />
+          </div>
+          <div className="row wrap ai-start" style={{ justifyContent: 'center', marginTop: 18, gap: 12 }}>
             {entry && lessonFor && (
               <Button size="big" onClick={() => openLesson(lessonFor.id)}>
                 📖 Brush up: {lessonFor.title}
@@ -247,7 +254,8 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
       {phase === 'play' && Kind && (
         <ActivityBoundary onClose={() => (setRun(null), close())}>
           <Suspense fallback={<p>Loading…</p>}>
-            <ActivityPaused.Provider value={hidden}>
+            <ActivityPaused.Provider value={hidden || guide}>
+              <HowToOverlay kind={kind} open={guide && !hidden} setOpen={setGuide} />
               <div className="activity-play" ref={playRef}>
                 <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} payRun={payRun} addReview={(r) => review.current.push(r)} seed={seed} />
               </div>

@@ -1,0 +1,643 @@
+/**
+ * "How to play" guides for every activity kind: the goal in one line, what to do step by step,
+ * and what each button (and its keyboard key) does. Shown on the activity intro screen and from
+ * the How to play button during a run. Keyed by the activity's `kind` (see src/activities/registry.tsx).
+ * A test checks every registered kind has one.
+ */
+export interface HowToControl {
+  /** The button as it reads on screen (or the thing you tap). */
+  label: string;
+  /** Keyboard shortcut, if any. */
+  key?: string;
+  does: string;
+}
+
+export interface HowTo {
+  goal: string;
+  steps: string[];
+  controls: HowToControl[];
+}
+
+export const HOW_TO: Record<string, HowTo> = {
+  // ── Park ──
+  backpacker: {
+    goal: 'Visit five cities in seven days without wasting money on fees or running out of time.',
+    steps: [
+      'In each city, choose how to get local money: card, cash machine or the airport kiosk.',
+      'Sights pop up as you go. Take the ones worth it and skip the rest.',
+      'When a shop offers to charge you in your home currency, think twice: that usually costs more.',
+      'Pick the next leg (bus, train or flight). Cheaper is slower, and the clock never stops.',
+    ],
+    controls: [
+      { label: 'Card / ATM / Kiosk', key: '1 2 3', does: 'Choose how you get local money in this city.' },
+      { label: 'Pay', key: 'L', does: 'Take the sight and pay for it (in local money or your home currency).' },
+      { label: 'Skip', key: 'S', does: 'Walk past this sight and keep your money.' },
+      { label: 'Route buttons', does: 'Travel to the next city. Each shows the hours it takes and the price.' },
+    ],
+  },
+  landlord: {
+    goal: 'Own a rental home for three years and come out ahead without running out of cash.',
+    steps: [
+      'Pick a home: compare the price, the rent it can earn and its condition.',
+      'Choose a down payment. A bigger one means a smaller mortgage each month.',
+      'Months tick by on their own. When the home is empty, choose a tenant from the offers.',
+      'Repairs come up. Fixing them costs money now; leaving them can cost more later.',
+    ],
+    controls: [
+      { label: 'Home cards', does: 'Select the home you want to buy.' },
+      { label: 'Down payment %', does: 'Choose how much you pay up front.' },
+      { label: 'Buy it', does: 'Buy the home and start the three years.' },
+      { label: 'Tenant offers', does: 'Accept a tenant. Check their credit score and income compared with the rent.' },
+      { label: 'Fix it now', key: 'F', does: 'Pay for the repair straight away.' },
+    ],
+  },
+  petHotel: {
+    goal: 'Run the pet hotel for a week, keep every guest happy and finish with the most profit.',
+    steps: [
+      'First decide whether to buy insurance for the week. A vet emergency is coming.',
+      'Set the price for each night, then open up.',
+      'Guests show what they need (food, a walk, play). Tap their kennel to look after them before their patience runs out.',
+    ],
+    controls: [
+      { label: 'Insure / Take the risk', does: 'Pay for a week of cover, or go without it.' },
+      { label: 'Open for the night', does: 'Start the night at the price you set.' },
+      { label: 'Kennel buttons', key: '1 to 4', does: 'Look after the guest in that kennel.' },
+    ],
+  },
+  flipRoom: {
+    goal: 'Furnish rooms for three clients that fit their style and stay inside their budget.',
+    steps: [
+      'Each client has a room, a style and a budget, and you have 45 seconds.',
+      'Furniture offers slide past. Buy the pieces that fit; pass on the rest.',
+      'Watch out for fake sales and a sudden budget cut.',
+      'Hand the room over when it is done, or when time runs out.',
+    ],
+    controls: [
+      { label: 'Buy it', key: 'Space or Enter', does: 'Put the offered piece in the room.' },
+      { label: 'Pass', key: '→', does: 'Skip this offer and see the next one.' },
+      { label: 'Hand the room over now', does: 'Finish this client early.' },
+    ],
+  },
+  clawOfOdds: {
+    goal: 'Learn how the odds work: decide when to keep playing and when to walk away.',
+    steps: [
+      'The machine shows its real payout rate. Each grab costs a token.',
+      'Some grabs win, most do not. Watch what happens to your tokens over time.',
+      'Cash out whenever you like.',
+    ],
+    controls: [
+      { label: 'Grab (1 token)', does: 'Spend a token on one go of the claw.' },
+      { label: 'Cash out and walk away', does: 'Stop and keep what you have.' },
+    ],
+  },
+  compoundRunner: {
+    goal: 'Collect coins and dodge the impulse-buy shops while your pot grows on its own.',
+    steps: ['Switch lanes to catch coins and avoid shops.', 'Every few seconds your pot grows by a share of what is already in it: that is compounding.'],
+    controls: [
+      { label: '← Left', key: '←', does: 'Move one lane left.' },
+      { label: 'Right →', key: '→', does: 'Move one lane right.' },
+    ],
+  },
+  scamSmash: {
+    goal: 'Smash every scam message in 60 seconds, and leave the real ones alone.',
+    steps: ['Messages pop up all over the screen.', 'Read each one quickly. Tap the scams to smash them.', 'Smashing a real message costs you points.'],
+    controls: [{ label: 'A message', does: 'Tap it to smash it as a scam.' }],
+  },
+  mayor: {
+    goal: 'Run the city for a year and keep people happy without draining the treasury.',
+    steps: [
+      'Set the tax rate. Higher taxes fill the treasury but make people less happy.',
+      'Choose a service to build, then tap a neighbourhood that needs it. Every service has a monthly upkeep.',
+      'Answer petitions and grant offers as they arrive.',
+      'When a storm hits, decide how to pay for the repairs.',
+    ],
+    controls: [
+      { label: 'Tax slider', does: 'Raise or lower the tax rate.' },
+      { label: 'Build buttons', does: 'Pick which service (school, clinic, bus line, fire station, park) to build next.' },
+      { label: 'Neighbourhood tiles', does: 'Build the chosen service there. The colour shows how happy people are.' },
+      { label: 'Storm choices', does: 'Pay from the treasury, issue a bond (borrow), raise taxes or close a service.' },
+      { label: 'Grant / Decline', does: 'Accept money that must be spent on a certain service, or turn it down.' },
+    ],
+  },
+  mysteryRooms: {
+    goal: 'Escape five rooms by spotting the real mistakes in each money document.',
+    steps: [
+      'Each room is a document: a bill, a receipt, a payslip and so on.',
+      'Tap the lines that are really wrong to unlock the door.',
+      'One line per room is a red herring. Tapping it costs you time on the shared clock.',
+    ],
+    controls: [{ label: 'Document lines', does: 'Tap a line you think is wrong.' }],
+  },
+  dropDay: {
+    goal: 'Run three limited clothing drops and make a profit without being stuck with leftovers.',
+    steps: [
+      'Plan each drop: choose the fabric, how many to make and the price.',
+      'Launch it. For 35 seconds, hype rises and falls.',
+      'Reprice, restock or mark down as you go. Anything left over sells below cost.',
+    ],
+    controls: [
+      { label: 'Plan options', does: 'Set fabric, quantity and price before the drop.' },
+      { label: 'Launch the drop', does: 'Start selling.' },
+      { label: 'Restock', does: 'Rush order more (it takes a few seconds to arrive).' },
+      { label: 'Mark down 20%', does: 'Cut the price to sell faster.' },
+    ],
+  },
+  scoreClimber: {
+    goal: 'Climb as high as you can: your height is your credit score after two years.',
+    steps: [
+      'Purchases come up. Put each one on the credit card, pay by debit or skip it.',
+      'Each month a statement arrives. Paying in full builds a solid platform.',
+      'Paying only the minimum cracks it and interest piles up. Skipping leaves a gap.',
+    ],
+    controls: [
+      { label: '← Card', key: '← or C', does: 'Put this purchase on the credit card.' },
+      { label: 'Debit →', key: '→ or D', does: 'Pay now with money you already have.' },
+      { label: '↓ Skip', key: '↓ or S', does: 'Do not buy it.' },
+      { label: 'Pay in full', key: '1', does: 'Clear the whole statement. No interest.' },
+      { label: 'Pay minimum', key: '2', does: 'Pay a little. The rest grows with interest.' },
+      { label: 'Skip it', key: '3', does: 'Pay nothing this month. Your score drops.' },
+    ],
+  },
+  runTheBank: {
+    goal: 'Run a bank for two years: earn more on loans than you pay on savings, and never run out of cash.',
+    steps: [
+      'Set the savings rate (what you pay savers) and the loan rate (what borrowers pay you).',
+      'Loan applications arrive. Approve the safe ones and decline the risky ones.',
+      'Keep enough cash in the vault for people taking their savings out.',
+    ],
+    controls: [
+      { label: 'Rate sliders', does: 'Set the savings rate you pay and the loan rate you charge. Compare them with the rival bank.' },
+      { label: 'Approve →', key: '→ or Y', does: 'Lend to this applicant.' },
+      { label: '← Decline', key: '← or N', does: 'Turn this application down.' },
+      { label: 'Emergency borrow', does: 'Borrow from the central bank if the vault runs low (it costs interest).' },
+    ],
+  },
+  roadTrip: {
+    goal: 'Find out what a car really costs over a year, beyond its price tag.',
+    steps: [
+      'Pick a car and a way to pay for it.',
+      'Hit the road and drive a year of it around the park. Fuel, insurance and repairs come up as you go.',
+      'Come back to see the real total.',
+    ],
+    controls: [
+      { label: 'Car cards', does: 'Choose a car.' },
+      { label: 'Payment cards', does: 'Choose cash, a loan or a lease.' },
+      { label: 'Hit the road', does: 'Start driving.' },
+      { label: 'Try a different car', does: 'Go back and compare another choice.' },
+    ],
+  },
+  lifeIn60: {
+    goal: 'Live a year as a 16-year-old in about two minutes and see where your choices lead.',
+    steps: [
+      'A card shows a choice. Swipe it left or right.',
+      'Watch your cash, savings, happiness and stress change.',
+      'Different choices lead to different endings. Try to collect them all.',
+    ],
+    controls: [
+      { label: '←', key: '←', does: 'Choose the left option.' },
+      { label: '→', key: '→', does: 'Choose the right option.' },
+    ],
+  },
+  job: {
+    goal: 'Work a shift and earn a paycheck.',
+    steps: [
+      'Pick a job from the board. Better jobs unlock as you level up.',
+      'Play the job\'s quick skill game: making change, remembering orders, sorting shelves, adding receipts, typing or fixing bugs.',
+      'Your pay stub shows what you earned, what came out in tax and your take-home pay.',
+    ],
+    controls: [
+      { label: 'Work a shift', does: 'Start the job you picked.' },
+      { label: 'Skill game buttons', does: 'Each job explains its game on screen. Faster and more accurate means better pay.' },
+      { label: 'Finish shift', does: 'Take your pay stub and finish.' },
+    ],
+  },
+
+  // ── New York ──
+  investorChair: {
+    goal: 'Back the startups that will succeed, at a fair price.',
+    steps: [
+      'Ten founders pitch. Each asks for money.',
+      'Choose how much of the company (equity) you want in return, then make your offer.',
+      'They may counter. Accept, haggle or pass. A rival might snap the deal up.',
+      'Then five years fly by and you see how each company did.',
+    ],
+    controls: [
+      { label: 'Equity slider', key: '↑ ↓', does: 'Ask for more or less of the company.' },
+      { label: 'Make the offer', key: 'Enter', does: 'Send your offer to the founder.' },
+      { label: 'Accept', key: 'A', does: 'Take the founder\'s counter-offer.' },
+      { label: 'Pass', key: '← or P', does: 'Do not invest in this one.' },
+    ],
+  },
+  feedCheck: {
+    goal: 'Decide which money posts to trust. Following bad advice costs you.',
+    steps: [
+      'Posts appear in a phone feed every few seconds.',
+      'Follow a post and your portfolio acts on it. Skip it and nothing happens.',
+      'Results land a couple of posts later. At the end you see who was worth trusting.',
+    ],
+    controls: [
+      { label: 'Follow (act on it) →', key: '→ or F', does: 'Act on this post\'s advice.' },
+      { label: '← Skip', key: '← or S', does: 'Ignore this post.' },
+    ],
+  },
+  timeMachine: {
+    goal: 'Invest from 1928 to 2024 and stay calm through every real market crash.',
+    steps: [
+      'Set your mix of stocks, bonds and cash, then press Go.',
+      'A year passes every second or so.',
+      'At each real panic, the front page asks: hold on, or sell everything?',
+      'If you sold, you can get back in later.',
+    ],
+    controls: [
+      { label: 'Go!', does: 'Start the ride through history.' },
+      { label: 'Hold on', key: '← or H', does: 'Stay invested through the crash.' },
+      { label: 'Sell everything', key: '→ or S', does: 'Move it all to cash.' },
+      { label: 'Get back in', key: 'B', does: 'Reinvest your cash in the market.' },
+    ],
+  },
+  fantasyLeague: {
+    goal: 'Draft a team of companies and finish the season ahead of the other two managers.',
+    steps: [
+      'Take turns picking companies with two computer managers.',
+      'A twelve-week season plays out with slumps, scandals and booms.',
+      'Swap a player for a free agent if you want (it costs a fee).',
+      'At the trade deadline, hold or swap your worst performer.',
+    ],
+    controls: [
+      { label: 'Company cards', does: 'Draft that company onto your team.' },
+      { label: 'Swap', does: 'Trade a player for a free agent.' },
+      { label: 'Hold', key: '← or H', does: 'Keep your worst performer at the deadline.' },
+      { label: 'Swap for...', key: '→ or S', does: 'Trade your worst performer at the deadline.' },
+    ],
+  },
+  fundManager: {
+    goal: 'Manage money for three clients for ten years and keep them on track to their goals.',
+    steps: [
+      'Set each client\'s mix: how much goes into stocks.',
+      'Choose your fund family: low-cost index funds or star-manager active funds.',
+      'Ten years run by, a quarter every few seconds.',
+      'When a client phones in a panic, calm them or sell for them. Rebalance whenever you like.',
+    ],
+    controls: [
+      { label: '− / +', does: 'Lower or raise a client\'s share in stocks.' },
+      { label: 'Index / Active funds', does: 'Choose the funds you use. Note the yearly fee on each.' },
+      { label: 'Start the ten years', does: 'Begin.' },
+      { label: 'Calm them', key: '← or C', does: 'Stick to the plan.' },
+      { label: 'Sell everything', key: '→ or S', does: 'Move the client to cash.' },
+    ],
+  },
+  tradingFloor: {
+    goal: 'Beat the index-fund investor on the scoreboard by trading stocks.',
+    steps: [
+      'Hold a stock\'s button down to own it. Let go to sell.',
+      'News flashes on the big board and moves the prices.',
+      'Or park everything in the index fund and ride the whole market.',
+    ],
+    controls: [
+      { label: 'Stock buttons (hold)', key: '1 2 3 (hold)', does: 'Own that stock while held. Release to sell.' },
+      { label: 'Index fund', key: 'I', does: 'Put everything in the index fund.' },
+    ],
+  },
+  startups: {
+    goal: 'Back the startups you believe in with your budget.',
+    steps: ['Read each pitch.', 'Use − and + to decide how much to put into each one.', 'Confirm to see how your picks did.'],
+    controls: [
+      { label: '− / +', does: 'Take money out of or put money into a pitch.' },
+      { label: 'Invest! / Skip all pitches', does: 'Lock in your choices (or back none of them).' },
+      { label: 'See my stars', does: 'Finish and see your result.' },
+    ],
+  },
+
+  // ── London ──
+  budgetSurvival: {
+    goal: 'Get through a whole month on your pay without your Needs jar running dry.',
+    steps: [
+      'Each payday, split your pay into three jars: Needs, Wants and Savings. Rent comes out of Needs straight away.',
+      'Then each day brings a card: a bill, a treat or a free trial. Decide yes or no.',
+      'At the end of each week, pick a perk.',
+      'Running out of Needs money costs you fees and mood.',
+    ],
+    controls: [
+      { label: '+£10 / −£10', key: '1 2 3', does: 'Move £10 into or out of a jar. The keys add to Needs, Wants and Savings.' },
+      { label: 'Split the rest 50/30/20', does: 'Share out what is left: half to Needs, 30% to Wants, 20% to Savings.' },
+      { label: 'Start the week', key: 'Enter', does: 'Lock in the jars and start the days.' },
+      { label: 'Pay it / Keep it', key: 'Y', does: 'Say yes to today\'s card.' },
+      { label: 'Skip / Cancel', key: 'N', does: 'Say no to today\'s card.' },
+    ],
+  },
+  twinLives: {
+    goal: 'Follow two twins for fifteen years: one rents, one buys. See who ends up better off.',
+    steps: [
+      'The years tick by on their own.',
+      'When life throws a choice at one twin, their side lights up and waits for you.',
+      'Compare their wealth on the chart at the end.',
+    ],
+    controls: [
+      { label: 'Left choice', key: '1 or ←', does: 'Pick the first option for that twin.' },
+      { label: 'Right choice', key: '2 or →', does: 'Pick the second option for that twin.' },
+    ],
+  },
+  exchangeRush: {
+    goal: 'Run a currency booth: earn from each exchange without scaring customers away.',
+    steps: [
+      'Travellers step up one at a time to buy or sell euros.',
+      'Choose a margin. A bigger margin earns more, but they may walk to the "0% commission" booth.',
+      'Keep enough euros in the drawer, and watch the news for rate changes.',
+    ],
+    controls: [
+      { label: 'Margin buttons', does: 'Quote this traveller a rate. Each shows what they get and what you earn.' },
+      { label: 'Buy from the bank', key: 'B', does: 'Restock your drawer with euros.' },
+      { label: 'Sell to the bank', key: 'S', does: 'Turn spare euros back into pounds.' },
+    ],
+  },
+  shopkeeper: {
+    goal: 'Run a corner shop for a week and make a profit.',
+    steps: [
+      'Each morning, order stock and set your prices.',
+      'Open up. Customers buy what is on the shelf.',
+      'Some pay with a note: pick the right change before they get fed up.',
+    ],
+    controls: [
+      { label: '−5 / −1 / +1 / +5', does: 'Change how many of an item you order.' },
+      { label: '−10p / +10p', does: 'Lower or raise an item\'s price.' },
+      { label: 'Pay for stock and open', key: 'Enter', does: 'Buy the stock and start the day.' },
+      { label: 'Change buttons', does: 'Hand the customer that amount of change.' },
+    ],
+  },
+  saleDay: {
+    goal: 'Get everything on your wish list at a good price, without overspending.',
+    steps: [
+      'Deal cards fly past every few seconds.',
+      'Buy now, pay later or skip each one. Pay later means paying more in the end.',
+      'At the till, say yes or no to the add-ons.',
+    ],
+    controls: [
+      { label: 'Buy now', key: 'B', does: 'Buy it with your money today.' },
+      { label: 'Pay later', key: 'L', does: 'Take it now and pay in instalments.' },
+      { label: 'Skip', key: 'S', does: 'Let this deal go.' },
+      { label: 'Yes please / No thanks', key: 'Y / N', does: 'Accept or turn down the add-on at the till.' },
+    ],
+  },
+  marketSweep: {
+    goal: 'Buy everything on your shopping list for the least money.',
+    steps: [
+      'Four timed shopping trips. Each stall sells different sizes and deals.',
+      'Tap an offer at another stall to walk there (walking takes time), then tap it again to buy.',
+      'Compare the price per unit to spot shrunken packs, "3 for" deals and creeping prices.',
+      'Grab coupons as they fly past.',
+    ],
+    controls: [
+      { label: 'An offer', key: '1 to 6', does: 'First tap walks to that stall (or press its number), the next tap buys.' },
+      { label: 'Coupon!', key: 'C', does: 'Grab the coupon before it flies away.' },
+    ],
+  },
+
+  // ── Hong Kong ──
+  lemonadeEmpire: {
+    goal: 'Grow one lemonade stand into an empire over twelve days.',
+    steps: [
+      'Each morning set your recipe, how many cups to make and the price.',
+      'Choose how to grow: open more stands, franchise or buy the rival chain.',
+      'Open up and adjust the price as the queue reacts.',
+    ],
+    controls: [
+      { label: 'Recipe buttons', does: 'Pick a recipe. Better ones cost more per cup.' },
+      { label: 'Cups − / +', key: '↓ ↑', does: 'Make fewer or more cups.' },
+      { label: 'Price − / +', key: '← →', does: 'Lower or raise the price, even while open.' },
+      { label: 'Grow buttons', does: 'Open a stand, franchise or buy the rival.' },
+      { label: 'Open the stand', key: 'Enter', does: 'Start selling for the day.' },
+      { label: 'Pour away / Sell anyway', key: '1 / 2', does: 'What to do with a batch that went sour.' },
+    ],
+  },
+  dimSumDash: {
+    goal: 'Earn the most in a delivery shift, after your costs.',
+    steps: [
+      'Order offers pop up. Each shows the pay and how far it goes.',
+      'Accept the ones worth it and skip the rest. The scooter leaves with whatever is in the bag.',
+    ],
+    controls: [
+      { label: 'Accept', key: 'A or 1 / 2', does: 'Add this order to the bag.' },
+      { label: 'Skip', key: 'S', does: 'Turn this order down.' },
+    ],
+  },
+  ledgerDetective: {
+    goal: 'Solve three cases: match the receipts, find the fakes and name who is behind them.',
+    steps: [
+      'Each receipt should match a payment in the bank statement. Tap the line it explains.',
+      'If a receipt matches nothing, flag it as fake.',
+      'When the receipts are done, accuse the person behind the unexplained payments.',
+    ],
+    controls: [
+      { label: 'Bank statement lines', does: 'Match the current receipt to this payment.' },
+      { label: 'Flag as fake', key: 'F', does: 'Mark this receipt as made up.' },
+      { label: 'Suspect cards', key: '1 to 4', does: 'Accuse that person.' },
+    ],
+  },
+  garageGlobal: {
+    goal: 'Grow a garage startup into a global company over twelve quarters.',
+    steps: [
+      'First agree how to split the company with your co-founder.',
+      'Each quarter ticks by on its own. Hire, open branches, set marketing and choose the company structure.',
+      'Events pause the game until you decide.',
+    ],
+    controls: [
+      { label: 'Fifty-fifty today / with vesting', key: '1 / 2', does: 'Choose how the co-founder earns their share.' },
+      { label: 'Hire', key: 'H', does: 'Add a worker.' },
+      { label: 'Let one go', key: 'F', does: 'Remove a worker to save costs.' },
+      { label: 'Open a branch', key: 'B', does: 'Expand to a new place.' },
+      { label: 'Marketing', key: 'M', does: 'Cycle the marketing level.' },
+      { label: 'Become an LLC', does: 'Change the company structure to protect your own money.' },
+      { label: 'Yes / No', key: 'Y / N', does: 'Answer an event.' },
+    ],
+  },
+  cargoCaptain: {
+    goal: 'Trade goods between ports and finish with the most money.',
+    steps: [
+      'At each port, sell what you carry and buy goods that are cheap here.',
+      'Decide whether to insure your cargo, then pick where to sail.',
+      'At sea, storms and tariffs happen. On the quay, beware offers that are too good to be true.',
+    ],
+    controls: [
+      { label: 'Buy 10 / Sell 10 / Sell all', does: 'Trade that good at this port\'s price.' },
+      { label: 'Insure', key: 'I', does: 'Pay to protect the cargo on this voyage.' },
+      { label: 'Sail to...', key: '1 to 4', does: 'Leave for that port.' },
+      { label: 'Deal / No thanks', does: 'Answer a buyer\'s offer on the quay.' },
+    ],
+  },
+  nightRush: {
+    goal: 'Run a night market stall and make the most profit.',
+    steps: [
+      'In the afternoon, check the forecast, order fish balls and set your price.',
+      'Open the stall and serve the queue as fast as you can.',
+      'Nudge the chalkboard price as the night goes on.',
+    ],
+    controls: [
+      { label: 'Order − / +', key: '← →', does: 'Order fewer or more batches.' },
+      { label: 'Price −1 / +1', key: '↓ ↑', does: 'Change the price.' },
+      { label: 'Open the stall', key: 'Enter', does: 'Start the night.' },
+      { label: 'Serve', key: 'Space', does: 'Serve the next customer.' },
+    ],
+  },
+
+  // ── San Francisco ──
+  shiftGames: {
+    goal: 'Work a week of shifts, earn a promotion and see what tax takes from your paycheck.',
+    steps: [
+      'Pick a job each day from the board.',
+      'Play its quick game to do the shift well.',
+      'Pass the promotion test, and decide whether to take a double shift.',
+      'On Friday, knock the taxes off your gross pay to see your take-home.',
+    ],
+    controls: [
+      { label: 'Job cards', key: '1 2 3', does: 'Choose today\'s job.' },
+      { label: 'Answer buttons', key: '1 2 3', does: 'Your move in the shift game.' },
+      { label: 'Take the double shift / Go home', key: '1 / 2', does: 'Work extra hours, or rest.' },
+      { label: 'Paycheck pinata', key: 'Space', does: 'Knock off each tax to reveal your take-home pay.' },
+    ],
+  },
+  shipIt: {
+    goal: 'Run a tech startup for twelve months and ship features people pay for.',
+    steps: [
+      'Pick what to build next and size your team.',
+      'Squash bugs as they appear.',
+      'Decide whether to launch with bugs, and which investors to take money from.',
+    ],
+    controls: [
+      { label: 'Feature buttons', key: '1 to 6', does: 'Set what the team works on.' },
+      { label: 'Hire', key: 'H', does: 'Recruit another developer.' },
+      { label: 'Let one go', key: 'L', does: 'Reduce the team to save money.' },
+      { label: 'Bug', key: 'Space', does: 'Squash a bug.' },
+      { label: 'Investor choices', key: '1 2 3', does: 'Take an offer, or say no.' },
+    ],
+  },
+  freelancePuzzles: {
+    goal: 'Freelance for a few weeks: price your work, save for tax and deliver every job.',
+    steps: [
+      'Each Monday set your hourly rate and how much to put in the tax pot.',
+      'During the week, accept or decline client offers.',
+      'Solve each job\'s tile puzzle to deliver it and get paid.',
+    ],
+    controls: [
+      { label: 'Rate − / +', key: '← →', does: 'Lower or raise your rate.' },
+      { label: 'Tax pot %', does: 'Choose how much of each payment to set aside for tax.' },
+      { label: 'Start the week', key: 'Enter', does: 'Begin taking jobs.' },
+      { label: 'Accept / Decline', key: 'A / D', does: 'Take or turn down a client offer.' },
+      { label: 'Puzzle tiles', key: '1 to 6', does: 'Place the next tile in the puzzle.' },
+    ],
+  },
+  conveyorChaos: {
+    goal: 'Sort what rolls down the belt into Need, Want or Save for each shopper.',
+    steps: [
+      'Read the shopper\'s card: what they need and what they can afford.',
+      'Items roll down the belt. Sort the front one (or tap another to pick it).',
+    ],
+    controls: [
+      { label: 'Belt items', does: 'Pick an item to sort.' },
+      { label: 'Need', key: '1', does: 'Buy it: they really need it.' },
+      { label: 'Want', key: '2', does: 'Buy it from the fun budget.' },
+      { label: 'Save', key: '3', does: 'Skip it and save the money.' },
+    ],
+  },
+  taxDayRush: {
+    goal: 'File every customer\'s tax papers correctly before closing time.',
+    steps: [
+      'Each customer brings a pile of papers.',
+      'Put each paper in the right box on their tax return.',
+      'Some papers go missing, and some customers are offered an instant loan. Decide what to do.',
+    ],
+    controls: [
+      { label: 'Return boxes', key: '1 to 5', does: 'Wages, side-hustle income, bank interest, side-hustle expense, or not needed.' },
+      { label: 'Go and get it / File without it', key: '1 / 2', does: 'When a paper is missing.' },
+      { label: 'Instant loan / Wait', key: '1 / 2', does: 'Take a paid loan now, or wait for the free refund.' },
+    ],
+  },
+  scamDefender: {
+    goal: 'Stop scams before they reach your savings.',
+    steps: [
+      'Scams fall down three lanes toward your money.',
+      'Set the right defence on each lane before a scam reaches the line.',
+      'Tap a scam to see its red flag. Scams change, so switch defences to match.',
+    ],
+    controls: [
+      { label: 'Two-factor lock', does: 'Stops fake login links.' },
+      { label: 'Check the sender', does: 'Stops lookalike senders and fake prizes.' },
+      { label: 'Never pay first', does: 'Stops pay-up-front tricks.' },
+      { label: 'Hang up, call back', does: 'Stops impostor calls.' },
+      { label: 'Lane keys', key: '1-4 / Q-R / A-F', does: 'Set the four defences on lane one, two or three.' },
+    ],
+  },
+
+  // ── Singapore ──
+  impactMission: {
+    goal: 'Give a $10,000 fund to the charities that do the most good, and catch the fakes.',
+    steps: ['Charities cross your desk one at a time.', 'Read the details: what they do and how much reaches the cause.', 'Fund, pass or report each one.'],
+    controls: [
+      { label: 'Fund', key: '1', does: 'Give this charity money.' },
+      { label: 'Pass', key: '2', does: 'Do not give this time.' },
+      { label: 'Report as fake', key: '3', does: 'Flag it as a scam charity.' },
+    ],
+  },
+  debtKnockdown: {
+    goal: 'Knock down a tower of debts before interest makes it grow too big.',
+    steps: [
+      'Each month you have extra money to pay on top of the minimums.',
+      'Aim it at one debt. Interest makes the blocks grow, so the order matters.',
+      'Temptations and emergencies come up. Decide how to handle them.',
+    ],
+    controls: [
+      { label: 'Debt blocks', key: '1 to 6', does: 'Send this month\'s extra payment to that debt.' },
+      { label: 'Pay only the minimums', key: 'M', does: 'Tick it to spend the extra instead of paying debt, and watch what happens.' },
+      { label: 'Choice buttons', key: '1 / 2', does: 'Answer an emergency or temptation.' },
+    ],
+  },
+  rainyDayRun: {
+    goal: 'Build an emergency fund that can cover what life throws at you.',
+    steps: [
+      'Run along three lanes. Catch paychecks to fill your umbrella fund.',
+      'Dodge temptations that drain it.',
+      'Some emergencies cannot be dodged. Your fund pays for them, if it is big enough.',
+    ],
+    controls: [
+      { label: 'Up', key: '↑ or W', does: 'Move up a lane.' },
+      { label: 'Down', key: '↓ or S', does: 'Move down a lane.' },
+    ],
+  },
+  disasterYear: {
+    goal: 'Get through a year of everyday risks without being wiped out.',
+    steps: [
+      'Before each season, choose your insurance cards. Each has a cost (premium) and maybe a deductible.',
+      'Start the season and roll across a board of risks.',
+      'Insurance pays for what it covers. Anything else comes from your pocket.',
+    ],
+    controls: [
+      { label: 'Coverage cards', key: '1 to 5', does: 'Change the level of cover for that risk.' },
+      { label: 'Start the season', key: 'Enter', does: 'Pay the premiums and begin.' },
+      { label: 'Roll now', key: 'Space', does: 'Roll to move across the board.' },
+    ],
+  },
+  futureYou: {
+    goal: 'Ride the elevator from 16 to 65 and arrive with enough saved for retirement.',
+    steps: [
+      'Set your saving dial. Save at least up to the match: your employer adds money to what you save.',
+      'Life choices come up on the way. Each one changes what you can save.',
+      'Your twin starts saving at 32. See how far ahead starting early gets you.',
+    ],
+    controls: [
+      { label: 'Saving dial', key: '← → or A / D', does: 'Save less or more of your pay.' },
+      { label: 'Choice buttons', key: '1 / 2', does: 'Answer a life choice.' },
+    ],
+  },
+  moneyGarden: {
+    goal: 'Grow your money over 25 years by planting it in the right places.',
+    steps: [
+      'Plant seed money in savings, CDs (locked for a while) or the index-fund grove.',
+      'Storms knock the grove down for a while. Hold on, or dig it up and sell.',
+      'Emergencies need paying. Choose which bed to take the money from.',
+    ],
+    controls: [
+      { label: 'Garden beds', does: 'Plant your next seed money there.' },
+      { label: 'Hold on / Dig them up', key: '1 / 2', does: 'Ride out a storm, or sell.' },
+      { label: 'Pay from...', key: '1 2 3', does: 'Choose where an emergency is paid from.' },
+    ],
+  },
+};

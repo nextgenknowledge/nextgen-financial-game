@@ -2043,6 +2043,74 @@ button.item-card { cursor: pointer; }
 .briefing-lesson { cursor: pointer; font-weight: 800; }
 .briefing-lesson:hover { filter: brightness(1.06); }
 
+/* How to play: the goal, numbered steps and a guide to every button. On the intro, and from the
+   How to play button during a run (src/activities/HowToPlay.tsx) */
+.intro-guide { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.intro-guide > .desk-briefing { margin-top: 0; }
+.howto { display: flex; flex-direction: column; gap: 10px; padding: 0.85rem 1rem 1rem; background: var(--px-white, #fff); color: var(--px-ink, #14181f); border: 3px solid var(--px-ink, #14181f); box-shadow: 4px 4px 0 var(--px-ink, #14181f); }
+.howto-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.howto-goal { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; background: #fff4cc; border: 2px solid #c98a12; font-size: 1.02rem; line-height: 1.35; }
+.howto-tag { flex-shrink: 0; padding: 1px 7px; background: #c98a12; color: #fff; font: 900 0.68rem var(--font-body), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.howto-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.howto { container-type: inline-size; }
+@container (max-width: 700px) { .howto-cols { grid-template-columns: 1fr; } }
+.howto-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: none; }
+.howto-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.93rem; line-height: 1.4; font-weight: 600; }
+.howto-num { flex-shrink: 0; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: var(--teal, #2ebaba); color: #fff; border: 2px solid var(--px-ink, #14181f); box-shadow: 2px 2px 0 var(--px-ink, #14181f); font: 900 0.8rem var(--font-body), sans-serif; }
+.howto-controls { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: #eef5ff; border: 2px solid #1f4f8a; }
+.howto-sub { font: 900 0.68rem var(--font-body), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #1f4f8a; }
+.howto-ctl { display: grid; grid-template-columns: minmax(96px, max-content) 1fr; gap: 4px 10px; align-items: start; font-size: 0.88rem; line-height: 1.35; }
+.howto-btn { justify-self: start; padding: 2px 8px; background: var(--px-white, #fff); border: 2px solid var(--px-ink, #14181f); box-shadow: 0 2px 0 var(--px-ink, #14181f); font-weight: 900; font-size: 0.8rem; white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.howto-does { padding-top: 2px; }
+.howto-key { display: inline-block; margin-left: 2px; padding: 0 5px; background: #1f2a44; color: #fff; border-radius: 3px; box-shadow: 0 2px 0 #060d22; font: 800 0.72rem var(--font-mono, ui-monospace, monospace); white-space: nowrap; vertical-align: 1px; }
+/* Touch screens have no keyboard: hide the shortcuts there */
+@media (pointer: coarse) { .howto-key { display: none; } }
+@media (max-width: 520px) { .howto-ctl { grid-template-columns: 1fr; } }
+
+/* Start stays in reach below a long intro */
+.activity-intro > .ai-start { position: sticky; bottom: -0.4rem; z-index: 2; padding: 10px 0 6px; background: linear-gradient(rgba(246, 239, 224, 0), #f6efe0 40%); }
+.activity-modal.adv .activity-intro > .ai-start { background: linear-gradient(rgba(12, 19, 34, 0), #0c1322 40%); }
+/* Wider screens: what to do scrolls on the left; your record, the rewards and Start stay on the right */
+@media (min-width: 760px) and (min-height: 501px) {
+  .activity-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 270px); grid-template-rows: auto 1fr; column-gap: 16px; row-gap: 12px; align-content: start; max-width: 1100px; }
+  .activity-intro > .ai-hero { grid-column: 1; grid-row: 1; padding: 0.9rem 1rem; gap: 1rem; }
+  .activity-intro > .intro-guide { grid-column: 1; grid-row: 2; margin-top: 0; }
+  .activity-intro > .ai-stats { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; margin-top: 0; align-self: start; position: sticky; top: 0; }
+  .activity-intro > .ai-start { grid-column: 2; grid-row: 2; align-self: end; flex-direction: column; align-items: stretch; margin-top: 0 !important; padding: 0 0 4px; background: none; bottom: 0; }
+  .activity-intro > .ai-start .btn { width: 100%; justify-content: center; }
+  .activity-intro > .ai-start .btn.huge { order: -1; }
+  .activity-modal.adv .activity-intro > .ai-start { background: none; }
+  .activity-intro .ai-art { width: 96px; height: 96px; font-size: 3rem; }
+  .activity-intro .ai-blurb { font-size: 1.08rem; }
+  .entry-mode .activity-intro .ai-blurb { font-size: 1.15rem; }
+}
+
+.howto-open-btn {
+  position: fixed; right: calc(150px + var(--safe-r, 0px)); bottom: calc(18px + var(--safe-b, 0px)); z-index: 60;
+  padding: 0.5rem 0.9rem; border: 3px solid #061233; background: #fffaf0; color: #061233; cursor: pointer;
+  font: 900 0.9rem var(--font-body), sans-serif; box-shadow: 3px 3px 0 #061233;
+}
+.howto-open-btn:hover { background: #fff2c2; }
+.howto-open-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #061233; }
+.howto-overlay { position: fixed; inset: 0; z-index: 63; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 13, 34, 0.6); backdrop-filter: blur(2px); animation: fadeIn 0.12s; }
+.howto-card { position: relative; width: min(860px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--px-paper, #fff8e7); border: 4px solid #0b1533; box-shadow: 6px 6px 0 #060d22; animation: gk-pop 0.2s steps(4); }
+.howto-paused { align-self: flex-start; padding: 2px 10px; background: #0b1533; color: #ffcf3f; font: 900 0.75rem var(--font-body), sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.howto-resume { align-self: center; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .howto-open-btn { bottom: calc(8px + var(--safe-b, 0px)); right: calc(120px + var(--safe-r, 0px)); padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+}
+
+/* The dark Advanced theme */
+.activity-modal.adv .howto, .activity-modal.adv .howto-card { background: #111b2f; color: #dbe5f5; border-color: #2a3b5e; box-shadow: 3px 3px 0 #05080f; }
+.activity-modal.adv .howto-goal { background: #2a220a; border-color: #8a6a14; color: #ffe7a3; }
+.activity-modal.adv .howto-tag { background: #8a6a14; }
+.activity-modal.adv .howto-controls { background: #0f1a2d; border-color: #22314f; }
+.activity-modal.adv .howto-sub { color: #7fd8ff; }
+.activity-modal.adv .howto-btn { background: #16223a; color: #e7eefc; border-color: #3a4f78; box-shadow: 0 2px 0 #05080f; }
+.activity-modal.adv .howto-num { border-color: #05080f; box-shadow: 2px 2px 0 #05080f; }
+.activity-modal.adv .howto-key { background: #2a3b5e; }
+.activity-modal.adv .howto-open-btn { background: #111b2f; color: #dbe5f5; border-color: #2a3b5e; box-shadow: 3px 3px 0 #05080f; }
+
 /* Concept help: a button that floats over the activity, a confirm card, and a side drawer */
 .concept-help-btn {
   position: fixed; right: calc(18px + var(--safe-r, 0px)); bottom: calc(18px + var(--safe-b, 0px)); z-index: 60;
@@ -2666,9 +2734,17 @@ button.item-card { cursor: pointer; }
   .modal.activity-modal .activity-intro > .ai-stats { grid-row: 1 / span 2; }
   .modal.activity-modal .activity-intro > .row:last-child { grid-row: 2; }
   .modal.activity-modal .activity-intro > .ai-hero { align-self: start; }
-  .modal.activity-modal .activity-intro > .desk-briefing { align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; font-size: 0.8rem; line-height: 1.3; padding: 6px 8px 0; }
-  .modal.activity-modal .activity-intro > .desk-briefing > .briefing-lessons { position: sticky; bottom: 0; background: inherit; background-color: var(--play-bg, var(--px-paper, #f4ecd8)); padding: 4px 0 6px; margin: 0; }
-  .modal.activity-modal.adv .activity-intro > .desk-briefing > .briefing-lessons { background-color: #111a2c; }
+  .modal.activity-modal .activity-intro > .intro-guide { align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; font-size: 0.8rem; line-height: 1.3; gap: 6px; margin-top: 0; }
+  .modal.activity-modal .intro-guide > .desk-briefing { padding: 6px 8px 0; margin-top: 0; }
+  .modal.activity-modal .intro-guide .howto { padding: 6px 8px; gap: 6px; }
+  .modal.activity-modal .intro-guide .howto-cols { grid-template-columns: 1fr; gap: 6px; }
+  .modal.activity-modal .intro-guide .howto-goal { padding: 4px 8px; font-size: 0.84rem; }
+  .modal.activity-modal .intro-guide .howto-steps li, .modal.activity-modal .intro-guide .howto-ctl { font-size: 0.8rem; }
+  .modal.activity-modal .howto-open-btn { position: absolute; top: 4px; right: calc(170px + var(--safe-r)); left: auto; bottom: auto; height: 30px; padding: 0 10px; font-size: 0.8rem; z-index: 2; }
+  .modal.activity-modal .howto-card { max-height: calc(100dvh - 24px); padding: 10px 12px; }
+  .modal.activity-modal .activity-intro > .ai-start { background: none; padding: 0; bottom: 0; }
+  .modal.activity-modal .activity-intro > .intro-guide .desk-briefing > .briefing-lessons { position: sticky; bottom: 0; background: inherit; background-color: var(--play-bg, var(--px-paper, #f4ecd8)); padding: 4px 0 6px; margin: 0; }
+  .modal.activity-modal.adv .activity-intro > .intro-guide .desk-briefing > .briefing-lessons { background-color: #111a2c; }
   .modal.activity-modal .activity-intro .briefing-lessons > :not(.row) { display: none; }
   .modal.activity-modal .activity-intro .briefing-lessons > .row { flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; }
   .modal.activity-modal .activity-intro .briefing-lessons .chip { flex-shrink: 0; white-space: nowrap; }
@@ -3697,7 +3773,7 @@ button.item-card { cursor: pointer; }
 .lf-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .lf-choice { padding: 10px 8px; font-weight: 900; font-size: 0.9rem; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22; cursor: pointer; color: #fff; }
 .lf-choice.left { background: #2f6bdb; }
-.lf-choice.right { background: #c98a12; }
+.lf-choice.right { background: #a86d08; }
 .lf-choice.hot { outline: 3px solid #ffcf3f; outline-offset: 1px; }
 .lf-choice:active { transform: translate(2px, 2px); box-shadow: none; }
 .lf-after { max-width: 440px; padding: 14px; text-align: center; font-weight: 800; color: #1f2a44; background: #e6f4ff; border: 3px dashed #1f4f8a; }
@@ -4356,3 +4432,7 @@ button.item-card { cursor: pointer; }
   .hs-anchor { transform: none !important; left: 24px; top: auto; bottom: 64px; }
   .hs-anchor .st-players { transform: none; }
 }
+
+/* Advanced theme, inside a game: hint text is a softer shade of its own panel's text, so it stays
+   readable on the light paper panels many games use (a fixed light grey read at 2.5:1 there) */
+.activity-modal.adv .activity-play .muted { color: color-mix(in srgb, currentColor 74%, transparent); }
