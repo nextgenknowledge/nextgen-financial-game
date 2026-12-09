@@ -20,6 +20,10 @@ const RULES: [RegExp, string][] = [
   [/\bPress Space\b/g, 'Tap the jump button'],
   [/\(hold Shift to sprint\)/g, '(push the stick all the way to run)'],
   [/\bHold Shift to (?:sprint|run fast)!?/g, 'Push the stick all the way to run!'],
+  // Riding: the keys for flying and braking become the on-screen buttons
+  [/\(hold Shift to descend\)/g, '(hold the ⤓ button to come down)'],
+  [/\(S slows you\)/g, '(pull the stick back to slow down)'],
+  [/\(Space brakes\)/g, '(the ⤒ button brakes)'],
   [/\bpress E\b/g, 'tap the gold E button'],
   [/\bPress E\b/g, 'Tap the gold E button'],
   [/\bPress P or tap\b/g, 'Tap'],

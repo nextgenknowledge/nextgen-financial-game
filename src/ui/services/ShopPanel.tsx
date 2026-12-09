@@ -217,7 +217,7 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
           <Stat label="Price" value={money(o.price, { cents: false })} />
           <Stat label="Upkeep" value={`${money(v.upkeep)}/mo`} sub="Fuel, care, parking" tone="bad" />
           <Stat label={entry ? 'Loses value' : 'Depreciation'} value={`${Math.round(v.depreciation * 100)}%/yr`} />
-          <Stat label="Top speed" value={`${Math.round(v.topSpeed * 3.6)} km/h`} />
+          <Stat label="Top speed" value={`${Math.round(v.topSpeed * 2.237)} mph`} />
         </StatGrid>
         {lock ? (
           <div className="card tint-gold">🔒 Unlocks at level {v.unlockLevel}.</div>
@@ -277,7 +277,7 @@ function LimitedRide({ id, event, owned }: { id: string; event: boolean; owned: 
       <StatGrid>
         <Stat label="Price" value="Free" />
         <Stat label="Upkeep" value="$0/mo" sub="Runs on carrots" />
-        <Stat label="Top speed" value={`${Math.round(v.topSpeed * 3.6)} km/h`} />
+        <Stat label="Top speed" value={`${Math.round(v.topSpeed * 2.237)} mph`} />
         <Stat label="Flies" value={v.type === 'sleigh' ? 'As high as you like' : 'Low, under the towers'} />
       </StatGrid>
       <div className="card flat row between wrap">

@@ -82,9 +82,8 @@ function rows(type: VehicleType, k: (a: KeyAction) => string): { rows: Row[]; no
           { keys: [k('forward')], what: 'Gallop forward' },
           { keys: [k('back')], what: 'Slow down / back up' },
           steer,
-          { keys: [k('sprint')], what: 'On the ground: gallop faster' },
           { keys: [k('jump')], what: 'Hold to leap up and fly' },
-          { keys: [k('sprint')], what: 'In the air: hold to come down' },
+          { keys: [k('sprint')], what: 'Gallop faster, or in the air hold to come down' },
           { keys: [k('interact')], what: 'Get off (after landing)' },
         ],
         note: 'Reindeer fly low: over the shops, never over the towers.',
@@ -133,18 +132,36 @@ function touchRows(type: VehicleType): { rows: Row[]; note?: string } {
   return { rows: [stick, { keys: ['⤒'], what: 'Brake' }, off], note: type === 'boat' ? 'Boats stay on the water.' : undefined };
 }
 
+/** Phones held sideways: too little room to keep the guide open the whole ride. */
+const SHORT_TOUCH = '(pointer: coarse) and (max-height: 500px)';
+const FOLD_AFTER = 8000;
+
 export function RideControls() {
   const type = useRiding();
   const keys = useSettings((s) => s.keys);
   const panel = useUI((s) => s.panel);
   const drifts = useCanDrift();
+  // On a small phone the guide shows for a few seconds each time you get on, then folds to a button
+  const [folded, setFolded] = useState(false);
+  useEffect(() => {
+    setFolded(false);
+    if (!type || typeof matchMedia === 'undefined' || !matchMedia(SHORT_TOUCH).matches) return;
+    const id = setTimeout(() => setFolded(true), FOLD_AFTER);
+    return () => clearTimeout(id);
+  }, [type]);
   if (!type || panel) return null;
+  if (folded)
+    return (
+      <button type="button" className="ride-keys-chip" onClick={() => setFolded(false)} aria-label="Show vehicle controls">
+        Controls ▸
+      </button>
+    );
   const k = (a: KeyAction) => keyLabel(keys[a]);
   const touch = isTouch();
   const guide = touch ? touchRows(type) : rows(type, k);
   if (drifts) guide.rows = guide.rows.map((r) => (r.what === 'Brake' ? { ...r, what: DRIFT } : r));
   return (
-    <div className={`ride-keys${touch ? ' touch' : ''}`} aria-label="Vehicle controls">
+    <div className={`ride-keys${touch ? ' touch' : ''}`} aria-label="Vehicle controls" onClick={() => typeof matchMedia !== 'undefined' && matchMedia(SHORT_TOUCH).matches && setFolded(true)}>
       <div className="rk-title">Controls</div>
       {guide.rows.map((r, i) => (
         <div className="rk-row" key={i}>

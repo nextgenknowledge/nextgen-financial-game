@@ -1527,8 +1527,22 @@ button.item-card { cursor: pointer; }
    Everything else is inside the phone, so the screen stays clear for the city. */
 .hud.classic { grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'tl . tr' '. . .' 'bl bc br'; padding: 14px; }
 .hud.classic .r-tl { align-items: flex-start; }
+/* Top middle, just under the top bar: out of the grid so it never squeezes the corners */
+.hud.classic .r-tc {
+  position: absolute; grid-area: auto; top: calc(66px + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%);
+  width: min(440px, 36vw); align-items: center; overflow: visible; z-index: 4;
+}
+.hud.classic .r-tc > * { max-width: 100%; }
+@media (max-width: 1100px) { .hud.classic .r-tc { width: min(420px, 44vw); } }
+/* Narrower windows wrap the top bar onto two lines, so the middle cards start below both */
+@media (max-width: 1180px) { .hud.classic .r-tc { top: calc(112px + var(--safe-t, 0px)); } }
+/* Narrow windows: Narwhal's quest card reaches the middle, so the door prompt sits above it */
+@media (max-width: 900px) { .hud.classic:has(.narwhal-bubble.idle) .r-bc { padding-bottom: 170px; } }
 .hud.classic .r-tr { align-items: flex-end; overflow: visible; }
 .hud.classic .r-br { align-items: flex-end; justify-content: flex-end; }
+/* The speedometer rides beside the phone, clear of the car in the middle of the screen */
+.hud.classic .r-br { flex-direction: row; gap: 10px; }
+.hud.classic .r-br .speedo { margin-bottom: 0; }
 .hud.classic.talking .r-br { display: flex; }
 .hud.classic .r-bc { align-items: center; justify-content: flex-end; }
 
@@ -1573,7 +1587,7 @@ button.item-card { cursor: pointer; }
 .hud.classic .arrival-kicker { font-size: 0.62rem; }
 .hud.classic .arrival-sub { font-size: 0.72rem; }
 .hud.classic .arrival-skip { margin-top: 0.2rem; font-size: 0.65rem; }
-.hud.classic .toasts.inline { align-items: flex-end; width: auto; max-width: 300px; }
+.hud.classic .toasts.inline { align-items: center; width: 100%; max-width: 100%; }
 .hud.classic .toasts.inline .toast { border-radius: 0; border-width: 2px; padding: 0.3rem 0.6rem; font-size: 0.82rem; box-shadow: 2px 2px 0 rgba(11, 20, 51, 0.8); }
 .hud.classic .hud-activity { border-radius: 0; border-width: 2px; padding: 0.35rem 0.6rem; text-align: left; max-width: 280px; }
 
@@ -1851,6 +1865,25 @@ button.item-card { cursor: pointer; }
 .qa-icon { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; border-radius: 8px; }
 .qa-btn .qa-name { padding: 0; background: none; font-family: var(--font-body); font-size: 0.9rem; font-weight: 800; line-height: 1; color: #fff; }
 .qa-btn .dock-badge { position: absolute; top: -7px; right: -7px; }
+/* Mouse and keyboard: the shortcuts sit just above Narwhal's quest card instead of in the exact
+   middle, and get slimmer on shorter laptop screens (Chromebooks), so the two never meet */
+@media (pointer: fine) {
+  .quick-apps { top: auto; bottom: calc(190px + var(--safe-b, 0px)); transform: none; }
+}
+@media (pointer: fine) and (max-height: 760px) {
+  .quick-apps { gap: 5px; }
+  .qa-btn { height: 36px; min-width: 124px; }
+  .qa-icon { width: 28px; height: 28px; font-size: 1rem; }
+  .qa-btn .qa-name { font-size: 0.82rem; }
+}
+@media (pointer: fine) and (max-height: 640px) {
+  .quick-apps { gap: 4px; bottom: calc(176px + var(--safe-b, 0px)); }
+  .qa-btn { height: 32px; min-width: 116px; }
+  .qa-icon { width: 24px; height: 24px; font-size: 0.9rem; }
+}
+/* While Narwhal talks, the shortcuts fold to icons so his card never covers one */
+.hud.talking .quick-apps .qa-btn { min-width: 0; padding: 0 6px; }
+.hud.talking .quick-apps .qa-name { display: none; }
 @media (max-height: 640px) {
   .qa-btn { height: 38px; min-width: 124px; }
   .qa-icon { width: 28px; height: 28px; font-size: 1rem; }
@@ -2418,7 +2451,7 @@ button.item-card { cursor: pointer; }
 .speedo-rpm span.on { background: #3cc45a; }
 .speedo-rpm span.on.gold { background: #ffcf3f; }
 .speedo-rpm span.on.red { background: #e5533d; }
-@media (max-width: 760px) { .speedo { transform: scale(0.85); transform-origin: bottom center; } }
+@media (max-width: 760px) { .speedo { transform: scale(0.85); transform-origin: bottom right; } }
 .flight-panel {
   display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; margin-top: 6px; pointer-events: auto; width: 190px; max-width: 46vw;
   background: #1f2a44; color: #fff; border: 3px solid #0b1533; box-shadow: 3px 3px 0 #060d22;
@@ -2433,6 +2466,8 @@ button.item-card { cursor: pointer; }
 .flight-btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
 .flight-btn.on { background: #ffcf3f; }
 .flight-fold { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); }
+.flight-panel:not(.open) { width: auto; padding: 6px; }
+.flight-panel:not(.open) .flight-btn { white-space: nowrap; }
 /* A trip between cities: where you are on the way, what to do now, autopilot and turn back */
 .trip-panel { width: 230px; }
 .trip-bar { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
@@ -3555,8 +3590,9 @@ button.item-card { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rides-card { animation: none; } }
 
 /* Controls guide while riding: see-through, but the text and keys stay crisp */
+/* Sits in the top-right column under the map and the fly/sail button, so it can't cover them */
 .ride-keys {
-  position: absolute; right: calc(14px + var(--safe-r, 0px)); top: 50%; transform: translateY(-50%); z-index: 3;
+  position: relative; z-index: 3; flex: none;
   display: flex; flex-direction: column; gap: 5px; padding: 9px 11px 10px; width: max-content; max-width: min(270px, 40vw);
   background: rgba(14, 22, 44, 0.58); border: 2px solid rgba(255, 255, 255, 0.35); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
   color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); pointer-events: none; backdrop-filter: blur(2px);
@@ -3570,8 +3606,12 @@ button.item-card { cursor: pointer; }
 }
 .ride-keys .rk-note { font-size: 0.72rem; font-weight: 700; color: #cfe4ff; max-width: 15rem; margin-top: 2px; }
 .ride-keys.touch .rk-keys { min-width: 3.4rem; }
+/* Short laptop screens: the one-line tip under the keys goes, so the guide clears the FinPhone */
+@media (max-height: 700px) { .ride-keys .rk-note { display: none; } }
+/* Picking a city: the list takes the space and the guide steps aside until it's folded again */
+.r-tr:has(.flight-panel.open) .ride-keys { display: none; }
 @media (max-height: 640px) {
-  .ride-keys { padding: 6px 8px 7px; gap: 3px; max-width: min(230px, 40vw); top: calc(100px + var(--safe-t, 0px)); transform: none; right: auto; left: calc(12px + var(--safe-l, 0px)); }
+  .ride-keys { padding: 6px 8px 7px; gap: 3px; max-width: min(230px, 40vw); }
   .ride-keys .rk-row { font-size: 0.68rem; }
   .ride-keys kbd { font-size: 0.64rem; }
   .ride-keys .rk-note { font-size: 0.64rem; }
@@ -4273,3 +4313,46 @@ button.item-card { cursor: pointer; }
 .im-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 @media (max-width: 640px) { .im-actions { grid-template-columns: 1fr; } .im-facts { grid-template-columns: 1fr; } }
 .im-actions .im-pass { background: #d3d8df; color: #1f2a44; }
+
+/* ═════════ Riding on a phone held sideways ═════════
+   The right edge already holds the map, the fly/sail button, the FinPhone and the thumb buttons,
+   so the controls guide goes down the left under Narwhal, the speedometer sits low in the
+   middle above the prompt, and messages pop in at the top middle over the sky. */
+.ride-keys-chip { display: none; }
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  html body .hud .ride-keys {
+    position: fixed; left: calc(10px + var(--safe-l)); top: calc(104px + var(--safe-t)); right: auto;
+    max-width: min(230px, 36vw); padding: 5px 7px 6px; gap: 2px; pointer-events: auto;
+  }
+  html body .hud .ride-keys .rk-note { display: none; }
+  html body .hud .ride-keys .rk-row { font-size: 0.66rem; }
+  html body .hud .ride-keys kbd { font-size: 0.62rem; padding: 0 4px; }
+  html body .hud .ride-keys-chip {
+    display: block; position: fixed; left: calc(10px + var(--safe-l)); top: calc(104px + var(--safe-t)); pointer-events: auto;
+    padding: 4px 9px; font-family: var(--font-body); font-size: 0.72rem; font-weight: 900; color: #fff;
+    background: rgba(14, 22, 44, 0.7); border: 2px solid rgba(255, 255, 255, 0.4); box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  }
+  /* Narwhal's card uses the same corner: the guide waits until he's done */
+  html body .hud.talking .ride-keys, html body .hud.talking .ride-keys-chip { display: none; }
+  html body .hud.classic .r-br .speedo {
+    position: fixed; left: 50%; bottom: calc(60px + var(--safe-b)); transform: translateX(-50%) scale(0.72); transform-origin: bottom center;
+  }
+  html body .hud.classic .r-tc { top: calc(50px + var(--safe-t)); width: min(340px, 44vw); }
+  html body .hud .ride-keys { max-width: min(190px, 26vw); }
+  /* Event cards: one tight line of text so they don't fill the sky */
+  html body .hud .santa-card { padding: 5px 8px; gap: 8px; }
+  html body .hud .santa-card .sc-sub { display: none; }
+  html body .hud .santa-card .sc-title { font-size: 0.7rem; }
+  html body .hud .rides-card .rc-icons { font-size: 1.1rem; }
+  /* Speedometer: bottom left beside the joystick, clear of the messages in the middle */
+  html body .hud.classic .r-br .speedo {
+    left: calc(122px + var(--safe-l)); bottom: calc(10px + var(--safe-b)); transform: scale(0.72); transform-origin: bottom left;
+  }
+}
+
+/* Upright tablets: Narwhal's island sits behind the menu, so the player count moves to the empty
+   bottom-left corner instead of following the island */
+@media (orientation: portrait) and (min-width: 601px) {
+  .hs-anchor { transform: none !important; left: 24px; top: auto; bottom: 64px; }
+  .hs-anchor .st-players { transform: none; }
+}

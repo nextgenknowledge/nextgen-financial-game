@@ -24,6 +24,8 @@ type Dash = { mph: number; frac: number; type: string; gear: number | null; rpm:
 
 export function Speedometer() {
   const [d, setD] = useState<Dash | null>(null);
+  // Out of the way while a menu or shop is open, like the FinPhone beside it
+  const panel = useUI((s) => s.panel);
   useEffect(() => {
     const id = setInterval(() => {
       const v = rt.vehicle;
@@ -46,7 +48,7 @@ export function Speedometer() {
     }, 80);
     return () => clearInterval(id);
   }, []);
-  if (!d) return null;
+  if (!d || panel) return null;
   // Needle sweeps 240 degrees across the dial
   const ang = -120 + d.frac * 240;
   const ticks = Array.from({ length: 9 }, (_, i) => -120 + i * 30);
@@ -155,7 +157,8 @@ export function TripPanel() {
   const places = ALL_PLACES.filter((p) => p !== here);
   const sea = st.mode === 'sea';
   const title = sea ? '🛥️ Sail to another city' : `${st.type === 'heli' ? '🚁' : '🛩️'} Fly to another city`;
-  if (sea && !open)
+  // Folded to one button until opened, so the list never crowds the map or the controls guide
+  if (!open)
     return (
       <div className="flight-panel">
         <button type="button" className="flight-btn" onClick={() => setOpen(true)}>
@@ -164,14 +167,10 @@ export function TripPanel() {
       </div>
     );
   return (
-    <div className="flight-panel">
-      {sea ? (
-        <button type="button" className="flight-title flight-fold" onClick={() => setOpen(false)}>
-          {title} ▴
-        </button>
-      ) : (
-        <span className="flight-title">{title}</span>
-      )}
+    <div className="flight-panel open">
+      <button type="button" className="flight-title flight-fold" onClick={() => setOpen(false)}>
+        {title} ▴
+      </button>
       {st.kayak ? (
         <span className="trip-note">A kayak is for the harbour. A speedboat or jet ski can cross the ocean.</span>
       ) : (

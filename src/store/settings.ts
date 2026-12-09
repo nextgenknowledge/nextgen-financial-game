@@ -64,6 +64,8 @@ export interface Settings {
   holiday: 'auto' | 'on' | 'off';
   /** Narwhal walks beside the player in the world. Off keeps the instructions but not the companion. */
   narwhalFollow: boolean;
+  /** Set once Narwhal-follows-me was switched off for everyone (Dec 2026); players can turn it back on. */
+  followOffApplied?: boolean;
   monthMinutes: number;
   mouseSensitivity: number;
   invertY: boolean;
@@ -86,7 +88,9 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   hints: true,
   holiday: 'auto',
-  narwhalFollow: true,
+  // Off by default: players found him walking beside them annoying. He still talks from the corner
+  narwhalFollow: false,
+  followOffApplied: true,
   monthMinutes: 8,
   mouseSensitivity: 1,
   invertY: false,
@@ -156,8 +160,12 @@ export const useSettings = create<SettingsStore>((set, get) => ({
       ...saved,
       keys: { ...DEFAULT_KEYS, ...(saved?.keys ?? {}) },
     };
+    // Existing players had him following by default: switch that off once, then leave their choice alone
+    const migrate = !!saved && !saved.followOffApplied;
+    if (migrate) Object.assign(merged, { narwhalFollow: false, followOffApplied: true });
     set({ ...merged, loaded: true });
     applyToDocument(merged);
+    if (migrate) setGlobal('settings', merged).catch(() => {});
   },
 }));
 

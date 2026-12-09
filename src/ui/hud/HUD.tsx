@@ -59,26 +59,30 @@ export function HUD() {
           <TopLeftButtons />
           <WalletBar />
         </div>
+      </div>
+      {/* Timers, event cards, offers and messages: top middle, under the top bar, clear of both sides */}
+      <div className="hud-region r-tc">
         <WorldActivityHud />
         <SpeedwayHud />
         <SantaTracker />
         <LimitedRides />
         <ResumeRun />
+        <Toasts inline />
       </div>
       <div className="hud-region r-tr">
         <MapCorner />
         <Compass />
         <TripPanel />
         <ArrivalBanner />
-        <Toasts inline />
+        <RideControls />
       </div>
       <div className="hud-region r-bc">
-        <Speedometer />
         <TripArrow />
         <DecorPanel />
         {!panel && !talking && !decor?.carrying && <InteractPrompt />}
       </div>
       <div className="hud-region r-br">
+        <Speedometer />
         <MiniPhone />
         <FpsCounter />
       </div>
@@ -92,7 +96,6 @@ export function HUD() {
       <AdminWatcher />
       <QuestSpot />
       <TouchControls />
-      <RideControls />
     </div>
   );
 }
