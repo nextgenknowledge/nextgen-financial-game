@@ -3692,6 +3692,16 @@ button.item-card { cursor: pointer; }
   .ride-keys kbd { font-size: 0.64rem; }
   .ride-keys .rk-note { font-size: 0.64rem; }
 }
+/* Laptops and desktops: the guide sits low on the left, between the shortcuts and the Get off
+   button, so it covers grass and kerb instead of the road ahead. It steps aside while Narwhal talks. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .hud .ride-keys {
+    position: fixed; z-index: 3; left: calc(196px + var(--safe-l, 0px)); bottom: calc(12px + var(--safe-b, 0px));
+    max-width: min(230px, calc(50vw - 292px));
+  }
+  .hud .ride-keys .rk-keys { min-width: 3.6rem; }
+  .hud:has(.narwhal-bubble.hud-dialog) .ride-keys { display: none; }
+}
 
 /* FinPhone profile: tap your nickname to change it (src/ui/phone/Phone.tsx) */
 .fp-name { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
