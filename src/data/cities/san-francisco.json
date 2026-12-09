@@ -57,16 +57,7 @@
       "d": 36
     }
   ],
-  "plazas": [
-    {
-      "pos": [
-        0,
-        0
-      ],
-      "r": 12,
-      "color": "#e3d6b8"
-    }
-  ],
+  "plazas": [],
   "buildings": [
     {
       "id": "sf-job-center",
@@ -373,6 +364,22 @@
   ],
   "landmarks": [
     {
+      "type": "square",
+      "pos": [
+        0,
+        0
+      ],
+      "label": "union"
+    },
+    {
+      "type": "ferry-building",
+      "pos": [
+        22,
+        -97
+      ],
+      "rot": 0
+    },
+    {
       "type": "bridge",
       "pos": [
         -60,
@@ -392,7 +399,7 @@
     {
       "type": "cable-car-track",
       "pos": [
-        22,
+        -22,
         0
       ],
       "rot": 0,
@@ -401,7 +408,7 @@
     {
       "type": "cable-car",
       "pos": [
-        22,
+        -22,
         0
       ],
       "rot": 0,
@@ -416,43 +423,12 @@
       "scale": 0.6
     },
     {
-      "type": "statue",
-      "pos": [
-        0,
-        0
-      ]
-    },
-    {
       "type": "billboard",
       "pos": [
         88,
         -40
       ],
       "rot": -90
-    },
-    {
-      "type": "food-cart",
-      "pos": [
-        10,
-        12
-      ],
-      "rot": 30
-    },
-    {
-      "type": "bench",
-      "pos": [
-        -8,
-        10
-      ],
-      "rot": 180
-    },
-    {
-      "type": "bench",
-      "pos": [
-        8,
-        -10
-      ],
-      "rot": 0
     }
   ],
   "portals": [
@@ -467,7 +443,7 @@
   ],
   "spawn": [
     0,
-    80,
+    9,
     180
   ],
   "garage": [
@@ -503,8 +479,8 @@
     "name": "Rosa the Recruiter",
     "look": "agent",
     "pos": [
-      8,
-      74
+      -3,
+      7
     ],
     "lines": [
       "Welcome to San Francisco! Most money starts with earning it. The Job Center is just north of here.",
@@ -519,5 +495,9 @@
   "weather": {
     "rain": 0.15,
     "fog": 0.3
-  }
+  },
+  "arrival": [
+    0,
+    80
+  ]
 }

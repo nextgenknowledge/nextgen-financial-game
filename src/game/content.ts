@@ -81,6 +81,8 @@ export interface CityDef {
   landmarks: LandmarkDef[];
   portals: PortalDef[];
   spawn: [number, number, number]; // x, z, rot(deg)
+  /** Where the welcome gate and its plaza stand, by the portal (defaults to the spawn spot). */
+  arrival?: [number, number];
   garage: [number, number, number];
   dock?: [number, number, number];
   filler: { seed: number; density: number; minH: number; maxH: number; style: string };

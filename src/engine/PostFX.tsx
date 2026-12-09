@@ -3,7 +3,8 @@
  * Bloom: bright things (neon, headlights, street lamps, lit windows, the sun) bleed soft light into
  * their surroundings the way they do through a real camera lens. Subtle by day, stronger at night.
  * Then a light colour grade, like a film camera: a touch more contrast, warm highlights, cool
- * shadows and a soft vignette. Medium and High quality only; Low renders straight to the screen.
+ * shadows and a soft vignette. High quality adds ambient occlusion. Medium and High only; Low
+ * renders straight to the screen.
  */
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -13,6 +14,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { rt } from './runtime';
 
 /** Runs on the final display colours (after tone mapping), so the numbers read like a photo editor's. */
@@ -52,16 +54,28 @@ export function PostFX({ quality, interior }: { quality: 'medium' | 'high'; inte
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: quality === 'high' ? 4 : 2 });
     const composer = new EffectComposer(gl, target);
     composer.addPass(new RenderPass(scene, camera));
+    // High quality: ambient occlusion darkens corners, the feet of walls, the undersides of
+    // canopies and the gaps between things, the way soft sky light really falls
+    let ao: GTAOPass | null = null;
+    if (quality === 'high') {
+      ao = new GTAOPass(scene, camera, 512, 512);
+      ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2, scale: 1, samples: 12 });
+      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
+      ao.blendIntensity = 0.85;
+      composer.addPass(ao);
+    }
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.55, 0.95);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     const grade = new ShaderPass(GradeShader);
     composer.addPass(grade);
-    return { composer, bloom, grade, target };
+    return { composer, bloom, grade, target, ao };
   }, [gl, scene, camera, quality]);
   useEffect(() => {
     fx.composer.setPixelRatio(gl.getPixelRatio());
     fx.composer.setSize(size.width, size.height);
+    // AO at half resolution keeps it affordable
+    fx.ao?.setSize(Math.round(size.width / 2), Math.round(size.height / 2));
   }, [fx, gl, size, dpr]);
   useEffect(() => () => {
     fx.composer.dispose();

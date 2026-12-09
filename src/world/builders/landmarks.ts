@@ -8,6 +8,7 @@ import { cylinder, sphere } from '@/engine/voxel';
 import type { LandmarkDef } from '@/game/content';
 import type { Rng } from '@/game/rng';
 import { Frame, shade, type Builders } from './buildings';
+import { buildSquare, buildHangerTower, buildFerryBuilding, buildQuayRow, buildTram } from './squares';
 
 export const DYNAMIC_LANDMARKS = new Set([
   'fountain',
@@ -409,6 +410,21 @@ export function buildLandmark(b: Builders, lm: LandmarkDef, rng: Rng) {
       f.block(-5, 0.9, 0, 0.1, 0.2, 10, '#ffcf3f');
       break;
     }
+    case 'tram':
+      buildTram(f, b);
+      break;
+    case 'square':
+      buildSquare(f, b, lm.label ?? '', rng);
+      break;
+    case 'hanger-tower':
+      buildHangerTower(f, b);
+      break;
+    case 'ferry-building':
+      buildFerryBuilding(f, b);
+      break;
+    case 'quay-row':
+      buildQuayRow(f, b, rng, s);
+      break;
     default:
       break;
   }

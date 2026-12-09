@@ -57,16 +57,7 @@
       "d": 34
     }
   ],
-  "plazas": [
-    {
-      "pos": [
-        0,
-        0
-      ],
-      "r": 13,
-      "color": "#e3ddc8"
-    }
-  ],
+  "plazas": [],
   "buildings": [
     {
       "id": "savings-garden",
@@ -395,6 +386,22 @@
   ],
   "landmarks": [
     {
+      "type": "square",
+      "pos": [
+        0,
+        0
+      ],
+      "label": "raffles"
+    },
+    {
+      "type": "quay-row",
+      "pos": [
+        1,
+        -100
+      ],
+      "rot": 180
+    },
+    {
       "type": "marina-towers",
       "pos": [
         -48,
@@ -432,29 +439,6 @@
       "rot": 0
     },
     {
-      "type": "statue",
-      "pos": [
-        0,
-        0
-      ]
-    },
-    {
-      "type": "bench",
-      "pos": [
-        -9,
-        9
-      ],
-      "rot": 180
-    },
-    {
-      "type": "bench",
-      "pos": [
-        9,
-        -9
-      ],
-      "rot": 0
-    },
-    {
       "type": "dock",
       "pos": [
         0,
@@ -475,7 +459,7 @@
   ],
   "spawn": [
     0,
-    80,
+    8,
     180
   ],
   "garage": [
@@ -511,8 +495,8 @@
     "name": "Uncle Lim",
     "look": "gardener",
     "pos": [
-      8,
-      74
+      3,
+      7
     ],
     "lines": [
       "Welcome to Singapore, the garden city! Money planted early grows the tallest trees.",
@@ -526,5 +510,9 @@
   },
   "weather": {
     "rain": 0.4
-  }
+  },
+  "arrival": [
+    0,
+    80
+  ]
 }

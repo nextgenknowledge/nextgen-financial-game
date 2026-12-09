@@ -57,16 +57,7 @@
       "d": 280
     }
   ],
-  "plazas": [
-    {
-      "pos": [
-        0,
-        0
-      ],
-      "r": 13,
-      "color": "#d8cfbd"
-    }
-  ],
+  "plazas": [],
   "buildings": [
     {
       "id": "ny-exchange",
@@ -360,6 +351,37 @@
   ],
   "landmarks": [
     {
+      "type": "square",
+      "pos": [
+        0,
+        0
+      ],
+      "label": "times"
+    },
+    {
+      "type": "bull-bear",
+      "pos": [
+        0,
+        -12
+      ]
+    },
+    {
+      "type": "food-cart",
+      "pos": [
+        11,
+        -4
+      ],
+      "rot": 90
+    },
+    {
+      "type": "food-cart",
+      "pos": [
+        -11,
+        -5
+      ],
+      "rot": -90
+    },
+    {
       "type": "liberty-torch",
       "pos": [
         128,
@@ -371,13 +393,6 @@
       "pos": [
         -88,
         -88
-      ]
-    },
-    {
-      "type": "bull-bear",
-      "pos": [
-        0,
-        -16
       ]
     },
     {
@@ -414,32 +429,11 @@
       "scale": 0.55
     },
     {
-      "type": "food-cart",
-      "pos": [
-        12,
-        8
-      ],
-      "rot": 90
-    },
-    {
-      "type": "bench",
-      "pos": [
-        -9,
-        6
-      ],
-      "rot": 90
-    },
-    {
-      "type": "bench",
-      "pos": [
-        9,
-        -6
-      ],
-      "rot": -90
-    },
-    {
       "type": "dock",
-      "pos": [107, 30],
+      "pos": [
+        107,
+        30
+      ],
       "rot": 90
     }
   ],
@@ -455,7 +449,7 @@
   ],
   "spawn": [
     0,
-    80,
+    -1,
     180
   ],
   "garage": [
@@ -490,8 +484,8 @@
     "name": "Ms. Ledger",
     "look": "trader",
     "pos": [
-      8,
-      74
+      4,
+      -4.5
     ],
     "lines": [
       "Welcome to New York, the money capital! The Brokerage is where you can buy real (fictional) shares.",
@@ -506,5 +500,9 @@
   "weather": {
     "rain": 0.2,
     "snow": 0.6
-  }
+  },
+  "arrival": [
+    0,
+    80
+  ]
 }

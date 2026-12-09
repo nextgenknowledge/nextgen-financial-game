@@ -57,16 +57,7 @@
       "d": 34
     }
   ],
-  "plazas": [
-    {
-      "pos": [
-        0,
-        0
-      ],
-      "r": 12,
-      "color": "#d9d2c0"
-    }
-  ],
+  "plazas": [],
   "buildings": [
     {
       "id": "london-market",
@@ -348,6 +339,30 @@
   ],
   "landmarks": [
     {
+      "type": "square",
+      "pos": [
+        0,
+        0
+      ],
+      "label": "trafalgar"
+    },
+    {
+      "type": "phone-box",
+      "pos": [
+        -14,
+        15.2
+      ],
+      "rot": 180
+    },
+    {
+      "type": "phone-box",
+      "pos": [
+        -12.4,
+        15.2
+      ],
+      "rot": 180
+    },
+    {
       "type": "clock-tower",
       "pos": [
         -88,
@@ -374,14 +389,6 @@
     {
       "type": "phone-box",
       "pos": [
-        8,
-        14
-      ],
-      "rot": 180
-    },
-    {
-      "type": "phone-box",
-      "pos": [
         -30,
         27
       ],
@@ -394,29 +401,6 @@
         27
       ],
       "rot": 90
-    },
-    {
-      "type": "statue",
-      "pos": [
-        0,
-        0
-      ]
-    },
-    {
-      "type": "bench",
-      "pos": [
-        -9,
-        -8
-      ],
-      "rot": 0
-    },
-    {
-      "type": "bench",
-      "pos": [
-        9,
-        8
-      ],
-      "rot": 180
     },
     {
       "type": "dock",
@@ -439,7 +423,7 @@
   ],
   "spawn": [
     0,
-    80,
+    10,
     180
   ],
   "garage": [
@@ -475,8 +459,8 @@
     "name": "Mr. Pennyworth",
     "look": "librarian",
     "pos": [
-      8,
-      74
+      4,
+      8
     ],
     "lines": [
       "Welcome to London! Here we plan before we spend. A budget tells every pound where to go.",
@@ -491,5 +475,9 @@
   "weather": {
     "rain": 0.45,
     "snow": 0.3
-  }
+  },
+  "arrival": [
+    0,
+    80
+  ]
 }

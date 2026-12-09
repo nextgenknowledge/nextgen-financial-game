@@ -165,6 +165,11 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     s.sunI *= 1 - wa * 0.75;
     s.hemi *= 1 + wa * 0.15;
     worldUniforms.uSkyRefl.value.copy(s.hor).lerp(s.top, 0.35);
+    worldUniforms.uSkyTop.value.copy(s.top);
+    worldUniforms.uSkyHor.value.copy(s.hor);
+    worldUniforms.uSunDir.value.copy(dir);
+    // Glints only while the sun is up, dimmed by cloud
+    worldUniforms.uSunCol.value.copy(s.sun).multiplyScalar(interior || !isDay ? 0 : (s.sunI / 3.3) * Math.min(1, Math.max(0, elev * 4)));
     uniforms.top.value.copy(s.top);
     uniforms.hor.value.copy(s.hor);
     uniforms.sunDir.value.copy(dir);
@@ -212,8 +217,8 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
   });
 
   const shadows = quality !== 'low' && !interior;
-  const shadowMap = quality === 'high' ? 2048 : 1024;
-  const shadowR = quality === 'high' ? 48 : 34;
+  const shadowMap = quality === 'high' ? 4096 : 1024;
+  const shadowR = quality === 'high' ? 72 : 34;
   return (
     <>
       {!interior && (
@@ -235,7 +240,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
         shadow-camera-right={shadowR}
         shadow-camera-top={shadowR}
         shadow-camera-bottom={-shadowR}
-        shadow-camera-far={180}
+        shadow-camera-far={230}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
       />

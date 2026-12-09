@@ -331,9 +331,9 @@ function nearestFree(build: SceneBuild, x0: number, z0: number, r: number, max =
 }
 
 /**
- * Where the giant tree goes. In a city it stands on the arrival plaza between the gate and the
- * portal (you arrive just inside the gate, looking up at it); in the park it goes on open ground
- * ahead of the entrance, clear of the way in.
+ * Where the giant tree goes. In a city it stands in the main square, just ahead of where you
+ * arrive and off to one side; in the park it goes on open ground ahead of the entrance, clear of
+ * the way in.
  */
 type TreeSpot = { x: number; z: number; r: number; h: number; spawn: { x: number; z: number; rot: number } };
 const treeSpots = new WeakMap<SceneBuild, TreeSpot | null>();
@@ -343,8 +343,15 @@ function treeSpot(build: SceneBuild, cityId: LocationId): TreeSpot | null {
   const fx = Math.sin(sp.rot);
   const fz = Math.cos(sp.rot);
   let out: TreeSpot | null = null;
-  if (cityId !== 'park' && freeSpot(build, sp.x - fx * 4.5, sp.z - fz * 4.5, 5)) {
-    out = { x: sp.x - fx * 4.5, z: sp.z - fz * 4.5, r: 5.4, h: 26, spawn: { x: sp.x + fx * 5.5, z: sp.z + fz * 5.5, rot: sp.rot + Math.PI } };
+  // Cities: you arrive in the middle of the main square, so the tree stands just ahead and off to
+  // one side, keeping the view up the square open
+  const sx = fz;
+  const sz = -fx;
+  const ahead = cityId === 'park' ? null : ([[7, 7], [-7, 7], [8, 3], [-8, 3], [6, 11], [-6, 11]] as const).find(([side, along]) => freeSpot(build, sp.x + fx * along + sx * side, sp.z + fz * along + sz * side, 4.2));
+  if (ahead) {
+    const x = sp.x + fx * ahead[1] + sx * ahead[0];
+    const z = sp.z + fz * ahead[1] + sz * ahead[0];
+    out = { x, z, r: 4.6, h: 24, spawn: { ...sp } };
   } else {
     let bestScore = Infinity;
     for (let dx = -40; dx <= 40; dx += 2)
@@ -467,7 +474,8 @@ function Decorations({ build, cityId, quality }: { build: SceneBuild; cityId: Lo
     return out;
   }, [build, quality, deco]);
   const bulbRef = useRef<THREE.InstancedMesh>(null);
-  const bulbGeo = useMemo(() => new THREE.BoxGeometry(0.17, 0.17, 0.17), []);
+  // Small round bulbs (bloom gives them their glow); cubes read as toy blocks up close
+  const bulbGeo = useMemo(() => new THREE.SphereGeometry(0.075, 8, 6), []);
   const bulbMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
   useEffect(() => {
     const mesh = bulbRef.current;

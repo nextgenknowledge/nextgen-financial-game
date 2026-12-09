@@ -10,7 +10,7 @@ import { VoxelBuilder } from '@/engine/voxel';
 import { LAYERS, LAYER_INDEX } from '@/engine/atlas';
 import { buildBuilding, buildFiller, newBuilders, shade, type Builders, type SignSpec } from './buildings';
 import { buildLandmark, DYNAMIC_LANDMARKS } from './landmarks';
-import { kitFor, roadMarkings } from './cityKit';
+import { inSquare, kitFor, roadMarkings } from './cityKit';
 import { portalKind } from '../portalKinds';
 import { arrivalLayout, buildArrival } from './gates';
 import { buildSpeedway } from './speedway';
@@ -391,6 +391,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   // Keep the arrival spot, the city host, the garage and the dock open
   const keep = (x: number, z: number, r: number) => reserved.push({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r });
   keep(def.spawn[0], def.spawn[1], 9);
+  if (def.arrival) keep(def.arrival[0], def.arrival[1], 9);
   // Arrival plaza and the gate into the place
   {
     const al = arrivalLayout(def);
@@ -562,6 +563,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
           if (trees.length >= def.trees.count) break;
           if (inWater(x, z, 1) || doors.some((dr) => Math.hypot(dr.x - x, dr.z - z) < 5) || streetLamps.some((l) => Math.hypot(l.x - x, l.z - z) < 3)) continue;
           if (Math.hypot(x - def.spawn[0], z - def.spawn[1]) < 9 || Math.hypot(x - def.host.pos[0], z - def.host.pos[1]) < 4) continue;
+          if (inSquare(def, x, z, 1)) continue;
           trees.push({ kind: trng.pick(kinds), x, z, s: trng.range(0.8, 1.05), r: trng.range(0, Math.PI * 2) });
         }
       }
@@ -725,6 +727,12 @@ const LANDMARK_RADIUS: Record<string, number> = {
   bridge: 6,
   'tower-bridge': 6,
   neighborhood: 4,
+  square: 17,
+  'hanger-tower': 13,
+  'ferry-building': 27,
+  'quay-row': 14,
+  tram: 5,
+  'cable-car-track': 1,
 };
 
 /**

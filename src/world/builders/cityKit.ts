@@ -341,6 +341,11 @@ function shadeHex(hex: string, k: number) {
   return '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
 }
 
+/** The city's signature square keeps its own trees and furniture. */
+export function inSquare(def: { landmarks: { type: string; pos: [number, number] }[] }, x: number, z: number, m = 0) {
+  return def.landmarks.some((l) => l.type === 'square' && Math.abs(x - l.pos[0]) < 17 + m && Math.abs(z - l.pos[1]) < 17 + m);
+}
+
 /* ───────── Street names ───────── */
 
 /**
@@ -349,11 +354,11 @@ function shadeHex(hex: string, k: number) {
  */
 const STREET_NAMES: Record<string, { xs: string[]; zs: string[] }> = {
   park: { xs: ['Elm Walk', 'Fountain Way', 'Oak Walk', 'Maple Way'], zs: ['Lakeside Drive', 'Market Row', 'Garden Lane', 'Harbour Road'] },
-  'new-york': { xs: ['7th Ave', '6th Ave', '5th Ave', 'Madison Ave', 'Park Ave', 'Lexington Ave', '3rd Ave'], zs: ['W 48th St', 'W 46th St', 'W 44th St', 'W 42nd St', 'W 40th St', 'W 38th St', 'W 36th St'] },
-  london: { xs: ['Aldwych', 'Chancery Ln', 'Fetter Ln', 'Bow Ln', 'Bread St', 'King William St', 'Gracechurch St'], zs: ['High Holborn', 'Fleet St', 'Cheapside', 'Cornhill', 'Cannon St', 'Upper Thames St', 'Lombard St'] },
-  'hong-kong': { xs: ['Pottinger St', 'Pedder St', 'Ice House St', 'Duddell St', 'Wyndham St', 'Lan Kwai Fong', 'Aberdeen St'], zs: ['Hollywood Rd', 'Wellington St', "Queen's Rd C", 'Des Voeux Rd C', 'Connaught Rd C', 'Harcourt Rd', 'Lockhart Rd'] },
-  'san-francisco': { xs: ['Mason St', 'Powell St', 'Stockton St', 'Grant Ave', 'Kearny St', 'Montgomery St', 'Sansome St'], zs: ['Sutter St', 'Post St', 'Geary St', "O'Farrell St", 'Market St', 'Mission St', 'Howard St'] },
-  singapore: { xs: ['Victoria St', 'North Bridge Rd', 'Beach Rd', 'Hill St', 'Stamford Rd', 'Armenian St', 'Queen St'], zs: ['Orchard Rd', 'Bras Basah Rd', 'Bencoolen St', 'Middle Rd', 'Raffles Ave', 'Coleman St', 'Esplanade Dr'] },
+  'new-york': { xs: ['8th Ave', '7th Ave', 'Broadway', '6th Ave'], zs: ['Broad St', 'Wall St', 'W 42nd St', 'W 40th St'] },
+  london: { xs: ['Haymarket', 'Whitehall', 'Charing Cross Rd', 'Kingsway'], zs: ['Cornhill', 'Threadneedle St', 'The Strand', 'Fleet St'] },
+  'hong-kong': { xs: ['Pottinger St', 'Pedder St', 'Ice House St', 'Murray Rd'], zs: ['Harcourt Rd', 'Connaught Rd C', 'Des Voeux Rd C', "Queen's Rd C"] },
+  'san-francisco': { xs: ['Mason St', 'Powell St', 'Stockton St', 'Montgomery St'], zs: ['Sutter St', 'Post St', 'Geary St', 'Market St'] },
+  singapore: { xs: ['Circular Rd', 'Raffles Pl', 'Change Alley', 'Collyer Quay'], zs: ['Fullerton Rd', 'Battery Rd', 'Chulia St', 'Cecil St'] },
 };
 
 export function streetName(cityId: string, axis: 'xs' | 'zs', index: number) {

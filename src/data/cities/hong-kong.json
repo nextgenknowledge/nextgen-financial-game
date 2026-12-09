@@ -58,16 +58,7 @@
       "d": 36
     }
   ],
-  "plazas": [
-    {
-      "pos": [
-        0,
-        0
-      ],
-      "r": 14,
-      "color": "#c9b9a0"
-    }
-  ],
+  "plazas": [],
   "buildings": [
     {
       "id": "night-market",
@@ -348,6 +339,71 @@
   ],
   "landmarks": [
     {
+      "type": "square",
+      "pos": [
+        0,
+        0
+      ],
+      "label": "statue"
+    },
+    {
+      "type": "cable-car-track",
+      "pos": [
+        0,
+        20
+      ],
+      "rot": 90,
+      "scale": 2
+    },
+    {
+      "type": "cable-car-track",
+      "pos": [
+        0,
+        24
+      ],
+      "rot": 90,
+      "scale": 2
+    },
+    {
+      "type": "tram",
+      "pos": [
+        90,
+        20
+      ],
+      "rot": 90
+    },
+    {
+      "type": "tram",
+      "pos": [
+        -92,
+        24
+      ],
+      "rot": 90
+    },
+    {
+      "type": "hanger-tower",
+      "pos": [
+        44,
+        -44
+      ]
+    },
+    {
+      "type": "food-cart",
+      "pos": [
+        30,
+        14
+      ],
+      "rot": 0
+    },
+    {
+      "type": "food-cart",
+      "pos": [
+        -30,
+        -14
+      ],
+      "rot": 180
+    },
+    {
       "type": "triangle-tower",
       "pos": [
         -88,
@@ -403,22 +459,6 @@
       "rot": 90
     },
     {
-      "type": "food-cart",
-      "pos": [
-        10,
-        -6
-      ],
-      "rot": 0
-    },
-    {
-      "type": "food-cart",
-      "pos": [
-        -10,
-        8
-      ],
-      "rot": 180
-    },
-    {
       "type": "dock",
       "pos": [
         10,
@@ -439,7 +479,7 @@
   ],
   "spawn": [
     0,
-    80,
+    7,
     180
   ],
   "garage": [
@@ -474,8 +514,8 @@
     "name": "Auntie Mei",
     "look": "chef",
     "pos": [
-      8,
-      74
+      2,
+      -1
     ],
     "lines": [
       "Welcome to Hong Kong! Business is about one thing: revenue bigger than costs.",
@@ -489,5 +529,9 @@
   },
   "weather": {
     "rain": 0.35
-  }
+  },
+  "arrival": [
+    0,
+    80
+  ]
 }

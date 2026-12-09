@@ -566,19 +566,74 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
     default: {
       const tall = h > 20;
       if (s.style === 'glass' || (tall && s.style === 'tower')) {
-        // Glass curtain wall with setbacks
+        // Glass curtain wall with setbacks, on a stone-clad lobby
         const tiers = tall ? 3 : 1;
         let tw = w;
         let td = d;
-        let y = 0.3;
-        const tierH = (h - 0.3) / tiers;
+        const lobby = tall ? 5.2 : 4.2;
+        const clad = rng.pick(['#c9c2b4', '#8f9298', '#3a3c40', '#d8d3c8']);
+        const fin = rng.chance(0.5) ? '#c3c8cf' : shade(wall, 0.55);
+        // Lobby: recessed glazing behind stone piers, a slab above and a canopy over the entrance
+        f.tb(0, 0.3, 0, w - 1.2, lobby - 0.3, d - 1.2, '#2c343c', 'fac-glass', 'concrete');
+        for (const [fw, fd, along] of [[w, d, true], [d, w, false]] as const) {
+          const n = Math.max(2, Math.round(fw / 3.4));
+          for (let k = 0; k <= n; k++) {
+            const a = -fw / 2 + 0.3 + ((fw - 0.6) * k) / n;
+            for (const sgn of [-1, 1]) {
+              // Keep the entrance clear
+              if (along && sgn > 0 && Math.abs(a) < 2.2) continue;
+              if (along) f.tb(a, 0, sgn * (fd / 2 - 0.3), 0.6, lobby, 0.6, clad, 'stone', 'stone');
+              else f.tb(sgn * (fd / 2 - 0.3), 0, a, 0.6, lobby, 0.6, clad, 'stone', 'stone');
+            }
+          }
+        }
+        f.tb(0, lobby, 0, w + 0.15, 0.7, d + 0.15, clad, 'stone', 'stone');
+        f.block(0, lobby - 1.1, d / 2 + 1.5, Math.min(7, w - 2), 0.22, 3, '#2a2d31');
+        f.block(0, lobby - 0.9, d / 2 + 3.0, Math.min(7, w - 2), 0.1, 0.06, '#e8e2d2', 'lit');
+        for (const sx of [-1, 1]) f.block(sx * (Math.min(7, w - 2) / 2 - 0.3), 0, d / 2 + 2.8, 0.12, lobby - 1.1, 0.12, '#3a3f45');
+        let y = lobby + 0.7;
+        const tierH = (h - y) / tiers;
         for (let i = 0; i < tiers; i++) {
           f.tb(0, y, 0, tw, tierH, td, wall, 'fac-glass', 'roof-gravel');
+          // Vertical fins standing proud of the glass on every other mullion
+          for (const [fw, fd, along] of [[tw, td, true], [td, tw, false]] as const) {
+            const n = Math.max(1, Math.round(fw / 4.8));
+            for (let k = 1; k < n; k++) {
+              const a = -fw / 2 + (fw * k) / n;
+              for (const sgn of [-1, 1]) {
+                if (along) f.block(a, y, sgn * (fd / 2 + 0.12), 0.14, tierH, 0.24, fin);
+                else f.block(sgn * (fd / 2 + 0.12), y, a, 0.24, tierH, 0.14, fin);
+              }
+            }
+            // Corner posts
+            for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (along) f.block((sx * tw) / 2, y, (sz * td) / 2, 0.36, tierH, 0.36, fin);
+          }
           y += tierH;
           f.tb(0, y, 0, tw + 0.3, 0.4, td + 0.3, trim === '#ffffff' ? '#d9dde6' : shade(wall, 0.8), 'concrete', 'roof-gravel');
           y += 0.4;
+          if (i < tiers - 1) {
+            // Terrace parapet on each setback
+            for (const sgn of [-1, 1]) {
+              f.block(0, y, sgn * (td / 2 - 0.1), tw, 1.0, 0.12, '#bcd0dc', 'dark');
+              f.block((sgn * tw) / 2 - sgn * 0.1, y, 0, 0.12, 1.0, td, '#bcd0dc', 'dark');
+            }
+          }
           tw *= 0.78;
           td *= 0.78;
+        }
+        // Roof: louvred plant room, cooling units and the rail for the window-cleaning cradle
+        const pw = tw / 0.78;
+        const pd = td / 0.78;
+        f.tb(0, y, 0, pw * 0.5, 3.2, pd * 0.45, '#8a8f96', 'metal', 'metal');
+        for (let ly = y + 0.5; ly < y + 3; ly += 0.45) f.block(0, ly, (pd * 0.45) / 2 + 0.03, pw * 0.46, 0.08, 0.06, '#6a7078');
+        for (let k = 0; k < 2; k++) {
+          const cx = (k ? 1 : -1) * pw * 0.32;
+          f.tb(cx, y, -pd * 0.25, 2.2, 1.4, 2.2, '#b9bec9', 'metal', 'metal');
+          f.geom(cylinder(0.8, 0.8, 0.15, 12), cx, y + 1.5, -pd * 0.25, '#3a3f45');
+        }
+        for (const sgn of [-1, 1]) {
+          f.block(0, y + 0.5, sgn * (pd / 2 - 0.5), pw - 1, 0.1, 0.1, '#9aa0a8');
+          f.block(sgn * (pw / 2 - 0.5), y + 0.5, 0, 0.1, 0.1, pd - 1, '#9aa0a8');
         }
         if (tall && rng.chance(0.35)) {
           f.block(0, 5.4, d / 2 + 0.07, w - 0.6, 1.1, 0.14, '#0b0c0e');

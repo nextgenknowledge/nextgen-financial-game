@@ -10,7 +10,7 @@ import type { Rng } from '@/game/rng';
 import { cylinder, sphere } from '@/engine/voxel';
 import { Frame, type Builders } from './buildings';
 import { AD_COPY } from '../signage';
-import { kerbEdge, streetName, STREET_SIGN } from './cityKit';
+import { inSquare, kerbEdge, streetName, STREET_SIGN } from './cityKit';
 import type { Rect } from './sceneBuilder';
 
 export interface SignalHead {
@@ -229,9 +229,10 @@ export function buildStreetscape(c: Ctx): Streetscape {
     ...c.lamps.map((l) => ({ ...l, r: 1.4 })),
     ...c.trees.map((t) => ({ ...t, r: 1.6 })),
     // Keep the way through the arrival gate clear of shelters, kiosks and parked cars
-    { x: def.spawn[0], z: def.spawn[1] - 9, r: 12 },
+    { x: (def.arrival ?? def.spawn)[0], z: (def.arrival ?? def.spawn)[1] - 9, r: 12 },
+    { x: def.spawn[0], z: def.spawn[1], r: 6 },
   ];
-  const free = (x: number, z: number, r: number) => !c.inWater(x, z, 1) && taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r);
+  const free = (x: number, z: number, r: number) => !c.inWater(x, z, 1) && !inSquare(def, x, z, -0.2 - r) && taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r);
   const nearIntersection = (x: number, z: number, m: number) => xs.some((rx) => Math.abs(rx - x) < roadW / 2 + m) && zs.some((rz) => Math.abs(rz - z) < roadW / 2 + m);
   const extras = CITY_EXTRAS[def.id] ?? ['bench'];
   let deliveries = 0;

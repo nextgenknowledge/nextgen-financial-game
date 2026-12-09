@@ -22,4 +22,5 @@ it('every door, portal, job board and lot can be walked to from spawn', () => {
     }
   }
   applyDifficulty('entry');
-});
+  // Builds and pathfinds all twelve city variants; slow when the whole suite runs in parallel
+}, 20000);

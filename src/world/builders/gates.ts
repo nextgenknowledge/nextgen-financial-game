@@ -14,7 +14,7 @@ import { Frame, type Builders } from './buildings';
 
 /** Where the gate stands and how big the plaza is, relative to the spawn point. */
 export function arrivalLayout(def: CityDef) {
-  const [sx, sz] = def.spawn;
+  const [sx, sz] = def.arrival ?? def.spawn;
   const city = def.id !== 'park';
   return {
     gate: { x: sx, z: city ? sz - 6.5 : sz - 9 },
@@ -42,7 +42,7 @@ export function buildArrival(def: CityDef, b: Builders) {
     // Border band and a compass rose inlaid in the paving
     for (const [x, z, w, d] of [[cx, p.minZ + 0.3, p.maxX - p.minX, 0.6], [cx, p.maxZ - 0.3, p.maxX - p.minX, 0.6], [p.minX + 0.3, cz, 0.6, p.maxZ - p.minZ], [p.maxX - 0.3, cz, 0.6, p.maxZ - p.minZ]] as const)
       b.solid.box(x, 0.19, z, w, 0.02, d, st.border, { ao: false, tex: 'stone' });
-    const rz = def.spawn[1] + 1;
+    const rz = (def.arrival ?? def.spawn)[1] + 1;
     b.solid.geom(new THREE.CylinderGeometry(3, 3, 0.02, 32), new THREE.Matrix4().makeTranslation(cx, 0.19, rz), '#d9d2c2', 'marble');
     for (let k = 0; k < 4; k++) {
       const m = new THREE.Matrix4().compose(new THREE.Vector3(cx, 0.2, rz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (k * Math.PI) / 4, 0)), new THREE.Vector3(1, 1, 1));

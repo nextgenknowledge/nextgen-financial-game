@@ -744,6 +744,11 @@ export const worldUniforms = {
   uWind: { value: 1 },
   /** Sky colour reflected in puddles. */
   uSkyRefl: { value: new THREE.Color('#9fb8d0') },
+  /** Sky gradient and sun, for reflections in glass and glints off windows and wet paving. */
+  uSkyTop: { value: new THREE.Color('#4f86cc') },
+  uSkyHor: { value: new THREE.Color('#cfdeec') },
+  uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.45).normalize() },
+  uSunCol: { value: new THREE.Color('#000000') },
   /** Soft shade on the ground around buildings (engine/groundAO.ts); white = open sky. */
   uGroundAO: { value: whiteTex() as THREE.Texture },
   /** Where that texture lies in the world: minX, minZ, width, depth (metres). */
@@ -803,6 +808,10 @@ uniform float uGrime;
 uniform float uWet;
 uniform float uSnow;
 uniform vec3 uSkyRefl;
+uniform vec3 uSkyTop;
+uniform vec3 uSkyHor;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
 uniform sampler2D uGroundAO;
 uniform vec4 uAOBox;
 uniform float uAOOn;
@@ -818,7 +827,19 @@ float fcNoise(vec2 p) {
   return mix(mix(fcHash(i), fcHash(i + vec2(1.0, 0.0)), f.x), mix(fcHash(i + vec2(0.0, 1.0)), fcHash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 bool fcIs(float layer) { return abs(vTex.z - layer) < 0.1; }
-bool fcIsPave() { return vTex.z > FC_PAVE0 - 0.1 && vTex.z < FC_PAVE1 + 0.1; }`,
+bool fcIsPave() { return vTex.z > FC_PAVE0 - 0.1 && vTex.z < FC_PAVE1 + 0.1; }
+// What a mirror-like surface shows along reflected ray r: the sky gradient above the horizon,
+// and below it the street and the buildings opposite (darker and a little warmer)
+vec3 fcSkyRefl(vec3 r) {
+  vec3 c = mix(uSkyHor, uSkyTop, smoothstep(-0.02, 0.55, r.y));
+  // Neighbouring towers mirrored in the glass: a ragged skyline of greyer blocks above the horizon
+  float az = atan(r.z, r.x);
+  float col = floor(az * 26.0);
+  float top = fcNoise(vec2(az * 7.0, 2.0)) * 0.2 + fcHash(vec2(col, 3.0)) * 0.14;
+  vec3 bld = uSkyHor * vec3(0.5, 0.52, 0.56) * (0.75 + 0.4 * fcHash(vec2(col, 5.0)));
+  c = mix(c, bld, step(r.y, top) * 0.8);
+  return mix(c, uSkyHor * vec3(0.36, 0.34, 0.33), smoothstep(0.02, -0.3, r.y));
+}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -843,6 +864,21 @@ if (vTex.z > 0.5) {
     vec3 warm = mix(vec3(1.0, 0.72, 0.38), vec3(0.62, 0.78, 1.0), step(0.82, h));
     fcGlow = warm * lit * uNight * pane * (0.42 + 0.18 * h);
     diffuseColor.rgb *= 1.0 - uNight * 0.55 * pane;
+    // Glazing reflects the sky and the street. Real panes are never perfectly flat, so each one
+    // tilts the reflection a touch (the rippled look of a curtain wall), and catches the sun.
+    vec3 fcNp = normalize(vWNorm);
+    float fcVp = 1.0 - abs(fcNp.y);
+    if (fcVp > 0.5) {
+      vec3 fcV = normalize(cameraPosition - vWPos);
+      vec3 fcPn = normalize(fcNp + vec3(fcHash(cell + 1.3) - 0.5, (fcHash(cell + 4.1) - 0.5) * 0.7, fcHash(cell + 7.7) - 0.5) * 0.13);
+      vec3 fcR = reflect(-fcV, fcPn);
+      float fcF = 0.06 + 0.94 * pow(1.0 - max(dot(fcV, fcPn), 0.0), 4.0);
+      float fcAmt = pane * fcVp * (1.0 - uNight * 0.85) * mix(0.3, 0.85, fcF) * mix(0.25, 1.0, uAOOn);
+      diffuseColor.rgb *= 1.0 - fcAmt * 0.55;
+      fcGlow += fcSkyRefl(fcR) * fcAmt * 0.5;
+      vec3 fcHv = normalize(uSunDir + fcV);
+      fcGlow += uSunCol * pow(max(dot(fcPn, fcHv), 0.0), 220.0) * pane * fcVp * 2.2 * uAOOn;
+    }
   }
 }
 // ── Weathering: nothing in a real city is spotless ──
@@ -932,7 +968,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.76, 0.7)
   // some shops stay open with lit displays, the rest roll their shutters down.
   vec3 fcVg = normalize(cameraPosition - vWPos);
   float fcFresG = pow(1.0 - abs(dot(fcVg, fcN)), 2.0);
-  fcGlow += uSkyRefl * (0.06 + 0.22 * fcFresG) * (1.0 - uNight * 0.8) * fcVert;
+  fcGlow += fcSkyRefl(reflect(-fcVg, fcN)) * (0.06 + 0.3 * fcFresG) * (1.0 - uNight * 0.8) * fcVert;
+  fcGlow += uSunCol * pow(max(dot(fcN, normalize(uSunDir + fcVg)), 0.0), 160.0) * fcVert * 1.4 * uAOOn;
   if (vWPos.y < 3.6 && fcVert > 0.8) {
     float fcShop = fcHash(vec2(floor(fcAlong / 3.2), floor(vWPos.y / 4.0) + 5.0));
     if (fcShop < 0.42) {
@@ -957,7 +994,9 @@ if (uWet > 0.001) {
     float fcFres = pow(1.0 - clamp(fcV.y, 0.0, 1.0), 4.0);
     float fcSheen = (0.1 + 0.6 * fcFres) * (0.12 * uWet + fcPud * 0.7);
     diffuseColor.rgb *= 1.0 - fcPud * 0.5;
-    fcGlow += uSkyRefl * fcSheen * (1.0 - uNight * 0.7) * 0.6;
+    fcGlow += fcSkyRefl(reflect(-fcV, vec3(0.0, 1.0, 0.0))) * fcSheen * (1.0 - uNight * 0.7) * 0.6;
+    // The sun glares off standing water
+    fcGlow += uSunCol * pow(max(dot(vec3(0.0, 1.0, 0.0), normalize(uSunDir + fcV)), 0.0), 120.0) * (0.2 * uWet + fcPud) * 1.5;
     // At night the lamps and shop windows smear across the wet road
     float fcSmear = fcNoise(vec2(vWPos.x * 0.35, vWPos.z * 0.35)) * fcNoise(vWPos.xz * 2.0);
     fcGlow += vec3(1.0, 0.72, 0.42) * uNight * fcSheen * fcSmear * 0.9;

@@ -587,7 +587,15 @@ const LANDMARK_POI: Record<string, { name: string; glyph: IconName; color: strin
   supertrees: { name: 'Supertree Grove', glyph: 'tree', color: '#3f7a3a' },
   'lionfish-fountain': { name: 'Lionfish Fountain', glyph: 'star', color: '#2a7a9a' },
   'hawker-center': { name: 'Hawker Centre', glyph: 'bowl', color: '#c96a2a' },
+  square: { name: 'City Square', glyph: 'star', color: '#c9952a' },
+  'hanger-tower': { name: 'Coat-Hanger Bank Tower', glyph: 'office', color: '#5a5f66' },
+  'ferry-building': { name: 'Ferry Terminal', glyph: 'office', color: '#8a6a3a' },
+  'quay-row': { name: 'Boat Quay Shophouses', glyph: 'bowl', color: '#c96a2a' },
+  tram: { name: 'Tram Terminus', glyph: 'truck', color: '#2f6b3a' },
 };
+
+/** Each city's main square, by its `square` landmark label. */
+const SQUARE_NAMES: Record<string, string> = { times: 'Times Square', trafalgar: 'Trafalgar Square', statue: 'Statue Square', union: 'Union Square', raffles: 'Raffles Place' };
 
 /** Small props deliberately left off the map (tests check every landmark is in one list or the other). */
 export const MAP_SKIPPED_LANDMARKS = new Set(['bench', 'billboard', 'phone-box', 'flowerbeds', 'food-cart', 'cable-car-track', 'construction']);
@@ -610,7 +618,7 @@ export function landmarkPois(def: CityDef, ctx: MapContext): Poi[] {
     // One pin per kind (two lantern streets read as one place)
     if (seen.has(lm.type) && lm.type !== 'statue') continue;
     seen.add(lm.type);
-    const name = lm.type === 'bridge' && lm.label === 'golden' ? 'Golden Strait Bridge' : lm.type === 'job-board' && lm.label ? `${lm.label} Board` : info.name;
+    const name = lm.type === 'bridge' && lm.label === 'golden' ? 'Golden Strait Bridge' : lm.type === 'square' ? (SQUARE_NAMES[lm.label ?? ''] ?? info.name) : lm.type === 'job-board' && lm.label ? `${lm.label} Board` : info.name;
     const site = ctx.building.has(lm.type);
     out.push({ id: `lm:${lm.type}:${lm.pos[0]},${lm.pos[1]}`, name: site ? `${name} (fund it at Town Hall)` : name, glyph: site ? 'construction' : info.glyph, color: site ? '#c96a2a' : info.color, x: lm.pos[0], z: lm.pos[1] });
   }
