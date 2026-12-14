@@ -83,6 +83,12 @@
       "blurb": "Trade on the floor as the news flashes, and try to beat the investor who never trades.",
       "stations": [
         {
+          "activity": "earnings-desk",
+          "label": "Earnings Desk",
+          "icon": "📈",
+          "npc": "trader"
+        },
+        {
           "activity": "trading-floor",
           "label": "Trading Floor Frenzy",
           "icon": "📈",
@@ -95,6 +101,12 @@
         "theme": "exchange"
       },
       "entryStations": [
+        {
+          "activity": "earnings-desk",
+          "label": "Earnings Desk",
+          "icon": "📈",
+          "npc": "trader"
+        },
         {
           "activity": "trading-floor",
           "label": "Trading Floor Frenzy",

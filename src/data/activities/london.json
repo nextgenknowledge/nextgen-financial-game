@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "auction-room", "name": "The Auction Room", "kind": "auctionRoom", "icon": "🔨", "building": "currency-exchange", "city": "london",
+      "topics": ["investing", "business"],
+      "blurb": "Run a £100M buyout fund in a London saleroom. Value each company on profit and recent sales, pay advisers to find what the seller left out, decide how much to borrow, then bid live against rival funds without falling for the winner's curse.",
+      "entryBlurb": "Companies are for sale! Work out what each one is worth, then bid, and stop before you pay too much.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
+    },
+    {
       "id": "budget-survival", "name": "Budget Survival", "kind": "budgetSurvival", "icon": "🐷", "building": "budget-hall", "city": "london",
       "topics": ["budgeting", "saving"],
       "blurb": "Four weeks on your first pay. Split each payday into Needs, Wants and Savings jars, then face a card a day: nights out, cracked phones, free trials that turn into subscriptions. Spend nothing on fun and you'll splurge; spend it all and the overdraft bites. Pick a perk every week.",

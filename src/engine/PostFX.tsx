@@ -62,6 +62,18 @@ export function PostFX({ quality, interior }: { quality: 'medium' | 'high'; inte
       ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2, scale: 1, samples: 12 });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
       ao.blendIntensity = 0.85;
+      // Floating labels, glows and anything marked `userData.flat` are see-through cards, not solid things: left in, they cast dark shading on themselves
+      const pass = ao as unknown as { _overrideVisibility: () => void; _visibilityCache: THREE.Object3D[] };
+      const hide = pass._overrideVisibility.bind(pass);
+      pass._overrideVisibility = () => {
+        hide();
+        scene.traverse((o) => {
+          if (((o as THREE.Sprite).isSprite || o.userData.flat) && o.visible) {
+            o.visible = false;
+            pass._visibilityCache.push(o);
+          }
+        });
+      };
       composer.addPass(ao);
     }
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.55, 0.95);

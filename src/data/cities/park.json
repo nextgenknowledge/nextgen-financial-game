@@ -272,6 +272,12 @@
           "npc": "banker"
         },
         {
+          "activity": "loan-desk",
+          "label": "The Loan Desk",
+          "icon": "🏦",
+          "npc": "banker"
+        },
+        {
           "activity": "run-the-bank",
           "label": "Run the Bank",
           "icon": "🏦",
@@ -305,6 +311,12 @@
           "service": "loans",
           "label": "Loans & Credit Card",
           "icon": "💳",
+          "npc": "banker"
+        },
+        {
+          "activity": "loan-desk",
+          "label": "The Loan Desk",
+          "icon": "🏦",
           "npc": "banker"
         },
         {

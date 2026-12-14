@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "seed-street", "name": "Seed Street", "kind": "seedStreet", "icon": "🌁", "building": "tech-campus", "city": "san-francisco",
+      "topics": ["business", "investing"],
+      "blurb": "Run a $20M venture fund on a model of the city. Question founders about unit economics, customer retention and burn, write cheques at real valuations, then choose who gets more money as buildings rise or go dark. Dilution, preferences and the power law decide what you bring home.",
+      "entryBlurb": "Help new companies grow! Ask good questions, share your money between several, and cheer as the buildings go up.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
+    },
+    {
       "id": "shift-games", "name": "Shift Games", "kind": "shiftGames", "icon": "💼", "building": "sf-job-center", "city": "san-francisco",
       "topics": ["earning", "taxes"],
       "blurb": "Work a week of quick job games: barista, hospital aide or trainee coder. Pass a promotion test for a raise, decide on a double shift paid at time and a half, then watch taxes knock chunks off your gross pay on Friday.",

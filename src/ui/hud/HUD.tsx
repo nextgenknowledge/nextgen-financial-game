@@ -1,5 +1,13 @@
 'use client';
 import { textFor } from '@/game/activities';
+import { DeskTerminal } from '@/activities/world/DeskTerminal';
+import { AuctionHud } from '@/activities/world/AuctionHud';
+import { LoanHud } from '@/activities/world/LoanHud';
+import { StormHud } from '@/activities/world/StormHud';
+import { StreetHud } from '@/activities/world/StreetHud';
+import { TowerHud } from '@/activities/world/TowerHud';
+import { JOB_BY_ID, jobIn, jobName } from '@/game/cityJobs';
+import { ACTIVITY_BY_ID } from '@/game/activities';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, act } from '@/store/game';
 import { useUI } from '@/store/ui';
@@ -49,11 +57,18 @@ export function HUD() {
   const panel = useUI((s) => s.panel);
   const talking = useUI((s) => s.narwhal.length > 0);
   const decor = useUI((s) => s.decor);
+  const shift = useUI((s) => JOB_BY_ID.has(s.worldActivity?.id ?? ''));
+  const crane = useUI((s) => s.worldActivity?.id === 'harbor-tower');
+  const desk = useUI((s) => s.worldActivity?.id === 'earnings-desk');
+  const street = useUI((s) => s.worldActivity?.id === 'seed-street');
+  const storm = useUI((s) => s.worldActivity?.id === 'storm-desk');
+  const loan = useUI((s) => s.worldActivity?.id === 'loan-desk');
+  const auction = useUI((s) => s.worldActivity?.id === 'auction-room');
   if (!world) return null;
   return (
     // Same layout as the earlier Fin-City build: settings top left, map top right, phone bottom
     // right, Narwhal bottom left. Everything else lives in the phone.
-    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking')}>
+    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', crane && 'on-crane', (desk || loan || storm || street || auction) && 'on-desk')}>
       <div className="hud-region r-tl">
         <div className="tl-row">
           <TopLeftButtons />
@@ -64,8 +79,8 @@ export function HUD() {
       <div className="hud-region r-tc">
         <WorldActivityHud />
         <SpeedwayHud />
-        <SantaTracker />
-        <LimitedRides />
+        {!shift && <SantaTracker />}
+        {!shift && <LimitedRides />}
         <ResumeRun />
         <Toasts inline />
       </div>
@@ -89,6 +104,12 @@ export function HUD() {
       <div className="hud-region r-bl">
         <NarwhalDialog />
       </div>
+      {desk && <DeskTerminal />}
+      {crane && <TowerHud />}
+      {auction && <AuctionHud />}
+      {loan && <LoanHud />}
+      {storm && <StormHud />}
+      {street && <StreetHud />}
       <QuickApps />
       <NavTips />
       <RatingPrompt />
@@ -254,6 +275,21 @@ function NavTips() {
   return null;
 }
 
+/** The sim of the city you're in, one tap away while you're there. */
+function SimButton() {
+  const open = useUI((s) => s.open);
+  const id = jobIn(useScene((s) => s.location)).id;
+  const name = jobName(id);
+  return (
+    <button className="qa-btn" title={`Play ${name}`} aria-label={`Play ${name}`} onClick={() => (playSfx('pop'), open({ type: 'activity', id }))}>
+      <span className="qa-icon" style={{ background: '#22314f' }}>
+        {ACTIVITY_BY_ID.get(id)?.icon}
+      </span>
+      <span className="qa-name">{name}</span>
+    </button>
+  );
+}
+
 /** The FinPhone apps players reach for most, one tap away on the middle left. */
 const QUICK_APPS = ['quests', 'bank', 'goals', 'portfolio', 'bag'];
 
@@ -266,6 +302,7 @@ function QuickApps() {
   if (panel || decor) return null;
   return (
     <nav className="quick-apps" aria-label="FinPhone shortcuts">
+      <SimButton />
       <button className="qa-btn qa-streak" title="Daily streak and XP calendar" aria-label={`${streak} day streak. Open the XP calendar`} onClick={openStreakCalendar}>
         <span className="qa-icon" style={{ background: '#3a1f1a' }}>
           <span className="qa-flame">🔥</span>
@@ -670,6 +707,8 @@ function TouchControls() {
 function WorldActivityHud() {
   const wa = useUI((s) => s.worldActivity);
   if (!wa) return null;
+  // The city sims draw their own
+  if (JOB_BY_ID.has(wa.id)) return null;
   const d = (wa.data ?? {}) as { title?: string; lines?: string[]; timeLeft?: number };
   return (
     <div className="hud-activity">

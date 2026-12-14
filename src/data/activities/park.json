@@ -98,6 +98,14 @@
       "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
     },
     {
+      "id": "loan-desk", "name": "The Loan Desk", "kind": "loanDesk", "icon": "🏦", "building": "bank", "city": "park",
+      "topics": ["banking", "credit"],
+      "blurb": "Sit behind the loan desk at Fin City Bank. Check each application against pay records and credit reports, work out debt-to-income and the chance of default, then offer a rate that covers the risk without losing the borrower. Five years later you find out who paid.",
+      "entryBlurb": "Help people borrow money safely! Check their papers, ask a question, and pick a fair rate.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
+    },
+    {
       "id": "road-trip", "name": "Real Cost Road Trip", "kind": "roadTrip", "icon": "🚗", "building": "auto-dealer", "city": "park",
       "topics": ["budgeting", "debt", "shopping"],
       "blurb": "Pick a car and a way to pay, then drive a whole year of it on the park loop in three minutes. Fuel, insurance, repairs, payments and depreciation all tick by, and your ghost drives the choice you didn't make.",

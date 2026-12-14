@@ -13,6 +13,7 @@ import { rideParked, getOff } from '@/world/ParkedVehicles';
 import { saveNow } from './startWorld';
 import { speak } from './speech';
 import { useSettings } from '@/store/settings';
+import { startShift } from '@/activities/world/jobRun';
 
 export function travelTo(to: LocationId, spawn?: { x: number; z: number; rot: number } | null) {
   const w = getWorld();
@@ -159,6 +160,9 @@ export function interact(t: Trigger | null) {
     case 'plot':
       act((d, fx) => recordEvent(d, fx, { type: 'viewPlot', target: data.plot }));
       ui.open({ type: 'shop', id: `property:${data.plot}` });
+      break;
+    case 'shift':
+      if (data.start) startShift(data.start);
       break;
     case 'checkpoint':
       break;

@@ -54,7 +54,7 @@ const DRESS_F: Partial<Record<Actor['dress'], { top?: string[]; bottom?: string[
 };
 const MALE_ONLY = new Set(['tux', 'three-piece', 'trousers']);
 
-function dressLook(rng: Rng, dress: Actor['dress']): AvatarConfig {
+export function dressLook(rng: Rng, dress: Actor['dress']): AvatarConfig {
   const d = DRESS[dress];
   const body = rng.chance(0.5) ? 'female' : 'male';
   const extra = body === 'female' ? DRESS_F[dress] : undefined;

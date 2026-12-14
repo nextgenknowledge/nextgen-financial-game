@@ -15,6 +15,7 @@ import { Crowd, Boats } from './Life';
 import { Traffic, TrafficSignals, ParkedCars, Tickers } from './Street';
 import { DynamicLandmark } from './Landmarks';
 import { Portal } from './Portals';
+import { HiringBoard } from './HiringBoard';
 import { Avatar } from './Avatar';
 import { rt } from '@/engine/runtime';
 import { useScene } from '@/store/scene';
@@ -131,6 +132,7 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
         <Portal key={p.to} {...p} />
       ))}
       <HostNPC look={host} x={def.host.pos[0]} z={def.host.pos[1]} />
+      <HiringBoard city={def.id} />
       <Crowd loops={build.npcLoops} count={Math.round(def.npcs * crowdScale)} seed={def.filler.seed} />
       <Traffic loops={build.trafficLoops} count={Math.round(def.traffic * crowdScale)} colors={CITY_META[def.id].traffic} cityId={def.id} />
       <TrafficSignals heads={build.signals} />

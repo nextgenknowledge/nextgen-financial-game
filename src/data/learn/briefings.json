@@ -675,6 +675,102 @@
         "Skipping a payment makes you fall!"
       ]
     },
+    "earnings-desk": {
+      "ideas": [
+        "A stock moves on the gap between results and expectations, so good news can still sink it.",
+        "Accounts give early warnings: profit without cash, customers paying late, goods piling up.",
+        "Size decides whether you survive being wrong. Professionals risk a small part of the book on each idea."
+      ],
+      "concepts": [
+        "volatility",
+        "limit-order"
+      ],
+      "entry": [
+        "A price already includes what people expect.",
+        "Never bet so much that one mistake ends the game."
+      ]
+    },
+    "harbor-tower": {
+      "ideas": [
+        "A building is worth its yearly income divided by the return buyers want. That return is called the cap rate.",
+        "Borrowing lifts your return when floors earn more than the loan costs, and sinks it when they do not.",
+        "Banks test a loan all the time. Leave room, because rents and values can fall while you build."
+      ],
+      "concepts": [
+        "collateral",
+        "interest-rate-risk"
+      ],
+      "entry": [
+        "Borrowed money has to be paid back with extra.",
+        "A building is worth more when more rent comes in."
+      ]
+    },
+    "auction-room": {
+      "ideas": [
+        "A business is worth its repeatable profit times what buyers pay for similar companies. Take off its debts to value the shares.",
+        "Due diligence means paying to check the seller's story before you buy.",
+        "The winner of an auction is often whoever guessed too high. That is the winner's curse."
+      ],
+      "formula": "share value = EBITDA × multiple − net debt",
+      "concepts": [
+        "ebitda",
+        "enterprise-value"
+      ],
+      "entry": [
+        "Decide the most you will pay before the bidding starts.",
+        "It is fine to let someone else win."
+      ]
+    },
+    "seed-street": {
+      "ideas": [
+        "Most startups fail, so a venture fund lives on one or two big winners. That is called the power law.",
+        "A healthy startup earns about three times what a customer costs to win, and its customers stay.",
+        "Each new round shrinks your share unless you put in more."
+      ],
+      "formula": "your share = your cheque ÷ post-money valuation",
+      "concepts": [
+        "runway",
+        "burn-rate",
+        "equity"
+      ],
+      "entry": [
+        "Don't put all your money in one company.",
+        "Ask questions before you invest."
+      ]
+    },
+    "storm-desk": {
+      "ideas": [
+        "An insurer survives by charging more than the average loss and keeping enough capital for a terrible year.",
+        "Risks that can all happen at once are more dangerous than the same risks spread apart.",
+        "Reinsurance is insurance for insurers. You give up some profit so one storm cannot finish you."
+      ],
+      "formula": "combined ratio = (claims + costs) ÷ premiums",
+      "concepts": [
+        "premium",
+        "deductible"
+      ],
+      "entry": [
+        "Charge more than you expect to pay out.",
+        "Don't insure only places that are next to each other."
+      ]
+    },
+    "loan-desk": {
+      "ideas": [
+        "A lender checks whether someone can repay: their pay, their debts, their savings and how they handled credit before.",
+        "The interest rate pays for the loans that go bad. Riskier borrowers are charged more.",
+        "A good decision can still turn out badly, so judge a lender over many loans."
+      ],
+      "formula": "debt-to-income = monthly debts ÷ monthly pay",
+      "concepts": [
+        "credit-score",
+        "debt-to-income",
+        "collateral"
+      ],
+      "entry": [
+        "Check that the papers match the story.",
+        "Borrowed money has to be paid back with extra."
+      ]
+    },
     "run-the-bank": {
       "ideas": [
         "Banks earn the gap (the spread) between what borrowers pay and what savers get.",

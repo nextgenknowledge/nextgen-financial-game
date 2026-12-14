@@ -1,0 +1,53 @@
+/**
+ * The finance sims, one per city, for everything that points to them: the board by each city's
+ * arrival spot, the building they run in and the career ladder. Each is only open in its own city.
+ */
+import { DESK_RANKS } from './sims/earningsDesk';
+import { CRANE_RANKS } from './sims/harbourTower';
+import { AUCTION_RANKS } from './sims/auctionRoom';
+import { LOAN_RANKS } from './sims/loanDesk';
+import { STORM_RANKS } from './sims/stormDesk';
+import { FUND_RANKS } from './sims/ventureFund';
+import { ACTIVITY_BY_ID } from './activities';
+import type { LocationId, WorldState } from './types';
+
+export interface CityJob {
+  id: string;
+  city: LocationId;
+  building: string;
+  /** What you do, in a few words. */
+  pitch: string;
+  /** What the career counts. */
+  unit: 'floors' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners';
+  /** How a run goes, in a few words, for the hiring board. */
+  length: string;
+  /** Where the hiring board stands, a few steps from where you arrive. */
+  board: { x: number; z: number; rot: number };
+}
+
+export const CITY_JOBS: CityJob[] = [
+  { id: 'loan-desk', city: 'park', building: 'bank', pitch: 'Meet borrowers, check their story, set the rate.', unit: 'loans', length: 'Papers, risk, rates', board: { x: -2.9, z: 28.5, rot: 0.2 } },
+  { id: 'earnings-desk', city: 'new-york', building: 'ny-exchange', pitch: 'Run a $10M book through earnings season.', unit: 'wins', length: 'Long, short, options', board: { x: -3.6, z: -5.4, rot: 0.35 } },
+  { id: 'auction-room', city: 'london', building: 'currency-exchange', pitch: 'Value companies and buy them at auction.', unit: 'calls', length: 'Checks, bids, buyouts', board: { x: -3.6, z: 5.4, rot: 0.35 } },
+  { id: 'harbor-tower', city: 'hong-kong', building: 'business-registry', pitch: 'Build and finance a waterfront tower.', unit: 'floors', length: 'Loans, leases, exit', board: { x: -3.6, z: 2.4, rot: 0.35 } },
+  { id: 'seed-street', city: 'san-francisco', building: 'tech-campus', pitch: 'Back startups before anyone knows who wins.', unit: 'winners', length: 'Pitches, rounds, exits', board: { x: 3.6, z: 4.4, rot: -0.35 } },
+  { id: 'storm-desk', city: 'singapore', building: 'savings-garden', pitch: 'Insure island ports, then watch the typhoons come.', unit: 'seasons', length: 'Quotes, cover, storms', board: { x: -3.8, z: 4.4, rot: 0.4 } },
+];
+export const JOB_BY_ID = new Map(CITY_JOBS.map((j) => [j.id, j]));
+export const jobIn = (city: LocationId) => CITY_JOBS.find((j) => j.city === city)!;
+export const jobName = (id: string) => ACTIVITY_BY_ID.get(id)?.name ?? id;
+
+/** Stat that counts a sim's good results over every run. */
+export const servedKey = (id: string) => `served:${id}`;
+
+const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'harbor-tower': CRANE_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
+/** What the career bar counts, spelled out. */
+export const UNIT = { floors: 'floors', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed' } as const;
+
+/** Where a player stands on a job's ladder. */
+export function career(id: string, served: number) {
+  const ranks = RANKS[id];
+  const index = ranks.findLastIndex((k) => served >= k.at);
+  return { ranks, index, rank: ranks[index], next: ranks[index + 1] as (typeof ranks)[number] | undefined };
+}
+export const servedAt = (w: WorldState | null | undefined, id: string) => w?.progress.stats[servedKey(id)] ?? 0;

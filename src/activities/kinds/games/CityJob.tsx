@@ -1,0 +1,73 @@
+'use client';
+/** City sims (one per city): the way in and the debrief. The sim itself runs in a scene of its own, see src/activities/world/jobRun.ts. */
+import { useState } from 'react';
+import type { KindProps } from '../../types';
+import { Button } from '@/ui/common';
+import { cls } from '@/ui/format';
+import { useGame } from '@/store/game';
+import { JOB_BY_ID, UNIT, career, servedAt } from '@/game/cityJobs';
+import { shift, startShift } from '../../world/jobRun';
+import { Debrief } from './kit';
+
+const INTRO: Record<string, string> = {
+  'seed-street': 'Investors hand you $20 million and eight years. Most startups you back will fail. One might not.',
+  'storm-desk': 'You have $40 million, a chart of the islands and four typhoon seasons to get through.',
+  'loan-desk': 'The doors are open and people are waiting. Some will pay back every cent. Some have left something out.',
+  'auction-room': 'Investors trust you with £100 million. Today, companies go under the hammer.',
+  'earnings-desk': 'The fund gives you $10 million, a desk and a calendar full of earnings reports.',
+  'harbor-tower': 'Investors give you a waterfront lot and $12 million. Build it, borrow against it, and sell when the numbers are right.',
+};
+
+export function CareerLadder({ id, served }: { id: string; served: number }) {
+  const { ranks, index, next } = career(id, served);
+  const from = ranks[index].at;
+  const unit = JOB_BY_ID.get(id)?.unit ?? 'calls';
+  return (
+    <div className="job-career">
+      <ol>
+        {ranks.map((k, i) => (
+          <li key={k.name} className={cls(i < index && 'done', i === index && 'now')}>
+            <b>{k.name}</b>
+            <span>{i <= index ? k.news : `${k.at} ${UNIT[unit]}`}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="job-next">
+        <i style={{ transform: `scaleX(${next ? (served - from) / (next.at - from) : 1})` }} />
+        <span>{next ? `${next.at - served} more ${UNIT[unit]} until ${next.name}` : `Top of the ladder. ${served} ${UNIT[unit]}.`}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function CityJob({ def, onFinish }: KindProps) {
+  const [last] = useState(() => (shift.lastEnd?.id === def.id ? shift.lastEnd : null));
+  const served = useGame((s) => servedAt(s.world, def.id));
+  const again = () => void startShift(def.id);
+  if (last)
+    return (
+      <div className="gk-game">
+        <Debrief
+          end={{ ...last.end, extra: <CareerLadder id={def.id} served={last.after} /> }}
+          out={last.out}
+          starsDef={def}
+          onAgain={again}
+          onDone={() => {
+            shift.lastEnd = null;
+            onFinish({ score: last.end.score, paid: last.out, summary: last.end.summary });
+          }}
+        />
+      </div>
+    );
+  return (
+    <div className="gk-game">
+      <p style={{ margin: 0 }}>{INTRO[def.id]}</p>
+      <CareerLadder id={def.id} served={served} />
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <Button variant="gold" size="big" onClick={again}>
+          Start
+        </Button>
+      </div>
+    </div>
+  );
+}

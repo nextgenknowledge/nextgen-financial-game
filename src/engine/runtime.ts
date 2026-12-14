@@ -7,7 +7,7 @@ import { CollisionWorld } from './collision';
 
 export interface Trigger {
   id: string;
-  kind: 'door' | 'portal' | 'npc' | 'station' | 'exit' | 'vehicle' | 'plot' | 'sign' | 'checkpoint' | 'board';
+  kind: 'door' | 'portal' | 'npc' | 'station' | 'exit' | 'vehicle' | 'plot' | 'sign' | 'checkpoint' | 'board' | 'shift';
   x: number;
   z: number;
   r: number;
@@ -73,6 +73,10 @@ export const rt = {
   airport: null as null | { x: number; z: number; rot: number },
   /** The player's vehicle parked in the current scene (not being ridden). */
   parked: null as null | { uid: string; itemId: string; x: number; z: number; rot: number; scene: string; bank?: { x: number; z: number } },
+  /** A scene that keeps its own sky: hour of the day (0 to 1, like the clock) and how stormy it is. */
+  sky: null as null | { t: number; storm: number },
+  /** The player stays put where the scene puts them (the crane cab), even in mid-air. */
+  frozen: false,
   weather: 'clear' as 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog' | 'haze',
   /** Strength of the current weather at this hour (0 … 1). */
   weatherAmt: 0,
@@ -87,7 +91,7 @@ export const rt = {
   flyoverPending: null as null | { half: number },
   /** Arrival flyover in progress: a sweep around the skyline that settles behind the player. */
   flyover: null as null | { start: number; dur: number; half: number },
-  /** Developer photo camera (position + look-at). Unused in normal play. */
+  /** Camera placed outright by the scene (position + look-at). */
   photo: null as null | { pos: [number, number, number]; look: [number, number, number] },
   /** Direction toward the sun (updated by the sky each frame). */
   sunDir: new THREE.Vector3(0.4, 0.8, 0.45),
@@ -117,6 +121,9 @@ export const rt = {
     this.collision = new CollisionWorld();
     this.triggers = [];
     this.markers = [];
+    this.photo = null;
+    this.sky = null;
+    this.frozen = false;
     this.nearTrigger = null;
     this.walkTarget = null;
     this.walkPath = null;

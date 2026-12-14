@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "harbor-tower", "name": "Harbor Tower", "kind": "skyCrane", "icon": "🏗️", "building": "business-registry", "city": "hong-kong",
+      "topics": ["credit", "investing"],
+      "blurb": "Develop a waterfront tower from the crane cab. Choose apartments, offices or hotel floors by yield and cap rate, draw on a construction loan, keep inside the bank's loan-to-value and coverage tests, and sell for more than a 12% hurdle. Interest rates, recessions and credit crunches arrive with odds, not promises.",
+      "entryBlurb": "Run the crane and build a skyscraper! Pick what goes on each floor, borrow carefully, and sell it for more than it cost.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
+    },
+    {
       "id": "lemonade-empire", "name": "Lemonade to Empire", "kind": "lemonadeEmpire", "icon": "🍋", "building": "trade-hall", "city": "hong-kong",
       "topics": ["business", "earning"],
       "blurb": "Grow one lemonade stand into a chain in twelve days. Read the forecast, pick a recipe, make the right number of cups and set the price, then open more stands, sell franchises and buy out the chain that moves in next door.",

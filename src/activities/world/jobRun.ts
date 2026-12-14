@@ -1,0 +1,113 @@
+/**
+ * City sims, getting in and out: `startShift` is the one way in, from the building or the hiring board
+ * in the street, and only works in the sim's own city. `settleRun` pays a finished run. Each sim keeps
+ * its own run file (deskRun.ts, loanRun.ts, ...), scene and HUD.
+ */
+import { rt } from '@/engine/runtime';
+import { useScene } from '@/store/scene';
+import { useUI } from '@/store/ui';
+import { act, getWorld } from '@/store/game';
+import { playMusic, playSfx } from '@/engine/audio';
+import { getOff } from '@/world/ParkedVehicles';
+import { ACTIVITY_BY_ID } from '@/game/activities';
+import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
+import { recordEvent } from '@/game/progress/events';
+import { JOB_BY_ID, career, servedAt, servedKey } from '@/game/cityJobs';
+import type { RunEnd } from '../kinds/games/kit';
+import { CRANE, startCraneRun } from './craneRun';
+import { DESK, startDeskRun } from './deskRun';
+import { AUCTION, startAuctionRun } from './auctionRun';
+import { LOAN, startLoanRun } from './loanRun';
+import { STORM, startStormRun } from './stormRun';
+import { STREET, startStreetRun } from './streetRun';
+
+const STARTS: Record<string, () => void> = { [DESK]: startDeskRun, [CRANE]: startCraneRun, [AUCTION]: startAuctionRun, [LOAN]: startLoanRun, [STORM]: startStormRun, [STREET]: startStreetRun };
+
+export const shift: { lastEnd: null | { id: string; end: RunEnd; out: RewardOutcome; after: number } } = { lastEnd: null };
+
+/** Puts the player in a sim's room, remembering the spot in the street to come back to. */
+export function enterShiftRoom(id: string, scene: string) {
+  const info = JOB_BY_ID.get(id)!;
+  const ui = useUI.getState();
+  const sc = useScene.getState();
+  const spawn = sc.interior ? sc.spawn : { x: rt.player.x, z: rt.player.z, rot: rt.playerRotY };
+  ui.setRun(null);
+  ui.closeAll();
+  ui.clearNarwhal();
+  ui.setLoading({ active: true, progress: 0.6, text: ACTIVITY_BY_ID.get(id)!.name, kind: 'building', city: info.city, building: info.building });
+  setTimeout(() => {
+    useScene.getState().go(info.city, scene, spawn);
+    playMusic('activity');
+  }, 120);
+}
+
+/** Start a city's sim. Only works while you are in that city. */
+export function startShift(id: string): boolean {
+  const w = getWorld();
+  const info = JOB_BY_ID.get(id);
+  if (!w || !info) return false;
+  if (useScene.getState().location !== info.city) {
+    playSfx('error');
+    return false;
+  }
+  if (rt.vehicle) getOff();
+  if (rt.vehicle) return false;
+  STARTS[id]();
+  return true;
+}
+
+/** What a finished run of any city job hands over to be paid and shown. */
+export interface Settled {
+  score: number;
+  /** Added to the career (sound decisions, winning days...). */
+  count: number;
+  /** Counts toward the personal best; leave out to use `count`. */
+  best?: number;
+  icon?: string;
+  title: string;
+  cause: string;
+  takeaway: string;
+  summary: string;
+}
+
+/** Pay a run, move the career on, go back to the building and show how it went. */
+export function settleRun(id: string, r: Settled) {
+  const ui = useUI.getState();
+  ui.setWorldActivity(null);
+  ui.setPrompt(null);
+  const def = ACTIVITY_BY_ID.get(id)!;
+  const info = JOB_BY_ID.get(id)!;
+  const before = servedAt(getWorld(), id);
+  const bestKey = `bestShift:${id}`;
+  const best = getWorld()?.progress.stats[bestKey] ?? 0;
+  const mine = r.best ?? r.count;
+  const after = before + r.count;
+  const now = career(id, after);
+  const up = now.index > career(id, before).index;
+  const record = mine > best && best > 0;
+  const end: RunEnd = {
+    score: r.score,
+    won: up || r.score >= (def.stars?.[0] ?? 40),
+    icon: up || record ? '🏆' : (r.icon ?? def.icon),
+    title: up ? `Promoted to ${now.rank.name}!` : `${r.title}${record ? ', a new best!' : ''}`,
+    cause: [up ? `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${info.unit === 'floors' ? `+$${best}M in net present value` : info.unit === 'wins' ? `+$${best}k` : info.unit === 'winners' ? `${best}x` : info.unit === 'seasons' ? `+$${best}M` : info.unit === 'loans' ? `$${best}k` : info.unit === 'calls' ? `+£${best}M` : `${best} ${info.unit}`}.` : ''].filter(Boolean).join(' '),
+    takeaway: r.takeaway,
+    summary: r.summary,
+    stats: { [servedKey(id)]: r.count, shiftsWorked: 1 },
+  };
+  let out: RewardOutcome | null = null;
+  act((w, fx) => {
+    w.progress.stats[bestKey] = Math.max(best, mine);
+    out = finishActivity(w, fx, def, { score: r.score, summary: end.summary, stats: end.stats });
+    recordEvent(w, fx, { type: 'shift', target: id, value: r.count });
+  });
+  shift.lastEnd = out ? { id, end, out, after } : null;
+  playSfx(up || r.score >= 65 ? 'levelup' : 'star');
+  const scene = useScene.getState();
+  ui.setLoading({ active: true, progress: 0.6, text: def.name, kind: 'building', city: info.city, building: info.building });
+  setTimeout(() => {
+    useScene.getState().go(info.city, info.building, scene.spawn);
+    playMusic('interior');
+    useUI.getState().open({ type: 'activity', id, autostart: true });
+  }, 120);
+}

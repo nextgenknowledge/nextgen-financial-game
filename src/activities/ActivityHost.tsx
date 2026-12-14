@@ -5,6 +5,8 @@ import { useGame, act } from '@/store/game';
 import { Button, Modal, ReadAloud, Stars, PixelMeter } from '@/ui/common';
 import { ACTIVITY_BY_ID } from '@/game/activities';
 import { GAME_KINDS } from '@/game/rework';
+import { JOB_BY_ID } from '@/game/cityJobs';
+import { startShift } from './world/jobRun';
 import { finishActivity, starsFor, repeatFactor, type ActivityResult, type RewardOutcome } from '@/game/progress/activities';
 import { spend } from '@/game/finance/accounts';
 import { JOBS } from '@/game/finance/jobs';
@@ -245,8 +247,8 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
                 📖 Brush up: {lessonFor.title}
               </Button>
             )}
-            <Button variant="gold" size="huge" onClick={start}>
-              ▶ {st ? 'Play again' : 'Start'}
+            <Button variant="gold" size="huge" onClick={JOB_BY_ID.has(def.id) ? () => startShift(def.id) : start}>
+              ▶ {JOB_BY_ID.has(def.id) ? 'Start' : st ? 'Play again' : 'Start'}
             </Button>
           </div>
         </div>

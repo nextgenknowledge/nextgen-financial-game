@@ -1,6 +1,14 @@
 {
   "activities": [
     {
+      "id": "storm-desk", "name": "Storm Desk", "kind": "stormDesk", "icon": "🌀", "building": "savings-garden", "city": "singapore",
+      "topics": ["insurance", "investing"],
+      "blurb": "Run a storm insurer from Singapore. Price each port against its expected loss, keep a 1-in-100 year inside what your capital can survive, buy reinsurance, then watch real storms cross the map and decide whether last-minute cover is worth the price.",
+      "entryBlurb": "Help islands stay safe from storms! Pick who to insure, save enough for a bad year, and watch the storms spin by.",
+      "entry": {}, "advanced": {},
+      "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
+    },
+    {
       "id": "impact-mission", "name": "Impact Mission", "kind": "impactMission", "icon": "💝", "building": "giving-center", "city": "singapore",
       "topics": ["giving", "safety"],
       "blurb": "Direct a $10,000 giving fund. Sixteen charities ask for a grant: compare what each $1,000 really achieves, check the register and the red flags, fund the best, pass on the rest and report the fakes. A matching donor doubles one cause for a while.",

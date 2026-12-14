@@ -235,6 +235,9 @@ export function PlayerController() {
       p.copy(rt.vehicle.pos);
       if (!paused) updateRoute();
       rt.playerRotY = rt.vehicle.yaw;
+    } else if (rt.frozen) {
+      anim.current.speed = 0;
+      anim.current.grounded = true;
     } else if (!paused) {
       // Input relative to camera
       let ix = 0;

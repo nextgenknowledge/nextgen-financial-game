@@ -152,6 +152,12 @@
       "entryBlurb": "Learn to ask for fair pay!",
       "stations": [
         {
+          "activity": "seed-street",
+          "label": "Seed Street",
+          "icon": "🌁",
+          "npc": "coder"
+        },
+        {
           "activity": "ship-it",
           "label": "Ship It",
           "icon": "🚀",
@@ -164,6 +170,12 @@
         "theme": "office"
       },
       "entryStations": [
+        {
+          "activity": "seed-street",
+          "label": "Seed Street",
+          "icon": "🌁",
+          "npc": "coder"
+        },
         {
           "activity": "ship-it",
           "label": "Ship It",

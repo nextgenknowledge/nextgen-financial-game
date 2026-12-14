@@ -215,6 +215,12 @@
       "blurb": "Trade dollars for pounds, euros and yen, and spot the hidden fees.",
       "stations": [
         {
+          "activity": "auction-room",
+          "label": "The Auction Room",
+          "icon": "🔨",
+          "npc": "banker"
+        },
+        {
           "activity": "exchange-rush",
           "label": "Exchange Booth Rush",
           "icon": "💱",
@@ -227,6 +233,12 @@
         "theme": "office"
       },
       "entryStations": [
+        {
+          "activity": "auction-room",
+          "label": "The Auction Room",
+          "icon": "🔨",
+          "npc": "banker"
+        },
         {
           "activity": "exchange-rush",
           "label": "Exchange Booth Rush",

@@ -172,6 +172,12 @@
       "blurb": "Start real businesses that earn monthly profit (or losses!). Upgrade them, hire staff, or sell.",
       "stations": [
         {
+          "activity": "harbor-tower",
+          "label": "Harbor Tower",
+          "icon": "🏗️",
+          "npc": "banker"
+        },
+        {
           "service": "business",
           "label": "Registry Office",
           "icon": "🏢",
@@ -190,6 +196,12 @@
         "theme": "office"
       },
       "entryStations": [
+        {
+          "activity": "harbor-tower",
+          "label": "Harbor Tower",
+          "icon": "🏗️",
+          "npc": "banker"
+        },
         {
           "service": "business",
           "label": "Registry Office",

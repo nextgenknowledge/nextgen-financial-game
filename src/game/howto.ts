@@ -172,6 +172,98 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Emergency borrow', does: 'Borrow from the central bank if the vault runs low (it costs interest).' },
     ],
   },
+  seedStreet: {
+    goal: 'Turn a $20M fund into as much as you can in eight years. Returning 3x is excellent.',
+    steps: [
+      'New startups pitch in the first three years. Tap one to open its file.',
+      'The growth in the deck can be bought with adverts. Spend your hours on the numbers underneath it.',
+      'Write cheques to several. Most will not make it, and you need a few tries to own a winner.',
+      'When a company raises again, putting in your part keeps your share. Follow the strong ones and let the weak ones go.',
+      'Buyout offers are safe money now against a chance of much more later.',
+    ],
+    controls: [
+      { label: 'Turn the model', does: 'Drag left or right.' },
+      { label: 'Open a file', does: 'Tap a building, or a name along the bottom.' },
+      { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
+    ],
+  },
+  stormDesk: {
+    goal: 'Grow your capital over four typhoon seasons without letting one storm wipe you out.',
+    steps: [
+      'Tap a port. Compare what others charge with its expected loss, and only quote where the price is well above the risk.',
+      'Asking more earns more, but fewer ports say yes.',
+      'Watch the 1-in-100 year bar. Ports close together are hit by the same storm, so it jumps when you bunch up.',
+      'Reinsurance pays the part of a bad year above $10M. Buy it when that bar gets long.',
+      'Send your quotes. While a storm is at sea, last-minute cover gets dearer as it heads for your ports.',
+    ],
+    controls: [
+      { label: 'Open a port', does: 'Tap its stack on the map, or its name in the list.' },
+      { label: 'Last-minute cover', key: 'Space', does: 'Pass 70% of this storm to someone else.' },
+      { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
+    ],
+  },
+  loanDesk: {
+    goal: 'Make loans that earn the bank money on average, and turn down the ones that cannot.',
+    steps: [
+      'Read the application, then compare it with the pay record and credit report. They do not always agree.',
+      'Tap a real figure to put it on your worksheet in place of what the form says.',
+      'Ask a question or two. The answer changes the risk.',
+      'Set a rate. It has to cover the 3% paid to savers and the chance of not being repaid, but a high one sends good borrowers elsewhere.',
+      'After the last person, five years pass and you see who paid. You are marked on sound decisions, not luck.',
+    ],
+    controls: [
+      { label: 'Figures on the papers', does: 'Tap to copy one to your worksheet.' },
+      { label: 'Rate slider', does: 'Set the interest rate you will offer.' },
+      { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
+    ],
+  },
+  auctionRoom: {
+    goal: 'Buy good companies at auction for less than they are worth, and let the rest go.',
+    steps: [
+      'Read the catalogue. Yearly profit (EBITDA) times a fair multiple, less what the company owes, is what the shares are worth.',
+      'Pay advisers to check the profit, the customers and the debts. Each check can turn up a problem the seller left out.',
+      'Set the sliders to what you believe now. They give your walk-away price and the return you can expect.',
+      'Bid while the price is under your number, and let it go when it is not. Rivals who run out of room sit back.',
+      'Each deal then plays forward five years and shows where the return came from.',
+    ],
+    controls: [
+      { label: 'Bid', key: 'Space', does: 'Raise your paddle at the next price.' },
+      { label: 'Let it go', does: 'Stop bidding on this lot.' },
+      { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
+    ],
+  },
+  earningsDesk: {
+    goal: 'Make money for the fund without taking a loss that closes your book.',
+    steps: [
+      'Read the accounts. Slower-paying customers, unsold goods or profits without cash are warnings. The reverse is a good sign.',
+      'Open Valuation to see how much growth the price already assumes. The higher that is above last year, the better the report has to be.',
+      'Go long if you expect a surprise for the better, short if worse. Keep it small enough that one expected move costs 1% to 2% of the book.',
+      'When the report lands, check guidance and the notes, then open the market. Prices tend to drift the way guidance points and give back one-time gains.',
+      'Down 5% and your limits are halved. Down 10% and your book is closed.',
+    ],
+    controls: [
+      { label: 'Sliders', does: 'Set your position, options and your own growth estimate.' },
+      { label: 'Buy and Sell', does: 'Trade $1M at a time while the market is open.' },
+      { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
+    ],
+  },
+  skyCrane: {
+    goal: 'Build a tower, finance it, and sell it for more than investors could have earned elsewhere.',
+    steps: [
+      'Pick what the next floor is. Compare what it costs with what it will be worth, and how long it takes to fill.',
+      'Let go when the floor lines up with the tower below. Perfect drops come in under budget; crooked ones need costly rework.',
+      'Draw on the construction loan when cash runs low. You get three drops a quarter, then rent comes in and interest goes out.',
+      'Each quarter the bank tests your loan-to-value and your coverage. Fail twice in a row and it takes the tower.',
+      'Forecasts come with odds. Fix your rate, slow down or change what you build if you do not like them.',
+      'Sell while the return still beats the 12% hurdle.',
+    ],
+    controls: [
+      { label: 'Drop', key: 'Space', does: 'Let go of the floor. Clicking or tapping the scene works too.' },
+      { label: 'Choose a use', key: '1 to 3', does: 'Apartments, offices or hotel.' },
+      { label: 'Loan', key: 'D, R and F', does: 'Draw, repay, or fix the rate.' },
+      { label: 'End quarter or sell', key: 'Q and X', does: 'Move on without building, or cash out.' },
+    ],
+  },
   roadTrip: {
     goal: 'Find out what a car really costs over a year, beyond its price tag.',
     steps: [

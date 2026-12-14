@@ -83,6 +83,12 @@
       "blurb": "Plant money and watch compound interest grow a tree. Your real CDs grow here too!",
       "stations": [
         {
+          "activity": "storm-desk",
+          "label": "Storm Desk",
+          "icon": "🌀",
+          "npc": "banker"
+        },
+        {
           "activity": "money-garden",
           "label": "Money Garden",
           "icon": "🌳",
@@ -101,6 +107,12 @@
         "theme": "shop"
       },
       "entryStations": [
+        {
+          "activity": "storm-desk",
+          "label": "Storm Desk",
+          "icon": "🌀",
+          "npc": "banker"
+        },
         {
           "activity": "money-garden",
           "label": "Money Garden",

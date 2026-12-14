@@ -37,7 +37,7 @@ export function StreakWatcher() {
       // A calm moment: no menu, tour, activity, Narwhal speech, furniture moving or other card.
       // The first-day tutorial gets to finish first.
       const busy =
-        ui.panel || ui.tour || ui.run || ui.decor || ui.narwhal.length || ui.worldActivity || ui.rating || ui.costSummary || ui.streakCal;
+        ui.loading.active || ui.panel || ui.tour || ui.run || ui.decor || ui.narwhal.length || ui.worldActivity || ui.rating || ui.costSummary || ui.streakCal;
       const tutorial = w.progress.quests.active.some((q) => q.id === 'q1-welcome');
       if (busy || tutorial) {
         calm = 0;

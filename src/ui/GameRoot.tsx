@@ -31,14 +31,14 @@ export default function GameRoot() {
     const unpin = installViewport();
     if (process.env.NODE_ENV !== 'production') {
       // Dev-only debug handle for automated checks
-      Promise.all([import('@/engine/runtime'), import('@/store/game'), import('@/store/scene'), import('@/engine/vehicles'), import('@/world/ParkedVehicles'), import('@/engine/input'), import('@/engine/walk'), import('@/engine/atlas'), import('@/engine/route'), import('./travel'), import('@/engine/winterTune')]).then(([r, g, sc, v, pv, inp, wk, at, rte, trv, wt]) => {
+      Promise.all([import('@/engine/runtime'), import('@/store/game'), import('@/store/scene'), import('@/engine/vehicles'), import('@/world/ParkedVehicles'), import('@/engine/input'), import('@/engine/walk'), import('@/engine/atlas'), import('@/engine/route'), import('./travel'), import('@/engine/winterTune'), import('@/activities/world/jobRun'), import('@/activities/world/craneRun'), import('@/game/sims/harbourTower'), import('@/activities/world/deskRun'), import('@/game/sims/earningsDesk'), import('@/activities/world/auctionRun'), import('@/activities/world/loanRun'), import('@/activities/world/stormRun'), import('@/activities/world/streetRun')]).then(([r, g, sc, v, pv, inp, wk, at, rte, trv, wt, jb, cr, crSim, dk, dkSim, au, loanM, stormM, streetM]) => {
         // ride(itemId) / getOff() let scripted checks drive any vehicle without buying it
         const ride = (itemId: string, at?: 'dock' | 'garage') => {
           const spot = at ? r.rt[at] : null;
           v.mountVehicle('dev-' + itemId, itemId, spot?.x ?? r.rt.player.x, spot?.z ?? r.rt.player.z, spot?.rot ?? r.rt.playerRotY);
           pv.useRide.getState().set('dev-' + itemId);
         };
-        (window as unknown as Record<string, unknown>).__fc = { rt: r.rt, game: g.useGame, ui: useUI, scene: sc.useScene, act: g.act, settings: useSettings, ride, getOff: pv.getOff, summon: pv.summonVehicle, stepVehicle: v.updateVehicle, virtual: inp.virtual, walkTo: wk.walkTo, uniforms: at.worldUniforms, route: rte, travel: trv, winterTune: wt.startWinterTune };
+        (window as unknown as Record<string, unknown>).__fc = { rt: r.rt, game: g.useGame, ui: useUI, scene: sc.useScene, act: g.act, settings: useSettings, ride, getOff: pv.getOff, summon: pv.summonVehicle, stepVehicle: v.updateVehicle, virtual: inp.virtual, walkTo: wk.walkTo, uniforms: at.worldUniforms, route: rte, travel: trv, winterTune: wt.startWinterTune, shift: jb.shift, startShift: jb.startShift, crane: cr.crane, craneSim: crSim, desk: dk.desk, deskSim: dkSim, auction: au.auction, loan: loanM.loan, storm: stormM.storm, street: streetM.street };
       });
     }
     return unpin;

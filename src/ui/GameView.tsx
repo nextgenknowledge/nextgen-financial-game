@@ -38,6 +38,18 @@ import { updateGoalMarker } from './goal';
 import { getOff } from '@/world/ParkedVehicles';
 import { WorldActivityRunner } from '@/activities/world/WorldActivityRunner';
 import { RoadTripRunner, RoadTripBeacons } from '@/activities/world/roadTrip';
+import { CraneSite } from '@/activities/world/CraneSite';
+import { DeskScene } from '@/activities/world/DeskScene';
+import { AuctionScene } from '@/activities/world/AuctionScene';
+import { AUCTION_SCENE } from '@/activities/world/auctionRun';
+import { LoanScene } from '@/activities/world/LoanScene';
+import { LOAN_SCENE } from '@/activities/world/loanRun';
+import { StormScene } from '@/activities/world/StormScene';
+import { STORM_SCENE } from '@/activities/world/stormRun';
+import { StreetScene } from '@/activities/world/StreetScene';
+import { STREET_SCENE } from '@/activities/world/streetRun';
+import { DESK_SCENE } from '@/activities/world/deskRun';
+import { CRANE_SCENE } from '@/activities/world/craneRun';
 import { PlayerPets } from '@/world/Pets';
 
 export default function GameView() {
@@ -164,7 +176,9 @@ export default function GameView() {
 
   const home = interior?.startsWith('home:') ? interior.slice(5) : null;
   const building = interior && !home ? buildingById(interior)?.building : null;
-  const indoors = !!building || !!home;
+  const site = interior === CRANE_SCENE;
+  const shift = site || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
+  const indoors = !!building || !!home || (shift && !site);
   const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
   return (
@@ -192,6 +206,18 @@ export default function GameView() {
               <VoyageScene voyage={voyage} />
             ) : home ? (
               <HomeScene propUid={home} />
+            ) : interior === DESK_SCENE ? (
+              <DeskScene />
+            ) : interior === STREET_SCENE ? (
+              <StreetScene />
+            ) : interior === STORM_SCENE ? (
+              <StormScene />
+            ) : interior === LOAN_SCENE ? (
+              <LoanScene />
+            ) : interior === AUCTION_SCENE ? (
+              <AuctionScene />
+            ) : site ? (
+              <CraneSite />
             ) : building ? (
               <InteriorScene building={building} difficulty={difficulty} />
             ) : (
@@ -201,8 +227,9 @@ export default function GameView() {
           <PlayerController />
           <PortraitView />
           <AdaptiveResolution quality={quality} onDpr={setDpr} />
-          {narwhalFollow && <NarwhalGuide />}
-          <PlayerPets />
+          {/* A shift is a small busy room: companions wait outside */}
+          {narwhalFollow && !shift && <NarwhalGuide />}
+          {!shift && <PlayerPets />}
           <GoalBeacon />
           <GuideTrail />
           <RouteMarkers />
@@ -249,7 +276,8 @@ function Systems() {
     if (d < 5 && !rt.vehicle) walked.current += d;
     last.current.copy(rt.player);
 
-    if (!paused) acc.current += dt;
+    // The game calendar waits during a hands-on shift, so no bills or month summary land mid-job
+    if (!paused && !rt.sceneKey.startsWith('shift:')) acc.current += dt;
     if (acc.current >= 1) {
       const secs = acc.current;
       acc.current = 0;

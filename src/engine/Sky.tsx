@@ -144,7 +144,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
 
   useFrame(() => {
     const w = getWorld();
-    const t = w?.time.t ?? 0.3;
+    const t = rt.sky?.t ?? w?.time.t ?? 0.3;
     rt.timeOfDay = t;
     const h = hourOf(t);
     const s = sample(h);
@@ -157,8 +157,9 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     rt.dayLight = 1 - Math.min(1, nightAmt * 1.25);
 
     // Weather: overcast skies flatten the light and pull the fog in
-    const wl = WEATHER_LOOK[rt.weather] ?? WEATHER_LOOK.clear;
-    const wa = interior ? 0 : wl.over * rt.weatherAmt;
+    const wl = rt.sky ? WEATHER_LOOK.rain : (WEATHER_LOOK[rt.weather] ?? WEATHER_LOOK.clear);
+    const wet = rt.sky ? rt.sky.storm : rt.weatherAmt;
+    const wa = interior ? 0 : wl.over * wet;
     const grey = GREY.clone().multiplyScalar(0.25 + 0.75 * rt.dayLight);
     s.top.lerp(grey, wa * 0.85);
     s.hor.lerp(grey, wa * 0.7);
@@ -190,7 +191,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
       // Distance fades into a hazy sky blue rather than the near-white horizon, so the far skyline keeps some depth
       fog.color.copy(s.hor).lerp(s.top, 0.22);
       const far = quality === 'low' ? 150 : quality === 'medium' ? 240 : 330;
-      const a = rt.weatherAmt;
+      const a = wet;
       if (wl.fog) fog.color.lerp(fogTint.set(wl.fog).multiplyScalar(0.2 + 0.8 * rt.dayLight), Math.min(1, a));
       fog.near = far * 0.3 * (1 + (wl.near - 1) * a);
       fog.far = far * (1 + (wl.far - 1) * a);
