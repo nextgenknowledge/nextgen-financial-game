@@ -5,8 +5,10 @@ import type { KindProps } from '../../types';
 import { Button } from '@/ui/common';
 import { cls } from '@/ui/format';
 import { useGame } from '@/store/game';
+import { useUI } from '@/store/ui';
 import { JOB_BY_ID, UNIT, career, servedAt } from '@/game/cityJobs';
 import { shift, startShift } from '../../world/jobRun';
+import { NextMainEvent } from '@/ui/hud/MainEvent';
 import { Debrief } from './kit';
 
 const INTRO: Record<string, string> = {
@@ -48,7 +50,18 @@ export default function CityJob({ def, onFinish }: KindProps) {
     return (
       <div className="gk-game">
         <Debrief
-          end={{ ...last.end, extra: <CareerLadder id={def.id} served={last.after} /> }}
+          end={{
+            ...last.end,
+            extra: (
+              <>
+                <CareerLadder id={def.id} served={last.after} />
+                <NextMainEvent id={def.id} onGo={() => {
+                    shift.lastEnd = null;
+                    useUI.getState().setRun(null);
+                  }} />
+              </>
+            ),
+          }}
           out={last.out}
           starsDef={def}
           onAgain={again}

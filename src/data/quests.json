@@ -158,25 +158,17 @@
           ]
         },
         {
-          "id": "see-brokerage",
-          "text": "Look inside the New York Brokerage",
+          "id": "ny-sim",
+          "text": "Play the Earnings Desk, New York’s main event",
           "goal": {
-            "type": "enter",
-            "target": "ny-brokerage"
-          },
-          "marker": {
-            "location": "new-york",
-            "pos": [
-              44,
-              -44
-            ],
-            "label": "Brokerage"
+            "type": "activity",
+            "target": "earnings-desk"
           },
           "say": [
-            "Welcome to New York! This is where people invest, buying small pieces of companies called shares. Follow me to the Brokerage and take a look."
+            "Welcome to New York! Every city has a main event, and this one hands you $10 million and a trading desk. Walk up to the big lit sign and press E. You can leave the desk any time."
           ],
           "entrySay": [
-            "This is New York! People here buy tiny pieces of companies. Follow me to the Brokerage!"
+            "This is New York! See the big bright sign? That’s the city’s main event, and you get to run a trading desk. You can leave any time."
           ]
         },
         {
@@ -277,6 +269,20 @@
           ],
           "entrySay": [
             "A savings account helps your money grow! The bank pays you a little extra. Open one!"
+          ]
+        },
+        {
+          "id": "park-sim",
+          "text": "Play the Loan Desk, the park’s main event",
+          "goal": {
+            "type": "activity",
+            "target": "loan-desk"
+          },
+          "say": [
+            "Now see the bank from the other side of the desk. At the Loan Desk, people ask you for money and you decide who gets a loan. Look for the big lit sign in the park."
+          ],
+          "entrySay": [
+            "Now you be the bank! People ask you for a loan, and you decide yes or no. Find the big bright sign in the park."
           ]
         }
       ],
@@ -483,32 +489,24 @@
             "label": "SF Portal"
           },
           "say": [
-            "I've opened another portal! San Francisco is the city of jobs and technology. You'll find it in the same grove on the west side of the park."
+            "I've opened another portal! San Francisco is the city of startups and technology. You'll find it in the same grove on the west side of the park."
           ],
           "entrySay": [
             "I opened a new portal! It goes to San Francisco. Follow me!"
           ]
         },
         {
-          "id": "job-center",
-          "text": "Work a shift at the SF Job Center",
+          "id": "sf-sim",
+          "text": "Play Seed Street, San Francisco’s main event",
           "goal": {
             "type": "activity",
-            "target": "job-center"
-          },
-          "marker": {
-            "location": "san-francisco",
-            "pos": [
-              0,
-              -10
-            ],
-            "label": "Job Center"
+            "target": "seed-street"
           },
           "say": [
-            "Welcome to San Francisco! At the Job Center you can pick a real job. The better you do, the more you earn, and you can get promoted!"
+            "Welcome to San Francisco! The main event here is Seed Street: $20 million, eight years and a street full of startups asking for money. Head for the big lit sign."
           ],
           "entrySay": [
-            "This is San Francisco! Let's find a job at the Job Center."
+            "This is San Francisco! At Seed Street you pick which new companies to help. Head for the big bright sign!"
           ]
         }
       ],
@@ -695,24 +693,24 @@
             "target": "london"
           },
           "say": [
-            "London is open! It's the city of budgets and smart shopping."
+            "London is open! It's where whole companies are bought and sold, and where you can learn to run a budget."
           ],
           "entrySay": [
-            "London is open! It's where we learn to plan our money."
+            "London is open! People buy and sell whole companies there."
           ]
         },
         {
-          "id": "budget",
-          "text": "Play Budget Survival at the Budget Planner Hall",
+          "id": "london-sim",
+          "text": "Play The Auction Room, London’s main event",
           "goal": {
             "type": "activity",
-            "target": "budget-survival"
+            "target": "auction-room"
           },
           "say": [
-            "A budget is a plan for your money before you spend it. Follow the light to the Budget Planner Hall and try to survive a month on your first pay!"
+            "London’s main event is The Auction Room. Work out what a company is worth, then try to buy it for less than that. The big lit sign is right in the square."
           ],
           "entrySay": [
-            "A budget is a money plan! Follow the light to the Budget Planner Hall."
+            "In London’s Auction Room you bid on whole companies. Try not to pay too much! Look for the big bright sign."
           ]
         }
       ],
@@ -747,17 +745,17 @@
           ]
         },
         {
-          "id": "stall",
-          "text": "Play Night Market Rush",
+          "id": "hk-sim",
+          "text": "Play Harbor Tower, Hong Kong’s main event",
           "goal": {
             "type": "activity",
-            "target": "night-rush"
+            "target": "harbor-tower"
           },
           "say": [
-            "Run your own stall at the Night Market. Profit is what's left after you pay for supplies!"
+            "Hong Kong’s main event is Harbor Tower. You work the crane and the loan: stack the floors, rent them out, and sell when the numbers are right."
           ],
           "entrySay": [
-            "Run your own snack stall! Profit is the money left after you pay for supplies."
+            "In Hong Kong you build a tower with a giant crane! Stack the floors, then sell it. Look for the big bright sign."
           ]
         }
       ],
@@ -792,17 +790,17 @@
           ]
         },
         {
-          "id": "garden",
-          "text": "Grow a money tree in the Money Garden at the Savings Garden",
+          "id": "sg-sim",
+          "text": "Play the Storm Desk, Singapore’s main event",
           "goal": {
             "type": "activity",
-            "target": "money-garden"
+            "target": "storm-desk"
           },
           "say": [
-            "Plant money in the Savings Garden and watch compound interest make it grow!"
+            "Singapore’s main event is the Storm Desk. You insure island ports, then watch the typhoons come. Charge enough to survive the bad years."
           ],
           "entrySay": [
-            "Plant money in the Savings Garden and watch it grow!"
+            "At the Storm Desk you protect island towns from big storms. Look for the big bright sign!"
           ]
         }
       ],

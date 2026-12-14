@@ -8,6 +8,7 @@ import type { Mood } from '@/game/effects';
 import { FIN_LOGO_CUT } from '../common';
 import tips from '@/data/tips.json';
 import { LoadingBackdrop } from './LoadingBackdrop';
+import { jobIn, jobName, simPicture } from '@/game/cityJobs';
 import { NARWHAL_ART, narwhalFace } from '../narwhalArt';
 
 /*
@@ -42,6 +43,8 @@ export function LoadingScreen({ loading }: { loading: UIStore['loading']; tip?: 
         : shown >= 0.88
           ? 'Almost done!'
           : 'Downloading assets';
+  // On the way to a city: what's waiting there
+  const sim = loading.kind === 'city' && loading.text.startsWith('Traveling') ? jobIn(city) : null;
   const done = label === 'Almost done!';
 
   const percent = Math.round(shown * 100);
@@ -79,6 +82,16 @@ export function LoadingScreen({ loading }: { loading: UIStore['loading']; tip?: 
 
       <div className="lc-narwhal">
         <img className="lc-narwhal-body" src={NARWHAL_ART} alt="NextGen Narwhal" draggable={false} />
+        {sim ? (
+          <div className="narwhal-bubble lc-bubble lc-sim">
+            <img className="lc-sim-pic" src={simPicture(sim.id)} alt="" draggable={false} />
+            <div className="narwhal-bubble-head">
+              <span>{meta.name}&apos;s main event</span>
+            </div>
+            <b>{jobName(sim.id)}</b>
+            <p>{sim.pitch}</p>
+          </div>
+        ) : (
         <div key={tip} className="narwhal-bubble lc-bubble">
           <div className="narwhal-bubble-head">
             <img src={narwhalFace(face)} alt="" />
@@ -86,6 +99,7 @@ export function LoadingScreen({ loading }: { loading: UIStore['loading']; tip?: 
           </div>
           <p>{text}</p>
         </div>
+        )}
       </div>
     </div>
   );

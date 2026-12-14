@@ -383,6 +383,9 @@ export function festiveSpawn(build: SceneBuild, cityId: LocationId, holiday: Hol
   return t ? t.spawn : build.spawn;
 }
 
+/** The giant tree, while the festival is on. */
+export const festiveTree = (build: SceneBuild, cityId: LocationId, holiday: HolidaySetting) => (festivalOn(holiday) ? treeSpot(build, cityId) : null);
+
 export function WinterFestival({ build, cityId }: { build: SceneBuild; cityId: LocationId }) {
   const holiday = useSettings((s) => s.holiday);
   const quality = useSettings((s) => s.quality);

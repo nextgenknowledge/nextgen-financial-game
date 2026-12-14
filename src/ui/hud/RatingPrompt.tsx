@@ -12,6 +12,7 @@ import { useUI } from '@/store/ui';
 import { useGame } from '@/store/game';
 import { getGlobal, setGlobal } from '@/save/db';
 import { playSfx } from '@/engine/audio';
+import { mainEvent } from './MainEvent';
 import { Button, Modal } from '../common';
 import { narwhalFace } from '../narwhalArt';
 import config from '@/data/feedbackForm.json';
@@ -36,7 +37,10 @@ export function RatingPrompt() {
     getGlobal<Answer>('ratingPrompt')
       .then((a) => (answer.current = a ?? null))
       .catch(() => (answer.current = null));
+    // Let people get playing first: never in the first two minutes of a visit
+    const from = Date.now() + 120_000;
     const id = setInterval(() => {
+      if (Date.now() < from || mainEvent.open) return;
       const ui = useUI.getState();
       const w = useGame.getState().world;
       if (!w || ui.rating || askedThisSession || answer.current === undefined || answer.current === 'rated' || answer.current === 'never') return;

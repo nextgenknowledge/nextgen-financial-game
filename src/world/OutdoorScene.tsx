@@ -15,7 +15,7 @@ import { Crowd, Boats } from './Life';
 import { Traffic, TrafficSignals, ParkedCars, Tickers } from './Street';
 import { DynamicLandmark } from './Landmarks';
 import { Portal } from './Portals';
-import { HiringBoard } from './HiringBoard';
+import { Marquee } from './Marquee';
 import { Avatar } from './Avatar';
 import { rt } from '@/engine/runtime';
 import { useScene } from '@/store/scene';
@@ -75,6 +75,8 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
     const sp = custom ?? festiveSpawn(build, def.id, useSettings.getState().holiday);
     if (!rt.restoreSpot()) {
       rt.teleport(sp.x, sp.z, sp.rot);
+      // Rooms pull the camera in close: step back out again in the street
+      rt.camDist = 8;
       // Arriving at the Winter Festival tree: start with the view tipped up to take it in
       if (!custom && sp !== build.spawn) rt.camPitch = 0.12;
     }
@@ -132,7 +134,7 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
         <Portal key={p.to} {...p} />
       ))}
       <HostNPC look={host} x={def.host.pos[0]} z={def.host.pos[1]} />
-      <HiringBoard city={def.id} />
+      <Marquee city={def.id} build={build} />
       <Crowd loops={build.npcLoops} count={Math.round(def.npcs * crowdScale)} seed={def.filler.seed} />
       <Traffic loops={build.trafficLoops} count={Math.round(def.traffic * crowdScale)} colors={CITY_META[def.id].traffic} cityId={def.id} />
       <TrafficSignals heads={build.signals} />

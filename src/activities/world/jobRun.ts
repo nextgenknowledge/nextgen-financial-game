@@ -1,5 +1,5 @@
 /**
- * City sims, getting in and out: `startShift` is the one way in, from the building or the hiring board
+ * City sims, getting in and out: `startShift` is the one way in, from the building or the marquee
  * in the street, and only works in the sim's own city. `settleRun` pays a finished run. Each sim keeps
  * its own run file (deskRun.ts, loanRun.ts, ...), scene and HUD.
  */
@@ -12,7 +12,7 @@ import { getOff } from '@/world/ParkedVehicles';
 import { ACTIVITY_BY_ID } from '@/game/activities';
 import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
 import { recordEvent } from '@/game/progress/events';
-import { JOB_BY_ID, career, servedAt, servedKey } from '@/game/cityJobs';
+import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
 import type { RunEnd } from '../kinds/games/kit';
 import { CRANE, startCraneRun } from './craneRun';
 import { DESK, startDeskRun } from './deskRun';
@@ -90,7 +90,7 @@ export function settleRun(id: string, r: Settled) {
     won: up || r.score >= (def.stars?.[0] ?? 40),
     icon: up || record ? '🏆' : (r.icon ?? def.icon),
     title: up ? `Promoted to ${now.rank.name}!` : `${r.title}${record ? ', a new best!' : ''}`,
-    cause: [up ? `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${info.unit === 'floors' ? `+$${best}M in net present value` : info.unit === 'wins' ? `+$${best}k` : info.unit === 'winners' ? `${best}x` : info.unit === 'seasons' ? `+$${best}M` : info.unit === 'loans' ? `$${best}k` : info.unit === 'calls' ? `+£${best}M` : `${best} ${info.unit}`}.` : ''].filter(Boolean).join(' '),
+    cause: [up ? `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${bestText(id, best)}.` : ''].filter(Boolean).join(' '),
     takeaway: r.takeaway,
     summary: r.summary,
     stats: { [servedKey(id)]: r.count, shiftsWorked: 1 },

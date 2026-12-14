@@ -14,6 +14,7 @@ import { playSfx } from '@/engine/audio';
 import { baseMap, buildingsPois, drawPin, landmarkPois, mapView, worldToMap, type Poi } from '../map/pixelMap';
 import { mapContext, ownedHomes } from '../map/context';
 import { forDevice } from '../touch';
+import { MapMainEvent } from '../hud/MainEvent';
 
 const ZOOM = 1; // canvas pixels per base-map pixel
 
@@ -221,6 +222,7 @@ export function MapPanel() {
             {def.name}
           </h3>
           <span className="muted small">{CITY_META[view].theme}</span>
+          <MapMainEvent city={view} />
           <span className="small">
             {canJump ? forDevice('Click a place to jump straight there, or pick Show the way and follow the gold trail.') : 'Pick Show the way and Narwhal leads you there, through the portal.'}
           </span>

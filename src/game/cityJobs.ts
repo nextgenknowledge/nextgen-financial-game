@@ -1,6 +1,6 @@
 /**
- * The finance sims, one per city, for everything that points to them: the board by each city's
- * arrival spot, the building they run in and the career ladder. Each is only open in its own city.
+ * The finance sims, one per city, for everything that points to them: the marquee where you
+ * arrive, the building they run in and the career ladder. Each is only open in its own city.
  */
 import { DESK_RANKS } from './sims/earningsDesk';
 import { CRANE_RANKS } from './sims/harbourTower';
@@ -19,9 +19,9 @@ export interface CityJob {
   pitch: string;
   /** What the career counts. */
   unit: 'floors' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners';
-  /** How a run goes, in a few words, for the hiring board. */
+  /** The skills in it, in a few words. */
   length: string;
-  /** Where the hiring board stands, a few steps from where you arrive. */
+  /** Where the marquee stands if nowhere in front of the arrival spot is clear (src/world/mainEvent.ts). */
   board: { x: number; z: number; rot: number };
 }
 
@@ -35,6 +35,8 @@ export const CITY_JOBS: CityJob[] = [
 ];
 export const JOB_BY_ID = new Map(CITY_JOBS.map((j) => [j.id, j]));
 export const jobIn = (city: LocationId) => CITY_JOBS.find((j) => j.city === city)!;
+/** A real picture of the sim being played (public/sims). */
+export const simPicture = (id: string) => `/sims/${id}.webp`;
 export const jobName = (id: string) => ACTIVITY_BY_ID.get(id)?.name ?? id;
 
 /** Stat that counts a sim's good results over every run. */
@@ -43,6 +45,24 @@ export const servedKey = (id: string) => `served:${id}`;
 const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'harbor-tower': CRANE_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
 /** What the career bar counts, spelled out. */
 export const UNIT = { floors: 'floors', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed' } as const;
+
+/** A personal best, in what the sim counts. */
+export function bestText(id: string, best: number): string {
+  switch (JOB_BY_ID.get(id)?.unit) {
+    case 'floors':
+      return `+$${best}M in net present value`;
+    case 'wins':
+      return `+$${best}k`;
+    case 'winners':
+      return `${best}x`;
+    case 'seasons':
+      return `+$${best}M`;
+    case 'loans':
+      return `$${best}k`;
+    default:
+      return `+£${best}M`;
+  }
+}
 
 /** Where a player stands on a job's ladder. */
 export function career(id: string, served: number) {

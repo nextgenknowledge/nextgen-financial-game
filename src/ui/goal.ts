@@ -199,6 +199,12 @@ function setGoal() {
     if (city) dest = { city: city.id, building: g.target };
   } else if (g.type === 'activity' && g.target && g.target !== '*') {
     const f = findBuilding((s) => s.activity === g.target);
+    // A city sim: straight to its marquee in the street
+    const sign = f && here === f.city && !inside ? trigger(`marquee:${g.target}`) : null;
+    if (sign) {
+      rt.goal = { id: sign.id, x: sign.x, z: sign.z, label: sign.label };
+      return;
+    }
     if (f) dest = { ...f, activity: g.target };
     else if (cs.step.marker) dest = { city: cs.step.marker.location, pos: cs.step.marker.pos };
   } else if (g.type === 'event' && g.target === 'rideVehicle') {

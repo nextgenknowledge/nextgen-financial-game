@@ -6,8 +6,7 @@ import { LoanHud } from '@/activities/world/LoanHud';
 import { StormHud } from '@/activities/world/StormHud';
 import { StreetHud } from '@/activities/world/StreetHud';
 import { TowerHud } from '@/activities/world/TowerHud';
-import { JOB_BY_ID, jobIn, jobName } from '@/game/cityJobs';
-import { ACTIVITY_BY_ID } from '@/game/activities';
+import { JOB_BY_ID } from '@/game/cityJobs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, act } from '@/store/game';
 import { useUI } from '@/store/ui';
@@ -28,6 +27,7 @@ import type { Mood } from '@/game/effects';
 import { CITY_META } from '@/world/cities';
 import { useRide, getOff } from '@/world/ParkedVehicles';
 import { Minimap } from './Minimap';
+import { MainEvent, mainEvent } from './MainEvent';
 import { RatingPrompt, openRating } from './RatingPrompt';
 import { StreakWatcher, openStreakCalendar } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
@@ -77,6 +77,7 @@ export function HUD() {
       </div>
       {/* Timers, event cards, offers and messages: top middle, under the top bar, clear of both sides */}
       <div className="hud-region r-tc">
+        <MainEvent />
         <WorldActivityHud />
         <SpeedwayHud />
         {!shift && <SantaTracker />}
@@ -256,7 +257,7 @@ function NavTips() {
     const id = setInterval(() => {
       const w = useGame.getState().world;
       const ui = useUI.getState();
-      if (!w || ui.panel || ui.narwhal.length || ui.loading.active || rt.flyover) return;
+      if (!w || ui.panel || ui.narwhal.length || ui.loading.active || rt.flyover || mainEvent.open) return;
       const near = rt.nearTrigger?.kind;
       const scene = useScene.getState();
       // These tips wait while a tutorial quest is already walking the player through the same thing
@@ -268,26 +269,11 @@ function NavTips() {
       else if (!on('q3b-starter') && w.assets.properties.some((pr) => (pr.houseId || condoDef(pr.itemId)) && !pr.rented))
         tip('tipHome', 'You own a home now! To get there, open My Stuff in your FinPhone, go to Property, and tap Show the way. Its front door says Go home.');
       else if (!on('q1b-portal') && scene.location !== 'park' && !scene.interior)
-        tip('tipCity', 'New city! The portal back to Fin-City Park is on your minimap. Click the minimap to open the Map, then pick any building and click Show the way.');
+        tip('tipCity', 'New city! The big lit sign is its main event, so start there. The portal back to Fin-City Park is on your minimap. Click the minimap to open the Map, then pick any building and click Show the way.');
     }, 1000);
     return () => clearInterval(id);
   }, []);
   return null;
-}
-
-/** The sim of the city you're in, one tap away while you're there. */
-function SimButton() {
-  const open = useUI((s) => s.open);
-  const id = jobIn(useScene((s) => s.location)).id;
-  const name = jobName(id);
-  return (
-    <button className="qa-btn" title={`Play ${name}`} aria-label={`Play ${name}`} onClick={() => (playSfx('pop'), open({ type: 'activity', id }))}>
-      <span className="qa-icon" style={{ background: '#22314f' }}>
-        {ACTIVITY_BY_ID.get(id)?.icon}
-      </span>
-      <span className="qa-name">{name}</span>
-    </button>
-  );
 }
 
 /** The FinPhone apps players reach for most, one tap away on the middle left. */
@@ -302,7 +288,6 @@ function QuickApps() {
   if (panel || decor) return null;
   return (
     <nav className="quick-apps" aria-label="FinPhone shortcuts">
-      <SimButton />
       <button className="qa-btn qa-streak" title="Daily streak and XP calendar" aria-label={`${streak} day streak. Open the XP calendar`} onClick={openStreakCalendar}>
         <span className="qa-icon" style={{ background: '#3a1f1a' }}>
           <span className="qa-flame">🔥</span>

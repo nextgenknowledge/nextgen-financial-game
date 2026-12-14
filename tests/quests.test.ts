@@ -71,8 +71,9 @@ describe('quests tolerate out-of-order play', () => {
     expect(cur(w)).toBe('travel-ny');
     w.player.location = 'new-york';
     recordEvent(w, fx, { type: 'travel', target: 'new-york' });
-    expect(cur(w)).toBe('see-brokerage');
-    recordEvent(w, fx, { type: 'enterBuilding', target: 'ny-brokerage' });
+    expect(cur(w)).toBe('ny-sim');
+    w.progress.activities['earnings-desk'] = { best: 20, stars: 0, plays: 1, last: 0 };
+    recordEvent(w, fx, { type: 'activityComplete', target: 'earnings-desk', stars: 0 });
     expect(cur(w)).toBe('back-home');
     w.player.location = 'park';
     recordEvent(w, fx, { type: 'travel', target: 'park' });
@@ -88,7 +89,8 @@ describe('quests tolerate out-of-order play', () => {
   it('auto-completes the next quest’s early steps too', () => {
     const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 2 });
     const fx: Fx = [];
-    recordEvent(w, fx, { type: 'enterBuilding', target: 'ny-brokerage' });
+    w.progress.activities['earnings-desk'] = { best: 80, stars: 2, plays: 1, last: 0 };
+    recordEvent(w, fx, { type: 'activityComplete', target: 'earnings-desk', stars: 2 });
     for (const ev of [{ type: 'move', value: 20 }, { type: 'jump' }, { type: 'menu', target: 'phone' }, { type: 'enterBuilding', target: 'welcome-center' }])
       recordEvent(w, fx, ev);
     w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
@@ -158,6 +160,9 @@ describe('older saves', () => {
     const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
     w.progress.quests.active = [{ id: 'q2-bank', step: 3, progress: 0 }];
     recordEvent(w, [], { type: 'openSavings' });
+    expect(cur(w)).toBe('park-sim');
+    w.progress.activities['loan-desk'] = { best: 60, stars: 1, plays: 1, last: 0 };
+    recordEvent(w, [], { type: 'activityComplete', target: 'loan-desk', stars: 1 });
     expect(w.progress.unlocked).toContain('san-francisco');
     expect(cur(w)).toBe('starter-outfit');
   });
