@@ -4,6 +4,7 @@
  * sizes itself to its own box (container units in globals.css). Four screens: research before the
  * report, the report, the live session, and what the day showed.
  */
+import { SimHelp } from './SimTutorial';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
 import { isPaused } from '@/store/ui';
@@ -783,6 +784,7 @@ export function DeskTerminal() {
               <em className={loss >= 0.05 ? 'down' : loss > 0.03 ? 'warn' : ''} style={{ width: `${Math.min(100, loss * 1000)}%` }} />
             </i>
           </span>
+          <SimHelp />
           <button type="button" onClick={leaveDesk}>
             Leave desk
           </button>

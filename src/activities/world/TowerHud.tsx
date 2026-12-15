@@ -3,6 +3,7 @@
  * Harbor Tower's controls: what to build next along the bottom, the loan and its two covenants on a
  * deal sheet at the side, the forecast above it. Tapping the scene (or Space) lets go of the floor.
  */
+import { SimHelp } from './SimTutorial';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
 import { onAction } from '@/engine/input';
@@ -123,6 +124,7 @@ export function TowerHud() {
         <span className="tw-x">
           Equity <b>{multiple(s).toFixed(2)}x</b>
         </span>
+        <SimHelp className="tw-leave" />
         <button type="button" className="tw-leave" onPointerDown={(e) => e.preventDefault()} onClick={endCrane}>
           Leave
         </button>

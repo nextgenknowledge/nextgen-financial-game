@@ -4769,3 +4769,21 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
   .lc-sim { grid-template-columns: 96px 1fr; column-gap: 10px; } .lc-sim-pic { width: 96px; min-height: 60px; }
 }
 @media (max-height: 500px) and (pointer: fine) and (min-width: 761px) { .hud:has(.narwhal-bubble) .me-pill.low { left: 394px; transform: none; } }
+
+/* ───────── City sim coaching (SimTutorial.tsx) ───────── */
+.stut { position: fixed; inset: 0; z-index: 60; pointer-events: auto; }
+.stut-dim { position: absolute; inset: 0; background: rgba(6, 10, 16, 0.55); }
+.stut-hole { position: absolute; border: 2px solid #ffd76a; border-radius: 4px; box-shadow: 0 0 0 9999px rgba(6, 10, 16, 0.55), 0 0 18px rgba(255, 215, 106, 0.55); transition: left 0.2s, top 0.2s, width 0.2s, height 0.2s; pointer-events: none; }
+.stut-card { position: absolute; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 14px 16px 12px; background: #fffaf0; color: #1f2a44; border: 3px solid #0b1533; box-shadow: 5px 5px 0 #060d22; display: flex; flex-direction: column; gap: 6px; }
+.stut-card > small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #8c2f27; }
+.stut-card > b { font-size: 1.15rem; line-height: 1.2; }
+.stut-card p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.stut-card .stut-keys { font-size: 0.8rem; color: #55607a; font-weight: 700; }
+.stut-go { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 6px; }
+.stut-go button { font: inherit; font-weight: 800; padding: 7px 14px; background: #fff; color: #1f2a44; border: 2px solid #0b1533; cursor: pointer; min-height: 38px; }
+.stut-go .stut-skip { margin-right: auto; border-color: transparent; background: none; color: #55607a; padding-left: 0; }
+.stut-go .stut-next { background: #10151d; color: #f6f0e2; display: flex; align-items: center; gap: 8px; }
+.stut-go .stut-next kbd { font: inherit; font-size: 0.7rem; padding: 1px 5px; border: 1px solid #8a93a3; color: #c3c9d3; }
+.stut-go button:focus-visible { outline: 3px solid #7fb2ff; outline-offset: 2px; }
+@media (max-height: 500px) { .stut-card { padding: 9px 12px 8px; gap: 3px; width: min(340px, calc(100vw - 24px)); } .stut-card > b { font-size: 1rem; } .stut-card p { font-size: 0.8rem; line-height: 1.35; } .stut-go button { min-height: 32px; padding: 4px 10px; } }
+@media (prefers-reduced-motion: reduce) { .stut-hole { transition: none; } }

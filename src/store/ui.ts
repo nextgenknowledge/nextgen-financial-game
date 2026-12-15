@@ -65,6 +65,8 @@ export interface UIStore {
   run: { id: string; name: string } | null;
   /** The first-play screen tour is showing; the game is paused under it. */
   tour: boolean;
+  /** A city sim's how-to-play card is up; the sim waits under it. */
+  coach: boolean;
   /** "What this really cost" card after a financed purchase or a pet adoption. */
   costSummary: CostSummary | null;
   /** Arranging furniture at home: which home, and the piece being carried (item uid) if any. */
@@ -117,6 +119,7 @@ export const useUI = create<UIStore>((set, get) => ({
   worldActivity: null,
   run: null,
   tour: false,
+  coach: false,
   costSummary: null,
   decor: null,
   guide: null,
@@ -127,7 +130,7 @@ export const useUI = create<UIStore>((set, get) => ({
   setDecor: (decor) => set({ decor }),
   setRun: (run) => set({ run }),
   // Leaving the game drops any paused activity
-  setScreen: (screen) => set(screen === 'game' ? { screen } : { screen, run: null, tour: false, decor: null }),
+  setScreen: (screen) => set(screen === 'game' ? { screen } : { screen, run: null, tour: false, coach: false, decor: null }),
   setLoading: (l) => set({ loading: { ...get().loading, ...l } }),
   pushToast: (t) => {
     const id = nextId++;
@@ -170,5 +173,5 @@ export const useUI = create<UIStore>((set, get) => ({
 
 export const isPaused = () => {
   const s = useUI.getState();
-  return s.panel !== null || s.screen !== 'game' || s.loading.active || s.tour;
+  return s.panel !== null || s.screen !== 'game' || s.loading.active || s.tour || s.coach;
 };

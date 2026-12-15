@@ -6,6 +6,7 @@ import { LoanHud } from '@/activities/world/LoanHud';
 import { StormHud } from '@/activities/world/StormHud';
 import { StreetHud } from '@/activities/world/StreetHud';
 import { TowerHud } from '@/activities/world/TowerHud';
+import { SimTutorial } from '@/activities/world/SimTutorial';
 import { JOB_BY_ID } from '@/game/cityJobs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, act } from '@/store/game';
@@ -57,7 +58,8 @@ export function HUD() {
   const panel = useUI((s) => s.panel);
   const talking = useUI((s) => s.narwhal.length > 0);
   const decor = useUI((s) => s.decor);
-  const shift = useUI((s) => JOB_BY_ID.has(s.worldActivity?.id ?? ''));
+  const shiftId = useUI((s) => (JOB_BY_ID.has(s.worldActivity?.id ?? '') ? s.worldActivity!.id : null));
+  const shift = !!shiftId;
   const crane = useUI((s) => s.worldActivity?.id === 'harbor-tower');
   const desk = useUI((s) => s.worldActivity?.id === 'earnings-desk');
   const street = useUI((s) => s.worldActivity?.id === 'seed-street');
@@ -111,6 +113,7 @@ export function HUD() {
       {loan && <LoanHud />}
       {storm && <StormHud />}
       {street && <StreetHud />}
+      {shiftId && <SimTutorial key={shiftId} id={shiftId} />}
       <QuickApps />
       <NavTips />
       <RatingPrompt />

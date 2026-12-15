@@ -6,6 +6,7 @@ import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
 import { CHECKS, CHECK_COST, CHECK_IDS, FEE, HURDLE, LOAN_RATE, YEARS, ask, avgComp, canBid, equityFor, loanOf, lotNow, myIrr, myValue, type Room } from '@/game/sims/auctionRoom';
 import { auction, bid, gbp, leaveAuction, letGo, onward, runCheck, startBidding } from './auctionRun';
+import { SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   ebitda: ['EBITDA', 'Profit before interest, tax and wear on equipment. Buyers use it because it does not depend on how the last owner financed the company.'],
@@ -276,6 +277,7 @@ export function AuctionHud() {
           <span>
             Good calls <b>{s.deals.filter((d) => d.good).length}</b>
           </span>
+          <SimHelp />
           <button type="button" onClick={leaveAuction}>
             Leave
           </button>

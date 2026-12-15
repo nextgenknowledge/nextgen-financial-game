@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { cls } from '@/ui/format';
 import { ASKS, ASK_IDS, CHEQUES, FUND, YEARS, answer, backed, marks, multiple, payout, pitching, type Startup, type Street } from '@/game/sims/ventureFund';
 import { askFounder, cheque, choose, endYear, leaveStreet, onNextYear, settleChoice, street, usd } from './streetRun';
+import { SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   arr: ['Yearly sales', 'Recurring revenue: what current customers will pay over the next year if nothing changes.'],
@@ -214,6 +215,7 @@ export function StreetHud() {
           <span>
             <T id="mood">Money market</T> <b className={s.mood > 1.2 ? 'good' : s.mood < 0.82 ? 'bad' : ''}>{moodWord(s.mood)}</b>
           </span>
+          <SimHelp />
           <button type="button" onClick={leaveStreet}>
             Leave
           </button>

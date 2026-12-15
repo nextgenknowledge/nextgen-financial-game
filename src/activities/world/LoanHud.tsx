@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { cls } from '@/ui/format';
 import { ASKS, ASK_IDS, FUNDING, RATE_MAX, RATE_MIN, dti, estimate, expected, lent, lossShare, now, payment, profit, soundCalls, usd, type Desk } from '@/game/sims/loanDesk';
 import { ask, callNext, closeBank, copyFigure, decideLoan, loan, setRate } from './loanRun';
+import { SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   dti: ['Debt-to-income', 'All monthly debt payments, with this loan, divided by monthly pay. Over about 40%, people start missing payments.'],
@@ -276,6 +277,7 @@ export function LoanHud() {
           <span>
             Loans made <b>{lent(d).length}</b>
           </span>
+          <SimHelp />
           <button type="button" onClick={closeBank}>
             Leave
           </button>

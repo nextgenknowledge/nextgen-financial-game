@@ -6,6 +6,7 @@ import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
 import { ATTACH, CAPITAL, COVER_SHARE, FLOOR, LAYERS, LIMIT, QUOTES, SEASONS, bookOf, combined, coverPrice, insured, netNow, outlook, premiumOf, type Desk, type Risk } from '@/game/sims/stormDesk';
 import { lastMinute, leaveStorm, mil, nextUp, openPort, pickLayer, sendQuotes, setQuote, storm } from './stormRun';
+import { SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   expected: ['Expected loss', 'The average cost per year if you could live this year a thousand times. Charge less than this and you lose money in the long run.'],
@@ -242,6 +243,7 @@ export function StormHud() {
               <T id="heat">Sea</T> <b className={d.heat > 1.2 ? 'bad' : ''}>{d.heat > 1.3 ? 'Very warm' : d.heat > 1.12 ? 'Warm' : 'Normal'}</b>
             </span>
           )}
+          <SimHelp />
           <button type="button" onClick={leaveStorm}>
             Leave
           </button>
