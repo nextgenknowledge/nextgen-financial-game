@@ -9,7 +9,7 @@
 import type { Rng } from '../rng';
 
 export const QUARTERS = 40;
-export const QUARTER_SECONDS = 3;
+export const QUARTER_SECONDS = 2.2;
 export const CALL_SECONDS = 6;
 export const FEES = { index: 0.001, active: 0.01 } as const;
 export type FundKind = keyof typeof FEES;

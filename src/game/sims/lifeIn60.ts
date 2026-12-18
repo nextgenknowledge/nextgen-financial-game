@@ -85,8 +85,8 @@ export const CARDS: Card[] = [
 ];
 
 export const MONTHS = 12;
-/** Seconds of play per month: a year is about two minutes. */
-export const MONTH_SECONDS = 10;
+/** Seconds of play per month: a year is a little over a minute. */
+export const MONTH_SECONDS = 6;
 /** Cards per month: a decision every few seconds. */
 export const CARDS_PER_MONTH = 2;
 export const ALLOWANCE = 40;

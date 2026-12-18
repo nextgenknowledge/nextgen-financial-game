@@ -159,10 +159,11 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
   },
   runTheBank: {
-    goal: 'Run a bank for two years: earn more on loans than you pay on savings, and never run out of cash.',
+    goal: 'Run a bank for one year: earn more on loans than you pay on savings, and never run out of cash.',
     steps: [
-      'Set the savings rate (what you pay savers) and the loan rate (what borrowers pay you).',
-      'Loan applications arrive. Approve the safe ones and decline the risky ones.',
+      'You take over a bank with some loans already made. Set the savings rate you pay and the loan rate you charge.',
+      'Two big loan applications come in each month. Approve the safe ones and decline the risky ones.',
+      'Four times a year the clock stops for a bigger call: a costly deposit, a borrower falling behind, the bank examiner and an offer for your loans.',
       'Keep enough cash in the vault for people taking their savings out.',
     ],
     controls: [
@@ -279,7 +280,7 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
   },
   lifeIn60: {
-    goal: 'Live a year as a 16-year-old in about two minutes and see where your choices lead.',
+    goal: 'Live a year as a 16-year-old in about a minute and see where your choices lead.',
     steps: [
       'A card shows a choice. Swipe it left or right.',
       'Watch your cash, savings, happiness and stress change.',

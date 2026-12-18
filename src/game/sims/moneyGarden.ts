@@ -12,7 +12,7 @@ import type { Rng } from '../rng';
 export const YEARS = 25;
 export const SEEDS_PER_YEAR = 3;
 export const SEED = 500;
-export const SEED_SECONDS = 2.4;
+export const SEED_SECONDS = 1.5;
 export const YEAR_SECONDS = SEEDS_PER_YEAR * SEED_SECONDS;
 export const SAVINGS_RATE = 0.03;
 export const CD_RATE = 0.045;

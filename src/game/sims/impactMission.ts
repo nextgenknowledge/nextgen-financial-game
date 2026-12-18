@@ -11,8 +11,8 @@ import type { Rng } from '../rng';
 
 export const BUDGET = 10_000;
 export const GRANT = 1000;
-export const CARDS = 16;
-export const FAKES = 5;
+export const CARDS = 12;
+export const FAKES = 4;
 
 export type Cause = 'water' | 'food' | 'school' | 'health' | 'trees' | 'shelter';
 export interface Charity {

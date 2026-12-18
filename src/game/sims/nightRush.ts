@@ -8,7 +8,7 @@
 import type { Rng } from '../rng';
 
 export const NIGHTS = 5;
-export const NIGHT_SECONDS = 24;
+export const NIGHT_SECONDS = 20;
 export const COST = 5;
 export const BATCH = 10;
 export const REF_PRICE = 18;

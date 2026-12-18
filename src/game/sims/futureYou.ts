@@ -13,7 +13,7 @@ import type { Rng } from '../rng';
 export const START_AGE = 16;
 export const WORK_AGE = 22;
 export const END_AGE = 65;
-export const YEAR_SECONDS = 2.6;
+export const YEAR_SECONDS = 2;
 export const SUMMER_JOB = 2000;
 export const START_SALARY = 34_000;
 export const RAISE = 0.03;

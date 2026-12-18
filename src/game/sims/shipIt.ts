@@ -10,7 +10,7 @@
 import type { Rng } from '../rng';
 
 export const MONTHS = 12;
-export const MONTH_SECONDS = 11;
+export const MONTH_SECONDS = 8;
 export const START_CASH = 250_000;
 export const SALARY = 10_000;
 export const BASE_BURN = 5_000;

@@ -9,8 +9,8 @@
  */
 import type { Rng } from '../rng';
 
-export const DAY_SECONDS = 200;
-export const CUSTOMERS = 12;
+export const DAY_SECONDS = 135;
+export const CUSTOMERS = 8;
 export const WALK_UP = 1.2;
 export const STD_DEDUCTION = 14_600;
 export const BRACKET_10 = 11_600;

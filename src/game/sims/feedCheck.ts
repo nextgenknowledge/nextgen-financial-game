@@ -8,7 +8,7 @@
  */
 import type { Rng } from '../rng';
 
-export const POSTS = 22;
+export const POSTS = 14;
 export const POST_SECONDS = 6;
 export const START_MONEY = 1000;
 /** Posts until a followed post's result shows up. */
@@ -77,7 +77,7 @@ export interface FeedState {
   gained: number;
 }
 
-/** 22 posts: roughly half good, the pump-and-dump in two parts, and the traps spread out. */
+/** A short feed: roughly half good, the pump-and-dump in two parts, and the traps spread out. */
 export function newFeed(rng: Rng): FeedState {
   const good = rng.shuffle([...GOOD]).slice(0, 14);
   const bad = rng.shuffle(BAD.filter((b) => b.kind !== 'pump'));

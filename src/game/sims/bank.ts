@@ -6,13 +6,13 @@
  */
 import type { Rng } from '../rng';
 
-/** Two years, a month every six seconds. */
-export const MONTHS = 24;
+/** One year, a month every six seconds (the clock stops while a big decision is on the desk). */
+export const MONTHS = 12;
 export const MONTH_SECONDS = 6;
 /** What the bank across the street pays on savings and charges on loans (yearly). */
 export const RIVAL = { save: 0.02, loan: 0.1 } as const;
-/** Loan applications a month. */
-export const APPS_PER_MONTH = 3;
+/** Loan applications a month: fewer, bigger ones, so each is worth a look. */
+export const APPS_PER_MONTH = 2;
 
 export interface Applicant {
   id: number;
@@ -59,13 +59,25 @@ export interface BankState {
   rival: { save: number; loan: number };
   /** Rate hikes (unlocked at the Loan Desk): the central bank raises rates at HIKE_MONTH. */
   hikes: boolean;
+  /** A big depositor's money, paid its own higher rate (the big-deposit decision). */
+  bigDeposit: number;
 }
-export const HIKE_MONTH = 10;
+export const HIKE_MONTH = 6;
 export const HIKE = 0.025;
 
+/** You take over a working bank: half the deposits are already lent out to steady borrowers. */
+export const STARTING_BOOK = [80_000, 70_000, 60_000, 50_000, 45_000, 35_000];
+
 export function newBank(opts: { hikes?: boolean } = {}): BankState {
-  return { week: 0, deposits: 1_000_000, vault: 1_000_000, loans: [], saveRate: RIVAL.save, loanRate: RIVAL.loan, profit: 0, interestEarned: 0, interestPaid: 0, defaults: 0, rumour: 0, lost: null, lastWithdrawal: 0, approved: 0, declined: 0, emergency: false, owedCentral: 0, rival: { ...RIVAL }, hikes: !!opts.hikes };
+  const loans: Loan[] = STARTING_BOOK.map((amount, i) => ({ id: -1 - i, amount, rate: 0.085, risk: 0.04, defaulted: false }));
+  const lent = STARTING_BOOK.reduce((a, b) => a + b, 0);
+  return { week: 0, deposits: 1_000_000, vault: 1_000_000 - lent, loans, saveRate: RIVAL.save, loanRate: RIVAL.loan, profit: 0, interestEarned: 0, interestPaid: 0, defaults: 0, rumour: 0, lost: null, lastWithdrawal: 0, approved: 0, declined: 0, emergency: false, owedCentral: 0, rival: { ...RIVAL }, hikes: !!opts.hikes, bigDeposit: 0 };
 }
+
+/** A strong year's profit (full marks for profit). */
+export const PROFIT_GOAL = 30_000;
+
+const k = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
 export const loansOut = (s: BankState) => s.loans.reduce((t, l) => t + (l.defaulted ? 0 : l.amount), 0);
 /** Share of deposits kept as cash in the vault. */
@@ -91,9 +103,9 @@ export function applicant(rng: Rng, id: number): Applicant {
   const [name, icon, purpose] = NAMES[Math.floor(rng.next() * NAMES.length)];
   const score = Math.round(540 + rng.next() * 280);
   const dti = Math.round((0.1 + rng.next() * 0.45) * 100) / 100;
-  const amount = Math.round((10 + rng.next() * 60) / 5) * 5 * 1000;
+  const amount = Math.round((20 + rng.next() * 80) / 5) * 5 * 1000;
   // Default risk: high for low scores and heavy debts
-  // Chance of default over the two years: about 2% for great credit, 11% at 650, 35% for poor credit
+  // Chance of default over the year: about 2% for great credit, 11% at 650, 35% for poor credit
   const risk = Math.max(0.015, Math.min(0.6, 0.35 * Math.exp(-(score - 540) / 95) + Math.max(0, dti - 0.36) * 0.8));
   return { id, name, icon, purpose, amount, score, dti, risk };
 }
@@ -120,7 +132,7 @@ export function endMonth(s: BankState, rng: Rng): { withdrawn: number; defaulted
   // Interest earned on loans and paid to savers
   let earned = 0;
   for (const l of s.loans) if (!l.defaulted) earned += l.amount * l.rate * w;
-  const paid = s.deposits * s.saveRate * w;
+  const paid = (s.deposits - s.bigDeposit) * s.saveRate * w + s.bigDeposit * BIG_DEPOSIT.rate * w;
   s.interestEarned += earned;
   s.interestPaid += paid;
   s.vault += earned - paid;
@@ -185,15 +197,139 @@ export function borrowEmergency(s: BankState): boolean {
   return true;
 }
 
+/**
+ * Four times a year a bigger decision lands on the desk and the clock waits for it. Each teaches
+ * something the loan queue can't: what money costs a bank, saving a loan versus writing it off,
+ * reserve rules, and trading future interest for cash today.
+ */
+export type SituationId = 'big-deposit' | 'late-borrower' | 'examiner' | 'sell-loans';
+/** The month (s.week, once it has ended) each one arrives. */
+export const SITUATIONS: [number, SituationId][] = [
+  [2, 'big-deposit'],
+  [5, 'late-borrower'],
+  [8, 'examiner'],
+  [10, 'sell-loans'],
+];
+export const BIG_DEPOSIT = { amount: 250_000, rate: 0.04 } as const;
+export const RESERVE_RULE = 0.1;
+export const EXAM_FINE = 12_000;
+export const LOAN_SALE = 0.97;
+export const RESTRUCTURE_RATE = 0.04;
+
+export interface Situation {
+  id: SituationId;
+  title: string;
+  text: string;
+  yes: string;
+  /** Left out when there is only one thing to do. */
+  no?: string;
+}
+
+const worstLoan = (s: BankState) => [...s.loans].filter((l) => !l.defaulted).sort((a, b) => b.risk - a.risk)[0];
+
+/** The decision for this month, if there is one (null when it doesn't apply, say no loans to sell). */
+export function situationFor(s: BankState): Situation | null {
+  const id = SITUATIONS.find(([m]) => m === s.week)?.[1];
+  if (!id) return null;
+  if (id === 'big-deposit')
+    return {
+      id,
+      title: 'A big depositor walks in',
+      text: `Northwind Freight wants to keep ${k(BIG_DEPOSIT.amount)} with you for the rest of the year, but only at ${BIG_DEPOSIT.rate * 100}% (you pay other savers ${(s.saveRate * 100).toFixed(1)}%). It is costly money unless you lend it out for more than that.`,
+      yes: 'Take the deposit',
+      no: 'Turn it down',
+    };
+  if (id === 'late-borrower') {
+    const l = worstLoan(s);
+    if (!l) return null;
+    return {
+      id,
+      title: 'A borrower is falling behind',
+      text: `Your riskiest borrower (${k(l.amount)} at ${(l.rate * 100).toFixed(1)}%) has missed a payment. Cut their rate to ${RESTRUCTURE_RATE * 100}% so they can keep paying, or write the loan off now and get 40% back.`,
+      yes: `Cut the rate to ${RESTRUCTURE_RATE * 100}%`,
+      no: 'Write it off',
+    };
+  }
+  if (id === 'examiner') {
+    const rr = reserveRatio(s);
+    if (rr >= RESERVE_RULE)
+      return {
+        id,
+        title: 'The bank examiner visits',
+        text: `The rule is cash of at least ${RESERVE_RULE * 100}% of deposits. You hold ${(rr * 100).toFixed(0)}%, so you pass. Reserve rules exist so a bank can pay out on a normal bad day.`,
+        yes: 'Good',
+      };
+    return {
+      id,
+      title: 'The bank examiner visits',
+      text: s.emergency
+        ? `The rule is cash of at least ${RESERVE_RULE * 100}% of deposits, and you hold only ${(rr * 100).toFixed(0)}%. Your central bank loan is used up, so you pay a ${k(EXAM_FINE)} fine.`
+        : `The rule is cash of at least ${RESERVE_RULE * 100}% of deposits, and you hold only ${(rr * 100).toFixed(0)}%. Borrow ${k(EMERGENCY.cash)} from the central bank (a ${k(EMERGENCY.fee)} fee) to top up, or pay a ${k(EXAM_FINE)} fine.`,
+      yes: s.emergency ? `Pay the ${k(EXAM_FINE)} fine` : 'Borrow from the central bank',
+      no: s.emergency ? undefined : `Pay the ${k(EXAM_FINE)} fine`,
+    };
+  }
+  const out = loansOut(s);
+  if (out < 100_000) return null;
+  return {
+    id,
+    title: 'Another bank wants your loans',
+    text: `Harbour Bank offers ${LOAN_SALE * 100} cents on the dollar for all ${s.loans.length} of your loans: ${k(out * LOAN_SALE)} in cash today. You give up the interest still to come, but no defaults can hurt you either.`,
+    yes: `Sell them for ${k(out * LOAN_SALE)}`,
+    no: 'Keep them',
+  };
+}
+
+/** Carry out the choice; returns what happened, for the news line. */
+export function resolveSituation(s: BankState, id: SituationId, yes: boolean): string {
+  if (id === 'big-deposit') {
+    if (!yes) return 'You turned the deposit down. Your cheaper money stays cheap.';
+    s.bigDeposit = BIG_DEPOSIT.amount;
+    s.deposits += BIG_DEPOSIT.amount;
+    s.vault += BIG_DEPOSIT.amount;
+    return `${k(BIG_DEPOSIT.amount)} more in the vault, costing ${BIG_DEPOSIT.rate * 100}% a year. Lend it out to make it pay.`;
+  }
+  if (id === 'late-borrower') {
+    const l = worstLoan(s);
+    if (!l) return '';
+    if (yes) {
+      l.rate = RESTRUCTURE_RATE;
+      l.risk *= 0.35;
+      return 'You cut the rate. You earn less on that loan, but it is far more likely to be paid back.';
+    }
+    l.defaulted = true;
+    s.defaults += l.amount;
+    s.profit -= l.amount * 0.6;
+    s.vault += l.amount * 0.4;
+    s.loans = s.loans.filter((x) => !x.defaulted);
+    return `Written off: ${k(l.amount * 0.4)} came back and ${k(l.amount * 0.6)} is lost.`;
+  }
+  if (id === 'examiner') {
+    if (reserveRatio(s) >= RESERVE_RULE) return '';
+    if (yes && !s.emergency) {
+      borrowEmergency(s);
+      return `The central bank lent you ${k(EMERGENCY.cash)} for a ${k(EMERGENCY.fee)} fee. You pass the exam.`;
+    }
+    s.profit -= EXAM_FINE;
+    s.vault -= EXAM_FINE;
+    return `You paid a ${k(EXAM_FINE)} fine for holding too little cash.`;
+  }
+  if (!yes) return 'You kept your loans and the interest still to come.';
+  const out = loansOut(s);
+  s.vault += out * LOAN_SALE;
+  s.profit -= out * (1 - LOAN_SALE);
+  s.loans = [];
+  return `Sold for ${k(out * LOAN_SALE)} in cash. Your vault is safe, but no more loan interest is coming in.`;
+}
+
 /** 0..100: profit made without running out of cash. */
 export function bankScore(s: BankState): number {
   if (s.lost) return 10;
-  const p = Math.max(0, Math.min(1, s.profit / 60000));
+  const p = Math.max(0, Math.min(1, s.profit / PROFIT_GOAL));
   const safe = Math.max(0, Math.min(1, reserveRatio(s) / 0.15));
   return Math.round(p * 75 + safe * 25);
 }
 
-const k = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
 export function takeaway(s: BankState): string {
   if (s.lost) return 'Banks lend out most of your deposit and keep only a slice as cash. That works until everyone wants their money at once, which is why deposit insurance (up to $250,000 per person in the US) exists.';

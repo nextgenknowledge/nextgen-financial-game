@@ -15,11 +15,11 @@ function play(seed: number, how: 'smart' | 'all' | 'none') {
 }
 
 describe('Feed Check', () => {
-  it('has 22 posts with both pump posts and several traps', () => {
+  it('has a short feed with both pump posts and several traps', () => {
     const s = newFeed(makeRng(3));
     expect(s.queue.length).toBe(POSTS);
     expect(s.queue.filter((p) => p.kind === 'pump').length).toBe(2);
-    expect(s.queue.filter((p) => isTrap(p.kind)).length).toBeGreaterThan(7);
+    expect(s.queue.filter((p) => isTrap(p.kind)).length).toBeGreaterThan(4);
   });
 
   it('spotting the traps beats following everything and skipping everything', () => {

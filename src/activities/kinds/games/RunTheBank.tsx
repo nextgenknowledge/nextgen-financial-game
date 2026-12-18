@@ -1,8 +1,9 @@
 'use client';
 /**
- * Run the Bank (Fin City Bank): two years in about two and a half minutes. Set the savings and
- * loan rates, approve or turn down loan applications as they arrive, and keep enough cash in the
- * vault for withdrawals. Model: src/game/sims/bank.ts.
+ * Run the Bank (Fin City Bank): one year in about a minute and a half. You take over a bank with
+ * loans already on the books: set the savings and loan rates, judge a couple of big loan
+ * applications a month, and make four bigger calls (a costly deposit, a borrower falling behind,
+ * the bank examiner, an offer for your loans) while the clock waits. Model: src/game/sims/bank.ts.
  */
 import { activeUnlocks } from './career';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,7 +26,10 @@ import {
   loansOut,
   newBank,
   reserveRatio,
+  resolveSituation,
+  situationFor,
   takeaway,
+  type Situation,
   type Applicant,
   type BankState,
 } from '@/game/sims/bank';
@@ -45,6 +49,7 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [app, setApp] = useState<Applicant | null>(null);
+  const [sit, setSit] = useState<Situation | null>(null);
   const [news, setNews] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>(null);
   const t = useRef(0);
   const appT = useRef(0.8);
@@ -63,13 +68,22 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       title: v.lost ? 'Bank run!' : v.profit >= 60000 ? 'A rock-solid bank' : v.profit > 0 ? 'Doors open, books in the black' : 'Open, but losing money',
       cause: v.lost?.cause ?? (v.profit <= 0 ? `You paid savers ${k(v.interestPaid)} but earned only ${k(v.interestEarned)} from loans${v.defaults ? ` and lost ${k(v.defaults * 0.6)} to bad loans` : ''}.` : undefined),
       takeaway: takeaway(v),
-      summary: `Profit ${k(v.profit)} over two years.`,
+      summary: `Profit ${k(v.profit)} over the year.`,
     });
+  };
+
+  const choose = (yes: boolean) => {
+    if (!sit) return;
+    const text = resolveSituation(s.current, sit.id, yes);
+    if (text) setNews({ text, tone: 'info' });
+    playSfx(yes ? 'cash' : 'pop');
+    setSit(null);
+    refresh();
   };
 
   const decide = (yes: boolean) => {
     const a = app;
-    if (!a || over.current) return;
+    if (!a || over.current || sit) return;
     if (yes) {
       if (!approve(s.current, a)) {
         playSfx('wrong');
@@ -87,7 +101,7 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   };
 
   useGameClock((dt) => {
-    if (over.current) return;
+    if (over.current || sit) return;
     const v = s.current;
     t.current += dt;
     appT.current -= dt;
@@ -116,13 +130,23 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       if (v.rumour) playSfx('tick');
       refresh();
       if (v.lost || v.week >= MONTHS) finishRun();
+      else {
+        const next = situationFor(v);
+        if (next) {
+          setSit(next);
+          playSfx('pop');
+        }
+      }
     } else if (Math.floor((t.current - dt) * 4) !== Math.floor(t.current * 4)) refresh();
   }, true);
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'y') decide(true);
-      else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'n') decide(false);
+      const yes = e.key === 'ArrowRight' || e.key.toLowerCase() === 'y';
+      const no = e.key === 'ArrowLeft' || e.key.toLowerCase() === 'n';
+      if (sit && (yes || (no && sit.no))) choose(yes);
+      else if (yes) decide(true);
+      else if (no) decide(false);
       else return;
       e.preventDefault();
       e.stopPropagation();
@@ -149,7 +173,22 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       </div>
       {news && <div className={cls('bk-news', news.tone)}>{news.text}</div>}
       <div className="bk-stage">
-        {app ? (
+        {sit ? (
+          <div className="bk-app bk-sit">
+            <b className="bk-sit-title">{sit.title}</b>
+            <span className="small">{sit.text}</span>
+            <div className="lf-choices">
+              {sit.no && (
+                <button type="button" className="lf-choice left" onClick={() => choose(false)}>
+                  {sit.no}
+                </button>
+              )}
+              <button type="button" className="lf-choice right" onClick={() => choose(true)}>
+                {sit.yes}
+              </button>
+            </div>
+          </div>
+        ) : app ? (
           <div className="bk-app">
             <div className="row" style={{ gap: 10, alignItems: 'center' }}>
               <span className="lf-icon" aria-hidden="true">
@@ -170,7 +209,7 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
                 Debt-to-income <b>{pct(app.dti, 0)}</b>
               </span>
               <span>
-                Earns you <b>{k(app.amount * v.loanRate * 2)}</b> over 2 years at {pct(v.loanRate)}
+                Earns you <b>{k((app.amount * v.loanRate * (MONTHS - v.week)) / 12)}</b> by year end at {pct(v.loanRate)}
               </span>
             </div>
             <div className="lf-choices">

@@ -11,7 +11,7 @@
  */
 export const START_YEAR = 1928;
 export const END_YEAR = 2024;
-export const YEAR_SECONDS = 1.35;
+export const YEAR_SECONDS = 1;
 export const START_MONEY = 1000;
 
 /** Stock total return by year, percent. */

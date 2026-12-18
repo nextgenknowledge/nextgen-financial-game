@@ -7,7 +7,7 @@
 import type { Rng } from '../rng';
 
 export const CLIENTS = 3;
-export const CLIENT_SECONDS = 45;
+export const CLIENT_SECONDS = 35;
 export const OFFER_SECONDS = 2.6;
 
 export type Slot = 'bed' | 'desk' | 'chair' | 'lamp' | 'storage';

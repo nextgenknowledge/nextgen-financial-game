@@ -9,7 +9,7 @@
  */
 import type { Rng } from '../rng';
 
-export const DURATION = 180;
+export const DURATION = 120;
 export const LANES = 3;
 export const SPEED = 0.42;
 export const PLAYER_X = 0.12;
@@ -17,8 +17,8 @@ export const SPAWN_EVERY = 0.85;
 export const BILL_EVERY = 15;
 export const COIN = 60;
 export const LOAN_APR = 0.36;
-/** One run's three minutes stand for about three years, so interest builds quickly. */
-export const SECONDS_PER_YEAR = 60;
+/** One run's two minutes stand for about three years, so interest builds quickly. */
+export const SECONDS_PER_YEAR = 40;
 export const BURIED = 2500;
 export const STORM_LENGTH = 22;
 export const DEBT_SHARE = 0.5;
@@ -71,7 +71,7 @@ export interface RainyState {
 }
 
 export function newRainy(rng: Rng): RainyState {
-  return { t: 0, lane: 1, moveLock: 0, fund: 200, debt: 0, items: [], nextId: 1, spawnIn: 1, billIn: 7, stormAt: rng.range(95, 120), coins: 0, wantsHit: 0, wantsSpent: 0, bills: 0, billTotal: 0, paidFromFund: 0, borrowed: 0, interest: 0, buried: false, done: false };
+  return { t: 0, lane: 1, moveLock: 0, fund: 200, debt: 0, items: [], nextId: 1, spawnIn: 1, billIn: 7, stormAt: rng.range(60, 76), coins: 0, wantsHit: 0, wantsSpent: 0, bills: 0, billTotal: 0, paidFromFund: 0, borrowed: 0, interest: 0, buried: false, done: false };
 }
 
 export const inStorm = (s: RainyState) => s.t >= s.stormAt && s.t < s.stormAt + STORM_LENGTH;

@@ -7,7 +7,7 @@
 import type { Rng } from '../rng';
 
 export const DROPS = 3;
-export const DROP_SECONDS = 45;
+export const DROP_SECONDS = 35;
 export const START_CASH = 1500;
 export const RESTOCK = { units: 40, delay: 5, premium: 1.35 } as const;
 /** Leftovers sell at this share of what they cost to make. */

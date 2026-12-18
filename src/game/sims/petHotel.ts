@@ -7,7 +7,7 @@
 import type { Rng } from '../rng';
 
 export const NIGHTS = 5;
-export const NIGHT_SECONDS = 30;
+export const NIGHT_SECONDS = 22;
 export const KENNELS = 4;
 export const INSURANCE = { premiumNight: 12, deductible: 100 } as const;
 export const VET_BILL: [number, number] = [450, 900];

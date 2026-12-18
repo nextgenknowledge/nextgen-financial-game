@@ -10,7 +10,7 @@
 import type { Rng } from '../rng';
 
 export const CASES = 3;
-export const CASE_SECONDS = 75;
+export const CASE_SECONDS = 60;
 
 export interface Suspect {
   id: number;

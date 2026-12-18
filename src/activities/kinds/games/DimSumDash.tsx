@@ -1,6 +1,6 @@
 'use client';
 /**
- * Dim Sum Dash (Golden Dragon Dim Sum): a six-hour delivery shift squeezed into two and a half
+ * Dim Sum Dash (Golden Dragon Dim Sum): a four-hour delivery shift squeezed into under two
  * minutes. Accept or skip order offers; the scooter rides out with whatever is in the bag.
  * Model: src/game/sims/dimSumDash.ts.
  */

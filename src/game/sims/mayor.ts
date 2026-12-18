@@ -9,7 +9,7 @@ import type { Rng } from '../rng';
 
 export const SIZE = 5;
 export const MONTHS = 12;
-export const MONTH_SECONDS = 12;
+export const MONTH_SECONDS = 9;
 export const DEBT_LIMIT = 400_000;
 export const BOND_RATE = 0.06;
 

@@ -60,7 +60,7 @@ export const LEASE_OVER_PER_KM = 0.15;
 /** Real kilometres per game metre driven (the park loop stands in for a year of trips). */
 export const KM_PER_METRE = 10;
 export const MONTHS = 12;
-export const MONTH_SECONDS = 15;
+export const MONTH_SECONDS = 10;
 
 export function monthlyPayment(principal: number, apr = LOAN_APR, months = LOAN_MONTHS): number {
   const r = apr / 12;

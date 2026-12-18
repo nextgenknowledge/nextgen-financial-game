@@ -9,7 +9,7 @@
  */
 import type { Rng } from '../rng';
 
-export const PITCHES = 12;
+export const PITCHES = 8;
 export const PITCH_SECONDS = 12;
 export const FUND = 100_000;
 

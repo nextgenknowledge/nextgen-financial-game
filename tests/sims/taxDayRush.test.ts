@@ -36,7 +36,7 @@ describe('Tax Day Rush', () => {
     for (let seed = 1; seed <= N; seed++) {
       const s = playTax(seed, 'smart');
       expect(s.filed.length).toBe(CUSTOMERS);
-      expect(s.t).toBeGreaterThan(100);
+      expect(s.t).toBeGreaterThan(60);
       smart += taxScore(s);
       sloppy += taxScore(playTax(seed, 'sloppy'));
       slow += taxScore(playTax(seed, 'slow'));

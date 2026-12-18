@@ -8,7 +8,7 @@
 import type { Rng } from '../rng';
 
 export const MONTHS = 24;
-export const MONTH_SECONDS = 6;
+export const MONTH_SECONDS = 4;
 export const INCOME = 500;
 /** Your share of the rent, paid from cash every month. */
 export const RENT = 260;

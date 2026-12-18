@@ -8,7 +8,7 @@
  */
 import type { Rng } from '../rng';
 
-export const TRIPS = 4;
+export const TRIPS = 3;
 export const TRIP_SECONDS = 45;
 export const WALK_SECONDS_PER_STEP = 1.1;
 export const EXPRESS_MARKUP = 1.45;

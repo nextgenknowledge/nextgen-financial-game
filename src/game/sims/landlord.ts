@@ -7,7 +7,7 @@
 import type { Rng } from '../rng';
 
 export const MONTHS = 36;
-export const MONTH_SECONDS = 4.5;
+export const MONTH_SECONDS = 3;
 export const MORTGAGE_RATE = 0.065;
 export const START_CASH = 70_000;
 export const EVICTION = 2500;

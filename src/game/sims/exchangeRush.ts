@@ -8,7 +8,7 @@
  */
 import type { Rng } from '../rng';
 
-export const TRAVELLERS = 40;
+export const TRAVELLERS = 20;
 export const QUOTE_SECONDS = 5;
 export const RIVAL_MARGIN = 0.08;
 export const QUOTES = [0.01, 0.04, 0.07, 0.1];

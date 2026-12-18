@@ -92,7 +92,7 @@
     {
       "id": "run-the-bank", "name": "Run the Bank", "kind": "runTheBank", "icon": "🏦", "building": "bank", "city": "park",
       "topics": ["banking", "debt", "saving"],
-      "blurb": "You're the banker for two years. Set the rate you pay savers and the rate you charge borrowers, approve or turn down loans, and keep enough cash in the vault when withdrawals rush in.",
+      "blurb": "You're the banker for one year. Set the rate you pay savers and the rate you charge borrowers, judge the big loan requests, make four tough calls, and keep enough cash in the vault when withdrawals rush in.",
       "entryBlurb": "Be the bank! Pay savers, lend to borrowers, and always keep enough cash in the vault.",
       "entry": {}, "advanced": {},
       "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
@@ -108,16 +108,16 @@
     {
       "id": "road-trip", "name": "Real Cost Road Trip", "kind": "roadTrip", "icon": "🚗", "building": "auto-dealer", "city": "park",
       "topics": ["budgeting", "debt", "shopping"],
-      "blurb": "Pick a car and a way to pay, then drive a whole year of it on the park loop in three minutes. Fuel, insurance, repairs, payments and depreciation all tick by, and your ghost drives the choice you didn't make.",
-      "entryBlurb": "Pick a car and drive a year of it in three minutes! Watch how much it really costs, and try to beat your ghost.",
+      "blurb": "Pick a car and a way to pay, then drive a whole year of it on the park loop in two minutes. Fuel, insurance, repairs, payments and depreciation all tick by, and your ghost drives the choice you didn't make.",
+      "entryBlurb": "Pick a car and drive a year of it in two minutes! Watch how much it really costs, and try to beat your ghost.",
       "entry": {}, "advanced": {},
       "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
     },
     {
       "id": "life-in-60", "name": "Life in 60 Seconds", "kind": "lifeIn60", "icon": "⏱️", "building": "welcome-center", "city": "park",
       "topics": ["needs-wants", "saving", "budgeting"],
-      "blurb": "You're 16 with a year ahead. Swipe through a year of choices in two minutes and keep cash, savings, happiness and stress in balance. Twenty endings to collect.",
-      "entryBlurb": "Live a whole year in two minutes! Swipe left or right on each choice and try to keep your money and your mood healthy.",
+      "blurb": "You're 16 with a year ahead. Swipe through a year of choices in about a minute and keep cash, savings, happiness and stress in balance. Twenty endings to collect.",
+      "entryBlurb": "Live a whole year in about a minute! Swipe left or right on each choice and try to keep your money and your mood healthy.",
       "entry": {}, "advanced": {},
       "stars": [40, 70, 88], "rewards": { "cash": [20, 40, 60], "xp": [40, 70, 100] }
     },

@@ -4861,3 +4861,7 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
   .santa-card .sc-title { font-size: 0.72rem; line-height: 1.25; }
   .santa-card { gap: 8px; padding-block: 6px; }
 }
+
+/* Run the Bank: a big decision stops the clock */
+.bk-sit { border-color: #c98a00; box-shadow: 6px 6px 0 #6b4a00; }
+.bk-sit-title { font-size: 1.05rem; color: #7a4f00; }

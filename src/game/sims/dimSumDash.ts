@@ -1,5 +1,5 @@
 /**
- * Dim Sum Dash (Golden Dragon Dim Sum): one six-hour shift as a scooter delivery rider. Order
+ * Dim Sum Dash (Golden Dragon Dim Sum): one four-hour shift as a scooter delivery rider. Order
  * offers pop up every few seconds; accept or skip each one. Accepted orders stack in your bag and
  * ride out together, but a customer's tip shrinks while their food waits, and late orders cost
  * you rating (and so offers). The app keeps a cut of every fee, fuel is yours to pay (and its price
@@ -9,14 +9,14 @@
  */
 import type { Rng } from '../rng';
 
-export const SHIFT_HOURS = 6;
+export const SHIFT_HOURS = 4;
 export const HOUR_SECONDS = 25;
 export const SHIFT_SECONDS = SHIFT_HOURS * HOUR_SECONDS;
 export const APP_CUT = 0.25;
-export const RENT = 120;
+export const RENT = 80;
 export const FUEL = 1.2;
 export const FUEL_JUMP = 2.2;
-export const FUEL_HOUR = 3;
+export const FUEL_HOUR = 2;
 export const SEC_PER_KM = 1.6;
 export const RAIN_SLOW = 1.4;
 export const RAIN_SURGE = 8;
@@ -219,7 +219,7 @@ export function endShift(s: DashState) {
 export const earned = (s: DashState) => s.fees - s.cut + s.tips;
 export const net = (s: DashState) => Math.round(earned(s) - s.fuel - RENT);
 export const hourly = (s: DashState) => Math.round(net(s) / SHIFT_HOURS);
-export const TARGET = 440;
+export const TARGET = 290;
 
 export function dashScore(s: DashState): number {
   return Math.round(Math.max(0, Math.min(100, (net(s) / TARGET) * 100)));

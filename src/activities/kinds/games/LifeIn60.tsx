@@ -1,6 +1,6 @@
 'use client';
 /**
- * Life in 60 Seconds (Welcome Center). A year of being 16 in about two minutes: swipe each card
+ * Life in 60 Seconds (Welcome Center). A year of being 16 in about a minute: swipe each card
  * left or right (or use the arrow keys), watch cash, savings, happiness and stress move, and
  * collect the endings. Model and content: src/game/sims/lifeIn60.ts.
  */
