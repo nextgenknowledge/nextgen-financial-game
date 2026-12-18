@@ -259,7 +259,7 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
         <ActivityBoundary onClose={() => (setRun(null), close())}>
           <Suspense fallback={<p>Loading…</p>}>
             <ActivityPaused.Provider value={hidden || guide}>
-              <HowToOverlay kind={kind} open={guide && !hidden} setOpen={setGuide} />
+              <HowToOverlay kind={kind} activity={def.id} open={guide && !hidden} setOpen={setGuide} />
               <div className="activity-play" ref={playRef}>
                 <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} payRun={payRun} addReview={(r) => review.current.push(r)} seed={seed} />
               </div>

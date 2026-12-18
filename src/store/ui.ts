@@ -135,7 +135,8 @@ export const useUI = create<UIStore>((set, get) => ({
   pushToast: (t) => {
     const id = nextId++;
     set({ toasts: [...get().toasts.slice(-4), { ...t, id }] });
-    setTimeout(() => get().dropToast(id), 3800);
+    // Good news and new things stay up longer, so they're not missed
+    setTimeout(() => get().dropToast(id), t.tone === 'gold' || t.tone === 'good' ? 6000 : 4200);
   },
   dropToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
   sayNarwhal: (raw, mood = 'talking', extra) => {

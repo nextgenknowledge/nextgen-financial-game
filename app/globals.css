@@ -2604,7 +2604,7 @@ button.item-card { cursor: pointer; }
   html body .hud.classic:has(.joystick) .quick-apps,
   html body .hud.classic:has(.resume-run) .quick-apps {
     display: flex; flex-direction: row; flex-wrap: nowrap; gap: 5px; max-width: none; transform: none;
-    top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l) + 252px);
+    top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l) + 150px);
   }
   html body .hud.classic .qa-btn { width: 34px; height: 34px; min-width: 0; padding: 0; justify-content: center; }
   html body .hud.classic .qa-btn .qa-name { display: none; }
@@ -4809,3 +4809,55 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
 .sim-edges { color: #6fd8ff; font-weight: 800; border: 1px solid #2f6f86; padding: 0 0.4em; white-space: nowrap; flex-shrink: 0; cursor: help; }
 /* Phones and narrow windows: the sims' top bars are full already; edges still show on the arrival card */
 @media (max-width: 900px), (max-height: 460px) { .ss-top .sim-edges, .au-top .sim-edges, .st-top .sim-edges, .ln-top .sim-edges { display: none; } }
+/* FinPhone home: net worth and the daily streak side by side */
+.fp-row { display: flex; gap: 0.3rem; } .fp-row .fp-networth { flex: 1; } .fp-row .fp-streak { flex: 0 0 auto; gap: 0.6rem; background: #3a1f1a; border-color: #b4532a; } .fp-row .fp-streak:hover { background: #57291c; }
+.settings-exit { gap: 0.8rem; margin-bottom: 1rem; padding: 0.6rem 0.8rem; background: rgba(0, 0, 0, 0.18); }
+.next-tag { display: inline-block; margin-right: 0.35em; padding: 0 0.4em; background: #f2c94c; color: #1b1b1b; font-size: 0.85em; letter-spacing: 0.06em; text-transform: uppercase; }
+/* Pop-ups in the game: big enough to notice, with a coloured edge for the kind of news.
+   Gold (new things, rewards) also gets a soft glow while it's up. */
+.hud.classic .toasts.inline .toast { font-size: 1rem; padding: 0.55rem 1rem 0.55rem 0.8rem; border-width: 3px; border-left-width: 8px; box-shadow: 4px 4px 0 rgba(11, 20, 51, 0.85); min-width: min(340px, 100%); max-width: 100%; justify-content: flex-start; }
+.hud.classic .toasts.inline .toast .toast-icon { font-size: 1.6rem; }
+.hud.classic .toasts.inline .toast.info { border-left-color: #3d8bff; }
+.hud.classic .toasts.inline .toast.good { border-left-color: #2f9a4a; }
+.hud.classic .toasts.inline .toast.bad { border-left-color: #c9302c; }
+.hud.classic .toasts.inline .toast.gold { border-left-color: #e0a81e; background: #fff1bf; animation: toastIn 0.3s cubic-bezier(.2,1.4,.4,1), toastGlow 1.6s ease-in-out 0.3s 3; }
+@keyframes toastGlow { 50% { box-shadow: 4px 4px 0 rgba(11, 20, 51, 0.85), 0 0 0 6px rgba(242, 201, 76, 0.55); } }
+@media (max-height: 460px) { .hud.classic .toasts.inline .toast { font-size: 0.85rem; padding: 0.35rem 0.7rem; min-width: 0; } .hud.classic .toasts.inline .toast .toast-icon { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .hud.classic .toasts.inline .toast.gold { animation: none; } }
+/* NEW tags: on the mini phone while any app is new, and on each new app until it's opened */
+.mp-new { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); background: #f2c94c; color: #1b1b1b; border: 2px solid #1b1b1b; padding: 0 0.4em; font-size: 0.68rem; font-weight: 900; white-space: nowrap; text-transform: uppercase; animation: newPulse 1.4s ease-in-out infinite; }
+.app-new { position: absolute; left: -6px; top: -8px; background: #f2c94c; color: #1b1b1b; border: 2px solid var(--px-ink, #1b1b1b); padding: 0 0.3em; font-size: 0.62rem; font-weight: 900; text-transform: uppercase; line-height: 1.4; }
+@keyframes newPulse { 50% { transform: translateX(-50%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .mp-new { animation: none; } }
+/* The shortcut panel on the left. Phones and short screens keep the plain row of buttons above
+   (the heading, divider and key hints only show here). */
+.qa-head, .qa-sep, .qa-key { display: none; }
+@media (pointer: fine) and (min-height: 641px) and (min-width: 761px) {
+  .hud.classic .quick-apps { height: max-content; gap: 2px; padding: 8px 6px 6px; min-width: 176px; background: rgba(11, 26, 58, 0.86); border: 2px solid rgba(157, 180, 230, 0.45); box-shadow: 3px 3px 0 rgba(6, 18, 51, 0.7); }
+  .hud.classic .qa-head { display: block; padding: 0 8px 4px; font-size: 0.62rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: #9db4e6; }
+  .hud.classic .qa-sep { display: block; height: 2px; margin: 4px 6px; background: rgba(157, 180, 230, 0.25); }
+  .hud.classic .qa-btn { width: 100%; min-width: 0; height: 40px; padding: 0 8px 0 4px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+  .hud.classic .qa-btn:hover { background: rgba(61, 139, 255, 0.22); transform: none; }
+  .hud.classic .qa-btn:active { transform: translateY(1px); }
+  .hud.classic .qa-key { display: inline-block; margin-left: auto; padding: 0 0.35em; font-size: 0.68rem; font-weight: 800; color: #c9d6f2; border: 1px solid rgba(157, 180, 230, 0.55); background: rgba(255, 255, 255, 0.06); }
+  .hud.classic .qa-btn .dock-badge { position: static; margin-left: auto; }
+  .hud.classic .qa-leaderboard .qa-name, .hud.classic .qa-review .qa-name { font-size: 0.82rem; color: #dbe4f7; }
+  .hud.classic .qa-leaderboard, .hud.classic .qa-review { height: 34px; }
+  .hud.classic .qa-leaderboard .qa-icon, .hud.classic .qa-review .qa-icon { width: 26px; height: 26px; font-size: 0.95rem; margin-left: 3px; }
+  /* While Narwhal talks the panel folds to icons, as before */
+  .hud.classic.talking .quick-apps { min-width: 0; }
+  .hud.classic.talking .qa-head, .hud.classic.talking .qa-key { display: none; }
+}
+
+/* The shortcuts stay together at the top of their space, never spread out to fill it (some screen
+   sizes pin both the top and the bottom of the column) */
+.quick-apps { align-content: start; height: max-content; }
+/* Holiday cards in the narrow top-middle strip: the text takes the room, the button keeps its size,
+   and on smaller screens the card is one line (title, button, close) */
+.santa-card .sc-text { flex: 1 1 0; min-width: 0; }
+.santa-card .sc-go, .santa-card .rc-icons { flex: none; }
+@media (max-width: 1100px) {
+  .santa-card .sc-sub { display: none; }
+  .santa-card .sc-title { font-size: 0.72rem; line-height: 1.25; }
+  .santa-card { gap: 8px; padding-block: 6px; }
+}

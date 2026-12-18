@@ -34,8 +34,10 @@ const play = (id: string) => {
 export function MainEvent() {
   const city = useScene((s) => s.location);
   const inside = useScene((s) => !!s.interior || !!s.voyage);
-  const busy = useUI((s) => !!(s.panel || s.loading.active || s.tour || s.worldActivity || s.decor || s.streakShow || s.streakCal || s.rating || s.costSummary || s.narwhal.length));
+  const busy = useUI((s) => !!(s.panel || s.loading.active || s.worldActivity || s.decor || s.streakShow || s.streakCal || s.rating || s.costSummary || s.narwhal.length));
   const run = useUI((s) => !!s.run);
+  // The screen tour points at the small button, so it stays; the big card waits until the tour is over
+  const touring = useUI((s) => s.tour);
   const riding = useRide((s) => !!s.riding);
   // Brand new players learn to walk first
   const learning = useGame((s) => s.world!.progress.quests.active.some((a) => a.id === 'q1-welcome'));
@@ -46,16 +48,16 @@ export function MainEvent() {
   // Once per arrival, when the opening sweep over the city is done
   useEffect(() => {
     if (big && big !== city) setBig(null);
-    if (!free || greeted === city) return;
+    if (!free || touring || greeted === city) return;
     const id = setInterval(() => {
       if (rt.flyover || rt.flyoverPending) return;
       greeted = city;
       if (!(learning && city === 'park')) setBig(city);
     }, 300);
     return () => clearInterval(id);
-  }, [free, city, big, learning]);
+  }, [free, touring, city, big, learning]);
 
-  const open = free && big === city;
+  const open = free && !touring && big === city;
   // Walking away says "later"
   const low = useLowScreen();
   useEffect(() => {
@@ -83,7 +85,8 @@ export function MainEvent() {
   if (!free) return null;
   const hud = document.querySelector('.hud');
   if (!open) {
-    const pill = run ? null : (
+    // Brand new players finish learning to walk first; the Next card says when it is time
+    const pill = run || learning ? null : (
       <button type="button" className={`me-pill${low ? ' low' : ''}`} onClick={() => play(job.id)} title={`Play ${jobName(job.id)}`}>
         <img src={simPicture(job.id)} alt="" draggable={false} />
         <span>

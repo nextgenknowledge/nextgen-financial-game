@@ -4,15 +4,20 @@
  * keyboard key). Shown on the intro screen before a run, and from the How to play button during one
  * (which pauses the run while it's open and never costs stars). Content: src/game/howto.ts.
  */
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { HOW_TO, type HowTo } from '@/game/howto';
 import { ReadAloud } from '@/ui/common';
 import { playSfx } from '@/engine/audio';
+import { unlocksFor } from '@/game/careers';
+import { useGame } from '@/store/game';
 
 const speech = (h: HowTo) => [`Goal: ${h.goal}`, ...h.steps.map((s, i) => `Step ${i + 1}. ${s}`), ...h.controls.map((c) => `${c.label}: ${c.does}`)].join(' ');
 
-export function HowToPlay({ kind, className }: { kind: string; className?: string }) {
+/** `activity`: also list the harder twists this run has (career unlocks, src/game/careers.ts). */
+export function HowToPlay({ kind, className, activity }: { kind: string; className?: string; activity?: string }) {
   const h = HOW_TO[kind];
+  const world = useGame((s) => s.world);
+  const twists = useMemo(() => (activity && world ? unlocksFor(world, activity) : []), [activity, world]);
   if (!h) return null;
   return (
     <section className={`howto ${className ?? ''}`} aria-label="How to play">
@@ -24,6 +29,18 @@ export function HowToPlay({ kind, className }: { kind: string; className?: strin
         <span className="howto-tag">Goal</span>
         <b>{h.goal}</b>
       </div>
+      {twists.length > 0 && (
+        <div className="howto-goal howto-twist">
+          <span className="howto-tag">This run</span>
+          <span>
+            {twists.map((u) => (
+              <span key={u.name}>
+                <b>{u.name}.</b> {u.does}{' '}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
       <div className="howto-cols">
         <ol className="howto-steps">
           {h.steps.map((s, i) => (
@@ -58,7 +75,7 @@ export function HowToPlay({ kind, className }: { kind: string; className?: strin
 }
 
 /** The How to play button during a run, and the card it opens. The run pauses while it's open. */
-export function HowToOverlay({ kind, open, setOpen }: { kind: string; open: boolean; setOpen: (v: boolean) => void }) {
+export function HowToOverlay({ kind, open, setOpen, activity }: { kind: string; open: boolean; setOpen: (v: boolean) => void; activity?: string }) {
   useEffect(() => {
     if (!open) return;
     const kd = (e: KeyboardEvent) => {
@@ -90,7 +107,7 @@ export function HowToOverlay({ kind, open, setOpen }: { kind: string; open: bool
         <div className="howto-overlay" role="dialog" aria-label="How to play" onClick={() => setOpen(false)}>
           <div className="howto-card" onClick={(e) => e.stopPropagation()}>
             <div className="howto-paused">Paused</div>
-            <HowToPlay kind={kind} />
+            <HowToPlay kind={kind} activity={activity} />
             <button type="button" className="btn gold big howto-resume" onClick={() => setOpen(false)} autoFocus>
               ▶ Back to the game
             </button>

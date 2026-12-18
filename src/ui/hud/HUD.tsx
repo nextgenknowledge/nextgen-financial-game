@@ -13,7 +13,7 @@ import { useGame, act } from '@/store/game';
 import { useUI } from '@/store/ui';
 import { useSettings, keyLabel } from '@/store/settings';
 import { useScene } from '@/store/scene';
-import { currentStep } from '@/game/progress/quests';
+import { nextStep } from '@/game/progress/next';
 import { recordEvent } from '@/game/progress/events';
 import { hourOf } from '@/engine/Sky';
 import { rt } from '@/engine/runtime';
@@ -30,7 +30,7 @@ import { useRide, getOff } from '@/world/ParkedVehicles';
 import { Minimap } from './Minimap';
 import { MainEvent, mainEvent } from './MainEvent';
 import { RatingPrompt, openRating } from './RatingPrompt';
-import { StreakWatcher, openStreakCalendar } from './Streak';
+import { StreakWatcher } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
 import { SantaTracker } from './SantaTracker';
@@ -38,20 +38,18 @@ import { LimitedRides } from './LimitedRides';
 import { RideControls, useRiding } from './RideControls';
 import { airborne } from '@/game/sim/vehicleCatalog';
 import { TripArrow, TripPanel, Speedometer } from './Speedometer';
-import { questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
+import { cityName, questWayOn, setQuestWay, updateGoalMarker, wayAsked } from '../goal';
 import { worldRun } from '@/activities/world/delivery';
-import { dayKey, liveStreak } from '@/game/progress/streak';
 import { QuestSpot } from './QuestSpot';
 import { APPS } from '../phone/Phone';
+import { REVEALED, shownApps } from '../phone/reveal';
 import { condoDef } from '@/game/sim/catalog';
 import { DecorPanel } from './DecorPanel';
 import { playSfx } from '@/engine/audio';
 import { Toasts } from '../Toasts';
-import { quitToWorlds } from '../startWorld';
 import { NARWHAL_ART, narwhalFace } from '../narwhalArt';
 import tips from '@/data/tips.json';
 import { FinBucksCoin } from '../FinBucks';
-import { netWorth } from '@/game/finance/netWorth';
 
 export function HUD() {
   const world = useGame((s) => s.world);
@@ -116,6 +114,7 @@ export function HUD() {
       {shiftId && <SimTutorial key={shiftId} id={shiftId} />}
       <QuickApps />
       <NavTips />
+      <AppReveal />
       <RatingPrompt />
       <StreakWatcher />
       <AdminWatcher />
@@ -125,41 +124,26 @@ export function HUD() {
   );
 }
 
-/* Top left: Settings and Save & Exit. */
+/* Top left: Settings (Save & Exit is in there). */
 function TopLeftButtons() {
   const open = useUI((s) => s.open);
   const panel = useUI((s) => s.panel);
-  const [saving, setSaving] = useState(false);
   if (panel) return null;
   return (
     <div className="tl-buttons">
-      <button className="corner-btn square" onClick={() => (playSfx('click'), open({ type: 'settings' }))} title="Settings" aria-label="Settings">
+      <button className="corner-btn square" onClick={() => (playSfx('click'), open({ type: 'settings' }))} title="Settings, and Save & Exit" aria-label="Settings, and Save and exit">
         ⚙️
-      </button>
-      <button
-        className="corner-btn"
-        disabled={saving}
-        onClick={async () => {
-          playSfx('click');
-          setSaving(true);
-          await quitToWorlds();
-        }}
-        title="Save your game and go back to your worlds"
-        aria-label={saving ? 'Saving' : 'Save and exit'}
-      >
-        💾 <span className="cb-label">{saving ? 'Saving…' : 'Save & Exit'}</span>
       </button>
     </div>
   );
 }
 
-/* Top left, beside the buttons: spendable FinBucks and net worth. Tap either for the details. */
+/* Top left, beside Settings: spendable FinBucks. Tap for the bank. Net worth is on the FinPhone. */
 function WalletBar() {
   const open = useUI((s) => s.open);
   const panel = useUI((s) => s.panel);
   const w = useGame((s) => s.world!);
   const spendable = w.finance.cash + w.finance.checking;
-  const worth = useMemo(() => netWorth(w).total, [w]);
   if (panel) return null;
   const go = (app: string) => {
     playSfx('pop');
@@ -172,13 +156,6 @@ function WalletBar() {
         <span className="wallet-text">
           <span className="wallet-label">FinBucks</span>
           <b>{shortMoney(spendable)}</b>
-        </span>
-      </button>
-      <button className="wallet-pill" onClick={() => go('networth')} title="Net worth: everything you own minus everything you owe. Tap for the breakdown." aria-label={`Net worth: ${money(worth)}. Open Net Worth.`}>
-        <span className="wallet-icon">📈</span>
-        <span className="wallet-text">
-          <span className="wallet-label">Net worth</span>
-          <b className={worth < 0 ? 'neg' : undefined}>{shortMoney(worth)}</b>
         </span>
       </button>
     </div>
@@ -212,11 +189,9 @@ function MiniPhone() {
   const open = useUI((s) => s.open);
   const panel = useUI((s) => s.panel);
   const keys = useSettings((s) => s.keys);
-  // Same number as the FinBucks pill: income lands in checking once you have it, so pocket cash alone can sit at 0
-  const cash = useGame((s) => s.world!.finance.cash + s.world!.finance.checking);
   const level = useGame((s) => s.world!.progress.level);
+  const fresh = useGame((s) => Object.keys(s.world!.progress.flags).some((k) => k.startsWith('appNew:') && s.world!.progress.flags[k]));
   const t = useGame((s) => s.world!.time.t);
-  const claimable = useGame((s) => [...s.world!.progress.daily.list, ...s.world!.progress.weekly.list].filter((c) => !c.claimed).length);
   if (panel) return null;
   const h = hourOf(t);
   const hh = Math.floor(h);
@@ -236,13 +211,49 @@ function MiniPhone() {
       <span className="mp-screen">
         <span className="mp-time">{clock}</span>
         <span className="mp-ampm">{hh >= 12 ? 'PM' : 'AM'}</span>
-        <span className="mp-cash">{shortMoney(cash)}</span>
         <span className="mp-level">Lv {level}</span>
       </span>
       <kbd>{keyLabel(keys.phone)}</kbd>
-      {claimable > 0 && <span className="dock-badge">{claimable}</span>}
+      {fresh && <span className="mp-new">New app</span>}
     </button>
   );
+}
+
+/**
+ * FinPhone apps appear as they're needed (../phone/reveal.ts). The first time one does, say so.
+ * A save from before this simply has everything it can see marked as known, without a note.
+ */
+function AppReveal() {
+  useEffect(() => {
+    const id = setInterval(() => {
+      const w = useGame.getState().world;
+      const ui = useUI.getState();
+      if (!w || ui.loading.active || ui.run) return;
+      const fresh = shownApps(w, REVEALED).filter((a) => !w.progress.flags[`app:${a}`]);
+      const seeded = !!w.progress.flags.appsSeeded;
+      if (!fresh.length && seeded) return;
+      // Credit and Taxes are Advanced-only: never announced or tagged in Entry
+      const visible = (id: string) => {
+        const app = APPS.find((x) => x.id === id);
+        return !!app && (!app.advanced || w.difficulty === 'advanced');
+      };
+      act((d) => {
+        d.progress.flags.appsSeeded = true;
+        for (const a of fresh) {
+          d.progress.flags[`app:${a}`] = true;
+          // Tagged NEW on the phone until the player opens it (not for apps an old save already had)
+          if (seeded && visible(a)) d.progress.flags[`appNew:${a}`] = true;
+        }
+      });
+      if (!seeded) return;
+      // One note, however many arrive at once (a level-up can bring three)
+      const apps = fresh.map((a) => APPS.find((x) => x.id === a)).filter((app) => app && (!app.advanced || w.difficulty === 'advanced'));
+      const names = apps.map((app) => app!.name);
+      if (names.length) ui.pushToast({ text: `New on your FinPhone: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}`, icon: apps[0]!.icon, tone: 'gold' });
+    }, 1500);
+    return () => clearInterval(id);
+  }, []);
+  return null;
 }
 
 /**
@@ -272,64 +283,58 @@ function NavTips() {
       else if (!on('q3b-starter') && w.assets.properties.some((pr) => (pr.houseId || condoDef(pr.itemId)) && !pr.rented))
         tip('tipHome', 'You own a home now! To get there, open My Stuff in your FinPhone, go to Property, and tap Show the way. Its front door says Go home.');
       else if (!on('q1b-portal') && scene.location !== 'park' && !scene.interior)
-        tip('tipCity', 'New city! The big lit sign is its main event, so start there. The portal back to Fin-City Park is on your minimap. Click the minimap to open the Map, then pick any building and click Show the way.');
+        tip('tipCity', 'New city! The big lit sign is its main event, and the two buildings with gold diamonds over their doors earn you edges for it. My card shows your next step, with a gold line to follow. Click the minimap for the Map and the portal home.');
     }, 1000);
     return () => clearInterval(id);
   }, []);
   return null;
 }
 
-/** The FinPhone apps players reach for most, one tap away on the middle left. */
-const QUICK_APPS = ['quests', 'bank', 'goals', 'portfolio', 'bag'];
-
+/**
+ * A short row of shortcuts on the middle left, for the things players reach for without a quest
+ * telling them to: their quests, their stuff and the map, then the leaderboard and a review. Everything else is in the
+ * FinPhone. Keep this short: it is the one place the main screen has more than one button.
+ */
 function QuickApps() {
   const open = useUI((s) => s.open);
   const panel = useUI((s) => s.panel);
   const decor = useUI((s) => s.decor);
   const claimable = useGame((s) => [...s.world!.progress.daily.list, ...s.world!.progress.weekly.list].filter((c) => !c.claimed).length);
-  const streak = useGame((s) => (s.world!.progress.streak ? liveStreak(s.world!.progress.streak, dayKey()) : 0));
+  const keys = useSettings((s) => s.keys);
   if (panel || decor) return null;
+  const item = (id: string, name: string, icon: string, color: string, go: () => void, badge = 0, key?: string) => (
+    <button
+      key={id}
+      className={cls('qa-btn', `qa-${id}`)}
+      title={name}
+      aria-label={badge ? `${name}: ${badge} to collect` : name}
+      onClick={() => {
+        playSfx('pop');
+        go();
+      }}
+    >
+      <span className="qa-icon" style={{ background: color }}>
+        {icon}
+      </span>
+      <span className="qa-name">{name}</span>
+      {key && <kbd className="qa-key">{key}</kbd>}
+      {badge > 0 && <span className="dock-badge">{badge}</span>}
+    </button>
+  );
+  const phone = (app: string) => () => {
+    open({ type: 'phone', app });
+    act((d, fx) => recordEvent(d, fx, { type: 'menu', target: 'phone' }));
+  };
+  const board = APPS.find((a) => a.id === 'leaderboard');
   return (
-    <nav className="quick-apps" aria-label="FinPhone shortcuts">
-      <button className="qa-btn qa-streak" title="Daily streak and XP calendar" aria-label={`${streak} day streak. Open the XP calendar`} onClick={openStreakCalendar}>
-        <span className="qa-icon" style={{ background: '#3a1f1a' }}>
-          <span className="qa-flame">🔥</span>
-        </span>
-        <span className="qa-name">{streak === 1 ? '1 day streak' : `${streak} day streak`}</span>
-      </button>
-      {QUICK_APPS.map((id) => APPS.find((a) => a.id === id)!).map((a) => (
-        <button
-          key={a.id}
-          className="qa-btn"
-          title={`Open ${a.name}`}
-          aria-label={`Open ${a.name}`}
-          onClick={() => {
-            playSfx('pop');
-            open({ type: 'phone', app: a.id });
-            act((d, fx) => recordEvent(d, fx, { type: 'menu', target: 'phone' }));
-          }}
-        >
-          <span className="qa-icon" style={{ background: a.color }}>
-            {a.icon}
-          </span>
-          <span className="qa-name">{a.name}</span>
-          {a.id === 'quests' && claimable > 0 && <span className="dock-badge">{claimable}</span>}
-        </button>
-      ))}
-      <button
-        className="qa-btn qa-review"
-        title="Leave a Review"
-        aria-label="Leave a Review"
-        onClick={() => {
-          playSfx('pop');
-          openRating();
-        }}
-      >
-        <span className="qa-icon" style={{ background: '#c9952a' }}>
-          ⭐
-        </span>
-        <span className="qa-name">Leave a Review</span>
-      </button>
+    <nav className="quick-apps" aria-label="Shortcuts">
+      <span className="qa-head">Shortcuts</span>
+      {item('quests', 'Quests', '📜', '#ff8a3d', phone('quests'), claimable)}
+      {item('bag', 'My Stuff', '🎒', '#8a5cf6', phone('bag'))}
+      {item('map', 'Map', '🗺️', '#2f9a6a', () => open({ type: 'map' }), 0, keyLabel(keys.map))}
+      <span className="qa-sep" aria-hidden="true" />
+      {board && item('leaderboard', 'Leaderboard', board.icon, board.color, phone('leaderboard'))}
+      {item('review', 'Leave a Review', '⭐', '#c9952a', openRating)}
     </nav>
   );
 }
@@ -433,7 +438,8 @@ function NarwhalDialog() {
   const readAloud = useSettings((s) => s.readAloud);
   const [shown, setShown] = useState('');
   const reduced = useSettings((s) => s.reducedMotion);
-  const cs = useMemo(() => currentStep(w), [w]);
+  const here = useScene((s) => s.location);
+  const cs = useMemo(() => nextStep(w, here, cityName), [w, here]);
   const wayOn = questWayOn(w);
   // Clicking Narwhal tucks the quest bubble away (and back). Remembered on this device.
   const [tucked, setTucked] = useState(false);
@@ -495,7 +501,7 @@ function NarwhalDialog() {
     }
     const entry = w.difficulty === 'entry';
     if (cs) {
-      const lines = entry ? cs.step.entrySay ?? cs.step.say : cs.step.proSay ?? cs.step.say;
+      const lines = cs.kind === 'career' ? [cs.say] : entry ? cs.step.entrySay ?? cs.step.say : cs.step.proSay ?? cs.step.say;
       say(lines?.[lines.length - 1] ?? forDevice(textFor(cs.step, entry ? 'entry' : 'advanced')), 'talking');
     } else {
       const t = tips.tips[Math.floor(Math.random() * tips.tips.length)];
@@ -526,13 +532,13 @@ function NarwhalDialog() {
             <span className="narwhal-bubble-head">
               <img src={narwhalFace('confident')} alt="" />
               <span>
-                {cs.quest.title} · {cs.index + 1}/{cs.quest.steps.length}
+                <b className="next-tag">Next</b> {cs.kind === 'career' ? cs.title : `${cs.quest.title} · ${cs.index + 1}/${cs.quest.steps.length}`}
               </span>
             </span>
             <span className="idle-text">{forDevice(textFor(cs.step, w.difficulty === 'entry' ? 'entry' : 'advanced'))}</span>
             {cs.step.goal.type === 'move' && (
               <span className="idle-bar">
-                <span style={{ width: `${Math.min(100, (cs.progress / (cs.step.goal.value ?? 1)) * 100)}%` }} />
+                <span style={{ width: `${Math.min(100, ((cs.kind === 'quest' ? cs.progress : 0) / (cs.step.goal.value ?? 1)) * 100)}%` }} />
               </span>
             )}
             <span className="idle-hint">Tap for a hint</span>

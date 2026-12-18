@@ -16,11 +16,11 @@
             "value": 15
           },
           "say": [
-            "Hi there! I'm NextGen Narwhal, your money guide. Welcome to Fin City! My card always shows your next step, and you can tap me any time for a hint.",
+            "Hi there! I'm NextGen Narwhal, your money guide. Welcome to Fin City! My card always shows your one next step, and the gold line on the ground leads you there. Tap me any time for a hint.",
             "Let's stretch those legs. Walk with W A S D or the arrow keys. Drag with your mouse to look around, or just click the ground to walk there."
           ],
           "entrySay": [
-            "Hi! I'm NextGen Narwhal! My card always shows what to do next. Tap me if you get stuck!",
+            "Hi! I'm NextGen Narwhal! My card always shows what to do next. Follow the gold line! Tap me if you get stuck!",
             "Let's walk! Use W A S D or the arrow keys. You can also click the ground to walk there."
           ],
           "touchSpot": ".joystick"
@@ -49,10 +49,10 @@
             "target": "phone"
           },
           "say": [
-            "You start with $20. Your cash and net worth sit at the top of your screen. Net worth is everything you own minus everything you owe. Your FinPhone holds your bank, goals and more. Press P or click the phone in the bottom corner."
+            "You start with $20. Your FinBucks sit at the top of your screen. Everything else is in your FinPhone: your bank, your net worth (everything you own minus everything you owe) and more. New apps appear on it as you need them. Press P or click the phone in the bottom corner."
           ],
           "entrySay": [
-            "You have $20! See it at the top of the screen? Now open your FinPhone. Press P or tap the phone in the corner."
+            "You have $20! See it at the top of the screen? Now open your FinPhone. Press P or tap the phone in the corner. New apps show up on it as you play."
           ],
           "spot": ".mini-phone"
         },

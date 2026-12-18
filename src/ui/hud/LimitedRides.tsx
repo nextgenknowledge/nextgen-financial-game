@@ -61,7 +61,7 @@ export function LimitedRides() {
     <div className="santa-card rides-card" role="note">
       <span className="rc-icons" aria-hidden>🛷🦌</span>
       <span className="sc-text">
-        <span className="sc-title">Limited-edition rides!</span>
+        <span className="sc-title">Free holiday rides!</span>
         <span className="sc-sub">Santa's Sleigh and a Reindeer are free for the Winter Festival only.</span>
       </span>
       <button

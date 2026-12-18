@@ -24,6 +24,10 @@ import { xpForLevel } from '@/game/progress/xp';
 import { netWorth } from '@/game/finance/netWorth';
 import { monthLabel } from '@/game/world';
 import { shortMoney } from '../format';
+import { shownApps } from './reveal';
+import { openRating } from '../hud/RatingPrompt';
+import { openStreakCalendar } from '../hud/Streak';
+import { dayKey, liveStreak } from '@/game/progress/streak';
 
 interface AppDef {
   id: string;
@@ -52,6 +56,7 @@ export const APPS: AppDef[] = [
   { id: 'learn', name: 'Learn', icon: '📚', color: '#8a3f2e' },
   { id: 'map', name: 'Map', icon: '🗺️', color: '#2f9a6a' },
   { id: 'settings', name: 'Settings', icon: '⚙️', color: '#7a7f8f' },
+  { id: 'review', name: 'Review', icon: '⭐', color: '#c9952a' },
   // Team only: asks for the admin code (src/ui/phone/apps/AdminApp.tsx)
   { id: 'admin', name: 'Admin', icon: '🔑', color: '#1b2030' },
 ];
@@ -60,17 +65,25 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
   const close = useUI((s) => s.close);
   const open = useUI((s) => s.open);
   const difficulty = useGame((s) => s.world!.difficulty);
+  // Apps appear as the player first needs them (./reveal.ts)
+  const shown = useGame((s) => shownApps(s.world!, APPS.map((a) => a.id)).join(','));
   const claimable = useGame((s) => [...s.world!.progress.daily.list, ...s.world!.progress.weekly.list].filter((c) => !c.claimed).length);
 
   useEffect(() => {
-    if (app) act((d, fx) => recordEvent(d, fx, { type: 'menu', target: app }));
+    if (app)
+      act((d, fx) => {
+        recordEvent(d, fx, { type: 'menu', target: app });
+        delete d.progress.flags[`appNew:${app}`];
+      });
   }, [app]);
+  const isNew = useGame((s) => Object.keys(s.world!.progress.flags).filter((k) => k.startsWith('appNew:') && s.world!.progress.flags[k]).join(','));
 
   const go = (id: string) => {
     playSfx('pop');
     if (id === 'learn') return open({ type: 'learn' });
     if (id === 'map') return open({ type: 'map' });
     if (id === 'settings') return open({ type: 'settings' });
+    if (id === 'review') return openRating();
     open({ type: 'phone', app: id });
   };
 
@@ -119,11 +132,12 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
         {!app && <PhoneProfile />}
         {!app && (
           <div className="app-grid">
-            {APPS.filter((a) => !a.advanced || difficulty === 'advanced').map((a) => (
+            {APPS.filter((a) => (!a.advanced || difficulty === 'advanced') && shown.split(',').includes(a.id)).map((a) => (
               <button key={a.id} className="app-icon" data-app={a.id} onClick={() => go(a.id)}>
                 <span className="app-tile" style={{ background: a.color }}>
                   {a.icon}
                   {a.id === 'quests' && claimable > 0 && <span className="app-badge">{claimable}</span>}
+                  {isNew.split(',').includes(`appNew:${a.id}`) && <span className="app-new">New</span>}
                 </span>
                 <span className="app-name">{a.name}</span>
               </button>
@@ -161,6 +175,7 @@ function PhoneProfile() {
   const lo = xpForLevel(level);
   const hi = xpForLevel(level + 1);
   const happy = w.player.happiness;
+  const streak = w.progress.streak ? liveStreak(w.progress.streak, dayKey()) : 0;
   return (
     <div className="fp-profile">
       <div className="fp-profile-top">
@@ -188,10 +203,16 @@ function PhoneProfile() {
         </span>
         <span className="fp-num">{happy}</span>
       </div>
-      <button className="fp-networth" onClick={() => (playSfx('pop'), open({ type: 'phone', app: 'networth' }))}>
-        <span>Net worth</span>
-        <b className={nw < 0 ? 'bad' : ''}>{shortMoney(nw)}</b>
-      </button>
+      <div className="fp-row">
+        <button className="fp-networth" onClick={() => (playSfx('pop'), open({ type: 'phone', app: 'networth' }))}>
+          <span>Net worth</span>
+          <b className={nw < 0 ? 'bad' : ''}>{shortMoney(nw)}</b>
+        </button>
+        <button className="fp-networth fp-streak" title="Daily streak and XP calendar" onClick={() => (playSfx('pop'), openStreakCalendar())}>
+          <span>Streak</span>
+          <b>🔥 {streak}</b>
+        </button>
+      </div>
     </div>
   );
 }

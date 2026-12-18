@@ -8,6 +8,7 @@ import { useUI } from '@/store/ui';
 import { startTour } from './hud/HudTour';
 import { useGame, act } from '@/store/game';
 import { renameNickname } from '@/game/leaderboard';
+import { quitToWorlds } from './startWorld';
 
 type Tab = 'game' | 'video' | 'audio' | 'access' | 'controls';
 
@@ -47,6 +48,8 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
     return () => window.removeEventListener('keydown', h, true);
   }, [rebinding, s]);
 
+  const [saving, setSaving] = useState(false);
+  const inGame = useUI((u) => u.screen === 'game');
   const tabs: { id: Tab; label: string }[] = [
     { id: 'game', label: '🎮 Game' },
     { id: 'video', label: '🖥️ Graphics' },
@@ -57,6 +60,24 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
 
   return (
     <Modal onClose={rebinding ? undefined : onClose} title="Settings" size="wide">
+      {/* Save & Exit lives here, off the main screen: the game also saves on its own as you play */}
+      {inGame && (
+        <div className="row between wrap settings-exit">
+          <span className="small muted">Your game saves as you play. Save &amp; Exit takes you back to your worlds.</span>
+          <Button
+            size="small"
+            variant="primary"
+            disabled={saving}
+            onClick={async () => {
+              playSfx('click');
+              setSaving(true);
+              await quitToWorlds();
+            }}
+          >
+            {saving ? 'Saving…' : '💾 Save & Exit'}
+          </Button>
+        </div>
+      )}
       <div className="row wrap" style={{ marginBottom: '1rem' }}>
         {tabs.map((t) => (
           <Button key={t.id} size="small" variant={tab === t.id ? 'primary' : undefined} onClick={() => setTab(t.id)}>

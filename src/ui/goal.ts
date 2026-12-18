@@ -4,9 +4,9 @@ import { rt } from '@/engine/runtime';
 import { act, getWorld } from '@/store/game';
 import { useScene } from '@/store/scene';
 import { useUI } from '@/store/ui';
-import { currentStep } from '@/game/progress/quests';
+import { nextStep } from '@/game/progress/next';
 import { sameActivity } from '@/game/activities';
-import { CITIES } from '@/world/cities';
+import { CITIES, CITY_META } from '@/world/cities';
 import type { LocationId } from '@/game/types';
 import { worldRun } from '@/activities/world/delivery';
 
@@ -82,18 +82,16 @@ export function showTheWay(city: LocationId, target: string | [number, number], 
   updateGoalMarker();
 }
 
-/** Tutorial quests that keep their directions on until the player turns them off. */
-const TUTORIAL = ['q1-welcome', 'q1b-portal'];
+export const cityName = (c: LocationId) => CITY_META[c]?.name ?? c;
 
 /**
- * Whether the compass, gold trail, beacon and Narwhal lead to the current quest step. Players
- * turn it on and off (quest bubble, Quests app, compass); only the first tutorial quests start
- * with it on, so directions never sit on screen unless the player wants them.
+ * Whether the compass, gold trail, beacon and Narwhal lead to the next step (the Next card, see
+ * src/game/progress/next.ts). On unless the player turned it off (Next card, Quests app, compass),
+ * so there is always a line to follow.
  */
-export function questWayOn(w: { progress: { flags: Record<string, unknown>; quests: { active: { id: string }[] } } }): boolean {
+export function questWayOn(w: { progress: { flags: Record<string, unknown> } }): boolean {
   const f = w.progress.flags.questWay;
-  if (typeof f === 'boolean') return f;
-  return w.progress.quests.active.some((a) => TUTORIAL.includes(a.id));
+  return typeof f === 'boolean' ? f : true;
 }
 
 /** The player asked for directions (Show the way on a place or on their quest), so they show even with Narwhal hints off. */
@@ -186,10 +184,10 @@ function setGoal() {
   if (!w) return;
   if (guideGoal()) return;
   if (!questWayOn(w)) return;
-  const cs = currentStep(w);
+  const here = scene.location;
+  const cs = nextStep(w, here, cityName);
   if (!cs) return;
   const g = cs.step.goal;
-  const here = scene.location;
   const inside = scene.interior;
 
   let dest: { city: LocationId; building?: string; activity?: string; service?: string; pos?: [number, number]; portal?: LocationId } | null = null;
