@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { rt } from '@/engine/runtime';
 import { VoxelBuilder } from '@/engine/voxel';
-import { jobIn, jobName, simPicture } from '@/game/cityJobs';
+import { bestText, career, jobIn, jobName, servedAt, simPicture } from '@/game/cityJobs';
+import { useGame } from '@/store/game';
 import { useSettings } from '@/store/settings';
 import type { LocationId } from '@/game/types';
 import { makeLabel, text } from '@/activities/world/labels';
@@ -63,7 +64,7 @@ function buildBeam() {
 }
 
 /** The face: the sim's own picture under a title strip, its name and what you do. */
-function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: HTMLImageElement | null) {
+function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: HTMLImageElement | null, record: string | null) {
   c.fillStyle = '#f4ecd8';
   c.fillRect(0, 0, 780, 620);
   c.fillStyle = '#14181f';
@@ -74,7 +75,8 @@ function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: 
   text(c, pitch, 390, 538, 29, '#3d434c', 'center', 700, 740);
   c.fillStyle = '#14181f';
   c.fillRect(0, 568, 780, 52);
-  text(c, 'PLAY HERE', 390, 595, 33, '#f7d98a', 'center', 900, 700);
+  // Once you have played, the strip carries your rank and best, like a name on a leaderboard
+  text(c, record ?? 'PLAY HERE', 390, 595, record ? 27 : 33, '#f7d98a', 'center', 900, 740);
 }
 
 export function Marquee({ city, build }: { city: LocationId; build: SceneBuild }) {
@@ -92,15 +94,25 @@ export function Marquee({ city, build }: { city: LocationId; build: SceneBuild }
     }),
     [],
   );
-  const face = useMemo(() => {
-    const l = makeLabel(780, 620);
-    paintFace(l.ctx, job.id, job.pitch, null);
-    return l;
-  }, [job]);
+  const record = useGame((s) => {
+    const w = s.world;
+    if (!w || !(w.progress.activities[job.id]?.plays ?? 0)) return null;
+    const best = w.progress.stats[`bestShift:${job.id}`] ?? 0;
+    return `YOU: ${career(job.id, servedAt(w, job.id)).rank.name.toUpperCase()}${best > 0 ? ` · BEST ${bestText(job.id, best).toUpperCase()}` : ''}`;
+  });
+  const face = useMemo(() => makeLabel(780, 620), []);
+  const pic = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    paintFace(face.ctx, job.id, job.pitch, pic.current, record);
+    face.tex.needsUpdate = true;
+  }, [face, job, record]);
+  const recordRef = useRef(record);
+  recordRef.current = record;
   useEffect(() => {
     const img = new Image();
     img.onload = () => {
-      paintFace(face.ctx, job.id, job.pitch, img);
+      pic.current = img;
+      paintFace(face.ctx, job.id, job.pitch, img, recordRef.current);
       face.tex.needsUpdate = true;
     };
     img.src = simPicture(job.id);

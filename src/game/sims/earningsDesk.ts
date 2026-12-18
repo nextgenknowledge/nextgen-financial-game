@@ -320,17 +320,22 @@ export interface Desk {
   limit: 1 | 0.5;
   closed: boolean;
   guess: number;
+  /** Edges earned in New York's building games for this season (src/game/careers.ts). */
+  edges: string[];
 }
+
+/** Floor contacts: every trade costs half. */
+export const costScale = (s: Desk) => (s.edges.includes('floor-contacts') ? 0.5 : 1);
 
 const flat = () => ({ shares: 0, calls: 0, puts: 0, hedge: 0 });
 const noBy = (): Attribution => ({ stock: 0, market: 0, options: 0, hedge: 0, costs: 0 });
 
-export function startDesk(rankIndex: number, rng: Rng): Desk {
+export function startDesk(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
   const rank = DESK_RANKS[rankIndex];
   const firms = rng.shuffle([...FIRMS]).slice(0, rank.days);
   const companies = firms.map((f) => makeCompany(f, rank, rng));
   return {
-    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth,
+    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth, edges,
   };
 }
 
@@ -390,7 +395,7 @@ export function setLeg(s: Desk, leg: Leg, dollars: number): number {
   const o = optionsNow(s);
   const unit = leg === 'shares' ? priceNow(s) : leg === 'hedge' ? indexNow(s) : leg === 'calls' ? o.call : o.put;
   s.pos[leg] = to === 0 ? 0 : s.pos[leg] + change / unit;
-  const fee = Math.abs(change) * (leg === 'shares' ? STOCK_COST : leg === 'hedge' ? 0.0002 : OPTION_COST);
+  const fee = Math.abs(change) * (leg === 'shares' ? STOCK_COST : leg === 'hedge' ? 0.0002 : OPTION_COST) * costScale(s);
   s.equity -= fee;
   s.by.costs -= fee;
   return change;

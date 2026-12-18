@@ -92,9 +92,9 @@ export function chance(b: Borrower, rate: number, o: { pay?: number; debts?: num
   return 1 / (1 + Math.exp(-z));
 }
 /** What the bank expects to make on a loan over its life, with a given chance of default. */
-export function expected(b: Borrower, rate: number, p: number): number {
+export function expected(b: Borrower, rate: number, p: number, funding = FUNDING): number {
   // Balances fall as they are paid, so interest is earned on about half the loan
-  const earned = b.amount * (rate - FUNDING) * YEARS * 0.54;
+  const earned = b.amount * (rate - funding) * YEARS * 0.54;
   return (1 - p) * earned + p * (earned * 0.35 - b.amount * lossShare(b) * 0.72);
 }
 /** The lowest rate at which a loan stops losing money on average; null when none does. */
@@ -135,10 +135,10 @@ function borrower(rank: LoanRank, who: [string, string, number], plan: (typeof P
 export const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
 /** The best that could have been done with a borrower, knowing everything. */
-export function best(b: Borrower, slump = 0): { rate: number | null; worth: number } {
+export function best(b: Borrower, slump = 0, funding = FUNDING): { rate: number | null; worth: number } {
   let out: { rate: number | null; worth: number } = { rate: null, worth: 0 };
   for (let r = RATE_MIN; r <= b.limit + 1e-9; r += 0.0025) {
-    const w = expected(b, r, chance(b, r, { slump }));
+    const w = expected(b, r, chance(b, r, { slump }), funding);
     if (w > out.worth) out = { rate: r, worth: w };
   }
   return out;
@@ -177,16 +177,22 @@ export interface Desk {
   asked: AskId[];
   rulings: Ruling[];
   recession: boolean;
+  /** Edges from the park's building games (src/game/careers.ts). */
+  edges: string[];
 }
+/** Cheap deposits (Run the Bank): your savers are paid less, so every loan earns more. */
+export const fundingOf = (d: Desk) => (d.edges.includes('cheap-deposits') ? 0.025 : FUNDING);
+/** Bureau access (Score Climber): one more question for each borrower. */
+export const questionsOf = (d: Desk) => d.rank.questions + (d.edges.includes('bureau-access') ? 1 : 0);
 export const now = (d: Desk) => d.people[d.at];
 const fresh = (b: Borrower): Sheet => ({ pay: b.saidPay, debts: b.saidDebts, rate: 0.1, paySeen: false, debtsSeen: false });
 
-export function openDesk(rankIndex: number, rng: Rng): Desk {
+export function openDesk(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
   const rank = LOAN_RANKS[rankIndex];
   const who = rng.shuffle([...PEOPLE]);
   const plans = rng.shuffle([...PLANS]);
   const people = Array.from({ length: rank.people }, (_, i) => borrower(rank, who[i], plans[i % plans.length], rng));
-  return { rankIndex, rank, rng, people, at: 0, phase: 'meet', sheet: fresh(people[0]), asked: [], rulings: [], recession: false };
+  return { rankIndex, rank, rng, people, at: 0, phase: 'meet', sheet: fresh(people[0]), asked: [], rulings: [], recession: false, edges };
 }
 /** Copy a figure from the papers onto your worksheet in place of what the form said. */
 export function copy(d: Desk, what: 'pay' | 'debts'): boolean {
@@ -199,7 +205,7 @@ export function copy(d: Desk, what: 'pay' | 'debts'): boolean {
   return true;
 }
 export function askThem(d: Desk, q: AskId): boolean {
-  if (d.phase !== 'meet' || d.asked.includes(q) || d.asked.length >= d.rank.questions) return false;
+  if (d.phase !== 'meet' || d.asked.includes(q) || d.asked.length >= questionsOf(d)) return false;
   d.asked.push(q);
   return true;
 }
@@ -212,11 +218,11 @@ export function rule(d: Desk, lend: boolean): Ruling | null {
   if (d.phase !== 'meet') return null;
   const b = now(d);
   const s = d.rank.slump * SLUMP;
-  const ideal = best(b, s);
+  const ideal = best(b, s, fundingOf(d));
   const rate = d.sheet.rate;
   const kind: Ruling['kind'] = !lend ? 'declined' : rate > b.limit + 1e-9 ? 'walked' : 'lent';
   const risk = chance(b, rate, { slump: s });
-  const worth = kind === 'lent' ? expected(b, rate, risk) : 0;
+  const worth = kind === 'lent' ? expected(b, rate, risk, fundingOf(d)) : 0;
   const sound = kind === 'lent' ? worth > 0 && worth > ideal.worth * 0.4 : ideal.worth < b.amount * 0.012;
   const out: Ruling = { b, kind, rate, risk, worth, ideal, sound, failed: 0, profit: 0 };
   d.rulings.push(out);
@@ -240,7 +246,7 @@ function playOut(d: Desk) {
   for (const k of d.rulings) {
     if (k.kind !== 'lent') continue;
     const p = chance(k.b, k.rate, { slump: d.recession ? SLUMP : 0 });
-    const full = k.b.amount * (k.rate - FUNDING) * YEARS * 0.54;
+    const full = k.b.amount * (k.rate - fundingOf(d)) * YEARS * 0.54;
     if (d.rng.chance(p)) {
       k.failed = d.rng.int(1, 4);
       const paid = (k.failed - 0.5) / YEARS;

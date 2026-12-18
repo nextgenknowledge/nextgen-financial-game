@@ -1,4 +1,5 @@
 'use client';
+import { CareerIntro } from './kinds/games/career';
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useUI } from '@/store/ui';
 import { useGame, act } from '@/store/game';
@@ -237,6 +238,7 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
               <span className="ai-stat-value">{def.tickets ? `🎟️ ${def.tickets[2]}` : `+${def.rewards.xp[2]} XP`}</span>
             </div>
           </div>
+          <CareerIntro activity={def.id} />
           <div className="intro-guide">
             <HowToPlay kind={kind} />
             <DeskBriefing def={def} entry={entry} />

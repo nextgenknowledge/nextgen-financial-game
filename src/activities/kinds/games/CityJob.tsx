@@ -54,6 +54,7 @@ export default function CityJob({ def, onFinish }: KindProps) {
             ...last.end,
             extra: (
               <>
+                {last.end.extra}
                 <CareerLadder id={def.id} served={last.after} />
                 <NextMainEvent id={def.id} onGo={() => {
                     shift.lastEnd = null;

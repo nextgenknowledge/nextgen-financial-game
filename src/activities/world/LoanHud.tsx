@@ -2,14 +2,15 @@
 /** The Loan Desk on paper: the borrower's form and documents, your worksheet, and the ledger five years on. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
-import { ASKS, ASK_IDS, FUNDING, RATE_MAX, RATE_MIN, dti, estimate, expected, lent, lossShare, now, payment, profit, soundCalls, usd, type Desk } from '@/game/sims/loanDesk';
+import { EdgeBadge } from './EdgeBadge';
+import { ASKS, ASK_IDS, FUNDING, fundingOf, questionsOf, RATE_MAX, RATE_MIN, dti, estimate, expected, lent, lossShare, now, payment, profit, soundCalls, usd, type Desk } from '@/game/sims/loanDesk';
 import { ask, callNext, closeBank, copyFigure, decideLoan, loan, setRate } from './loanRun';
 import { SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   dti: ['Debt-to-income', 'All monthly debt payments, with this loan, divided by monthly pay. Over about 40%, people start missing payments.'],
   risk: ['Chance they stop paying', 'An estimate from the figures on your worksheet and the answers you have heard. Wrong figures give a wrong estimate.'],
-  worth: ['Expected profit', `Interest above the ${FUNDING * 100}% the bank pays savers, less what it loses on average when people stop paying.`],
+  worth: ['Expected profit', `Interest above what the bank pays savers (${FUNDING * 100}%, or 2.5% with Cheap deposits), less what it loses on average when people stop paying.`],
   score: ['Credit score', 'From 300 to 850, built from how someone has handled debt before. Under about 620, many lenders say no.'],
   backed: ['Collateral', 'Something the bank can take and sell if the loan is not repaid, so it loses less.'],
 };
@@ -106,7 +107,7 @@ function Worksheet({ d }: { d: Desk }) {
   const monthly = payment(b.amount, s.rate);
   const ratio = dti(s.debts, s.pay, monthly);
   const risk = estimate(d);
-  const worth = expected(b, s.rate, risk);
+  const worth = expected(b, s.rate, risk, fundingOf(d));
   return (
     <div className="ln-sheet">
       <h3>Your worksheet</h3>
@@ -265,12 +266,13 @@ export function LoanHud() {
   const d = loan.run;
   if (!d || !loan.ready || d.phase === 'over') return null;
   const def = term ? TERMS[term] : null;
-  const left = d.rank.questions - d.asked.length;
+  const left = questionsOf(d) - d.asked.length;
   return (
     <TermCtx.Provider value={setTerm}>
       <div className="ln" onClick={() => tick((n) => n + 1)} onInput={() => tick((n) => n + 1)} onPointerLeave={() => setTerm(null)}>
         <div className="ln-top">
           <b>{d.rank.name}</b>
+          <EdgeBadge edges={d.edges} />
           <span>
             Borrower <b>{Math.min(d.at + 1, d.people.length)}</b> of {d.people.length}
           </span>

@@ -70,6 +70,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       ready: '.dk-tabs',
       steps: [
         { title: 'You run a $10M fund', text: 'One company reports its results each round. Before the report, decide whether its stock will beat or miss what investors expect, take a position, then trade the live session.' },
+        { at: '.dk-edges', title: 'Your edges', text: 'You earned these in New York\'s buildings: Floor contacts on the Trading Floor halves what every trade costs, and Analyst network from the Investor\'s Chair marks the line in the accounts that matters most. They last this season only.' },
         { at: '.dk-name', title: 'Today\'s company', text: 'This is the stock that reports next, with its price.' },
         { at: '.dk-tabs', title: 'Do your homework', text: 'Accounts: look for lines that moved differently from revenue. Valuation: how much growth today\'s price already assumes. Price: how far the stock has already run. A great company can still fall if the price expects too much.' },
         { at: '.dk-ticket', open: '.dk-tabs .narrow', title: 'Take a position', text: 'Long makes money if the stock rises, short if it falls. Bigger means more profit and more loss. Try to keep a bad move under 2% of the book.' },

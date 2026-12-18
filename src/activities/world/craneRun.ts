@@ -5,6 +5,7 @@ import type { SfxName } from '@/game/effects';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { EQUITY, choose, craneScore, craneTakeaway, draw, drop, fix, irr, nextQuarter, npv, repay, sell, startCrane, usdK, type Crane, type Say, type Use } from '@/game/sims/harbourTower';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun, shift } from './jobRun';
 
 export const CRANE = 'harbor-tower';
@@ -24,7 +25,7 @@ export function startCraneRun() {
   const { index } = career(CRANE, servedAt(w, CRANE));
   shift.lastEnd = null;
   crane.best = w.progress.stats[`bestShift:${CRANE}`] ?? 0;
-  crane.run = startCrane(index, makeRng(Math.floor(Math.random() * 1e9)));
+  crane.run = startCrane(index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(CRANE));
   crane.said = null;
   crane.beat = 0;
   enterShiftRoom(CRANE, CRANE_SCENE);

@@ -14,6 +14,10 @@ import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
 import { recordEvent } from '@/game/progress/events';
 import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
 import type { RunEnd } from '../kinds/games/kit';
+import { UnlockNews } from '../kinds/games/career';
+import { createElement } from 'react';
+import { unlocksAt } from '@/game/careers';
+
 import { CRANE, startCraneRun } from './craneRun';
 import { DESK, startDeskRun } from './deskRun';
 import { AUCTION, startAuctionRun } from './auctionRun';
@@ -90,6 +94,7 @@ export function settleRun(id: string, r: Settled) {
     won: up || r.score >= (def.stars?.[0] ?? 40),
     icon: up || record ? '🏆' : (r.icon ?? def.icon),
     title: up ? `Promoted to ${now.rank.name}!` : `${r.title}${record ? ', a new best!' : ''}`,
+    extra: up && unlocksAt(id, now.index).length ? createElement(UnlockNews, { sim: id, rank: now.index }) : undefined,
     cause: [up ? `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${bestText(id, best)}.` : ''].filter(Boolean).join(' '),
     takeaway: r.takeaway,
     summary: r.summary,
@@ -111,3 +116,4 @@ export function settleRun(id: string, r: Settled) {
     useUI.getState().open({ type: 'activity', id, autostart: true });
   }, 120);
 }
+

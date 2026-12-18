@@ -107,6 +107,8 @@ export interface Street {
   firms: Startup[];
   queue: Decision[];
   news: News[];
+  /** Edges from San Francisco's building games (src/game/careers.ts). */
+  edges: string[];
 }
 
 const bell = (r: Rng) => Math.max(-2, Math.min(2.1, r.normal()));
@@ -140,11 +142,11 @@ function pitch(s: Street): Startup {
   const arr = r.range(0.25, 0.75);
   const raise = Math.round(r.range(2, 3.5) * 2) / 2;
   const post = Math.round(clamp(5 + shown * 4.2 + r.normal() * 1.2, 6, 18) * s.mood);
-  return { id: s.firms.length, name, line, q, pace, shown, grew: shown, arr, cash: raise, burn: 1, age: 0, asked: [], raise, post, own: 0, paid: 0, back: 0, value: post, status: 'pitch', history: [arr] };
+  return { id: s.firms.length, name, line, q, pace, shown, grew: shown, arr, cash: raise, burn: 1, age: 0, asked: freeAsks(s), raise, post, own: 0, paid: 0, back: 0, value: post, status: 'pitch', history: [arr] };
 }
 
-export function startFund(rankIndex: number, rng: Rng): Street {
-  const s: Street = { rankIndex, rank: FUND_RANKS[rankIndex], rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [] };
+export function startFund(rankIndex: number, rng: Rng, edges: string[] = []): Street {
+  const s: Street = { rankIndex, rank: FUND_RANKS[rankIndex], rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [], edges };
   openYear(s);
   return s;
 }
@@ -152,6 +154,13 @@ function openYear(s: Street) {
   s.phase = 'pitch';
   s.hours = s.rank.hours;
   if (s.year <= PITCH_YEARS) for (let i = 0; i < s.rank.pitches; i++) s.firms.push(pitch(s));
+}
+/** Product eye (Ship It) and Cash sense (Freelance Puzzles): papers you get without spending a meeting hour. */
+export function freeAsks(s: Street): AskId[] {
+  const out: AskId[] = [];
+  if (s.edges.includes('product-eye')) out.push('stay');
+  if (s.edges.includes('cash-sense')) out.push('burn');
+  return out;
 }
 export const pitching = (s: Street) => s.firms.filter((f) => f.status === 'pitch');
 export const held = (s: Street) => s.firms.filter((f) => f.own > 0 && f.status === 'live');

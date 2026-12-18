@@ -9,6 +9,7 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
+import { activeUnlocks } from './career';
 import { BRANCH_COST, INVESTOR, LLC_COST, MARKETING, ORDER_PENALTY, PARTS, PRICE, QUARTERS, QUARTER_SECONDS, SALARY, becomeLlc, capacity, chooseSplit, companyValue, costs, demand, eventFor, finished, fire, garageScore, hire, lossCause, newGarage, openBranch, ownPct, resolve, runQuarter, takeaway, yourWealth, type Event, type GarageState } from '@/game/sims/garageGlobal';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
@@ -22,7 +23,7 @@ const MKT = ['None', 'Flyers', 'Online ads'];
 
 function Garage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<GarageState>(newGarage());
+  const s = useRef<GarageState>(newGarage({ slowPay: activeUnlocks('garage-global').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'You and a friend are starting a bike-repair business in your garage. First: how do you split the company?', tone: 'info' });
@@ -177,7 +178,7 @@ function Garage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
                 ? `A customer's bike failed after a repair and they sue: ${hk(e.amount)}. ${v.structure === 'llc' ? 'Your business is an LLC.' : 'Your business is not a separate company: you are a sole trader.'}`
                 : e.id === 'investor'
                   ? `An investor offers ${hk(INVESTOR.cash)} for ${INVESTOR.pct}% of the business.`
-                  : `A bike shop chain wants ${e.jobs} extra repairs this quarter. Fail to deliver and it's a ${hk(ORDER_PENALTY)} penalty. You can handle ${cap} repairs now (${want} regular customers).`}
+                  : `A bike shop chain wants ${e.jobs} extra repairs this quarter. Fail to deliver and it's a ${hk(ORDER_PENALTY)} penalty.${v.slowPay ? ' They pay six months after the work is done.' : ''} You can handle ${cap} repairs now (${want} regular customers).`}
           </b>
           <div className="lf-choices">
             {e.id === 'cofounder' || e.id === 'lawsuit' ? (

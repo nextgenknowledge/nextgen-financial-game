@@ -27,6 +27,7 @@ export const RUSH_WEEK = 3;
 export const TAX_WEEK = 3;
 export const LATE_WEEK = 2;
 export const LATE_BY = 3;
+export const BUST_WEEK = 4;
 export const TAX_POTS = [0, 0.15, 0.25, 0.3];
 export const BASE_FAIR = 50;
 
@@ -78,12 +79,16 @@ export interface FreelanceState {
   taxBill: number;
   taxShort: number;
   penalty: number;
+  /** Bad debt (unlocked on Seed Street): the slow client goes bust in BUST_WEEK and never pays. */
+  bust: boolean;
+  /** What the bust client owed you. */
+  badDebt: number;
   log: { week: number; hours: number; earned: number; cash: number; off: boolean }[];
   finished: boolean;
 }
 
-export function newFreelance(): FreelanceState {
-  return { week: 1, phase: 'monday', t: 0, rate: 30, pot: 0, cash: START_CASH, taxPot: 0, booked: 0, offers: [], todo: [], invoices: [], nextId: 1, offerIn: 0.6, done: 0, delivered: 0, earned: 0, late: 0, fees: 0, burnouts: 0, rushTaken: null, lateClient: null, taxBill: 0, taxShort: 0, penalty: 0, log: [], finished: false };
+export function newFreelance(opts: { bust?: boolean } = {}): FreelanceState {
+  return { bust: !!opts.bust, badDebt: 0, week: 1, phase: 'monday', t: 0, rate: 30, pot: 0, cash: START_CASH, taxPot: 0, booked: 0, offers: [], todo: [], invoices: [], nextId: 1, offerIn: 0.6, done: 0, delivered: 0, earned: 0, late: 0, fees: 0, burnouts: 0, rushTaken: null, lateClient: null, taxBill: 0, taxShort: 0, penalty: 0, log: [], finished: false };
 }
 
 /** What clients think a fair rate is: it grows as you deliver more work (your portfolio). */
@@ -147,7 +152,7 @@ export function tap(s: FreelanceState, n: number): 'ok' | 'wrong' | 'done' | nul
   return 'done';
 }
 
-export type FlEvent = { kind: 'rush'; offer: Offer } | { kind: 'paid'; amount: number; late: boolean } | { kind: 'week'; burnout: boolean; fee: boolean } | { kind: 'tax'; bill: number; short: number } | { kind: 'off' };
+export type FlEvent = { kind: 'rush'; offer: Offer } | { kind: 'paid'; amount: number; late: boolean } | { kind: 'bust'; client: string; amount: number } | { kind: 'week'; burnout: boolean; fee: boolean } | { kind: 'tax'; bill: number; short: number } | { kind: 'off' };
 
 export function tick(s: FreelanceState, dt: number, rng: Rng): FlEvent[] {
   const ev: FlEvent[] = [];
@@ -189,6 +194,15 @@ function payTax(s: FreelanceState, ev: FlEvent[]) {
 
 function endWeek(s: FreelanceState, ev: FlEvent[]) {
   const off = s.phase === 'off';
+  // The slow client goes out of business, and their invoice with them
+  if (s.bust && s.week === BUST_WEEK) {
+    const gone = s.invoices.find((i) => i.late);
+    if (gone) {
+      s.badDebt = gone.amount;
+      s.invoices = s.invoices.filter((i) => i !== gone);
+      ev.push({ kind: 'bust', client: gone.client, amount: gone.amount });
+    }
+  }
   // Get paid for invoices that are due
   for (const inv of s.invoices.filter((i) => i.due <= s.week)) {
     const toPot = Math.round(inv.amount * s.pot);
@@ -261,6 +275,7 @@ export function lossCause(s: FreelanceState): string | undefined {
 }
 
 export function takeaway(s: FreelanceState): string {
+  if (s.badDebt) return `${s.lateClient} went bust owing you ${usd(s.badDebt)}, and that money is gone: a freelancer is just one more unpaid supplier in a bankruptcy. Asking for part of the fee up front, and not letting one client owe you much, is how freelancers limit bad debt.`;
   if (s.taxShort > 0) return `Your ${usd(s.earned)} of freelance income came with ${usd(s.taxBill)} of tax (about ${Math.round(TAX_RATE * 100)}%), due as you go. Your tax pot was ${usd(s.taxShort)} short, which cost a ${usd(s.penalty)} penalty. No employer takes tax out for a freelancer, so set aside ${Math.round(TAX_RATE * 100)}% of every payment.`;
   return `You earned ${usd(s.earned)} at up to ${usd(s.rate)} an hour, and your tax pot covered the ${usd(s.taxBill)} bill. Freelancers set their own rate: too low and you burn out, too high and the work goes elsewhere.`;
 }

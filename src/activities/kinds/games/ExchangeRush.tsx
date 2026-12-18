@@ -9,7 +9,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { BANK_LOT, KIND_TEXT, QUOTES, QUOTE_SECONDS, RIVAL_MARGIN, TRAVELLERS, bankBuy, bankSell, bestPossible, dayProfit, drift, finished, gets, lossCause, newRush, newsSoon, profitAt, quote, rushScore, takeaway, traveller, type RushState } from '@/game/sims/exchangeRush';
+import { activeUnlocks } from './career';
+import { rivalMargin, WAR_AT, BANK_LOT, KIND_TEXT, QUOTES, QUOTE_SECONDS, RIVAL_MARGIN, TRAVELLERS, bankBuy, bankSell, bestPossible, dayProfit, drift, finished, gets, lossCause, newRush, newsSoon, profitAt, quote, rushScore, takeaway, traveller, type RushState } from '@/game/sims/exchangeRush';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 export default function ExchangeRush(props: KindProps) {
@@ -22,7 +23,7 @@ const eur = (v: number) => `€${Math.round(v).toLocaleString('en-GB')}`;
 
 function Booth({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<RushState>(newRush(rng));
+  const s = useRef<RushState>(newRush(rng, { priceWar: activeUnlocks('exchange-rush').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Your booth is open. Quote each traveller a margin: too high and they cross the hall to the rival, too low and you earn nothing.', tone: 'info' });
@@ -135,6 +136,7 @@ function Booth({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <Meters items={meters} />
       <Progress value={t.current / QUOTE_SECONDS} label={`Traveller ${v.i + 1} of ${TRAVELLERS} · real rate ${midText}`} />
       {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      {v.priceWar && v.i >= WAR_AT && v.i < WAR_AT + 3 && <div className="bk-news bad">Price war: the booth across the hall just cut its hidden margin to 4.5%. Savvy travellers will compare.</div>}
       {newsSoon(v) && <div className="bk-news bad">Breaking: a Bank of England announcement is due any minute. The pound could move sharply.</div>}
       <div className="xr-hall">
         <div className="bk-app xr-person">
@@ -160,9 +162,9 @@ function Booth({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           <b>RIVAL BOOTH</b>
           <span className="xr-sign">0% COMMISSION!</span>
           <span className="small">
-            Gives {p.side === 'buy' ? eur(gets(v, p, RIVAL_MARGIN)) : gbp(gets(v, p, RIVAL_MARGIN))}
+            Gives {p.side === 'buy' ? eur(gets(v, p, rivalMargin(v, p))) : gbp(gets(v, p, rivalMargin(v, p)))}
           </span>
-          <span className="tiny">(the rate hides {Math.round(RIVAL_MARGIN * 100)}%)</span>
+          <span className="tiny">(the rate hides {Math.round(rivalMargin(v, p) * 1000) / 10}%)</span>
         </div>
       </div>
       <div className="xr-bank">

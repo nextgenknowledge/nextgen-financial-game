@@ -4,14 +4,14 @@
  * deal sheet at the side, the forecast above it. Tapping the scene (or Space) lets go of the floor.
  */
 import { SimHelp } from './SimTutorial';
+import { EdgeBadge } from './EdgeBadge';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
 import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
 import {
   DRAW, DROPS, DSCR_FROM, DSCR_MIN, EQUITY, FIX_COST, HURDLE, MIN_SELL, NEWS, USES, USE_IDS, canDraw, canDrop, canRepay, canSell, capRate, dscr, falseAlarm, floorCost, fullNoi, interestYear, irr, loanRate, ltv, ltvMax, multiple, netWorth, newsNow, newsSoon, noiNow, quartersHeld, repayStep, tested, towerValue, usdK, wobble,
-  type Crane, type Use,
-} from '@/game/sims/harbourTower';
+  type Crane, type Use, leaseOf } from '@/game/sims/harbourTower';
 import { crane, pressCrane, type CraneAction, endCrane } from './craneRun';
 
 const TERMS: Record<string, [string, string]> = {
@@ -124,6 +124,7 @@ export function TowerHud() {
         <span className="tw-x">
           Equity <b>{multiple(s).toFixed(2)}x</b>
         </span>
+        <EdgeBadge edges={s.edges} />
         <SimHelp className="tw-leave" />
         <button type="button" className="tw-leave" onPointerDown={(e) => e.preventDefault()} onClick={endCrane}>
           Leave
@@ -214,7 +215,7 @@ export function TowerHud() {
                   Cost {usdK(floorCost(s, u))}, worth {usdK(worth(s, u))}
                 </span>
                 <small className={up < 0 ? 'bad' : ''}>
-                  {((fullNoi(s, s.floors.length, u) / floorCost(s, u)) * 100).toFixed(1)}% yield on cost, {(capRate(s, u) * 100).toFixed(1)}% cap. Fills in {USES[u].lease * 3} months
+                  {((fullNoi(s, s.floors.length, u) / floorCost(s, u)) * 100).toFixed(1)}% yield on cost, {(capRate(s, u) * 100).toFixed(1)}% cap. Fills in {leaseOf(s, u) * 3} months
                 </small>
               </button>
             );

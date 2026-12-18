@@ -56,6 +56,8 @@ export interface DetectiveState {
   flagged: number[];
   t: number;
   accused: number | null;
+  /** Busy season (unlocked at Harbor Tower): forgeries from case 1, and thefts split under the sign-off limit. */
+  busy: boolean;
   results: { level: number; right: number; wrong: number; forgedAccepted: number; falseFlags: number; accusedRight: boolean; missing: number; culprit: string; accusedName: string | null }[];
 }
 
@@ -70,7 +72,10 @@ const PEOPLE: [string, string, string][] = [
 const VENDORS = ['Harbour Paper Co', 'Kowloon Freight', 'Peak Office Supplies', 'Star Ferry Catering', 'Jade Print Works', 'Lantau Cleaning', 'Victoria Couriers', 'Pearl Tech Repairs', 'Dragon Tea Traders', 'Mongkok Signs'];
 const SHELLS = ['JK Consulting', 'Global Solutions Ltd', 'QuickPay Services', 'Prime Advisory'];
 
-export function makeCase(level: number, rng: Rng): Case {
+/** Payments at or above this need a manager's second signature. */
+export const SIGN_OFF = 2000;
+
+export function makeCase(level: number, rng: Rng, busy = false): Case {
   const suspects: Suspect[] = rng.shuffle([...PEOPLE]).slice(0, 4).map(([name, initials, role], id) => ({ id, name, initials, role, leave: null }));
   const culprit = rng.int(0, 3);
   const framed = level === 3 ? (culprit + 1 + rng.int(0, 2)) % 4 : -1;
@@ -90,9 +95,10 @@ export function makeCase(level: number, rng: Rng): Case {
     lines.push({ id: 0, day: rng.int(1, 28), payee: vendors[k], amount: Math.round(rng.range(180, 4800) * 100) / 100, approver: rng.pick(honest), theft: false });
   }
   const shell = rng.pick(SHELLS);
-  for (let k = 0; k < 2; k++) {
+  // In busy season the thief splits the money into payments just under the sign-off limit
+  for (let k = 0; k < (busy ? 3 : 2); k++) {
     const day = framed >= 0 ? suspects[framed].leave![0] + rng.int(1, 5) : rng.int(1, 28);
-    lines.push({ id: 0, day, payee: shell, amount: rng.pick([2500, 3000, 4500, 5000]), approver: framed >= 0 ? framed : culprit, theft: true });
+    lines.push({ id: 0, day, payee: shell, amount: busy ? SIGN_OFF - rng.pick([5, 10, 20, 25, 40]) : rng.pick([2500, 3000, 4500, 5000]), approver: framed >= 0 ? framed : culprit, theft: true });
   }
   // Honest approvers on leave never approve during it
   for (const l of lines) {
@@ -106,7 +112,7 @@ export function makeCase(level: number, rng: Rng): Case {
   for (const l of ordered.filter((x) => !x.theft)) {
     receipts.push({ id: 0, vendor: l.payee, amount: l.amount, day: l.day, invoice: `INV-${inv++ + rng.int(0, 40)}`, taxId: `TX${rng.int(100000, 999999)}`, submittedBy: rng.pick(honest), line: l.id, forged: false });
   }
-  if (level >= 2) {
+  if (level >= 2 || busy) {
     for (const l of ordered.filter((x) => x.theft)) {
       // The forgery copies the payment exactly, but has no tax number or reuses an invoice number
       const copy = rng.pick(receipts.filter((r) => !r.forged));
@@ -119,8 +125,8 @@ export function makeCase(level: number, rng: Rng): Case {
   return { level, suspects, culprit, lines: ordered, receipts: shuffled };
 }
 
-export function newDetective(rng: Rng): DetectiveState {
-  return { caseNo: 1, c: makeCase(1, rng), i: 0, matched: {}, flagged: [], t: 0, accused: null, results: [] };
+export function newDetective(rng: Rng, opts: { busy?: boolean } = {}): DetectiveState {
+  return { busy: !!opts.busy, caseNo: 1, c: makeCase(1, rng, !!opts.busy), i: 0, matched: {}, flagged: [], t: 0, accused: null, results: [] };
 }
 
 export const receipt = (s: DetectiveState): Receipt | null => s.c.receipts[s.i] ?? null;
@@ -174,7 +180,7 @@ export function accuse(s: DetectiveState, suspect: number) {
 
 export function nextCase(s: DetectiveState, rng: Rng) {
   s.caseNo++;
-  s.c = makeCase(s.caseNo, rng);
+  s.c = makeCase(s.caseNo, rng, s.busy);
   s.i = 0;
   s.matched = {};
   s.flagged = [];
@@ -208,5 +214,6 @@ export function lossCause(s: DetectiveState): string | undefined {
 
 export function takeaway(s: DetectiveState): string {
   const missing = s.results.reduce((t, r) => t + r.missing, 0);
+  if (s.busy) return `${hk(missing)} went missing in payments of just under ${hk(SIGN_OFF)}, the amount that needs a second signature. Splitting a payment to slip under an approval limit is a classic fraud, so auditors look for clusters of amounts sitting just below it.`;
   return `${hk(missing)} went missing across ${CASES} cases, every bit of it in payments with no real receipt behind them, made to vague names and in round amounts. Checking each bank line against a genuine receipt (a reconciliation) is how accountants catch it.`;
 }

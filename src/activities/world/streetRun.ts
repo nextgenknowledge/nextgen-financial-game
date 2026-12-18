@@ -4,6 +4,7 @@ import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { FUND, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, multiple, nextYear, pitching, question, startFund, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const STREET = 'seed-street';
@@ -24,7 +25,7 @@ export const usd = (v: number) => (Math.abs(v) >= 100 ? `$${v.toFixed(0)}M` : `$
 export function startStreetRun() {
   const w = getWorld();
   if (!w) return;
-  street.run = startFund(career(STREET, servedAt(w, STREET)).index, makeRng(Math.floor(Math.random() * 1e9)));
+  street.run = startFund(career(STREET, servedAt(w, STREET)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STREET));
   Object.assign(street, { pick: null, ready: false, leaving: 0, beat: street.beat + 1 });
   enterShiftRoom(STREET, STREET_SCENE);
 }

@@ -19,6 +19,9 @@ import { ContactShadow } from './ContactShadow';
 import { DEFAULT_AVATAR } from '@/game/world';
 import { hourOf } from '@/engine/Sky';
 import { getWorld } from '@/store/game';
+import { useScene } from '@/store/scene';
+import { career, servedAt } from '@/game/cityJobs';
+import type { WorldState } from '@/game/types';
 
 /** Share of cars on the road at this hour: jams at rush hour, a trickle at night. */
 export function trafficLevel(hour: number) {
@@ -416,7 +419,10 @@ function drawTicker(canvas: HTMLCanvasElement) {
   let x = 12;
   const syms = Object.keys(w.market.prices);
   let i = 0;
+  // In New York the boards carry your own fund after a season on the Earnings Desk, twice a loop
+  const fund = useScene.getState().location === 'new-york' && w.progress.stats['fund:deskSeasons'] ? deskLine(w) : null;
   while (x < canvas.width - 10 && syms.length) {
+    if (fund && i % Math.ceil(syms.length / 2) === 0) x = drawFund(g, fund, x);
     const sym = syms[i++ % syms.length];
     const price = w.market.prices[sym];
     const hist = w.market.history[sym] ?? [];
@@ -435,6 +441,31 @@ function drawTicker(canvas: HTMLCanvasElement) {
     g.fillText(cs, x, TICKER_PX_H / 2);
     x += g.measureText(cs).width + 34;
   }
+}
+
+function deskLine(w: WorldState) {
+  const r = (w.progress.stats['fund:desk'] ?? 0) / 100;
+  const { rank } = career('earnings-desk', servedAt(w, 'earnings-desk'));
+  return { name: 'YOUR DESK', move: r, rank: rank.name.toUpperCase() };
+}
+
+function drawFund(g: CanvasRenderingContext2D, f: ReturnType<typeof deskLine>, x: number) {
+  const y = TICKER_PX_H / 2;
+  const up = f.move >= 0;
+  const parts: [string, string][] = [
+    [f.name, '#6fd8ff'],
+    [`${up ? '▲' : '▼'}${Math.abs(f.move).toFixed(1)}%`, up ? '#3dff8c' : '#ff4a3d'],
+    [f.rank, '#6fd8ff'],
+  ];
+  const w = parts.reduce((t, [s]) => t + g.measureText(s).width + 10, 14);
+  g.fillStyle = 'rgba(111,216,255,0.14)';
+  g.fillRect(x - 7, 4, w, TICKER_PX_H - 8);
+  for (const [s, c] of parts) {
+    g.fillStyle = c;
+    g.fillText(s, x, y);
+    x += g.measureText(s).width + 10;
+  }
+  return x + 30;
 }
 
 export function Tickers({ tickers }: { tickers: { x: number; y: number; z: number; rotY: number; w: number; h: number }[] }) {

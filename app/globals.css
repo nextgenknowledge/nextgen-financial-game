@@ -4605,7 +4605,7 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
 .tw-foot { position: absolute; left: 50%; bottom: calc(0.5em + var(--safe-b, 0px)); transform: translateX(-50%); margin: 0; padding: 0.15em 0.8em; background: rgba(18, 27, 33, 0.8); white-space: nowrap; font-size: 0.92em; }
 @media (pointer: coarse) { .tw-use kbd { display: none; } .tw-drop small { display: none; } }
 @media (max-height: 520px), (max-width: 900px) {
-  .tw { font-size: 11.5px; } .tw-top { left: 56px; transform: none; gap: 0.9em; padding: 0.35em 0.7em; top: 8px; } .tw-x, .tw-foot { display: none; }
+  .tw { font-size: 11.5px; } .tw-top { left: 56px; transform: none; gap: 0.9em; padding: 0.35em 0.7em; top: 8px; } .tw-x, .tw-foot, .tw-top .sim-edges { display: none; }
   .tw-money button { padding: 0.45em 0.2em; } .tw-deal { width: 13.6em; padding: 0.55em 0.7em 0.65em; top: 8px; transform: none; right: 8px; } .tw-deal h3 { display: none; } .tw-test { margin-top: 0.25em; } .tw-test small { display: none; } .tw-row { padding: 0.05em 0; } .tw-money { margin-top: 0.5em; gap: 0.35em; }
   .tw-news { top: 44px; width: 15.5em; left: 8px; font-size: 0.95em; } .tw-news p { padding: 0.35em 0.6em; }
   .tw-bottom { bottom: 6px; gap: 0.35em; width: calc(100vw - 16px); justify-content: center; } .tw-use { width: auto; flex: 1 1 11em; padding: 0.4em 0.6em; } .tw-use small { display: none; } .tw-drop { min-width: 8em; padding: 0.3em 0.7em; } .tw-drop b { font-size: 1.15em; } .tw-turn button { min-width: 10em; padding: 0.15em 0.6em; } .tw-say { bottom: 6.3em; }
@@ -4787,3 +4787,25 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
 .stut-go button:focus-visible { outline: 3px solid #7fb2ff; outline-offset: 2px; }
 @media (max-height: 500px) { .stut-card { padding: 9px 12px 8px; gap: 3px; width: min(340px, calc(100vw - 24px)); } .stut-card > b { font-size: 1rem; } .stut-card p { font-size: 0.8rem; line-height: 1.35; } .stut-go button { min-height: 32px; padding: 4px 10px; } }
 @media (prefers-reduced-motion: reduce) { .stut-hole { transition: none; } }
+
+/* City careers (src/game/careers.ts): edges and unlocks between building games and the city sim */
+.gk-career { padding: 8px 10px; border: 2px solid #3a4250; background: #eef1f6; color: #22262e; display: flex; flex-direction: column; gap: 2px; }
+.gk-career small { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 900; font-size: 0.7rem; color: #5a6270; }
+.gk-career p { margin: 0; line-height: 1.35; }
+.gk-career.new, .gk-career.held { border-color: #9a6b12; background: #fff3d6; }
+.gk-career.new small, .gk-career.held small { color: #8a5a00; }
+.tf-news.report { color: #ffc24a; opacity: 1; font-weight: 800; animation: tf-blink 1s steps(2) infinite; }
+@keyframes tf-blink { 50% { opacity: 0.55; } }
+.ic-round { align-self: flex-start; padding: 2px 8px; background: #1f4f8a; color: #fff; font-size: 0.78rem; font-weight: 800; }
+.dk-top .dk-edges { color: #6fd8ff; font-weight: 800; border: 1px solid #2f6f86; padding: 0 0.4em; margin-left: -1em; white-space: nowrap; flex-shrink: 0; cursor: help; }
+.dk-table tr.dk-tip th, .dk-table tr.dk-tip td { background: rgba(111, 216, 255, 0.12); }
+.dk-table tr.dk-tip th { box-shadow: inset 3px 0 0 #6fd8ff; }
+.dk-tip-tag { display: block; color: #6fd8ff; font-weight: 700; font-size: 0.8em; }
+.me-text small.me-edge { color: #d7c08a; }
+.me-text small.me-edge.on { color: #ffd36a; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .tf-news.report { animation: none; } }
+.gk-career.intro { margin: 12px 0 0; }
+.gk-career p.muted { color: #5a6270; font-size: 0.9em; }
+.sim-edges { color: #6fd8ff; font-weight: 800; border: 1px solid #2f6f86; padding: 0 0.4em; white-space: nowrap; flex-shrink: 0; cursor: help; }
+/* Phones and narrow windows: the sims' top bars are full already; edges still show on the arrival card */
+@media (max-width: 900px), (max-height: 460px) { .ss-top .sim-edges, .au-top .sim-edges, .st-top .sim-edges, .ln-top .sim-edges { display: none; } }

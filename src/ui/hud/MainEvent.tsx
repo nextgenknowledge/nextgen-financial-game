@@ -12,6 +12,7 @@ import { rt } from '@/engine/runtime';
 import { isTyping } from '@/engine/input';
 import { playSfx } from '@/engine/audio';
 import { CITY_META } from '@/world/cities';
+import { EDGES, edgesFor } from '@/game/careers';
 import { CITY_JOBS, JOB_BY_ID, bestText, career, jobIn, jobName, servedAt, simPicture } from '@/game/cityJobs';
 import type { LocationId } from '@/game/types';
 import { startShift } from '@/activities/world/jobRun';
@@ -143,9 +144,23 @@ export function MainEventBody({ id, children }: { id: string; children?: ReactNo
         <b>{jobName(id)}</b>
         <p>{job.pitch}</p>
         <small>{plays ? `Your rank: ${rank.name}${best > 0 ? `. Your best is ${bestText(id, best)}` : ''}` : job.length}</small>
+        <EdgeLine id={id} />
         {children && <div className="me-go">{children}</div>}
       </div>
     </>
+  );
+}
+
+/** Edges from the city's building games: the ones you hold, or how to get one. */
+function EdgeLine({ id }: { id: string }) {
+  const w = useGame((s) => s.world!);
+  const all = EDGES.filter((e) => e.sim === id);
+  if (!all.length) return null;
+  const held = edgesFor(w, id);
+  return (
+    <small className={held.length ? 'me-edge on' : 'me-edge'}>
+      {held.length ? `Edges ready: ${held.map((e) => e.name).join(' and ')}` : `Earn an edge first: ${all.map((e) => e.earn.charAt(0).toLowerCase() + e.earn.slice(1)).join(', or ')}`}
+    </small>
   );
 }
 

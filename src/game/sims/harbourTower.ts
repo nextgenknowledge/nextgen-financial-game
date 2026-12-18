@@ -126,7 +126,14 @@ export interface Crane {
   proceeds: number;
   fellTo: 1 | -1;
   fellFrom: number;
+  /** Edges from Hong Kong's building games (src/game/careers.ts). */
+  edges: string[];
 }
+
+/** Audited books (Ledger Detective): lenders charge less over the base rate to a developer whose accounts they trust. */
+export const spreadOf = (s: { edges: string[] }) => SPREAD - (s.edges.includes('audited-books') ? 0.008 : 0);
+/** Tenant list (Garage to Global): growing companies are waiting for desks, so offices lease in a quarter. */
+export const leaseOf = (s: { edges: string[] }, use: Use) => (use === 'offices' && s.edges.includes('tenant-list') ? 1 : USES[use].lease);
 
 export interface Say {
   tone: 'good' | 'bad' | 'no' | 'pick';
@@ -140,7 +147,7 @@ export const usdK = (k: number): string => {
   return Math.round(k) ? `$${Math.round(k)}k` : '$0';
 };
 
-export function startCrane(rankIndex: number, rng: Rng): Crane {
+export function startCrane(rankIndex: number, rng: Rng, edges: string[] = []): Crane {
   const rank = CRANE_RANKS[rankIndex];
   const news: News[] = [];
   let m = 2 + rng.int(0, 1);
@@ -154,8 +161,8 @@ export function startCrane(rankIndex: number, rng: Rng): Crane {
     m += 2 + rng.int(0, 1);
   }
   return {
-    rankIndex, rank, rng, t: 0, season: 0, drops: 0, use: 'homes', cash: START_CASH, debt: 0, fixed: rank.floating ? null : BASE + SPREAD, floors: [], phase: 'swing', pt: 0, arc: -Math.PI / 2,
-    dropX: 0, lost: null, row: 0, news, breach: 0, why: '', interestPaid: 0, wasted: 0, perfects: 0, ending: null, proceeds: 0, fellTo: 1, fellFrom: 0,
+    rankIndex, rank, rng, t: 0, season: 0, drops: 0, use: 'homes', cash: START_CASH, debt: 0, fixed: rank.floating ? null : BASE + spreadOf({ edges }), floors: [], phase: 'swing', pt: 0, arc: -Math.PI / 2,
+    dropX: 0, lost: null, row: 0, news, breach: 0, why: '', interestPaid: 0, wasted: 0, perfects: 0, ending: null, proceeds: 0, fellTo: 1, fellFrom: 0, edges,
   };
 }
 
@@ -169,7 +176,7 @@ export const falseAlarm = (s: Crane) => s.news.find((n) => !n.happens && n.from 
 export const on = (s: Crane, k: NewsKind) => newsNow(s).some((n) => n.kind === k);
 
 export const baseRate = (s: Crane) => BASE + (on(s, 'rates') ? 0.025 : 0);
-export const loanRate = (s: Crane) => s.fixed ?? baseRate(s) + SPREAD;
+export const loanRate = (s: Crane) => s.fixed ?? baseRate(s) + spreadOf(s);
 /** Buyers ask for a higher yield when rates are up or the economy is down. */
 export const capRate = (s: Crane, use: Use) => USES[use].cap + (baseRate(s) - BASE) * 0.5 + (on(s, 'slump') ? 0.008 : 0);
 const rentTone = (s: Crane, use: Use) => (on(s, 'slump') ? 0.72 : 1) * (use === 'offices' && on(s, 'glut') ? 0.7 : 1) * (use === 'hotel' && on(s, 'travel') ? 1.3 : 1);
@@ -180,7 +187,7 @@ const rentTone = (s: Crane, use: Use) => (on(s, 'slump') ? 0.72 : 1) * (use === 
 export const floorCost = (s: Crane, use: Use = s.use) => Math.round(USES[use].cost * (1 + 0.022 * s.floors.length));
 /** A floor's yearly income once full: rent less running costs. */
 export const fullNoi = (s: Crane, i: number, use: Use = s.floors[i]?.use ?? s.use) => USES[use].noi * (1 + 0.02 * i) * rentTone(s, use);
-export const leased = (s: Crane, f: Floor) => Math.min(1, (s.season - f.built) / USES[f.use].lease);
+export const leased = (s: Crane, f: Floor) => Math.min(1, (s.season - f.built) / leaseOf(s, f.use));
 /** Yearly net operating income at today's occupancy. */
 export const noiNow = (s: Crane) => s.floors.reduce((a, f, i) => a + fullNoi(s, i) * leased(s, f), 0);
 /** Income over cap rate; empty space is marked down until it leases. */

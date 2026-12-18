@@ -8,7 +8,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { INCOME, LINES, LIVING, ROLLS, SEASONS, disasterScore, finished, lossCause, netWorth, newDisaster, premium, roll, setPick, startSeason, takeaway, tick, type DisasterEvent, type DisasterState } from '@/game/sims/disasterYear';
+import { activeUnlocks } from './career';
+import { RERATE, linePremium, INCOME, LINES, LIVING, ROLLS, SEASONS, disasterScore, finished, lossCause, netWorth, newDisaster, premium, roll, setPick, startSeason, takeaway, tick, type DisasterEvent, type DisasterState } from '@/game/sims/disasterYear';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 export default function DisasterYear(props: KindProps) {
@@ -21,7 +22,7 @@ const SEASON_NAMES = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
 function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const s = useRef<DisasterState | null>(null);
-  if (!s.current) s.current = newDisaster(makeRng(seed));
+  if (!s.current) s.current = newDisaster(makeRng(seed), { rerate: activeUnlocks('disaster-year').length > 0 });
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Two years, eight seasons. Before each season, pick your cover: every card costs a premium each season, and you pay the deductible when something happens. Then roll across the board.`, tone: 'info' });
@@ -71,7 +72,7 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       if (e.kind === 'land') {
         if (e.tile.kind === 'risk') {
           playSfx(e.covered ? 'pop' : 'wrong');
-          setNote(e.covered ? { text: `${e.tile.label}. Insurance paid ${usd(e.covered)}; you paid the ${usd(e.paid)} deductible.`, tone: 'good' } : { text: `${e.tile.label}: you pay all ${usd(e.paid)}.${e.tile.line === 'flood' && v.pick.renters && !v.pick.flood ? ' Renters insurance does not cover floods.' : ''}${e.tile.line === 'car' && e.paid >= 1000 ? ' Liability only pays for the other car, not yours.' : ''}`, tone: e.paid >= 1000 ? 'bad' : 'info' });
+          setNote(e.covered ? { text: `${e.tile.label}. Insurance paid ${usd(e.covered)}; you paid the ${usd(e.paid)} deductible.${e.rerated ? ` Because you claimed, this cover now costs ${RERATE * 100}% more every season.` : ''}`, tone: 'good' } : { text: `${e.tile.label}: you pay all ${usd(e.paid)}.${e.tile.line === 'flood' && v.pick.renters && !v.pick.flood ? ' Renters insurance does not cover floods.' : ''}${e.tile.line === 'car' && e.paid >= 1000 ? ' Liability only pays for the other car, not yours.' : ''}`, tone: e.paid >= 1000 ? 'bad' : 'info' });
         } else if (e.tile.kind === 'bonus') (playSfx('cash'), setNote({ text: e.tile.label, tone: 'good' }));
       } else if (e.kind === 'season') setNote({ text: `${SEASON_NAMES[(e.season - 1) % 4]} is coming. Change your cover if you want, then start the season.`, tone: 'info' });
     }
@@ -157,7 +158,7 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
                   <b>
                     {l.name} ({i + 1}): {o.name}
                   </b>
-                  <span className="tiny">{o.premium ? `${usd(o.premium)} a season${o.deductible ? ` · ${usd(o.deductible)} deductible` : ''}` : 'Free'}</span>
+                  <span className="tiny">{o.premium ? `${usd(linePremium(v, l.id, o))} a season${o.deductible ? ` · ${usd(o.deductible)} deductible` : ''}` : 'Free'}</span>
                   {l.id === 'renters' && <span className="tiny muted">Covers theft and fire. Fine print: floods are not covered.</span>}
                   {l.id === 'car' && v.pick.car === 0 && <span className="tiny muted">Pays the other driver if you crash, but not your own car.</span>}
                 </span>

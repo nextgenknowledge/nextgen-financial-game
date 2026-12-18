@@ -13,6 +13,7 @@ import {
   type Company, type Desk, type Leg, type Row,
 } from '@/game/sims/earningsDesk';
 import { desk, leaveDesk, money, next, onDesk, release, ring } from './deskRun';
+import { EdgeBadge } from './EdgeBadge';
 
 const AMBER = '#eaa53a';
 const UP = '#5fb873';
@@ -347,7 +348,9 @@ const change = (r: Row) => {
 };
 const show = (r: Row, v: number) => (r.unit === 'm' ? v.toLocaleString('en-US') : r.unit === 'pct' ? `${(v * 100).toFixed(1)}%` : v.toFixed(0));
 
-function Accounts({ c }: { c: Company }) {
+function Accounts({ c, tip }: { c: Company; tip: boolean }) {
+  // Analyst network: the line whose reading is strongest, either way
+  const key = tip ? [...c.tells].sort((a, b) => Math.abs(b.x) - Math.abs(a.x))[0]?.kind : undefined;
   return (
     <div className="dk-accounts">
       <table className="dk-table tall">
@@ -364,8 +367,11 @@ function Accounts({ c }: { c: Company }) {
         </thead>
         <tbody>
           {c.rows.map((r) => (
-            <tr key={r.label}>
-              <th scope="row">{ROW_TERM[r.label] ? <T id={ROW_TERM[r.label]}>{r.label}</T> : r.tell === 'data' ? <T id="data">{r.label}</T> : r.label}</th>
+            <tr key={r.label} className={cls(key && r.tell === key && 'dk-tip')}>
+              <th scope="row">
+                {ROW_TERM[r.label] ? <T id={ROW_TERM[r.label]}>{r.label}</T> : r.tell === 'data' ? <T id="data">{r.label}</T> : r.label}
+                {key && r.tell === key && <small className="dk-tip-tag">Your contact: watch this</small>}
+              </th>
               {r.values.map((v, i) => (
                 <td key={i} className={i === 4 ? 'last' : ''}>
                   {show(r, v)}
@@ -769,6 +775,7 @@ export function DeskTerminal() {
       <div ref={(el) => void (desk.el = el)} className={cls('dk', desk.seated && 'on', isPaused() && 'paused')} onClick={bump} onInput={bump} data-scroll>
         <header className="dk-top">
           <span className="dk-who">{s.rank.name}</span>
+          <EdgeBadge edges={s.edges} className="dk-edges" />
           <span>
             Report {s.day + 1} of {s.rank.days}
           </span>
@@ -810,7 +817,7 @@ export function DeskTerminal() {
                   </button>
                 ))}
               </nav>
-              {tab === 'value' ? <Valuation s={s} /> : tab === 'price' ? <PastChart c={c} /> : <Accounts c={c} />}
+              {tab === 'value' ? <Valuation s={s} /> : tab === 'price' ? <PastChart c={c} /> : <Accounts c={c} tip={s.edges.includes('analyst-network')} />}
             </div>
             <Ticket s={s} />
           </div>

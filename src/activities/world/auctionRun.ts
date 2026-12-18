@@ -4,6 +4,7 @@ import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { FUND, bought, check, created, fundIrr, good, nextLot, openLot, pass, raise, roomScore, roomTakeaway, startRoom, type AuctionEvent, type CheckId, type Room } from '@/game/sims/auctionRoom';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun, shift } from './jobRun';
 
 export const AUCTION = 'auction-room';
@@ -26,7 +27,7 @@ export function startAuctionRun() {
   const w = getWorld();
   if (!w) return;
   shift.lastEnd = null;
-  auction.run = startRoom(career(AUCTION, servedAt(w, AUCTION)).index, makeRng(Math.floor(Math.random() * 1e9)));
+  auction.run = startRoom(career(AUCTION, servedAt(w, AUCTION)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(AUCTION));
   Object.assign(auction, { call: '', raised: [], hammer: 0, ready: false, leaving: 0 });
   enterShiftRoom(AUCTION, AUCTION_SCENE);
 }

@@ -4,6 +4,7 @@
  * loan rates, approve or turn down loan applications as they arrive, and keep enough cash in the
  * vault for withdrawals. Model: src/game/sims/bank.ts.
  */
+import { activeUnlocks } from './career';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
@@ -14,7 +15,7 @@ import {
   EMERGENCY,
   MONTHS,
   MONTH_SECONDS,
-  RIVAL,
+  HIKE,
   applicant,
   approve,
   bankScore,
@@ -40,7 +41,7 @@ export default function RunTheBank(props: KindProps) {
 
 function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<BankState>(newBank());
+  const s = useRef<BankState>(newBank({ hikes: activeUnlocks('run-the-bank').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [app, setApp] = useState<Applicant | null>(null);
@@ -107,7 +108,8 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       t.current = 0;
       const r = endMonth(v, rng);
       appT.current = Math.min(appT.current, MONTH_SECONDS / APPS_PER_MONTH);
-      if (r.rush) setNews({ text: `A rush! Customers pulled ${k(r.withdrawn)} in one month.`, tone: 'bad' });
+      if (r.hike) setNews({ text: `The central bank raised rates by ${HIKE * 100} points. The bank across the street now pays savers ${(v.rival.save * 100).toFixed(1)}%. Your loans already made keep their old rates.`, tone: 'bad' });
+      else if (r.rush) setNews({ text: `A rush! Customers pulled ${k(r.withdrawn)} in one month.`, tone: 'bad' });
       else if (r.defaulted) setNews({ text: `A borrower couldn't pay: ${k(r.defaulted)} loan went bad (you got 40% back).`, tone: 'bad' });
       else if (v.rumour) setNews({ text: 'Rumour going round town: people are nervous about your bank. Expect a rush next month!', tone: 'bad' });
       else setNews(null);
@@ -142,8 +144,8 @@ function Bank({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       <Meters items={meters} />
       <Progress value={(v.week + t.current / MONTH_SECONDS) / MONTHS} label={`Month ${Math.min(MONTHS, v.week + 1)} of ${MONTHS}`} />
       <div className="bk-rates">
-        <RateSlider label="Savings rate you pay" value={v.saveRate} min={0} max={0.06} rival={RIVAL.save} onChange={(x) => ((v.saveRate = x), refresh())} hint={v.saveRate > RIVAL.save ? 'Above the rival: deposits flow in' : v.saveRate < RIVAL.save ? 'Below the rival: savers drift away' : 'Same as the rival'} />
-        <RateSlider label="Loan rate you charge" value={v.loanRate} min={0.04} max={0.2} rival={RIVAL.loan} onChange={(x) => ((v.loanRate = x), refresh())} hint={v.loanRate > RIVAL.loan + 0.02 ? 'Steep: more borrowers will struggle to pay' : v.loanRate < RIVAL.loan ? 'Cheap: thin earnings on each loan' : 'Close to the market'} />
+        <RateSlider label="Savings rate you pay" value={v.saveRate} min={0} max={0.06} rival={v.rival.save} onChange={(x) => ((v.saveRate = x), refresh())} hint={v.saveRate > v.rival.save ? 'Above the rival: deposits flow in' : v.saveRate < v.rival.save ? 'Below the rival: savers drift away' : 'Same as the rival'} />
+        <RateSlider label="Loan rate you charge" value={v.loanRate} min={0.04} max={0.2} rival={v.rival.loan} onChange={(x) => ((v.loanRate = x), refresh())} hint={v.loanRate > v.rival.loan + 0.02 ? 'Steep: more borrowers will struggle to pay' : v.loanRate < v.rival.loan ? 'Cheap: thin earnings on each loan' : 'Close to the market'} />
       </div>
       {news && <div className={cls('bk-news', news.tone)}>{news.text}</div>}
       <div className="bk-stage">

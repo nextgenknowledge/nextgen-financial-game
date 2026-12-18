@@ -9,12 +9,14 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { DAYS, DAY_SECONDS, FEE, START_MONEY, TICK, TICKS_PER_DAY, buyIndex, buyStock, closeDay, flash, floorScore, ghostWorth, indexLevel, lossCause, newFloor, sellAll, takeaway, tick, worth, type FloorState } from '@/game/sims/tradingFloor';
+import { DAYS, DAY_SECONDS, EARNINGS_DAY, FEE, START_MONEY, TICK, TICKS_PER_DAY, buyIndex, buyStock, closeDay, flash, floorScore, ghostWorth, indexLevel, lossCause, newFloor, reportIn, sellAll, takeaway, tick, worth, type FloorState } from '@/game/sims/tradingFloor';
+import { activeUnlocks } from './career';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
 const DAY_NAMES = ['Monday', 'Tuesday: hype day', 'Wednesday'];
+const dayName = (v: FloorState, d: number) => (d === EARNINGS_DAY && v.earnings ? 'Wednesday: earnings day' : DAY_NAMES[d]);
 
 export default function TradingFloor(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -33,7 +35,7 @@ function Spark({ hist, up }: { hist: number[]; up: boolean }) {
 
 function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<FloorState>(newFloor(rng));
+  const s = useRef<FloorState>(newFloor(rng, { earnings: activeUnlocks('trading-floor').some((u) => u.name === 'Earnings day') }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Hold a stock to own it, let go to sell. Or put it all in the index fund and sit tight.', tone: 'info' });
@@ -49,6 +51,7 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     const sc = floorScore(v);
     const beat = worth(v) > ghostWorth(v);
     onEnd({
+      edge: beat,
       score: sc,
       won: sc >= 45,
       icon: beat ? '🏆' : sc >= 45 ? '📈' : '📉',
@@ -65,7 +68,9 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     acc.current += dt;
     while (acc.current >= TICK) {
       acc.current -= TICK;
+      const due = v.earnings && !v.earnings.done;
       tick(v, rng);
+      if (due && v.earnings!.done) playSfx(v.earnings!.gap > 0 ? 'cash' : 'wrong');
       newsT.current -= TICK;
       if (newsT.current <= 0) {
         newsT.current = 6 + rng.next() * 5;
@@ -78,7 +83,7 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
         held.current = null;
         if (v.day >= DAYS) return finishRun();
         playSfx('pop');
-        setNote({ text: `Closing bell. ${wasStock ? 'Your stock was sold at the bell. ' : ''}You ${usd(worth(v))}, ghost ${usd(ghostWorth(v))}. ${v.day === 1 ? 'Today one stock is all over social media…' : ''}`, tone: 'info' });
+        setNote({ text: `Closing bell. ${wasStock ? 'Your stock was sold at the bell. ' : ''}You ${usd(worth(v))}, ghost ${usd(ghostWorth(v))}. ${v.day === 1 ? 'Today one stock is all over social media…' : v.day === EARNINGS_DAY && v.earnings ? `${v.stocks[v.earnings.i].name} reports its results at midday. Hold it through the report, or stay clear?` : ''}`, tone: 'info' });
       }
     }
     refresh();
@@ -146,10 +151,11 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     { label: 'Trades', icon: '🔁', value: v.trades, fill: v.trades / 40, text: `${v.trades}` },
   ];
   const left = Math.ceil(((TICKS_PER_DAY - v.tick) * TICK));
+  const soon = reportIn(v);
   return (
     <>
       <Meters items={meters} />
-      <Progress value={v.tick / TICKS_PER_DAY} label={`Day ${v.day + 1} of ${DAYS} · ${DAY_NAMES[v.day]} · ${left}s to the closing bell`} />
+      <Progress value={v.tick / TICKS_PER_DAY} label={`Day ${v.day + 1} of ${DAYS} · ${dayName(v, v.day)} · ${left}s to the closing bell`} />
       <div className="tf-board" role="status">
         {v.news.length ? (
           v.news.map((n, k) => (
@@ -159,6 +165,11 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           ))
         ) : (
           <span className="tf-news">Markets open. Index {indexLevel(v).toFixed(1)}</span>
+        )}
+        {soon !== null && v.earnings && (
+          <span className="tf-news report">
+            {v.stocks[v.earnings.i].ticker} reports in {Math.ceil(soon)}s
+          </span>
         )}
       </div>
       {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
@@ -182,7 +193,7 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
                 </b>
                 <span className={cls('tf-ch', ch >= 0 ? 'up' : 'down')}>{pct(ch)}</span>
               </span>
-              <span className="tiny muted">{k.name}{v.day === 1 && i === v.hypeStock ? ' · trending!' : ''}</span>
+              <span className="tiny muted">{k.name}{v.day === 1 && i === v.hypeStock ? ' · trending!' : ''}{soon !== null && v.earnings?.i === i ? ' · reports at midday' : ''}</span>
               <Spark hist={k.hist} up={ch >= 0} />
               <b className="tf-px">${k.price.toFixed(2)}</b>
               <span className="tf-hold">{mine ? 'HOLDING: let go to sell' : `Hold to buy (${i + 1})`}</span>

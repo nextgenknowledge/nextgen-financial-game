@@ -42,6 +42,9 @@ export interface Offer {
 export const ANGEL: Offer = { id: 'angel', cash: 300_000, pct: 15, pref: 1, label: '$300,000 for 15% of the company' };
 export const TOUGH: Offer = { id: 'tough', cash: 1_500_000, pct: 30, pref: 2, label: '$1.5 million for 30%, with a 2x liquidation preference' };
 export const CLEAN: Offer = { id: 'clean', cash: 900_000, pct: 25, pref: 1, label: '$900,000 for 25%, standard terms' };
+/** Funding winter (unlocked on Seed Street): the clean offer values the company at less than half. */
+export const WINTER: Offer = { id: 'clean', cash: 600_000, pct: 35, pref: 1, label: '$600,000 for 35%, standard terms' };
+export const cleanOffer = (s: ShipState) => (s.winter ? WINTER : CLEAN);
 
 export interface ShipState {
   month: number;
@@ -68,10 +71,12 @@ export interface ShipState {
   bust: boolean;
   done: boolean;
   log: { month: number; cash: number; users: number; revenue: number }[];
+  /** Funding winter: Series A investors pay much less for the same company. */
+  winter: boolean;
 }
 
-export function newShip(): ShipState {
-  return { month: 1, t: 0, cash: START_CASH, engineers: 2, progress: { core: 0, chat: 0, pay: 0, dark: 0, video: 0, desktop: 0 }, shipped: [], focus: 'core', launched: false, users: 0, own: 100, investors: [], pending: null, bugs: [], nextBug: 1, bugIn: 2, squashed: 0, missedBugs: 0, delayedLaunch: false, buggyLaunch: false, competitorHit: false, revenue: 0, bust: false, done: false, log: [] };
+export function newShip(opts: { winter?: boolean } = {}): ShipState {
+  return { winter: !!opts.winter, month: 1, t: 0, cash: START_CASH, engineers: 2, progress: { core: 0, chat: 0, pay: 0, dark: 0, video: 0, desktop: 0 }, shipped: [], focus: 'core', launched: false, users: 0, own: 100, investors: [], pending: null, bugs: [], nextBug: 1, bugIn: 2, squashed: 0, missedBugs: 0, delayedLaunch: false, buggyLaunch: false, competitorHit: false, revenue: 0, bust: false, done: false, log: [] };
 }
 
 export const burn = (s: ShipState) => s.engineers * SALARY + BASE_BURN;
@@ -249,6 +254,7 @@ export function lossCause(s: ShipState): string | undefined {
 }
 
 export function takeaway(s: ShipState): string {
+  if (s.winter && s.investors.some((o) => o === WINTER || o === TOUGH)) return `Money got scarce before your Series A, so investors paid less for the same company: the clean offer valued it at ${usd(WINTER.cash / (WINTER.pct / 100))}, not ${usd(CLEAN.cash / (CLEAN.pct / 100))}. Founders who raise while money is easy, or need less of it, keep more of their company.`;
   if (s.investors.length) return `You raised ${usd(s.investors.reduce((a, o) => a + o.cash, 0))} and kept ${s.own}% of the company, worth ${usd(yourStake(s))} at the end. Every round of funding buys runway with a slice of what you own.`;
   return `With no investors you kept 100% of a company worth ${usd(companyValue(s))}. Funding could have bought runway, at the price of a slice of the company.`;
 }

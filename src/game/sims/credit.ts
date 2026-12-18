@@ -50,10 +50,15 @@ export interface CreditState {
   util: number;
   score: number;
   lost: null | { cause: string };
+  /** The card's yearly rate now. */
+  apr: number;
+  /** Penalty rate (unlocked at the Loan Desk): one late payment moves the card to PENALTY_APR for good. */
+  penalty: boolean;
 }
+export const PENALTY_APR = 0.2999;
 
-export function newCredit(): CreditState {
-  const s: CreditState = { month: 0, cash: 300, limit: START_LIMIT, balance: 0, history: [], inquiries: 0, newCardAge: 99, cards: 1, interestPaid: 0, fees: 0, util: 0, score: 0, lost: null };
+export function newCredit(opts: { penalty?: boolean } = {}): CreditState {
+  const s: CreditState = { apr: APR, penalty: !!opts.penalty, month: 0, cash: 300, limit: START_LIMIT, balance: 0, history: [], inquiries: 0, newCardAge: 99, cards: 1, interestPaid: 0, fees: 0, util: 0, score: 0, lost: null };
   s.score = creditScore(s);
   return s;
 }
@@ -144,13 +149,14 @@ export function payStatement(s: CreditState, how: Pay): { paid: number; interest
   s.balance -= paid;
   let interest = 0;
   if (s.balance > 0) {
-    interest = s.balance * (APR / 12);
+    interest = s.balance * (s.apr / 12);
     s.balance += interest;
     s.interestPaid += interest;
   }
   if (how === 'late') {
     s.balance += LATE_FEE;
     s.fees += LATE_FEE;
+    if (s.penalty) s.apr = PENALTY_APR;
   }
   s.history.push(how);
   s.month++;
@@ -173,7 +179,8 @@ export function climbScore(s: CreditState): number {
 
 export function takeaway(s: CreditState): string {
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
-  if (s.interestPaid > 20) return `Carrying a balance cost you ${usd(s.interestPaid)} in interest at 24% a year${s.fees ? `, plus ${usd(s.fees)} in late fees` : ''}. Paying the statement in full every month costs $0.`;
+  if (s.penalty && s.apr > APR && s.interestPaid > 20) return `One missed payment moved your card to a ${(PENALTY_APR * 100).toFixed(2)}% penalty rate for good, and carrying a balance cost you ${usd(s.interestPaid)} in interest. Most card agreements allow this after a single late payment, so the first one is the one that matters.`;
+  if (s.interestPaid > 20) return `Carrying a balance cost you ${usd(s.interestPaid)} in interest at ${Math.round(s.apr * 1000) / 10}% a year${s.fees ? `, plus ${usd(s.fees)} in late fees` : ''}. Paying the statement in full every month costs $0.`;
   if (s.util > 0.3) return `You used ${Math.round(s.util * 100)}% of your limit. Keeping it under 30% (under $${Math.round(s.limit * 0.3)} here) is one of the quickest ways to a better score.`;
   return `${s.history.filter((h) => h === 'full').length} on-time, paid-in-full statements took your score to ${s.score} for $0 in interest: payment history is 35% of a credit score.`;
 }

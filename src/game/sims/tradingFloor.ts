@@ -2,7 +2,8 @@
  * Trading Floor Frenzy (Fin City Stock Exchange): three trading days on the floor. Hold a stock's
  * button to own it and let go to sell; every trade pays a fee and the spread. A ghost investor
  * bought the index at the opening bell and never traded, and most days it wins. Day two is a
- * hype day: one stock gets pumped, then dumped. Pure model (tests/sims/tradingFloor.test.ts); the
+ * hype day: one stock gets pumped, then dumped. Once you are an Associate on the Earnings Desk,
+ * Wednesday is earnings day: one stock reports at midday and gaps. Pure model (tests/sims/tradingFloor.test.ts); the
  * screen is src/activities/kinds/games/TradingFloor.tsx.
  */
 import type { Rng } from '../rng';
@@ -58,7 +59,20 @@ export interface FloorState {
   marketTicks: number;
   bestTrade: number;
   worstTrade: number;
+  /** Earnings day (Wednesday): one stock reports at midday and gaps on the surprise. */
+  earnings: null | Earnings;
 }
+
+export interface Earnings {
+  i: number;
+  /** Tick on the last day when the report lands. */
+  at: number;
+  gap: number;
+  done: boolean;
+  /** What you held when it landed. */
+  held: boolean;
+}
+export const EARNINGS_DAY = 2;
 
 const COMPANIES: [string, string, string, number][] = [
   ['HBRL', 'Harbor Rail', '🚆', 0.004],
@@ -66,13 +80,18 @@ const COMPANIES: [string, string, string, number][] = [
   ['PIPP', 'Pip Pets', '🐾', 0.006],
 ];
 
-export function newFloor(rng: Rng): FloorState {
+export function newFloor(rng: Rng, opts: { earnings?: boolean } = {}): FloorState {
   const stocks = COMPANIES.map(([ticker, name, icon, vol]) => {
     const p = Math.round(rng.range(30, 160) * 100) / 100;
     return { ticker, name, icon, price: p, open: p, start: p, hist: [p], vol, beta: rng.range(0.7, 1.3), drift: 0, driftTicks: 0 };
   });
-  const s: FloorState = { day: 0, tick: 0, stocks, cash: START_MONEY, hold: { kind: 'cash' }, trades: 0, fees: 0, ghostUnits: 0, news: [], hypeStock: rng.int(0, 2), cashTicks: 0, marketTicks: 0, bestTrade: 0, worstTrade: 0 };
+  const s: FloorState = { day: 0, tick: 0, stocks, cash: START_MONEY, hold: { kind: 'cash' }, trades: 0, fees: 0, ghostUnits: 0, news: [], hypeStock: rng.int(0, 2), cashTicks: 0, marketTicks: 0, bestTrade: 0, worstTrade: 0, earnings: null };
   s.ghostUnits = START_MONEY / indexLevel(s);
+  if (opts.earnings) {
+    // Not the hype stock, so the two days stay different; the surprise is a coin flip you cannot see
+    const i = (s.hypeStock + rng.int(1, 2)) % 3;
+    s.earnings = { i, at: Math.round(TICKS_PER_DAY / 2), gap: rng.range(0.07, 0.13) * (rng.chance(0.5) ? 1 : -1), done: false, held: false };
+  }
   return s;
 }
 
@@ -173,9 +192,33 @@ export function tick(s: FloorState, rng: Rng) {
     k.hist.push(k.price);
     if (k.hist.length > 120) k.hist.shift();
   });
+  const e = s.earnings;
+  if (e && !e.done && s.day === EARNINGS_DAY && s.tick === e.at) report(s);
   if (s.hold.kind === 'cash') s.cashTicks++;
   else s.marketTicks++;
   s.tick++;
+}
+
+/** The report lands: the whole surprise is in the price at once, before anyone can trade. */
+export function report(s: FloorState): NewsFlash {
+  const e = s.earnings!;
+  const k = s.stocks[e.i];
+  e.done = true;
+  e.held = s.hold.kind === 'stock' && s.hold.i === e.i;
+  k.price = Math.max(1, k.price * (1 + e.gap));
+  k.drift = 0;
+  k.driftTicks = 0;
+  const f = { i: e.i, text: `${k.name} reports: ${e.gap > 0 ? 'beats forecasts, shares jump' : 'misses forecasts, shares drop'} ${Math.round(Math.abs(e.gap) * 100)}%`, good: e.gap > 0, t: s.tick };
+  s.news.unshift(f);
+  s.news = s.news.slice(0, 4);
+  return f;
+}
+
+/** Seconds until the report lands on earnings day, or null when there is none to come. */
+export function reportIn(s: FloorState): number | null {
+  const e = s.earnings;
+  if (!e || e.done || s.day !== EARNINGS_DAY) return null;
+  return Math.max(0, (e.at - s.tick) * TICK);
 }
 
 /** Close the day: overnight the market gaps a little; stock positions are already sold at the bell. */
@@ -212,5 +255,10 @@ export function lossCause(s: FloorState): string | undefined {
 export function takeaway(s: FloorState): string {
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
   const g = ghostWorth(s), y = worth(s);
+  const e = s.earnings;
+  if (e?.done) {
+    const k = s.stocks[e.i];
+    return `${k.name} moved ${Math.round(Math.abs(e.gap) * 100)}% in one jump on its report, too fast for anyone to trade. ${e.held ? 'You held it through, which was a coin flip without research.' : 'You stayed out of it, so the jump could not hurt you.'} Holding through a report is only a bet worth making when you have read the accounts, which is the job on the Earnings Desk.`;
+  }
   return `${s.trades} trades cost you ${usd(s.fees)} in fees and spreads. The ghost who bought the index and did nothing finished with ${usd(g)}; you finished with ${usd(y)}. Over 15 years, about 9 in 10 professional fund managers trail the index they're measured against.`;
 }

@@ -4,6 +4,7 @@ import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { askThem, copy, deskScore, deskTakeaway, lent, nextPerson, now, openDesk, profit, rule, soundCalls, usd, type AskId, type Desk } from '@/game/sims/loanDesk';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const LOAN = 'loan-desk';
@@ -36,7 +37,7 @@ const enter = () => {
 export function startLoanRun() {
   const w = getWorld();
   if (!w) return;
-  loan.run = openDesk(career(LOAN, servedAt(w, LOAN)).index, makeRng(Math.floor(Math.random() * 1e9)));
+  loan.run = openDesk(career(LOAN, servedAt(w, LOAN)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(LOAN));
   Object.assign(loan, { ready: false, leaving: 0 });
   enter();
   enterShiftRoom(LOAN, LOAN_SCENE);

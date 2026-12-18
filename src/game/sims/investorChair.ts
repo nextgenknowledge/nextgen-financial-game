@@ -2,7 +2,9 @@
  * The Investor's Chair (Startup Pitch Theater): ten founders pitch with three quick stats. Offer
  * money for a slice of their company on the equity slider and haggle: lowball too hard and they
  * walk off; a rival investor may outbid you. Then five years fast-forward: most startups fail, a
- * few return a little, and one might become huge (venture's power law). Pure model
+ * few return a little, and one might become huge (venture's power law). From Portfolio Manager on
+ * the Earnings Desk, the last four founders raise growth rounds instead: bigger, steadier companies
+ * with smaller jackpots. Pure model
  * (tests/sims/investorChair.test.ts); the screen is src/activities/kinds/games/InvestorChair.tsx.
  */
 import type { Rng } from '../rng';
@@ -28,7 +30,11 @@ export interface Startup {
   fair: number;
   walkAway: number;
   rival: null | { pct: number };
+  /** A seed round (early, risky) or a growth round (bigger, steadier, smaller upside). */
+  stage: 'seed' | 'growth';
 }
+
+export const GROWTH_ROUNDS = 4;
 
 export interface Deal {
   startup: Startup;
@@ -69,7 +75,7 @@ const IDEAS: [string, string, string][] = [
   ['Lingo', '💬', 'Learn a language by texting a friendly bot'],
 ];
 
-export function newChair(rng: Rng): ChairState {
+export function newChair(rng: Rng, opts: { growth?: boolean } = {}): ChairState {
   const startups = rng.shuffle([...IDEAS]).slice(0, PITCHES).map(([name, icon, idea], id) => {
     const growth = Math.round(rng.range(2, 28));
     const team = rng.int(1, 5);
@@ -81,8 +87,22 @@ export function newChair(rng: Rng): ChairState {
     const askVal = fair * rng.range(1.25, 1.6);
     const askPct = Math.max(1, Math.round((ask / askVal) * 100));
     const rival = rng.chance(0.3) ? { pct: Math.max(1, Math.round((ask / (fair * rng.range(0.95, 1.2))) * 100)) } : null;
-    return { id, name, icon, idea, growth, team, market, ask, askPct, q, fair, walkAway: fair * 0.75, rival };
+    return { id, name, icon, idea, growth, team, market, ask, askPct, q, fair, walkAway: fair * 0.75, rival, stage: 'seed' as Startup['stage'] };
   });
+  if (opts.growth)
+    for (const k of startups.slice(-GROWTH_ROUNDS)) {
+      // Already selling and growing more slowly, run by people who have done it before
+      k.stage = 'growth';
+      k.growth = rng.int(3, 9);
+      k.team = rng.int(3, 5);
+      k.market = rng.pick(['medium', 'huge'] as Market[]);
+      k.q = rng.range(0.45, 0.85);
+      k.fair = Math.round((320_000 + k.q * 640_000) / 10_000) * 10_000;
+      k.ask = rng.pick([40_000, 50_000]);
+      k.askPct = Math.max(1, Math.round((k.ask / (k.fair * rng.range(1.15, 1.4))) * 100));
+      k.walkAway = k.fair * 0.82;
+      k.rival = rng.chance(0.45) ? { pct: Math.max(1, Math.round((k.ask / (k.fair * rng.range(1, 1.15))) * 100)) } : null;
+    }
   return { i: 0, startups, cash: FUND, deals: [], tries: 0, counter: null, walked: 0, outbid: 0, passed: 0, revealed: 0 };
 }
 
@@ -150,15 +170,25 @@ const OUTCOMES: [number, string][] = [
   [40, 'A breakout hit!'],
 ];
 
-/** Five years later: power-law outcomes, better odds for better startups. */
+const GROWTH_OUTCOMES: [number, string][] = [
+  [0, 'Ran out of money and shut down'],
+  [0.5, 'Sold for less than it raised'],
+  [1, 'Still going, about break-even'],
+  [2, 'Bought by a bigger company'],
+  [4, 'Became a big business'],
+  [8, 'Listed on the stock market'],
+];
+
+/** Five years later: power-law outcomes, better odds for better startups. Growth rounds fail less and win smaller. */
 export function fastForward(s: ChairState, rng: Rng) {
   for (const d of s.deals) {
     const q = d.startup.q;
-    const w = [0.62 - 0.35 * q, 0.1, 0.12, 0.09 + 0.12 * q, 0.05 + 0.15 * q, 0.02 + 0.08 * q];
+    const growth = d.startup.stage === 'growth';
+    const w = growth ? [0.2 - 0.12 * q, 0.12, 0.28, 0.18 + 0.1 * q, 0.1 + 0.06 * q, 0.03 + 0.05 * q] : [0.62 - 0.35 * q, 0.1, 0.12, 0.09 + 0.12 * q, 0.05 + 0.15 * q, 0.02 + 0.08 * q];
     let r = rng.next() * w.reduce((a, b) => a + b, 0);
     let k = 0;
     while (r > w[k]) (r -= w[k]), k++;
-    const [m, outcome] = OUTCOMES[k];
+    const [m, outcome] = (growth ? GROWTH_OUTCOMES : OUTCOMES)[k];
     // Your stake's value: the company's value relative to what you paid
     const paidVal = valuation(d.amount, d.pct);
     d.multiple = (m * d.startup.fair) / paidVal;

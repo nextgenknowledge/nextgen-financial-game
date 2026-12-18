@@ -55,11 +55,19 @@ export interface RushState {
   newsDone: boolean;
   noStock: number;
   bankFees: number;
+  /** Price war (unlocked in the Auction Room): from traveller WAR_AT the rival hides only WAR_MARGIN. */
+  priceWar: boolean;
 }
+export const WAR_AT = 14;
+export const WAR_MARGIN = 0.045;
+/** What the rival's rate hides for this traveller. */
+export const rivalMargin = (s: { priceWar: boolean }, t: Traveller) => (s.priceWar && t.id >= WAR_AT ? WAR_MARGIN : RIVAL_MARGIN);
+/** The highest margin this traveller accepts: savvy ones compare with the rival. */
+export const accepts = (s: { priceWar: boolean } | undefined, t: Traveller) => (t.kind === 'savvy' && s ? rivalMargin(s, t) - 0.005 : ACCEPTS[t.kind]);
 
 const NAMES = ['Ama', 'Ben', 'Chloé', 'Dev', 'Ella', 'Finn', 'Grace', 'Hugo', 'Isla', 'Jonas', 'Kofi', 'Lena', 'Marco', 'Nia', 'Omar', 'Priya', 'Quinn', 'Rosa', 'Sami', 'Tess', 'Uma', 'Vic', 'Wren', 'Xavi', 'Yara', 'Zed', 'Ali', 'Bea', 'Cal', 'Dina', 'Eli', 'Femi', 'Gus', 'Hana', 'Ivo', 'Jade', 'Kai', 'Luz', 'Mo', 'Noor'];
 
-export function newRush(rng: Rng): RushState {
+export function newRush(rng: Rng, opts: { priceWar?: boolean } = {}): RushState {
   const people: Traveller[] = rng.shuffle([...NAMES]).slice(0, TRAVELLERS).map((name, id) => {
     const side = rng.chance(0.68) ? 'buy' : 'sell';
     const kind = rng.pick(['savvy', 'savvy', 'sign', 'hurry'] as Kind[]);
@@ -67,7 +75,7 @@ export function newRush(rng: Rng): RushState {
     return { id, name, kind, side, amount };
   });
   const newsMove = rng.chance(0.5) ? 0.06 : -0.05;
-  return { i: 0, people, mid: START_MID, gbp: START_GBP, eur: START_EUR, earned: 0, served: 0, lost: { savvy: 0, sign: 0, hurry: 0 }, tooCheap: 0, fxResult: 0, newsMove, newsDone: false, noStock: 0, bankFees: 0 };
+  return { i: 0, people, mid: START_MID, gbp: START_GBP, eur: START_EUR, earned: 0, served: 0, lost: { savvy: 0, sign: 0, hurry: 0 }, tooCheap: 0, fxResult: 0, newsMove, newsDone: false, noStock: 0, bankFees: 0, priceWar: !!opts.priceWar };
 }
 
 export const traveller = (s: RushState): Traveller | null => s.people[s.i] ?? null;
@@ -86,7 +94,7 @@ export type QuoteResult = { kind: 'deal'; profit: number } | { kind: 'rival' } |
 export function quote(s: RushState, m: number | null): QuoteResult {
   const t = traveller(s)!;
   let r: QuoteResult;
-  if (m === null || m > ACCEPTS[t.kind]) {
+  if (m === null || m > accepts(s, t)) {
     s.lost[t.kind]++;
     r = { kind: 'rival' };
   } else if (t.side === 'buy' && s.eur < gets(s, t, m)) {
@@ -100,7 +108,7 @@ export function quote(s: RushState, m: number | null): QuoteResult {
     s.earned += p;
     s.served++;
     // Leaving money on the table: a lower margin than this traveller would have accepted
-    if (m < bestQuote(t) - 1e-9) s.tooCheap += profitAt(s, t, bestQuote(t)) - p;
+    if (m < bestQuote(t, s) - 1e-9) s.tooCheap += profitAt(s, t, bestQuote(t, s)) - p;
     r = { kind: 'deal', profit: p };
   }
   s.i++;
@@ -109,8 +117,8 @@ export function quote(s: RushState, m: number | null): QuoteResult {
 }
 
 /** The best quote on the board for this kind of traveller. */
-export function bestQuote(t: Traveller): number {
-  return Math.max(...QUOTES.filter((q) => q <= ACCEPTS[t.kind]));
+export function bestQuote(t: Traveller, s?: { priceWar: boolean }): number {
+  return Math.max(...QUOTES.filter((q) => q <= accepts(s, t)));
 }
 
 export function applyNews(s: RushState) {
@@ -150,7 +158,7 @@ export const value = (s: RushState) => s.gbp + s.eur / s.mid;
 export const startValue = START_GBP + START_EUR / START_MID;
 export const dayProfit = (s: RushState) => value(s) - startValue;
 /** The most a booth could have earned from these travellers with perfect quotes. */
-export const bestPossible = (s: RushState) => s.people.reduce((t, p) => t + (p.side === 'buy' ? p.amount : p.amount / START_MID) * bestQuote(p), 0);
+export const bestPossible = (s: RushState) => s.people.reduce((t, p) => t + (p.side === 'buy' ? p.amount : p.amount / START_MID) * bestQuote(p, s), 0);
 
 export function rushScore(s: RushState): number {
   return Math.round(Math.max(0, Math.min(100, 15 + (85 * dayProfit(s)) / (bestPossible(s) * 0.85))));
@@ -168,6 +176,7 @@ export function lossCause(s: RushState): string | undefined {
 }
 
 export function takeaway(s: RushState): string {
+  if (s.priceWar) return `Halfway through, the rival cut its hidden margin from ${RIVAL_MARGIN * 100}% to ${WAR_MARGIN * 100}%, and savvy travellers expected you to match it. When a competitor cuts prices, every booth earns less on each customer: competition is what keeps hidden fees in check.`;
   const t = s.people.find((p) => p.side === 'buy') ?? s.people[0];
   const fair = t.amount * START_MID;
   const rival = fair * (1 - RIVAL_MARGIN);

@@ -4,6 +4,7 @@
  * offers during the week, and solve each job's tile puzzle to deliver it. Model:
  * src/game/sims/freelance.ts.
  */
+import { activeUnlocks } from './career';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
@@ -21,7 +22,7 @@ const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.round(Math.abs(v)).toLoca
 
 function Cafe({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<FreelanceState>(newFreelance());
+  const s = useRef<FreelanceState>(newFreelance({ bust: activeUnlocks('freelance-puzzles').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You're a freelance coder with ${usd(500)} and ${usd(LIVING)} a week of living costs. Set your hourly rate and a tax pot, then take on client jobs. Clients pay the week after you deliver.`, tone: 'info' });
@@ -66,6 +67,7 @@ function Cafe({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     for (const e of ev) {
       if (e.kind === 'rush') (playSfx('pop'), setNote({ text: `Rush job from ${e.offer.client}: ${e.offer.hours} hours by tomorrow for half as much again. It counts double toward wearing you out.`, tone: 'info' }));
       else if (e.kind === 'paid' && e.late) (playSfx('cash'), setNote({ text: `${v.lateClient} finally paid, three weeks late. Freelancers need a cash buffer for clients like that.`, tone: 'info' }));
+      else if (e.kind === 'bust') (playSfx('wrong'), setNote({ text: `${e.client} has gone out of business. Your ${usd(e.amount)} invoice will never be paid.`, tone: 'bad' }));
       else if (e.kind === 'tax') (playSfx(e.short ? 'wrong' : 'cash'), setNote(e.short ? { text: `Estimated tax due: ${usd(e.bill)}. Your tax pot was ${usd(e.short)} short, so it came out of your cash with a penalty.`, tone: 'bad' } : { text: `Estimated tax due: ${usd(e.bill)}, paid in full from your tax pot.`, tone: 'good' }));
       else if (e.kind === 'off') (playSfx('wrong'), setNote({ text: `You booked more than ${BURNOUT} hours and burned out. You need a week off, with no work and no pay.`, tone: 'bad' }));
       else if (e.kind === 'week' && e.fee) (playSfx('wrong'), setNote({ text: `Living costs left your account below zero: a ${usd(35)} overdraft fee.`, tone: 'bad' }));

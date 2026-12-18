@@ -166,11 +166,17 @@ export interface Desk {
   live: Omit<Season, 'profit'>;
   seasons: Season[];
   closed: boolean;
+  /** Edges from Singapore's building games (src/game/careers.ts). */
+  edges: string[];
 }
+/** Claims know-how (Disaster Year): a leaner office, so running costs take less of each premium. */
+export const expensesOf = (d: { edges: string[] }) => (d.edges.includes('claims-knowhow') ? 0.1 : EXPENSES);
+/** Pension money (Future You): pension funds buy catastrophe bonds, so the reinsurer's markup is smaller. */
+export const markupOf = (d: { edges: string[] }) => (d.edges.includes('pension-money') ? 1.06 : 1.18);
 
-export function startStorm(rankIndex: number, rng: Rng): Desk {
+export function startStorm(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
   const rank = STORM_RANKS[rankIndex];
-  const d: Desk = { rankIndex, rank, rng, season: 1, phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false };
+  const d: Desk = { rankIndex, rank, rng, season: 1, phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false, edges };
   openSeason(d);
   return d;
 }
@@ -218,7 +224,7 @@ export function bookOf(d: Desk): Book {
   const mine = picked(d);
   const gross = d.years.map((y) => mine.reduce((a, k) => a + y[k.port.id] * k.value, 0)).sort((a, b) => b - a);
   const at = Math.floor(gross.length / 100);
-  const prices = LAYERS.map((l) => (l ? (gross.reduce((a, g) => a + recover(g, l), 0) / gross.length) * 1.18 + l * 0.006 : 0));
+  const prices = LAYERS.map((l) => (l ? (gross.reduce((a, g) => a + recover(g, l), 0) / gross.length) * markupOf(d) + l * 0.006 : 0));
   const badGross = gross[at] ?? 0;
   const bad = badGross - recover(badGross, d.layer);
   return { premium: mine.reduce((a, k) => a + premiumOf(k), 0), expected: gross.reduce((a, g) => a + g, 0) / gross.length, bad, badGross, prices, allowed: bad <= d.capital * LIMIT };
@@ -240,7 +246,7 @@ export function bind(d: Desk): boolean {
   d.phase = 'sea';
   const after = bookOf(d);
   d.live.premium = after.premium;
-  d.live.expenses = after.premium * EXPENSES;
+  d.live.expenses = after.premium * expensesOf(d);
   // Cover is priced for the book you asked it for
   d.live.reinsurance = b.prices[LAYERS.indexOf(d.layer as (typeof LAYERS)[number])];
   d.left = count(d.rng, d.rank.rate);

@@ -10,6 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { FUND, PITCHES, PITCH_SECONDS, acceptCounter, chairScore, endValue, fastForward, fundMultiple, lossCause, newChair, offer, pass, pitch, pitchesOver, takeaway, valuation, type ChairState } from '@/game/sims/investorChair';
+import { activeUnlocks } from './career';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
@@ -23,7 +24,7 @@ export default function InvestorChair(props: KindProps) {
 
 function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<ChairState>(newChair(rng));
+  const s = useRef<ChairState>(newChair(rng, { growth: activeUnlocks('investor-chair').some((u) => u.name === 'Growth rounds') }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [pct, setPct] = useState(() => pitch(s.current)!.askPct);
@@ -38,6 +39,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     const v = s.current;
     const m = fundMultiple(v);
     onEnd({
+      edge: m >= 2,
       score: chairScore(v),
       won: chairScore(v) >= 45,
       icon: m >= 2 ? '🏆' : m >= 1 ? '🚀' : '💸',
@@ -175,6 +177,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           <b className="gk-db-title">
             <span aria-hidden="true">{p.icon}</span> {p.name}
           </b>
+          {p.stage === 'growth' && <span className="ic-round">Growth round: a bigger company, safer but with less upside</span>}
           <span>{p.idea}</span>
           <div className="ic-stats">
             <span>

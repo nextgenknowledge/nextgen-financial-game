@@ -62,10 +62,17 @@ export interface ShopState {
   dealTaken: boolean;
   broke: boolean;
   days: { day: number; sales: number; profit: number; waste: number }[];
+  /** Price rises (unlocked in the Auction Room): from INFLATION_DAY your supplier charges INFLATION more. */
+  inflation: boolean;
 }
+export const INFLATION_DAY = 3;
+export const INFLATION = 0.35;
+/** Shoppers accept some of a price rise, not all of it. */
+export const PASS_ON = 0.12;
 
-export function newShop(): ShopState {
+export function newShop(opts: { inflation?: boolean } = {}): ShopState {
   return {
+    inflation: !!opts.inflation,
     day: 1,
     cash: START_CASH,
     shelf: { milk: [], bread: [], snacks: [] },
@@ -89,9 +96,12 @@ export function newShop(): ShopState {
 }
 
 export const supermarketOpen = (s: ShopState) => s.day >= SUPERMARKET_DAY;
-export const refPrice = (s: ShopState, p: Product) => (supermarketOpen(s) ? p.refLater : p.ref);
+export const inflated = (s: ShopState) => s.inflation && s.day >= INFLATION_DAY;
+export const refPrice = (s: ShopState, p: Product) => (supermarketOpen(s) ? p.refLater : p.ref) * (inflated(s) ? 1 + PASS_ON : 1);
+/** What the supplier charges you today. */
+export const costOf = (s: ShopState, p: Product) => p.cost * (inflated(s) ? 1 + INFLATION : 1);
 export const stock = (s: ShopState, id: ProductId) => s.shelf[id].reduce((t, b) => t + b.qty, 0);
-export const orderCost = (s: ShopState) => PRODUCTS.reduce((t, p) => t + s.order[p.id] * p.cost, 0);
+export const orderCost = (s: ShopState) => PRODUCTS.reduce((t, p) => t + s.order[p.id] * costOf(s, p), 0);
 
 /** The bulk deal: 60 milk at 30p each (half price). It only pays if you can sell 60 milk before it goes off. */
 export const DEAL = { id: 'milk' as ProductId, qty: 60, each: 0.3 };
@@ -213,7 +223,7 @@ export function closeDay(s: ShopState) {
     if (!p.life) continue;
     s.shelf[p.id] = s.shelf[p.id].filter((b) => {
       if (s.day - b.day + 1 >= p.life) {
-        waste += b.qty * p.cost;
+        waste += b.qty * costOf(s, p);
         s.wasteUnits += b.qty;
         return false;
       }
@@ -231,7 +241,7 @@ export function closeDay(s: ShopState) {
 
 export const over = (s: ShopState) => s.broke || s.day > DAYS;
 /** Profit counts unsold stock still good at cost. */
-export const stockValue = (s: ShopState) => PRODUCTS.reduce((t, p) => t + stock(s, p.id) * p.cost, 0);
+export const stockValue = (s: ShopState) => PRODUCTS.reduce((t, p) => t + stock(s, p.id) * costOf(s, p), 0);
 export const profit = (s: ShopState) => s.cash + stockValue(s) - START_CASH;
 
 export const TARGET = 45;
@@ -254,6 +264,7 @@ export function lossCause(s: ShopState): string | undefined {
 
 export function takeaway(s: ShopState): string {
   const margin = s.revenue ? Math.round(((s.revenue - s.stockCost + stockValue(s)) / s.revenue) * 100) : 0;
+  if (s.inflation) return `From day ${INFLATION_DAY} your supplier charged ${INFLATION * 100}% more, but shoppers would only accept about ${PASS_ON * 100}% higher prices before going elsewhere. When costs rise faster than you can raise prices, the margin shrinks from both sides: that squeeze is how inflation hits small shops.`;
   if (s.dealTaken) return `The bulk milk was ${Math.round((1 - DEAL.each / product('milk').cost) * 100)}% cheaper, but it lasts 2 days and you sell about ${PRODUCTS[0].demand} a day. A discount only saves money on what you can actually use: ${gbp(s.waste)} ended up in the bin.`;
   return `You kept about ${margin}p of every £1 you took after paying for stock, and rent took ${gbp(s.rentPaid)}. Shops live on small margins: ${gbp(s.waste)} of waste and ${gbp(s.changeLost)} of wrong change came straight out of profit.`;
 }

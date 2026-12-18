@@ -9,7 +9,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { CHANGE_SECONDS, CUSTOMER_SECONDS, DAYS, DEAL, DEAL_DAY, PRODUCTS, RENT, START_CASH, SUPERMARKET_DAY, changeOptions, closeDay, customersFor, demandFor, giveChange, gbp, lossCause, newShop, orderCost, over, placeOrder, product, profit, refPrice, serve, shopScore, stock, supermarketOpen, takeaway, type Customer, type ProductId, type ShopState } from '@/game/sims/shopkeeper';
+import { activeUnlocks } from './career';
+import { INFLATION, INFLATION_DAY, costOf, CHANGE_SECONDS, CUSTOMER_SECONDS, DAYS, DEAL, DEAL_DAY, PRODUCTS, RENT, START_CASH, SUPERMARKET_DAY, changeOptions, closeDay, customersFor, demandFor, giveChange, gbp, lossCause, newShop, orderCost, over, placeOrder, product, profit, refPrice, serve, shopScore, stock, supermarketOpen, takeaway, type Customer, type ProductId, type ShopState } from '@/game/sims/shopkeeper';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 export default function Shopkeeper(props: KindProps) {
@@ -21,7 +22,7 @@ type Change = { c: Customer; options: number[]; t: number };
 
 function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<ShopState>(newShop());
+  const s = useRef<ShopState>(newShop({ inflation: activeUnlocks('shopkeeper').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [phase, setPhase] = useState<'morning' | 'open'>('morning');
@@ -91,7 +92,7 @@ function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     if (over(v)) return finishRun();
     const gone = PRODUCTS.filter((p) => stock(v, p.id) < binned[p.id]).map((p) => `${binned[p.id] - stock(v, p.id)} ${p.name.toLowerCase()}`);
     setNote({
-      text: `Day ${d.day} closed: ${d.profit >= 0 ? 'made' : 'lost'} ${gbp(Math.abs(d.profit))} after rent.${gone.length ? ` Out of date and binned: ${gone.join(', ')} (${gbp(v.waste - before)}).` : ''}${v.day === SUPERMARKET_DAY ? ' A big supermarket just opened down the road, with lower prices.' : ''}`,
+      text: `Day ${d.day} closed: ${d.profit >= 0 ? 'made' : 'lost'} ${gbp(Math.abs(d.profit))} after rent.${gone.length ? ` Out of date and binned: ${gone.join(', ')} (${gbp(v.waste - before)}).` : ''}${v.day === SUPERMARKET_DAY ? ' A big supermarket just opened down the road, with lower prices.' : ''}${v.inflation && v.day === INFLATION_DAY ? ` Your supplier has put every price up ${INFLATION * 100}%.` : ''}`,
       tone: v.waste > before || d.profit < 0 ? 'bad' : 'good',
     });
     for (const p of PRODUCTS) v.order[p.id] = Math.max(0, Math.round(demandFor(v, p)) - stock(v, p.id));
@@ -190,7 +191,7 @@ function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
                 <span aria-hidden="true">{p.icon}</span> {p.name}
               </b>
               <span className="tiny muted">
-                Costs you {gbp(p.cost)} · {p.life ? `goes off after ${p.life} day${p.life > 1 ? 's' : ''}` : 'keeps'} · {supermarketOpen(v) ? 'supermarket' : 'usual'} price {gbp(refPrice(v, p))}
+                Costs you {gbp(costOf(v, p))} · {p.life ? `goes off after ${p.life} day${p.life > 1 ? 's' : ''}` : 'keeps'} · {supermarketOpen(v) ? 'supermarket' : 'usual'} price {gbp(refPrice(v, p))}
               </span>
               <span className="small">
                 On the shelf: <b>{n}</b>

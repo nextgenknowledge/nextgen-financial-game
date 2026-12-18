@@ -25,7 +25,7 @@ export const TWIN_RATE = 0.1;
 export const RATES = [0, 0.03, 0.06, 0.1, 0.15, 0.2];
 export const CASH_OUT_KEEP = 0.68;
 
-export type Choice = 'roth' | 'raise' | 'job' | 'crash' | 'want';
+export type Choice = 'roth' | 'raise' | 'job' | 'crash' | 'want' | 'fund';
 export interface Ask {
   kind: Choice;
   title: string;
@@ -57,9 +57,15 @@ export interface FutureState {
   returns: number[];
   log: { age: number; you: number; twin: number }[];
   done: boolean;
+  /** Fund fees (unlocked at the Storm Desk): at WORK_AGE you pick the 401(k)'s fund, and its yearly fee. */
+  fees: boolean;
+  fee: number;
+  feesPaid: number;
 }
+export const PLAN_FEE = 0.01;
+export const INDEX_FEE = 0.0005;
 
-export function newFuture(rng: Rng): FutureState {
+export function newFuture(rng: Rng, opts: { fees?: boolean } = {}): FutureState {
   const crashAge = rng.int(36, 50);
   const returns: number[] = [];
   for (let a = START_AGE; a < END_AGE; a++) {
@@ -67,7 +73,7 @@ export function newFuture(rng: Rng): FutureState {
     else if (a === crashAge + 1) returns.push(0.22);
     else returns.push(RETURN + 0.008 + rng.range(-0.07, 0.07));
   }
-  return { age: START_AGE, t: 0, balance: 0, twin: 0, rateIx: 2, life: 70, burnout: 0, burnouts: 0, salary: START_SALARY, contributed: 0, matched: 0, missedMatch: 0, roth: 0, spentSummers: 0, cashedOut: 0, stoppedInCrash: 0, pending: summerAsk(START_AGE), crashAge, wantAge: rng.int(27, 34), returns, log: [], done: false };
+  return { age: START_AGE, t: 0, balance: 0, twin: 0, rateIx: 2, life: 70, burnout: 0, burnouts: 0, salary: START_SALARY, contributed: 0, matched: 0, missedMatch: 0, roth: 0, spentSummers: 0, cashedOut: 0, stoppedInCrash: 0, pending: summerAsk(START_AGE), crashAge, wantAge: rng.int(27, 34), returns, log: [], done: false, fees: !!opts.fees, fee: 0, feesPaid: 0 };
 }
 
 function summerAsk(age: number): Ask {
@@ -106,6 +112,8 @@ export function decide(s: FutureState, yes: boolean) {
       s.balance = 0;
       s.life = Math.min(100, s.life + 15);
     }
+  } else if (p.kind === 'fund') {
+    s.fee = yes ? INDEX_FEE : PLAN_FEE;
   } else if (p.kind === 'crash') {
     if (!yes) s.stoppedInCrash = 3;
   } else if (p.kind === 'want') {
@@ -155,7 +163,10 @@ function endYear(s: FutureState, ev: FutureEvent[]) {
     if (a >= TWIN_START) s.twin = s.twin * (1 + ret) + s.salary * (TWIN_RATE + Math.min(TWIN_RATE, MATCH_CAP) * MATCH);
     else if (a >= WORK_AGE) s.twin = s.twin * (1 + ret);
   }
-  s.balance = Math.max(0, s.balance * (1 + ret));
+  // The fund's fee comes off the whole balance every year, in good years and bad
+  const fee = Math.max(0, s.balance * (1 + ret)) * s.fee;
+  s.feesPaid += fee;
+  s.balance = Math.max(0, s.balance * (1 + ret) - fee);
   if (a >= TWIN_START) s.twin = Math.max(0, s.twin);
   s.log.push({ age: a + 1, you: Math.round(s.balance), twin: Math.round(s.twin) });
   s.age++;
@@ -182,6 +193,7 @@ function endYear(s: FutureState, ev: FutureEvent[]) {
 function askFor(s: FutureState, crashed: boolean): Ask | null {
   const a = s.age;
   if (a <= 18) return summerAsk(a);
+  if (s.fees && a === WORK_AGE) return { kind: 'fund', title: `Age ${a}: pick your 401(k) fund`, text: `Your plan puts you in a managed fund that charges ${PLAN_FEE * 100}% of your balance a year. There is also an index fund that tracks the whole market for ${INDEX_FEE * 100}%. Which one?`, yes: `Index fund, ${INDEX_FEE * 100}%`, no: `Managed fund, ${PLAN_FEE * 100}%` };
   if (crashed && s.balance > 0) return { kind: 'crash', title: `Age ${a}: market crash`, text: `The market fell 32% this year. Keep saving into your 401(k) at the lower prices, or stop for three years until things calm down?`, yes: 'Keep saving', no: 'Stop for 3 years' };
   if (a === 26 || a === 38 || a === 50) return { kind: 'raise', title: `Age ${a}: promotion`, text: `You got a raise. Turn your saving dial up a notch, or enjoy the extra money now?`, yes: 'Save more', no: 'Enjoy it' };
   if (a === 31 && s.balance > 0) return { kind: 'job', title: `Age ${a}: new job`, text: `You're changing jobs. Roll your $${Math.round(s.balance).toLocaleString('en-US')} 401(k) into an IRA, or cash it out? Cashing out costs a 10% penalty plus income tax.`, yes: 'Roll it over', no: 'Cash it out' };
@@ -217,5 +229,7 @@ export function lossCause(s: FutureState): string | undefined {
 }
 
 export function takeaway(s: FutureState): string {
+  if (s.fees && s.fee >= PLAN_FEE) return `The managed fund's ${PLAN_FEE * 100}% fee took ${usd(s.feesPaid)} over your career, and every dollar of it also lost the growth it would have earned. A fee that sounds tiny takes a large share of a lifetime's savings, which is why low-cost index funds are the usual advice.`;
+  if (s.fees) return `Picking the ${INDEX_FEE * 100}% index fund kept your fees to ${usd(s.feesPaid)} over a whole career. At ${PLAN_FEE * 100}% a year the same savings would have paid many times that, and lost the growth on it too.`;
   return `You reached 65 with ${usd(s.balance)}; your twin, who started at 32, had ${usd(s.twin)}. Your employer added ${usd(s.matched)} in free match money${s.roth ? `, and your ${usd(s.roth)} of summer-job Roth money grew for almost 50 years` : ''}. Starting early lets compounding do most of the work.`;
 }

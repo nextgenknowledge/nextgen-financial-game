@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { cls } from '@/ui/format';
 import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
+import { EdgeBadge } from './EdgeBadge';
 import { CHECKS, CHECK_COST, CHECK_IDS, FEE, HURDLE, LOAN_RATE, YEARS, ask, avgComp, canBid, equityFor, loanOf, lotNow, myIrr, myValue, type Room } from '@/game/sims/auctionRoom';
 import { auction, bid, gbp, leaveAuction, letGo, onward, runCheck, startBidding } from './auctionRun';
 import { SimHelp } from './SimTutorial';
@@ -13,7 +14,7 @@ const TERMS: Record<string, [string, string]> = {
   comps: ['What similar companies sold for', 'Each price divided by that company\'s EBITDA. Multiply your own EBITDA figure by a fair multiple to value the business.'],
   netdebt: ['Net debt', 'What the company already owes, less its cash. You are bidding for the shares, so the debt comes with them and has to come off your price.'],
   business: ['Enterprise value', 'The worth of the whole business, whoever financed it. Take off what it owes and you have the value of the shares.'],
-  turns: ['Acquisition loan', `Borrowed against the company itself, at ${LOAN_RATE * 100}% a year. Two turns means two years of EBITDA. It shrinks your own cheque, and lenders take over if profit stops covering interest.`],
+  turns: ['Acquisition loan', `Borrowed against the company itself, at ${LOAN_RATE * 100}% a year (8% with the FX desk edge). Two turns means two years of EBITDA. It shrinks your own cheque, and lenders take over if profit stops covering interest.`],
   irr: ['IRR', `The return per year on your own money over the ${YEARS} years you will own it, if your view is right. The fund needs ${HURDLE * 100}%.`],
   curse: ['Winner\'s curse', 'Everyone bids from an estimate. The winner is often whoever guessed too high, so many buyers stop a little under their own number.'],
 };
@@ -84,7 +85,7 @@ function Catalogue({ s }: { s: Room }) {
             </li>
           ))}
         </ul>
-        <h3>Ask your advisers, {gbp(CHECK_COST)} each</h3>
+        <h3>Ask your advisers, {gbp(CHECK_COST)} each{s.edges.includes('shop-floor') && !s.checked.length ? ' (your first is free)' : ''}</h3>
         <div className="au-checks">
           {CHECK_IDS.map((id) => {
             const f = s.checked.includes(id) ? l.findings.find((k) => k.id === id)! : null;
@@ -277,6 +278,7 @@ export function AuctionHud() {
           <span>
             Good calls <b>{s.deals.filter((d) => d.good).length}</b>
           </span>
+          <EdgeBadge edges={s.edges} />
           <SimHelp />
           <button type="button" onClick={leaveAuction}>
             Leave

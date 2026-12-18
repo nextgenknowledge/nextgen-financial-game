@@ -4,6 +4,7 @@ import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { CAPITAL, bind, buyCover, goodSeasons, nextSeason, quote, roe, setLayer, startStorm, stormScore, stormTakeaway, type Desk, type QuoteId, type StormEvent } from '@/game/sims/stormDesk';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const STORM = 'storm-desk';
@@ -25,7 +26,7 @@ export const mil = (v: number, sign = false) => `${v < -0.04 ? '-' : sign && v >
 export function startStormRun() {
   const w = getWorld();
   if (!w) return;
-  storm.run = startStorm(career(STORM, servedAt(w, STORM)).index, makeRng(Math.floor(Math.random() * 1e9)));
+  storm.run = startStorm(career(STORM, servedAt(w, STORM)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STORM));
   Object.assign(storm, { pick: null, say: '', ready: false, leaving: 0, hit: {}, fast: false });
   enterShiftRoom(STORM, STORM_SCENE);
 }

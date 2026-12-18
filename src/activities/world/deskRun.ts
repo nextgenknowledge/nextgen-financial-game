@@ -1,5 +1,7 @@
 /** Earnings Desk, the run: starts one, passes the terminal's buttons to the rules and pays out at the end. Scene: DeskScene.tsx, terminal: DeskTerminal.tsx. */
-import { getWorld } from '@/store/game';
+import { act, getWorld } from '@/store/game';
+import { EDGE_BY_ID } from '@/game/careers';
+import { spendEdges } from '../kinds/games/career';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
@@ -29,8 +31,10 @@ export function startDeskRun() {
   const w = getWorld();
   if (!w) return;
   shift.lastEnd = null;
-  desk.run = startDesk(career(DESK, servedAt(w, DESK)).index, makeRng(Math.floor(Math.random() * 1e9)));
+  const edges = spendEdges(DESK);
+  desk.run = startDesk(career(DESK, servedAt(w, DESK)).index, makeRng(Math.floor(Math.random() * 1e9)), edges);
   desk.said = null;
+  if (edges.length) say(`Edges this season: ${edges.map((e) => EDGE_BY_ID.get(e)!.name).join(' and ')}.`, 'good');
   desk.seated = false;
   desk.leaving = 0;
   enterShiftRoom(DESK, DESK_SCENE);
@@ -90,6 +94,12 @@ export function endDesk() {
   desk.run = null;
   const r = returnPct(s);
   const n = s.results.length;
+  // The New York tickers show your last season (src/world/Street.tsx)
+  if (n)
+    act((d) => {
+      d.progress.stats['fund:desk'] = Math.round(r * 100);
+      d.progress.stats['fund:deskSeasons'] = (d.progress.stats['fund:deskSeasons'] ?? 0) + 1;
+    });
   const ratio = n > 2 ? `, Sharpe ratio ${sharpe(s).toFixed(1)}` : '';
   settleRun(DESK, {
     score: n ? deskScore(s) : 0,

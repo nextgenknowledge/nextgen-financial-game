@@ -19,6 +19,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { act } from '@/store/game';
 import { spend } from '@/game/finance/accounts';
+import { CareerNote, settleEdge } from './career';
 
 /** Calls `tick(dt)` every animation frame while `running` and the activity isn't tucked away. */
 export function useGameClock(tick: (dt: number) => void, running: boolean) {
@@ -94,6 +95,8 @@ export interface RunEnd {
   extra?: ReactNode;
   stats?: Record<string, number>;
   summary?: string;
+  /** Did this run earn the city sim's edge (src/game/careers.ts)? Defaults to two stars. */
+  edge?: boolean;
 }
 
 /** Run bookkeeping: pays each finished run, keeps totals for when the player leaves. */
@@ -116,9 +119,10 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
         ? { ...out, stars: Math.max(t.stars, out.stars), cash: t.cash + out.cash, xp: t.xp + out.xp, tickets: t.tickets + out.tickets, newBest: t.newBest || out.newBest, firstTime: t.firstTime }
         : out;
       playSfx(end.won ? (out.stars >= 3 ? 'levelup' : 'star') : 'wrong');
-      setEnded({ end, out });
+      const edge = settleEdge(def.id, end.edge ?? (out.stars ?? starsFor(def, r.score)) >= 2);
+      setEnded({ end: edge ? { ...end, extra: <>{end.extra}<CareerNote result={edge} /></> } : end, out });
     },
-    [payRun, onFinish],
+    [payRun, onFinish, def.id],
   );
   const again = useCallback(() => {
     // Arcade cabinets charge their fee for every game, Play Again included

@@ -178,22 +178,33 @@ export interface Room {
   t: number;
   deals: Deal[];
   spent: number;
+  /** Adviser checks asked for, free ones included. */
+  looked: number;
+  /** Edges from London's building games (src/game/careers.ts). */
+  edges: string[];
 }
+
+/** FX desk (Exchange Booth Rush): the deal's loan comes a point cheaper. */
+export const loanRateOf = (s: { edges: string[] }) => LOAN_RATE - (s.edges.includes('fx-desk') ? 0.01 : 0);
+/** Shop floor (Shopkeeper): the first check on each company is free, because you know what to ask. */
+export const checkCost = (s: Room) => (s.edges.includes('shop-floor') && !s.checked.length ? 0 : CHECK_COST);
 
 export const lotNow = (s: Room) => s.lots[s.at];
 export const avgComp = (l: Lot) => l.comps.reduce((a, b) => a + b, 0) / l.comps.length;
 const firstView = (l: Lot): View => ({ ebitda: l.reported, multiple: r1(avgComp(l)), extra: 0, turns: 0 });
 
-export function startRoom(rankIndex: number, rng: Rng): Room {
+export function startRoom(rankIndex: number, rng: Rng, edges: string[] = []): Room {
   const rank = AUCTION_RANKS[rankIndex];
   const lots = rng.shuffle([...TRADES]).slice(0, rank.lots).map((t) => makeLot(t, rank, rng));
-  return { rankIndex, rank, rng, lots, at: 0, phase: 'book', cash: FUND, checked: [], view: firstView(lots[0]), bid: 0, holder: null, out: [], passed: false, quiet: 0, t: 0, deals: [], spent: 0 };
+  return { rankIndex, rank, rng, lots, at: 0, phase: 'book', cash: FUND, checked: [], view: firstView(lots[0]), bid: 0, holder: null, out: [], passed: false, quiet: 0, t: 0, deals: [], spent: 0, looked: 0, edges };
 }
 
 export function check(s: Room, id: CheckId): Finding | null {
-  if (s.phase !== 'book' || s.checked.includes(id) || s.cash < CHECK_COST) return null;
-  s.cash -= CHECK_COST;
-  s.spent += CHECK_COST;
+  const cost = checkCost(s);
+  if (s.phase !== 'book' || s.checked.includes(id) || s.cash < cost) return null;
+  s.cash -= cost;
+  s.spent += cost;
+  s.looked++;
   s.checked.push(id);
   return lotNow(s).findings.find((f) => f.id === id)!;
 }
@@ -204,13 +215,14 @@ export const loanOf = (s: Room, v: View = s.view) => (s.rank.debt ? v.turns * v.
 export const equityFor = (s: Room, price: number, loan = loanOf(s)) => price * (1 + FEE) + lotNow(s).netDebt - Math.min(loan, (price + lotNow(s).netDebt) * 0.7);
 
 /** Five years of ownership: cash flow pays down the loan, then the company is sold. */
-export function hold(ebitda: number, growth: number, multiple: number, loan: number, extra: number): { left: number; debt: number; failed: boolean } {
+export function hold(ebitda: number, growth: number, multiple: number, loan: number, extra: number, rate = LOAN_RATE): { left: number; debt: number; failed: boolean } {
   let e = ebitda;
   let debt = loan + extra;
   let failed = false;
   for (let y = 0; y < YEARS; y++) {
     e *= 1 + growth;
-    const interest = debt * LOAN_RATE;
+    // Cheaper debt only changes what you pay on borrowing; cash piling up still earns the usual rate
+    const interest = debt * (debt > 0 ? rate : LOAN_RATE);
     if (loan > 0 && e < interest * 1.6) failed = true;
     debt -= e * 0.52 - interest;
   }
@@ -223,7 +235,7 @@ export function myIrr(s: Room, price: number): number {
   const loan = loanOf(s);
   const eq = equityFor(s, price);
   const g0 = lotNow(s).trade.growth * (s.checked.includes('customers') && lotNow(s).findings[1].bad ? 0 : 1);
-  return irrOf(eq, hold(v.ebitda, g0, v.multiple, Math.min(loan, (price + lotNow(s).netDebt) * 0.7), v.extra).left);
+  return irrOf(eq, hold(v.ebitda, g0, v.multiple, Math.min(loan, (price + lotNow(s).netDebt) * 0.7), v.extra, loanRateOf(s)).left);
 }
 
 /* ───────── The auction ───────── */
@@ -297,7 +309,7 @@ export function outcome(s: Room, price: number, loan: number): Omit<Deal, 'lot' 
   const l = lotNow(s);
   const equity = equityFor(s, price, loan);
   const debt = Math.min(loan, (price + l.netDebt) * 0.7);
-  const end = hold(l.real * l.shock ** 0.5, l.growth, l.exitMultiple, debt, l.hidden);
+  const end = hold(l.real * l.shock ** 0.5, l.growth, l.exitMultiple, debt, l.hidden, loanRateOf(s));
   const e5 = l.real * l.shock ** 0.5 * (1 + l.growth) ** YEARS;
   const paid = (price + l.netDebt) / l.reported;
   return {
@@ -350,6 +362,6 @@ export function roomTakeaway(s: Room): string {
   if (mine.some((d) => d.failed)) return 'Lenders took a company because profit stopped covering the interest. Debt multiplies a return only while the profit you counted on actually arrives.';
   const worst = mine.reduce((a, d) => (d.irr < a.irr ? d : a));
   if (worst.irr < HURDLE && worst.price > worst.lot.worth) return `You paid £${worst.price.toFixed(1)}M for ${worst.lot.trade.name}, and it was worth about £${worst.lot.worth.toFixed(1)}M. Winning an auction means everyone else thought it was worth less. Bid a little under your own estimate to allow for that.`;
-  if (s.spent < CHECK_COST) return 'You bought without checking. Reported profit is the seller\'s version: one-time gains, unhappy customers and pension gaps only show up if you pay someone to look.';
+  if (!s.looked) return 'You bought without checking. Reported profit is the seller\'s version: one-time gains, unhappy customers and pension gaps only show up if you pay someone to look.';
   return 'Value the business on profit that will repeat, take off everything it owes, and stop at your number. That discipline is most of what a good buyer does.';
 }

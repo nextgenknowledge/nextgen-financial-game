@@ -8,7 +8,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { ANGEL, CLEAN, FEATURES, HIRE_COST, MONTHS, MONTH_SECONDS, SALARY, TOUGH, burn, companyValue, decideBug, decideFunding, finished, growth, hire, letGo, lossCause, monthlyRevenue, newShip, runway, setFocus, shipScore, squash, takeaway, tick, yourStake, type Offer, type ShipState } from '@/game/sims/shipIt';
+import { activeUnlocks } from './career';
+import { ANGEL, cleanOffer, FEATURES, HIRE_COST, MONTHS, MONTH_SECONDS, SALARY, TOUGH, burn, companyValue, decideBug, decideFunding, finished, growth, hire, letGo, lossCause, monthlyRevenue, newShip, runway, setFocus, shipScore, squash, takeaway, tick, yourStake, type Offer, type ShipState } from '@/game/sims/shipIt';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
 export default function ShipIt(props: KindProps) {
@@ -20,7 +21,7 @@ const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.round(Math.abs(v)).toLoca
 
 function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<ShipState>(newShip());
+  const s = useRef<ShipState>(newShip({ winter: activeUnlocks('ship-it').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You and a co-founder have ${usd(250_000)} to build an app. Every engineer costs ${usd(SALARY)} a month: watch the runway. Build the core app to launch, then squash bugs as they appear.`, tone: 'info' });
@@ -70,7 +71,7 @@ function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRu
       else if (e.kind === 'bugfound') (playSfx('wrong'), setNote({ text: 'The day before launch, testers find a critical bug: the app sometimes deletes messages. Launch anyway, or delay a month to fix it?', tone: 'bad' }));
       else if (e.kind === 'competitor') (playSfx('wrong'), setNote({ text: `A competitor shipped group chat first. ${e.lost.toLocaleString('en-US')} of your users switched to them.`, tone: 'bad' }));
       else if (e.kind === 'angel') (playSfx('pop'), setNote({ text: `An angel investor likes what you're building and offers ${ANGEL.label}.`, tone: 'info' }));
-      else if (e.kind === 'series') (playSfx('pop'), setNote({ text: 'Two venture firms want to invest. One offers a bigger cheque, with a catch.', tone: 'info' }));
+      else if (e.kind === 'series') (playSfx('pop'), setNote({ text: v.winter ? 'Funding winter: money is scarce and investors are paying less. Two firms still want in, one with a catch.' : 'Two venture firms want to invest. One offers a bigger cheque, with a catch.', tone: 'info' }));
       else if (e.kind === 'bust') playSfx('wrong');
       else if (e.kind === 'month' && runway(v) < 3) setNote({ text: `Runway warning: only ${runway(v).toFixed(1)} months of cash left at this burn.`, tone: 'bad' });
     }
@@ -106,7 +107,7 @@ function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRu
       const k = e.key.toLowerCase();
       if (v.pending === 'bug' && (k === '1' || k === '2')) bugCall(k === '1');
       else if (v.pending === 'angel' && (k === '1' || k === '2')) fund(k === '1' ? ANGEL : null);
-      else if (v.pending === 'series' && ['1', '2', '3'].includes(k)) fund(k === '1' ? TOUGH : k === '2' ? CLEAN : null);
+      else if (v.pending === 'series' && ['1', '2', '3'].includes(k)) fund(k === '1' ? TOUGH : k === '2' ? cleanOffer(v) : null);
       else if (!v.pending && /^[1-6]$/.test(k)) (setFocus(v, FEATURES[Number(k) - 1].id), refresh());
       else if (!v.pending && k === 'h') team(true);
       else if (!v.pending && k === 'l') team(false);
@@ -167,8 +168,8 @@ function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRu
             <button type="button" className="lf-choice right" onClick={() => fund(TOUGH)}>
               {TOUGH.label} (1)
             </button>
-            <button type="button" className="lf-choice left" onClick={() => fund(CLEAN)}>
-              {CLEAN.label} (2)
+            <button type="button" className="lf-choice left" onClick={() => fund(cleanOffer(v))}>
+              {cleanOffer(v).label} (2)
             </button>
             <button type="button" className="lf-choice right" onClick={() => fund(null)}>
               Neither (3)

@@ -8,6 +8,7 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
+import { activeUnlocks } from './career';
 import { END_AGE, MATCH_CAP, RATES, START_AGE, TWIN_START, WORK_AGE, YEAR_SECONDS, decide, ending, finished, futureScore, lifeDelta, lossCause, matchFor, newFuture, rate, setRate, takeaway, tick, type FutureState } from '@/game/sims/futureYou';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
@@ -21,7 +22,7 @@ const pct = (r: number) => `${Math.round(r * 100)}%`;
 
 function Tower({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const s = useRef<FutureState | null>(null);
-  if (!s.current) s.current = newFuture(makeRng(seed));
+  if (!s.current) s.current = newFuture(makeRng(seed), { fees: activeUnlocks('future-you').length > 0 });
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You're 16. The elevator rides to ${END_AGE}. From ${WORK_AGE}, the dial sets how much of each paycheck you save. Your employer matches half of the first ${pct(MATCH_CAP)}. Save too hard and Life runs out.`, tone: 'info' });

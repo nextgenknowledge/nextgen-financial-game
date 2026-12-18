@@ -10,6 +10,7 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
+import { activeUnlocks } from './career';
 import { MONTHS, MONTH_SECONDS, buy, climbScore, minimumDue, newCredit, offer, payStatement, purchase, takeOffer, takeaway, type CreditState, type Offer, type Pay, type Purchase } from '@/game/sims/credit';
 import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
 
@@ -22,7 +23,7 @@ export default function ScoreClimber(props: KindProps) {
 
 function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<CreditState>(newCredit());
+  const s = useRef<CreditState>(newCredit({ penalty: activeUnlocks('score-climber').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [item, setItem] = useState<Purchase | null>(null);
@@ -60,7 +61,7 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
         ? { text: `Paid in full (${usd(r.paid)}). Solid platform, no interest.`, tone: 'good' }
         : last === 'min'
           ? { text: `Paid the minimum. ${usd(r.interest)} interest added to what's left.`, tone: 'info' }
-          : { text: `Missed payment! $35 late fee and a big hit to your score.`, tone: 'bad' },
+          : { text: `Missed payment! $35 late fee and a big hit to your score.${v.penalty ? ` Your card's rate is now ${(v.apr * 100).toFixed(2)}% for good.` : ''}`, tone: 'bad' },
     );
     setStatement(false);
     gap.current = 0.8;

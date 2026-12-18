@@ -53,10 +53,15 @@ export interface GarageState {
   lastDemand: number;
   broke: boolean;
   history: { q: number; profit: number; cash: number }[];
+  /** Slow payers (unlocked at Harbor Tower): the big order is paid PAY_LAG quarters after the work. */
+  slowPay: boolean;
+  /** Money the chain owes you, and the quarter it arrives. */
+  owed: null | { amount: number; due: number };
 }
+export const PAY_LAG = 2;
 
-export function newGarage(): GarageState {
-  return { q: 1, cash: START_COMPANY, personal: START_PERSONAL, staff: 1, branches: 1, marketing: 0, structure: 'sole', split: null, cofounderPct: 0, investorPct: 0, rep: 1, order: 0, orderTaken: false, lawsuitPaidPersonally: 0, shielded: 0, penalties: 0, lastProfit: 0, lastJobs: 0, lastDemand: 0, broke: false, history: [] };
+export function newGarage(opts: { slowPay?: boolean } = {}): GarageState {
+  return { slowPay: !!opts.slowPay, owed: null, q: 1, cash: START_COMPANY, personal: START_PERSONAL, staff: 1, branches: 1, marketing: 0, structure: 'sole', split: null, cofounderPct: 0, investorPct: 0, rep: 1, order: 0, orderTaken: false, lawsuitPaidPersonally: 0, shielded: 0, penalties: 0, lastProfit: 0, lastJobs: 0, lastDemand: 0, broke: false, history: [] };
 }
 
 export const ownPct = (s: GarageState) => 100 - s.cofounderPct - s.investorPct;
@@ -138,13 +143,23 @@ export function resolve(s: GarageState, e: Event, yes: boolean) {
 
 /** Run the quarter: jobs done, costs paid. Losses beyond the company's cash fall on you if you're a sole trader. */
 export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: number; profit: number; missedOrder: boolean } {
+  if (s.owed && s.q >= s.owed.due) {
+    s.cash += s.owed.amount;
+    s.owed = null;
+  }
   const want = demand(s, rng);
   const cap = capacity(s);
   const jobs = Math.min(want + s.order, cap);
   let missedOrder = false;
+  let held = 0;
   if (s.order) {
     const regular = Math.min(want, cap);
     const orderDone = jobs - regular;
+    // The chain pays on long terms: the work and the parts are paid for now, the money comes later
+    if (s.slowPay && orderDone > 0) {
+      held = orderDone * PRICE;
+      s.owed = { amount: held, due: s.q + PAY_LAG };
+    }
     if (orderDone < s.order * 0.9) {
       missedOrder = true;
       s.cash -= ORDER_PENALTY;
@@ -156,7 +171,7 @@ export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: nu
   // Long queues cost reputation; a sensible service builds it
   s.rep = Math.max(0.5, Math.min(1.4, s.rep * (want > cap * 1.15 ? 0.96 : 1.02)));
   const profit = jobs * (PRICE - PARTS) - costs(s);
-  s.cash += profit;
+  s.cash += profit - held;
   if (s.cash < 0) {
     if (s.structure === 'sole') {
       s.personal += s.cash;
@@ -177,7 +192,7 @@ export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: nu
 
 export const finished = (s: GarageState) => s.broke || s.q > QUARTERS;
 /** The company's value: its cash plus four quarters of profit. */
-export const companyValue = (s: GarageState) => Math.max(0, s.cash + 4 * Math.max(0, s.lastProfit));
+export const companyValue = (s: GarageState) => Math.max(0, s.cash + (s.owed?.amount ?? 0) + 4 * Math.max(0, s.lastProfit));
 export const yourWealth = (s: GarageState) => Math.max(0, s.personal) + (companyValue(s) * ownPct(s)) / 100;
 export const TARGET = 300_000;
 
@@ -198,6 +213,7 @@ export function lossCause(s: GarageState): string | undefined {
 }
 
 export function takeaway(s: GarageState): string {
+  if (s.slowPay && s.orderTaken) return `The big order was profitable, but the chain paid ${PAY_LAG} quarters later, so you paid wages and parts long before the money came in. Profit is not cash: plenty of growing businesses fail while making money, because their customers pay slowly.`;
   if (s.structure === 'llc' && s.shielded > 0) return `When the ${hk(LAWSUIT)} lawsuit landed, the LLC kept ${hk(s.shielded)} of it away from your own savings. That's limited liability.`;
   if (s.structure === 'sole' && s.lawsuitPaidPersonally > 0) return `As a sole trader, ${hk(s.lawsuitPaidPersonally)} of the lawsuit came from your own savings. Setting up an LLC cost ${hk(LLC_COST)}.`;
   return `You own ${ownPct(s)}% of a business worth ${hk(companyValue(s))}. ${s.split === 'vest' ? 'Vesting meant your departing co-founder kept 12.5% instead of 50%.' : 'Your co-founder kept 50% when they left, because the split had no vesting.'}`;
