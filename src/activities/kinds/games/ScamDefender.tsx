@@ -138,8 +138,8 @@ function Lab({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>[
               </div>
               <div className="sdf-defs">
                 {DEFENSES.map((d, i) => (
-                  <button key={d.id} type="button" className={cls('btn small', l.tower === d.id && 'primary')} onClick={() => set(lane, d.id)} title={`Stops ${d.stops}`}>
-                    <span aria-hidden="true">{d.icon}</span> {d.name} ({KEYS[lane][i].toUpperCase()})
+                  <button key={d.id} type="button" className={cls('btn small', l.tower === d.id && 'primary')} onClick={() => set(lane, d.id)} title={`${d.name}: stops ${d.stops}`} aria-label={d.name}>
+                    <span aria-hidden="true">{d.icon}</span> <span className="sdf-def-name">{d.name} ({KEYS[lane][i].toUpperCase()})</span>
                   </button>
                 ))}
               </div>

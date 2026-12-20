@@ -49,7 +49,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       score,
       won: score >= 45,
       icon: score >= 70 ? '🏆' : score >= 45 ? '🛒' : '💸',
-      title: `Four trips for ${gbp(v.spent)}: ${gbp(perMeal(v.spent))} a meal`,
+      title: `Three trips for ${gbp(v.spent)}: ${gbp(perMeal(v.spent))} a meal`,
       cause: lossCause(v),
       takeaway: takeaway(v),
       summary: `Spent ${gbp(v.spent)} against a best basket of ${gbp(bestTotal(v))}.`,

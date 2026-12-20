@@ -77,17 +77,50 @@ function Stage({ mood, hop, talking, anchor, winter }: { mood: Mood; hop: number
   const size = useThree((s) => s.size);
   const under = useMemo(() => new THREE.Vector3(), []);
   const body = useRef<THREE.Group>(null);
+  const stage = useRef<THREE.Group>(null);
   const jump = useRef({ v: 0, y: 0, last: hop });
+  // On tall screens the bubble and menu fill the bottom, and how much depends on the screen. Stand
+  // the island just above the speech bubble so nothing covers Narwhal (checked a few times a second).
+  const lift = useRef({ y: spot.y, k: 1, next: 0 });
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), []);
+  const hit = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
     const p = pointer.current;
     // A gentle camera sway with the pointer, for depth
     camera.position.set(p.x * 0.7, 3.2 + p.y * -0.35 - (spot.tall ? 1.4 : 0), spot.tall ? 30 : 19);
     camera.lookAt(0, spot.tall ? 0.75 : 1.6, 0);
+    camera.updateMatrixWorld();
+    const L = lift.current;
+    if (spot.tall && t >= L.next) {
+      L.next = t + 0.4;
+      const worldY = (px: number) => {
+        ray.setFromCamera(new THREE.Vector2(0, 1 - (px / size.height) * 2), camera);
+        return ray.ray.intersectPlane(plane, hit) ? hit.y : null;
+      };
+      const bubble = document.querySelector('.hs-bubble')?.getBoundingClientRect();
+      const logo = document.querySelector('.hs-logo')?.getBoundingClientRect();
+      const roof = logo && logo.height > 0 ? logo.bottom : document.querySelector('.hs-org')?.getBoundingClientRect().bottom;
+      const lo = bubble && bubble.top > 0 ? worldY(bubble.top - 8) : null;
+      const hi = roof ? worldY(roof + 4) : null;
+      if (lo !== null) {
+        // The island and Narwhal (with the hat) run from 1 unit below the stage to about 3.7 above it
+        L.k = hi !== null ? THREE.MathUtils.clamp((hi - lo) / 4.7, 0.55, 1) : 1;
+        L.y = Math.max(spot.y - 2, lo + 1.0 * L.k);
+      }
+    } else if (!spot.tall) (L.y = spot.y), (L.k = 1);
+    const g = stage.current;
+    if (g) {
+      const e = Math.min(1, dt * 6);
+      g.position.y += (L.y - g.position.y) * e;
+      g.scale.setScalar(g.scale.x + (L.k - g.scale.x) * e);
+    }
+    const sy = stage.current?.position.y ?? spot.y;
     // Keep the player count pinned just under the island
     const el = anchor.current;
     if (el) {
-      under.set(spot.x, spot.y - 1.05, 0.6).project(camera);
+      under.set(spot.x, sy - 1.05 * (stage.current?.scale.x ?? 1), 0.6).project(camera);
       const x = (under.x * 0.5 + 0.5) * size.width;
       const y = (-under.y * 0.5 + 0.5) * size.height;
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 0)`;
@@ -120,7 +153,7 @@ function Stage({ mood, hop, talking, anchor, winter }: { mood: Mood; hop: number
     [],
   );
   return (
-    <group position={[spot.x, spot.y, 0]}>
+    <group ref={stage} position={[spot.x, spot.y, 0]}>
       {/* The little island: grass on top of a rounded earth bank */}
       <mesh position={[0, 0.3, 0]} receiveShadow>
         <cylinderGeometry args={[2.7, 2.7, 0.24, 48]} />

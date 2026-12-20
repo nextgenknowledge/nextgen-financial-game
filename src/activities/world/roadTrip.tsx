@@ -101,7 +101,7 @@ export function RoadTripRunner() {
       useRide.getState().set('rental');
       rt.camYaw = 0;
       roadTrip.run = { activityId: p.activityId, car: p.car, pay: p.pay, s, ghost: newTrip(g.car, g.pay), rng: makeRng(p.seed), t: 0, kmThisMonth: 0, lastX: sx, lastZ: sz, fueledAt: -10, pendingRepair: 0, notes: [] };
-      ui.sayNarwhal(`Your ${CARS[p.car].name} (${PAYS[p.pay].name.toLowerCase()}) is ready. Drive the loop: a year goes by in three minutes. Watch the fuel gauge and the money!`, 'hyped');
+      ui.sayNarwhal(`Your ${CARS[p.car].name} (${PAYS[p.pay].name.toLowerCase()}) is ready. Drive the loop: a year goes by in two minutes. Watch the fuel gauge and the money!`, 'hyped');
     }
     const run = roadTrip.run;
     if (!run) return;

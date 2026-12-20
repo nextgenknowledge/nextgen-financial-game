@@ -1,5 +1,5 @@
 /**
- * Market Sweep (Covered Market): four shopping trips against the clock. Walk between stalls
+ * Market Sweep (Covered Market): three shopping trips against the clock. Walk between stalls
  * (walking takes time), compare the unit price on every tag and buy what's on the list. Watch for
  * shrinkflation (same price, smaller pack), multibuys that cost more than singles and prices that
  * crept up since last week; grab a coupon when one flies past. Anything you don't get in time,

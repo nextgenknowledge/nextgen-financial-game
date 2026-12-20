@@ -4865,3 +4865,101 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
 /* Run the Bank: a big decision stops the clock */
 .bk-sit { border-color: #c98a00; box-shadow: 6px 6px 0 #6b4a00; }
 .bk-sit-title { font-size: 1.05rem; color: #7a4f00; }
+
+/* Every portrait screen (phones, tablets, narrow windows) stacks Narwhal above the bubble and menu,
+   matching the centred stage TitleNarwhal uses when the screen is taller than wide */
+@media (orientation: portrait) and (min-width: 601px) {
+  .hs-stage .hs-main { left: 0; right: 0; margin: 0 auto; width: min(460px, calc(100% - 48px)); top: auto; bottom: calc(46px + var(--safe-b)); transform: none; }
+  .hs-stage .hs-logo-wrap { display: block; position: fixed; left: 0; right: 0; top: calc(96px + var(--safe-t)); text-align: center; pointer-events: none; }
+  .hs-stage .hs-logo { height: clamp(70px, 10svh, 110px); }
+  .hs-stage .hs-menu { width: 100%; }
+  .hs-anchor { display: none; }
+  .hs-retro .hs-bubble::before { left: 50%; top: -21px; margin: 0 0 0 -14px; border-width: 0 14px 18px; border-color: transparent; border-bottom-color: #061233; }
+  .hs-retro .hs-bubble::after { left: 50%; top: -14px; margin: 0 0 0 -10px; border-width: 0 10px 14px; border-color: transparent; border-bottom-color: #fff; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .hs-retro .hs-menu { gap: 9px; }
+  .hs-retro .hs-item:not(.hs-save) { padding: 0.45rem 1rem; }
+  .hs-bubble { padding: 0.55rem 0.9rem; font-size: 0.85rem; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .hs-stage .hs-logo { height: clamp(48px, 8svh, 72px); }
+}
+/* Short landscape phones: the menu column scrolls rather than running off the screen, and the
+   full-screen tip stays small */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hs-stage .hs-main { justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; padding: 14px 8px 8px; }
+  .hs-main .st-install { margin-top: 0.4rem; padding: 0.3rem 0.6rem; font-size: 0.72rem; }
+}
+/* Run the Bank on short landscape phones: the loan or decision card comes first so it never sits
+   below the fold, and the rate hints shrink */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gk-game:has(> .bk-stage) { display: flex; flex-direction: column; }
+  .gk-game > .bk-stage { order: -1; }
+  .bk-rate .tiny { display: none; }
+}
+/* Every sim on short landscape phones: stats become one thin strip, the progress bar and notes
+   shrink, so the game's own buttons start on screen instead of below the fold */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gk-game { min-height: 0; gap: 6px; }
+  .gk-meters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gk-meter { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 6px; border-width: 2px; box-shadow: 2px 2px 0 #060d22; }
+  .gk-meter-bar { display: none; }
+  .gk-meter-label { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .gk-meter-text { font-size: 0.74rem; white-space: nowrap; }
+  .gk-progress { height: 15px; border-width: 2px; }
+  .gk-progress b { font-size: 0.62rem; }
+  .gk-game .bk-news { padding: 4px 8px; font-size: 0.74rem; }
+  .gk-game > .tiny.muted { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lf-choices { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; }
+  .lf-choice { padding: 6px 6px; font-size: 0.8rem; }
+  .sd-list { padding: 3px 8px; font-size: 0.72rem; gap: 2px 10px; }
+  .sd-card { max-width: 560px; padding: 8px 12px 8px; gap: 3px; }
+  .sd-big { font-size: 1.6rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .co-box { height: 150px; }
+  .co-odds { padding: 4px 8px; font-size: 0.74rem; }
+  .cr-track { height: 205px; }
+  .sdf-track { height: 165px; }
+  .sdf-scam.seen { max-height: 80px; }
+  .sdf-lanes { gap: 6px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sdf-track { height: 140px; }
+  .sdf-defs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .sdf-defs .btn { padding: 2px 2px; font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sdf-defs .btn { font-size: 1rem; padding: 2px 0; }
+  .sdf-defs .sdf-def-name { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gk-game > .sdf-legend { display: flex; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gk-game .bk-news { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cv-card { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 4px 10px; font-size: 0.78rem; }
+  .cv-belt { height: 92px; }
+  .cv-bin { min-height: 40px; font-size: 0.85rem; flex-direction: row; justify-content: center; gap: 6px; }
+  .tx-paper { min-height: 0; padding: 6px 8px; gap: 2px; }
+  .tx-form { font-size: 1rem; }
+  .tx-box { min-height: 32px; padding-block: 3px; }
+  .tx-return { padding: 6px; gap: 3px; font-size: 0.8rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .tx-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tx-boxes .tx-box:last-child { grid-column: auto; }
+  .tx-box { font-size: 0.74rem; line-height: 1.15; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .tx-desk { grid-template-columns: 1.6fr 1fr; }
+  .tx-boxes .btn.tx-box { min-height: 0; padding: 4px 4px; font-size: 0.72rem; line-height: 1.15; }
+  .tx-return { font-size: 0.72rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .tl-side { min-height: 0; gap: 2px; }
+  .tl-chart { height: 56px; }
+}

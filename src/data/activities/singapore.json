@@ -27,7 +27,7 @@
     {
       "id": "rainy-day-run", "name": "Rainy Day Run", "kind": "rainyDayRun", "icon": "☂", "building": "emergency-center", "city": "singapore",
       "topics": ["saving", "debt"],
-      "blurb": "Run through a three-minute rainstorm. Catch paychecks for your umbrella fund, dodge the wants, and let the fund pay the emergency bills you can't dodge. Whatever it can't cover goes on a 36% loan that grows and weighs you down, and a job-loss storm stops the paychecks.",
+      "blurb": "Run through a two-minute rainstorm. Catch paychecks for your umbrella fund, dodge the wants, and let the fund pay the emergency bills you can't dodge. Whatever it can't cover goes on a 36% loan that grows and weighs you down, and a job-loss storm stops the paychecks.",
       "entryBlurb": "Run through the rain, grab your paychecks and dodge the stuff you don't need, so you're ready when a surprise bill hits!",
       "entry": {}, "advanced": {},
       "stars": [45, 70, 90], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }

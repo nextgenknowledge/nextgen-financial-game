@@ -181,10 +181,15 @@ export default function GameView() {
   const indoors = !!building || !!home || (shift && !site);
   const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
+  // While an on-screen sim is open the world is paused behind it, so stop drawing it too: weak
+  // Chromebooks and phones then give the sim their whole frame budget
+  const simOpen = useUI((s) => s.panel?.type === 'activity' && !s.worldActivity);
+
   return (
     <div className="game-view">
       <Canvas
         key={quality}
+        frameloop={simOpen ? 'demand' : 'always'}
         shadows={quality !== 'low'}
         dpr={dpr}
         camera={{ fov: 55, near: 0.1, far: 1200, position: [0, 6, 10] }}
