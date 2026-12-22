@@ -5105,3 +5105,65 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
   .sd-card > .lf-choices .lf-choice { padding: 5px 8px; }
   .sd-card > .sd-banner { top: -14px; right: -6px; }
 }
+.le-roy { display: flex; gap: 4px; }
+.cc-market.easy { grid-template-columns: 1.3fr repeat(4, minmax(0, 0.9fr)) 0.5fr 1.8fr; }
+.bk-news .btn { margin-left: 8px; padding: 2px 8px; min-height: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .ld-bank { padding: 3px; gap: 1px; }
+  .ld-bank > b { display: none; }
+  .ld-line { padding: 0 6px; min-height: 0; font-size: 0.7rem; line-height: 1.35; border-width: 1px; }
+  .ld-receipt { padding: 5px 8px; gap: 0; font-size: 0.8rem; }
+  .ld-amt { font-size: 1.05rem; }
+  .ld-receipt .btn { padding: 3px 8px; min-height: 0; margin-top: 2px; }
+  .ld-suspects { gap: 2px; }
+  .ld-suspect { padding: 2px 8px; gap: 0; font-size: 0.78rem; box-shadow: none; }
+  .gg-panel { padding: 5px 9px; gap: 1px; }
+  .gg-panel .small { font-size: 0.76rem; }
+  .gg-btns .btn { padding: 2px 6px; font-size: 0.72rem; }
+  .gg-chart { height: 26px; }
+  .gg-event, .cc-offer { padding: 5px 9px; gap: 3px; font-size: 0.8rem; }
+  .gg-event .lf-choice, .cc-offer .lf-choice { padding: 4px 8px; }
+  .cc-market { padding: 4px 6px; gap: 2px 6px; font-size: 0.74rem; }
+  .cc-btns { flex-wrap: nowrap; }
+  .cc-btns .btn { padding: 1px 4px; font-size: 0.68rem; white-space: nowrap; }
+  .cc-hint { display: none; }
+  .cc-actions .btn { padding: 4px 9px; min-height: 0; font-size: 0.78rem; }
+  .le-forecast { gap: 4px; }
+  .le-fday { flex-direction: row; padding: 1px 8px; gap: 5px; }
+  .le-wicon { font-size: 1rem; }
+  .le-morning { gap: 5px; }
+  .le-col { padding: 4px 7px; gap: 2px; }
+  .le-col .btn, .le-price .btn { padding: 2px 8px; min-height: 0; font-size: 0.74rem; }
+  .le-col .tiny { font-size: 0.64rem; line-height: 1.2; }
+  .le-step b { font-size: 0.95rem; min-width: 44px; }
+  .le-price { gap: 1px; }
+  .nr-forecast, .nr-order { gap: 1px; padding: 5px 9px; font-size: 0.8rem; }
+  .nr-order .btn { padding: 1px 8px; min-height: 0; font-size: 0.74rem; }
+  .nr-price { font-size: 1rem; }
+  .nr-prep .nr-board { flex-direction: row; justify-content: center; padding: 2px 8px; }
+  .nr-open { padding: 4px 14px; min-height: 0; }
+  .dd-offer { padding: 5px 8px; gap: 2px; }
+  .dd-offer .lf-choice { padding: 3px 8px; }
+  .dd-road { height: 48px; }
+  .dd-scooter { top: 4px; font-size: 1.8rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cc-market:not(.easy) { grid-template-columns: 1.15fr repeat(5, minmax(0, 0.85fr)) 0.4fr auto; }
+  .cc-market.easy { grid-template-columns: 1.2fr repeat(4, minmax(0, 0.9fr)) 0.5fr auto; }
+  .cc-market:not(.easy) > .tiny { font-size: 0.62rem; line-height: 1.1; }
+  .cc-market:not(.easy) .cc-btns .btn { padding: 0 3px; font-size: 0.62rem; min-height: 24px; }
+  .ld-suspects { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .ld-suspects > b { grid-column: 1 / -1; }
+  .dd-desk { grid-template-columns: 2.3fr 1fr; }
+  .dd-offers { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .dd-offers > b { grid-column: 1 / -1; }
+  .le-col .le-price { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 1px 8px; }
+  .le-morning { grid-template-columns: 1fr 1.4fr 1fr; }
+  .nr-order > b { display: none; }
+  .nr-order .btn { min-height: 26px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .dd-offer { font-size: 0.8rem; gap: 1px; line-height: 1.25; }
+  .dd-offer .tiny { font-size: 0.66rem; }
+  .dd-offer .lf-choice { padding: 2px 6px; }
+}

@@ -8,6 +8,7 @@
  * src/activities/kinds/games/LedgerDetective.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const CASES = 3;
 export const CASE_SECONDS = 60;
@@ -27,6 +28,10 @@ export interface Line {
   amount: number;
   approver: number;
   theft: boolean;
+  /** Advanced: an honest supplier paid twice by mistake. */
+  twice?: boolean;
+  /** Advanced: two digits swapped when the payment was typed in. */
+  slip?: number;
 }
 export interface Receipt {
   id: number;
@@ -58,6 +63,8 @@ export interface DetectiveState {
   accused: number | null;
   /** Busy season (unlocked at Harbor Tower): forgeries from case 1, and thefts split under the sign-off limit. */
   busy: boolean;
+  level?: Difficulty;
+  total: number;
   results: { level: number; right: number; wrong: number; forgedAccepted: number; falseFlags: number; accusedRight: boolean; missing: number; culprit: string; accusedName: string | null }[];
 }
 
@@ -75,7 +82,15 @@ const SHELLS = ['JK Consulting', 'Global Solutions Ltd', 'QuickPay Services', 'P
 /** Payments at or above this need a manager's second signature. */
 export const SIGN_OFF = 2000;
 
-export function makeCase(level: number, rng: Rng, busy = false): Case {
+/** Swap two neighboring digits, the classic typing slip. The gap always divides by 9. */
+export function transpose(amount: number): number {
+  const whole = String(Math.floor(amount)), cents = Math.round((amount % 1) * 100) / 100;
+  for (let k = 0; k < whole.length - 1; k++)
+    if (whole[k] !== whole[k + 1] && !(k === 0 && whole[1] === '0')) return Math.round((Number(whole.slice(0, k) + whole[k + 1] + whole[k] + whole.slice(k + 2)) + cents) * 100) / 100;
+  return amount;
+}
+
+export function makeCase(level: number, rng: Rng, busy = false, difficulty?: Difficulty): Case {
   const suspects: Suspect[] = rng.shuffle([...PEOPLE]).slice(0, 4).map(([name, initials, role], id) => ({ id, name, initials, role, leave: null }));
   const culprit = rng.int(0, 3);
   const framed = level === 3 ? (culprit + 1 + rng.int(0, 2)) % 4 : -1;
@@ -91,8 +106,14 @@ export function makeCase(level: number, rng: Rng, busy = false): Case {
   const vendors = rng.shuffle([...VENDORS]);
   const lines: Line[] = [];
   const honest = suspects.filter((s) => s.id !== culprit).map((s) => s.id);
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < (difficulty === 'entry' ? 5 : 8); k++) {
     lines.push({ id: 0, day: rng.int(1, 28), payee: vendors[k], amount: Math.round(rng.range(180, 4800) * 100) / 100, approver: rng.pick(honest), theft: false });
+  }
+  if (difficulty === 'advanced' && level >= 2) {
+    const [a, b] = lines;
+    lines.push({ ...a, day: Math.min(28, a.day + rng.int(1, 4)), twice: true });
+    b.slip = b.amount;
+    b.amount = transpose(b.amount);
   }
   const shell = rng.pick(SHELLS);
   // In busy season the thief splits the money into payments just under the sign-off limit
@@ -109,8 +130,8 @@ export function makeCase(level: number, rng: Rng, busy = false): Case {
   ordered.forEach((l, k) => (l.id = k));
   const receipts: Receipt[] = [];
   let inv = rng.int(1000, 8000);
-  for (const l of ordered.filter((x) => !x.theft)) {
-    receipts.push({ id: 0, vendor: l.payee, amount: l.amount, day: l.day, invoice: `INV-${inv++ + rng.int(0, 40)}`, taxId: `TX${rng.int(100000, 999999)}`, submittedBy: rng.pick(honest), line: l.id, forged: false });
+  for (const l of ordered.filter((x) => !x.theft && !x.twice)) {
+    receipts.push({ id: 0, vendor: l.payee, amount: l.slip ?? l.amount, day: l.day, invoice: `INV-${inv++ + rng.int(0, 40)}`, taxId: `TX${rng.int(100000, 999999)}`, submittedBy: rng.pick(honest), line: l.id, forged: false });
   }
   if (level >= 2 || busy) {
     for (const l of ordered.filter((x) => x.theft)) {
@@ -125,13 +146,18 @@ export function makeCase(level: number, rng: Rng, busy = false): Case {
   return { level, suspects, culprit, lines: ordered, receipts: shuffled };
 }
 
-export function newDetective(rng: Rng, opts: { busy?: boolean } = {}): DetectiveState {
-  return { busy: !!opts.busy, caseNo: 1, c: makeCase(1, rng, !!opts.busy), i: 0, matched: {}, flagged: [], t: 0, accused: null, results: [] };
+export function newDetective(rng: Rng, opts: { busy?: boolean; level?: Difficulty } = {}): DetectiveState {
+  return { level: opts.level, total: opts.level === 'entry' ? 2 : CASES, busy: !!opts.busy, caseNo: 1, c: makeCase(1, rng, !!opts.busy, opts.level), i: 0, matched: {}, flagged: [], t: 0, accused: null, results: [] };
 }
 
 export const receipt = (s: DetectiveState): Receipt | null => s.c.receipts[s.i] ?? null;
 export const receiptsDone = (s: DetectiveState) => s.i >= s.c.receipts.length;
 
+/** Does this genuine receipt explain that payment? A supplier paid twice has two lines that would do. */
+const explains = (c: Case, r: Receipt, lineId: number) => {
+  const l = c.lines.find((x) => x.id === lineId)!;
+  return r.line === lineId || (!l.theft && l.payee === r.vendor && l.amount === r.amount);
+};
 export type MatchResult = 'ok' | 'wrong-line' | 'forged' | 'taken';
 /** Match the current receipt to a bank line. Matching a forgery hides the theft. */
 export function matchTo(s: DetectiveState, lineId: number): MatchResult {
@@ -139,7 +165,7 @@ export function matchTo(s: DetectiveState, lineId: number): MatchResult {
   if (!r) return 'wrong-line';
   if (Object.values(s.matched).includes(lineId)) return 'taken';
   const l = s.c.lines.find((x) => x.id === lineId)!;
-  if (!r.forged && r.line !== lineId) return 'wrong-line';
+  if (!r.forged && !explains(s.c, r, lineId)) return 'wrong-line';
   if (r.forged && (l.payee !== r.vendor || l.amount !== r.amount)) return 'wrong-line';
   s.matched[r.id] = lineId;
   s.i++;
@@ -161,7 +187,7 @@ export function accuse(s: DetectiveState, suspect: number) {
   const c = s.c;
   const r = Object.entries(s.matched);
   const forgedAccepted = r.filter(([rid]) => c.receipts[+rid].forged).length;
-  const right = r.filter(([rid, lid]) => c.receipts[+rid].line === lid).length + s.flagged.filter((id) => c.receipts[id].forged).length;
+  const right = r.filter(([rid, lid]) => !c.receipts[+rid].forged && explains(c, c.receipts[+rid], lid)).length + s.flagged.filter((id) => c.receipts[id].forged).length;
   const falseFlags = s.flagged.filter((id) => !c.receipts[id].forged).length;
   const wrong = c.receipts.length - right;
   s.accused = suspect;
@@ -180,7 +206,7 @@ export function accuse(s: DetectiveState, suspect: number) {
 
 export function nextCase(s: DetectiveState, rng: Rng) {
   s.caseNo++;
-  s.c = makeCase(s.caseNo, rng, s.busy);
+  s.c = makeCase(s.caseNo, rng, s.busy, s.level);
   s.i = 0;
   s.matched = {};
   s.flagged = [];
@@ -193,12 +219,12 @@ export function timeUp(s: DetectiveState) {
   s.i = s.c.receipts.length;
 }
 
-export const finished = (s: DetectiveState) => s.results.length >= CASES;
+export const finished = (s: DetectiveState) => s.results.length >= s.total;
 
 export function detectiveScore(s: DetectiveState): number {
   if (!s.results.length) return 0;
   const per = s.results.map((r) => 0.55 * (r.accusedRight ? 1 : 0) + 0.45 * (r.right / (r.right + r.wrong)));
-  return Math.round((per.reduce((a, b) => a + b, 0) / CASES) * 100);
+  return Math.round((per.reduce((a, b) => a + b, 0) / s.total) * 100);
 }
 
 const hk = (v: number) => `HK$${Math.round(v).toLocaleString('en-US')}`;
@@ -215,5 +241,5 @@ export function lossCause(s: DetectiveState): string | undefined {
 export function takeaway(s: DetectiveState): string {
   const missing = s.results.reduce((t, r) => t + r.missing, 0);
   if (s.busy) return `${hk(missing)} went missing in payments of just under ${hk(SIGN_OFF)}, the amount that needs a second signature. Splitting a payment to slip under an approval limit is a classic fraud, so auditors look for clusters of amounts sitting just below it.`;
-  return `${hk(missing)} went missing across ${CASES} cases, every bit of it in payments with no real receipt behind them, made to vague names and in round amounts. Checking each bank line against a genuine receipt (a reconciliation) is how accountants catch it.`;
+  return `${hk(missing)} went missing across ${s.total} cases, every bit of it in payments with no real receipt behind them, made to vague names and in round amounts. Checking each bank line against a genuine receipt (a reconciliation) is how accountants catch it.`;
 }

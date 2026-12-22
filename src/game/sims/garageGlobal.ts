@@ -8,6 +8,7 @@
  * src/activities/kinds/games/GarageGlobal.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const QUARTERS = 12;
 export const QUARTER_SECONDS = 8;
@@ -26,11 +27,31 @@ export const ORDER_PENALTY = 15_000;
 export const INVESTOR = { cash: 80_000, pct: 25 };
 export const START_COMPANY = 10_000;
 export const START_PERSONAL = 40_000;
+export const EASY_LAWSUIT = 20_000;
+/** Advanced: a bank loan costs interest but no share of the company. */
+export const LOAN = 30_000;
+export const LOAN_MAX = 2;
+export const LOAN_RATE = 0.02;
+/** Advanced: Hong Kong's lower profits tax rates, for a sole trader and a company. */
+export const TAX = { sole: 0.075, llc: 0.0825 };
+/** Advanced: someone new does half the work in their first quarter. */
+const NEW_HIRE = 0.5;
+type EventId = 'cofounder' | 'lawsuit' | 'investor' | 'order';
+const WHEN: Record<number, EventId> = { 5: 'cofounder', 6: 'lawsuit', 7: 'investor', 9: 'order' };
+const EASY_WHEN: Record<number, EventId> = { 3: 'cofounder', 4: 'lawsuit', 6: 'order' };
 
 export type Structure = 'sole' | 'llc';
 export type Split = 'equal' | 'vest' | null;
 
 export interface GarageState {
+  level?: Difficulty;
+  total: number;
+  /** People still learning the job this quarter. */
+  trainees: number;
+  loans: number;
+  taxPaid: number;
+  /** The share the co-founder left with. */
+  leftWith: number;
   q: number;
   cash: number;
   personal: number;
@@ -60,17 +81,17 @@ export interface GarageState {
 }
 export const PAY_LAG = 2;
 
-export function newGarage(opts: { slowPay?: boolean } = {}): GarageState {
-  return { slowPay: !!opts.slowPay, owed: null, q: 1, cash: START_COMPANY, personal: START_PERSONAL, staff: 1, branches: 1, marketing: 0, structure: 'sole', split: null, cofounderPct: 0, investorPct: 0, rep: 1, order: 0, orderTaken: false, lawsuitPaidPersonally: 0, shielded: 0, penalties: 0, lastProfit: 0, lastJobs: 0, lastDemand: 0, broke: false, history: [] };
+export function newGarage(opts: { slowPay?: boolean; level?: Difficulty } = {}): GarageState {
+  return { level: opts.level, total: opts.level === 'entry' ? 8 : QUARTERS, trainees: 0, loans: 0, taxPaid: 0, leftWith: 0, slowPay: !!opts.slowPay, owed: null, q: 1, cash: START_COMPANY, personal: START_PERSONAL, staff: 1, branches: 1, marketing: 0, structure: 'sole', split: null, cofounderPct: 0, investorPct: 0, rep: 1, order: 0, orderTaken: false, lawsuitPaidPersonally: 0, shielded: 0, penalties: 0, lastProfit: 0, lastJobs: 0, lastDemand: 0, broke: false, history: [] };
 }
 
 export const ownPct = (s: GarageState) => 100 - s.cofounderPct - s.investorPct;
-export const capacity = (s: GarageState) => s.staff * PER_STAFF;
+export const capacity = (s: GarageState) => Math.round((s.staff - s.trainees * NEW_HIRE) * PER_STAFF);
 export function demand(s: GarageState, rng?: Rng): number {
   const base = s.branches * 250 * (1 + 0.3 * s.marketing) * s.rep * Math.pow(1.06, s.q - 1);
   return Math.round(base * (rng ? rng.range(0.9, 1.1) : 1));
 }
-export const costs = (s: GarageState) => (s.staff - 1) * SALARY + s.branches * BRANCH_RENT + MARKETING[s.marketing] + (s.structure === 'llc' ? LLC_ADMIN : 0);
+export const costs = (s: GarageState) => (s.staff - 1) * SALARY + s.branches * BRANCH_RENT + MARKETING[s.marketing] + (s.structure === 'llc' ? LLC_ADMIN : 0) + s.loans * LOAN * LOAN_RATE;
 
 /** Start: who owns what. 'equal' splits 50/50 today; 'vest' earns the co-founder's half over 16 quarters. */
 export function chooseSplit(s: GarageState, split: 'equal' | 'vest') {
@@ -80,9 +101,23 @@ export function chooseSplit(s: GarageState, split: 'equal' | 'vest') {
 
 export function hire(s: GarageState) {
   s.staff++;
+  if (s.level === 'advanced') s.trainees++;
 }
 export function fire(s: GarageState) {
   if (s.staff > 1) s.staff--;
+  s.trainees = Math.max(0, s.trainees - 1);
+}
+export function borrow(s: GarageState): boolean {
+  if (s.loans >= LOAN_MAX) return false;
+  s.loans++;
+  s.cash += LOAN;
+  return true;
+}
+export function repay(s: GarageState): boolean {
+  if (!s.loans || s.cash < LOAN) return false;
+  s.loans--;
+  s.cash -= LOAN;
+  return true;
 }
 export function openBranch(s: GarageState): boolean {
   if (s.cash < BRANCH_COST) return false;
@@ -105,16 +140,16 @@ export type Event =
 
 /** The event that greets you at the start of a quarter, if any. */
 export function eventFor(s: GarageState): Event | null {
-  if (s.q === 5) return { id: 'cofounder', keeps: s.split === 'vest' ? Math.round((50 * 4) / 16) : 50 };
-  if (s.q === 6) return { id: 'lawsuit', amount: LAWSUIT };
-  if (s.q === 7) return { id: 'investor' };
-  if (s.q === 9) return { id: 'order', jobs: BIG_ORDER };
-  return null;
+  const id = (s.level === 'entry' ? EASY_WHEN : WHEN)[s.q];
+  if (id === 'cofounder') return { id, keeps: s.split === 'vest' ? Math.round((50 * (s.q - 1)) / 16) : 50 };
+  if (id === 'lawsuit') return { id, amount: s.level === 'entry' ? EASY_LAWSUIT : LAWSUIT };
+  if (id === 'order') return { id, jobs: s.level === 'entry' ? 300 : BIG_ORDER };
+  return id ? { id } : null;
 }
 
 /** Apply an event (yes matters for the investor and the order). */
 export function resolve(s: GarageState, e: Event, yes: boolean) {
-  if (e.id === 'cofounder') s.cofounderPct = e.keeps;
+  if (e.id === 'cofounder') s.cofounderPct = s.leftWith = e.keeps;
   else if (e.id === 'lawsuit') {
     const fromCompany = Math.min(Math.max(0, s.cash), e.amount);
     s.cash -= fromCompany;
@@ -142,7 +177,7 @@ export function resolve(s: GarageState, e: Event, yes: boolean) {
 }
 
 /** Run the quarter: jobs done, costs paid. Losses beyond the company's cash fall on you if you're a sole trader. */
-export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: number; profit: number; missedOrder: boolean } {
+export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: number; profit: number; missedOrder: boolean; tax: number } {
   if (s.owed && s.q >= s.owed.due) {
     s.cash += s.owed.amount;
     s.owed = null;
@@ -170,7 +205,11 @@ export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: nu
   }
   // Long queues cost reputation; a sensible service builds it
   s.rep = Math.max(0.5, Math.min(1.4, s.rep * (want > cap * 1.15 ? 0.96 : 1.02)));
-  const profit = jobs * (PRICE - PARTS) - costs(s);
+  const gross = jobs * (PRICE - PARTS) - costs(s);
+  const tax = s.level === 'advanced' ? Math.round(Math.max(0, gross) * TAX[s.structure]) : 0;
+  s.taxPaid += tax;
+  s.trainees = 0;
+  const profit = gross - tax;
   s.cash += profit - held;
   if (s.cash < 0) {
     if (s.structure === 'sole') {
@@ -187,18 +226,20 @@ export function runQuarter(s: GarageState, rng: Rng): { jobs: number; demand: nu
   s.lastDemand = want;
   s.history.push({ q: s.q, profit, cash: s.cash });
   s.q++;
-  return { jobs, demand: want, profit, missedOrder };
+  return { jobs, demand: want, profit, missedOrder, tax };
 }
 
-export const finished = (s: GarageState) => s.broke || s.q > QUARTERS;
+export const finished = (s: GarageState) => s.broke || s.q > s.total;
 /** The company's value: its cash plus four quarters of profit. */
-export const companyValue = (s: GarageState) => Math.max(0, s.cash + (s.owed?.amount ?? 0) + 4 * Math.max(0, s.lastProfit));
+export const companyValue = (s: GarageState) => Math.max(0, s.cash - s.loans * LOAN + (s.owed?.amount ?? 0) + 4 * Math.max(0, s.lastProfit));
 export const yourWealth = (s: GarageState) => Math.max(0, s.personal) + (companyValue(s) * ownPct(s)) / 100;
 export const TARGET = 300_000;
+const TARGETS = { entry: 145_000, advanced: 300_000 };
 
 export function garageScore(s: GarageState): number {
   if (s.broke) return 10;
-  return Math.round(Math.max(0, Math.min(100, ((yourWealth(s) - START_PERSONAL) / (TARGET - START_PERSONAL)) * 100)));
+  const target = s.level ? TARGETS[s.level] : TARGET;
+  return Math.round(Math.max(0, Math.min(100, ((yourWealth(s) - START_PERSONAL) / (target - START_PERSONAL)) * 100)));
 }
 
 const hk = (v: number) => `HK$${Math.round(v).toLocaleString('en-US')}`;
@@ -207,14 +248,15 @@ export function lossCause(s: GarageState): string | undefined {
   if (garageScore(s) >= 45) return undefined;
   if (s.broke) return s.structure === 'sole' ? `The business ran out of money and, as a sole trader, its debts were yours: your savings went too.` : `The company ran out of cash. As an LLC, your own savings were safe, but the business is gone.`;
   if (s.lawsuitPaidPersonally > 10_000) return `The lawsuit took ${hk(s.lawsuitPaidPersonally)} from your own savings. A limited company (LLC) would have kept your money separate from the business's.`;
-  if (s.split === 'equal' && s.cofounderPct >= 37) return `Your co-founder left after a year and kept half the company. Vesting, where a share is earned over time, protects the people who stay.`;
+  if (s.split === 'equal' && s.cofounderPct >= 37) return `Your co-founder left early and kept half the company. Vesting, where a share is earned over time, protects the people who stay.`;
   if (s.penalties) return `You took an order you couldn't fill and paid a ${hk(ORDER_PENALTY)} penalty. Growth needs capacity first.`;
   return `The business ended worth ${hk(companyValue(s))}, and you own ${ownPct(s)}% of it. Staff only pay off when there's demand for them, and branches only when there's cash and staff to run them.`;
 }
 
 export function takeaway(s: GarageState): string {
   if (s.slowPay && s.orderTaken) return `The big order was profitable, but the chain paid ${PAY_LAG} quarters later, so you paid wages and parts long before the money came in. Profit is not cash: plenty of growing businesses fail while making money, because their customers pay slowly.`;
-  if (s.structure === 'llc' && s.shielded > 0) return `When the ${hk(LAWSUIT)} lawsuit landed, the LLC kept ${hk(s.shielded)} of it away from your own savings. That's limited liability.`;
+  if (s.structure === 'llc' && s.shielded > 0) return `When the ${hk(s.level === 'entry' ? EASY_LAWSUIT : LAWSUIT)} lawsuit landed, the LLC kept ${hk(s.shielded)} of it away from your own savings. That's limited liability.`;
   if (s.structure === 'sole' && s.lawsuitPaidPersonally > 0) return `As a sole trader, ${hk(s.lawsuitPaidPersonally)} of the lawsuit came from your own savings. Setting up an LLC cost ${hk(LLC_COST)}.`;
-  return `You own ${ownPct(s)}% of a business worth ${hk(companyValue(s))}. ${s.split === 'vest' ? 'Vesting meant your departing co-founder kept 12.5% instead of 50%.' : 'Your co-founder kept 50% when they left, because the split had no vesting.'}`;
+  if (s.taxPaid && s.loans) return `You finished owing the bank ${hk(s.loans * LOAN)}, but you still own ${ownPct(s)}% of the business. A loan costs interest, and selling a share costs part of every future profit.`;
+  return `You own ${ownPct(s)}% of a business worth ${hk(companyValue(s))}. ${s.split === 'vest' ? `Vesting meant your departing co-founder left with ${s.leftWith}% instead of 50%.` : 'Your co-founder kept 50% when they left, because the split had no vesting.'}`;
 }

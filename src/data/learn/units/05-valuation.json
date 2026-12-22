@@ -327,7 +327,7 @@
             "upside",
             "buy rating",
             "sell rating",
-            "rating"
+            "analyst rating"
           ],
           "def": "An analyst's call based on the gap between fair value and price. In Fin City, more than 15% upside is a Buy, more than 15% downside is a Sell, otherwise Hold.",
           "example": "Fair value $60 and price $50 is 20% upside: a Buy.",

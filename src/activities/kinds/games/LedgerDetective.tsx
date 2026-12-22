@@ -10,8 +10,8 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
-import { CASES, CASE_SECONDS, accuse, detectiveScore, finished, flag, lossCause, matchTo, newDetective, nextCase, receipt, receiptsDone, takeaway, timeUp, unmatched, type DetectiveState } from '@/game/sims/ledgerDetective';
-import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
+import { CASE_SECONDS as CASE_FULL, accuse, detectiveScore, finished, flag, lossCause, matchTo, newDetective, nextCase, receipt, receiptsDone, takeaway, timeUp, unmatched, type DetectiveState } from '@/game/sims/ledgerDetective';
+import { Debrief, Meters, Progress, book, guard, isEntry, useGameClock, useMoney, useNow, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function LedgerDetective(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -23,10 +23,15 @@ const TITLES = ['The Missing Payments', 'The Paper Trail', 'The Perfect Alibi'];
 
 function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<DetectiveState>(newDetective(rng, { busy: activeUnlocks('ledger-detective').length > 0 }));
+  const s = useRef<DetectiveState>(null as unknown as DetectiveState);
+  const easy = isEntry();
+  useMoney('HK$');
+  if (!s.current) s.current = newDetective(rng, { busy: activeUnlocks('ledger-detective').length > 0, level: easy ? 'entry' : 'advanced' });
+  const CASES = s.current.total;
+  const CASE_SECONDS = easy ? 100 : CASE_FULL + 15;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<Note | null>({ text: 'Money is missing. Click the bank payment that each receipt explains, or flag the receipt as a fake. Real invoices have a tax number and an invoice number of their own.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: easy ? 'Money is missing! Look at the receipt, then tap the payment with the same name and amount. The payments left over are the stolen ones.' : 'Money is missing. Match each receipt to the payment it explains, or flag it as a fake. Real invoices have a tax number and an invoice number of their own.', tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -64,7 +69,7 @@ function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     if (v.t >= CASE_SECONDS && !receiptsDone(v)) {
       timeUp(v);
       playSfx('wrong');
-      setNote({ text: 'Out of time! The boss wants a name now.', tone: 'bad' });
+      setNote({ stamp: 'Out of time', text: 'The boss wants a name now. Look at who approved the red payments.', tone: 'bad' });
       refresh();
     } else if (Math.floor((v.t - dt) * 2) !== Math.floor(v.t * 2)) refresh();
   }, true);
@@ -72,39 +77,69 @@ function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const pickLine = (id: number) => {
     const v = s.current;
     if (receiptsDone(v)) return;
+    const q = receipt(v)!;
+    const l = v.c.lines.find((x) => x.id === id)!;
+    const copied = v.c.receipts.slice(0, v.i).some((x) => x.invoice === q.invoice);
+    guard(q.forged && l.payee === q.vendor && { title: 'Check this receipt again', text: !q.taxId ? 'It has no tax number. Every real invoice has one, so this one looks made up.' : copied ? 'You have already seen that invoice number on another receipt. Real ones are never used twice.' : `${q.vendor} is a vague name for a round amount. Another receipt in the pile has the same invoice number.` }, () => pair(id));
+  };
+  const pair = (id: number) => {
+    const v = s.current;
+    if (receiptsDone(v)) return;
+    const l = v.c.lines.find((x) => x.id === id)!;
+    const shown = receipt(v)!;
     const r = matchTo(v, id);
     if (r === 'taken') return setNote({ text: 'That payment already has a receipt.', tone: 'bad' });
     if (r === 'wrong-line') {
       playSfx('wrong');
-      setNote({ text: "That receipt doesn't match that payment: check the name and the amount.", tone: 'bad' });
+      setNote({ stamp: 'No match', text: l.payee !== shown.vendor ? `The receipt is from ${shown.vendor}, and that payment went to ${l.payee}.` : 'The name is right, but the amount is different.', tone: 'bad' });
       return;
     }
     playSfx('coin');
-    setNote(null);
+    setNote(l.slip && r === 'ok' ? { stamp: 'Typing slip', text: `The receipt says ${hk(l.slip)} and the bank paid ${hk(l.amount)}. The gap, ${hk(Math.abs(l.slip - l.amount))}, divides by 9: two digits were swapped. A mistake, not a theft.`, tone: 'info' } : easy ? { stamp: 'Match', text: `${l.payee}: this payment has a real receipt.`, tone: 'good' } : null);
     if (receiptsDone(v)) setNote({ text: 'All receipts checked. The red payments have no real receipt behind them. Who is responsible?', tone: 'info' });
     refresh();
   };
 
   const doFlag = () => {
+    const q = receipt(s.current);
+    guard(q && !q.forged && { title: 'This one looks real', text: `It has a tax number, and ${q.vendor} is in the bank statement for the same amount.` }, setAside);
+  };
+  const setAside = () => {
     const v = s.current;
     if (receiptsDone(v)) return;
     flag(v);
     playSfx('pop');
-    setNote(receiptsDone(v) ? { text: 'All receipts checked. The red payments have no real receipt behind them. Who is responsible?', tone: 'info' } : { text: 'Flagged and set aside.', tone: 'info' });
+    setNote(receiptsDone(v) ? { text: 'All receipts checked. The red payments have no real receipt behind them. Who is responsible?', tone: 'info' } : { stamp: 'Flagged', text: easy ? 'Good eye. That receipt was made up.' : 'Set aside as a fake.', tone: 'info' });
     refresh();
   };
 
   const doAccuse = (id: number) => {
     const v = s.current;
     if (!receiptsDone(v) || v.accused !== null) return;
+    const red = v.c.lines.find((l) => l.theft)!;
+    guard(id !== v.c.culprit && { title: 'Look at the red payments', text: `They say "ok: ${v.c.suspects[red.approver].initials}". That is who approved them, and it is not ${v.c.suspects[id].name}.` }, () => charge(id));
+  };
+  const charge = (id: number) => {
+    const v = s.current;
+    if (!receiptsDone(v) || v.accused !== null) return;
     accuse(v, id);
     const r = v.results[v.results.length - 1];
-    playSfx(r.accusedRight ? 'cash' : 'wrong');
+    book(`Case ${v.caseNo}`, r.accusedRight ? r.missing : -r.missing, r.accusedRight ? 'Money recovered' : 'Gone for good');
+    const twice = v.c.lines.find((l) => l.twice);
+    const more = `${r.forgedAccepted ? ` You let ${r.forgedAccepted} fake receipt${r.forgedAccepted > 1 ? 's' : ''} through.` : ''}${twice ? ` ${twice.payee} was simply paid twice, and sends the extra back.` : ''}`;
     if (finished(v)) return finishRun();
-    setNote(r.accusedRight ? { text: `Case closed: ${r.culprit} confessed. On to the next case…`, tone: 'good' } : { text: `Wrong person! It was ${r.culprit}. On to the next case…`, tone: 'bad' });
+    setNote(r.accusedRight ? { stamp: 'Case solved', text: `${r.culprit} confessed, and the company gets its money back.${more} Next case!`, tone: 'good' } : { stamp: 'Wrong person', text: `It was ${r.culprit}, who got away with the money.${more} Next case!`, tone: 'bad' });
     nextCase(v, rng);
     refresh();
   };
+
+  useNow(() => {
+    const c = s.current;
+    const q = receipt(c);
+    if (!q || receiptsDone(c)) return `Find the initials after "ok" on the red payments, then tap the person with those initials.`;
+    if (q.forged) return `Look closely at the invoice number and the tax number. Something is wrong, so flag it as fake.`;
+    return `Tap the payment to ${q.vendor} for ${hk(q.amount)}.`;
+  });
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
@@ -157,8 +192,8 @@ function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
               <b>{r.vendor}</b>
               <span className="ld-amt">{hk(r.amount)}</span>
               <span className="small">{r.day} May</span>
-              <span className={cls('small', seen.includes(r.invoice) && 'sk-warn')}>Invoice {r.invoice}</span>
-              <span className={cls('small', !r.taxId && 'sk-warn')}>Tax no. {r.taxId ?? '(none)'}</span>
+              <span className={cls('small', easy && seen.includes(r.invoice) && 'sk-warn')}>Invoice {r.invoice}</span>
+              <span className={cls('small', easy && !r.taxId && 'sk-warn')}>Tax no. {r.taxId ?? '(none)'}</span>
               <span className="tiny muted">Handed in by {c.suspects[r.submittedBy].name}</span>
               <button type="button" className="btn small" onClick={doFlag}>
                 Flag as fake (F)

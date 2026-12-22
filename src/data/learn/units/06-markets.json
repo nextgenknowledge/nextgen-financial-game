@@ -73,7 +73,6 @@
           "term": "order book",
           "aka": [
             "order flow",
-            "the queue",
             "market depth"
           ],
           "def": "The live list of all waiting limit orders to buy (bids) and sell (asks) at each price.",

@@ -506,10 +506,11 @@ export const HOW_TO: Record<string, HowTo> = {
 
   // ── Hong Kong ──
   lemonadeEmpire: {
-    goal: 'Grow one lemonade stand into an empire over twelve days.',
+    goal: 'Grow one lemonade stand into an empire over ten days.',
     steps: [
       'Each morning set your recipe, how many cups to make and the price.',
-      'Choose how to grow: open more stands, franchise or buy the rival chain.',
+      'Choose how to grow: open more stands, franchise or buy the rival chain. A lower royalty brings franchisees in faster.',
+      'A frost makes lemons cost 50% more for three days. Decide whether to raise your price or take a smaller margin.',
       'Open up and adjust the price as the queue reacts.',
     ],
     controls: [
@@ -526,6 +527,8 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Order offers pop up. Each shows the pay and how far it goes.',
       'Accept the ones worth it and skip the rest. The scooter leaves with whatever is in the bag.',
+      'Take five offers in a row without a skip and the app pays a HK$30 bonus. Ask whether the bad ones cost you more.',
+      'Be careful with huge tips. Some customers take them back after the food arrives.',
     ],
     controls: [
       { label: 'Accept', key: 'A or 1 / 2', does: 'Add this order to the bag.' },
@@ -536,7 +539,8 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Solve three cases: match the receipts, find the fakes and name who is behind them.',
     steps: [
       'Each receipt should match a payment in the bank statement. Tap the line it explains.',
-      'If a receipt matches nothing, flag it as fake.',
+      'Flag fakes: no tax number, or an invoice number that is used twice.',
+      'From case 2, not every odd payment is theft. A supplier may be paid twice, and a gap that divides by 9 means two digits were swapped.',
       'When the receipts are done, accuse the person behind the unexplained payments.',
     ],
     controls: [
@@ -551,6 +555,8 @@ export const HOW_TO: Record<string, HowTo> = {
       'First agree how to split the company with your co-founder.',
       'Each quarter ticks by on its own. Hire, open branches, set marketing and choose the company structure.',
       'Events pause the game until you decide.',
+      'New people work at half speed for one quarter, so hire before you need them. Profits are taxed.',
+      'Need cash? A bank loan costs 2% a quarter. An investor costs a share of the company forever.',
     ],
     controls: [
       { label: 'Fifty-fifty today / with vesting', key: '1 / 2', does: 'Choose how the co-founder earns their share.' },
@@ -558,7 +564,8 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Let one go', key: 'F', does: 'Remove a worker to save costs.' },
       { label: 'Open a branch', key: 'B', does: 'Expand to a new place.' },
       { label: 'Marketing', key: 'M', does: 'Cycle the marketing level.' },
-      { label: 'Become an LLC', does: 'Change the company structure to protect your own money.' },
+      { label: 'Borrow / Repay', key: 'L / R', does: 'Take a HK$30,000 bank loan, or pay one back.' },
+      { label: 'Register as an LLC', does: 'Change the company structure to protect your own money.' },
       { label: 'Yes / No', key: 'Y / N', does: 'Answer an event.' },
     ],
   },
@@ -566,7 +573,8 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Trade goods between ports and finish with the most money.',
     steps: [
       'At each port, sell what you carry and buy goods that are cheap here.',
-      'Decide whether to insure your cargo, then pick where to sail.',
+      'Decide whether to insure your cargo, then pick where to sail. Longer trips burn more fuel, and its price changes.',
+      'Sometimes a buyer offers a contract: a fixed price for crates delivered by a set voyage. Miss it and pay a penalty.',
       'At sea, storms and tariffs happen. On the quay, beware offers that are too good to be true.',
     ],
     controls: [
@@ -574,18 +582,21 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Insure', key: 'I', does: 'Pay to protect the cargo on this voyage.' },
       { label: 'Sail to...', key: '1 to 4', does: 'Leave for that port.' },
       { label: 'Deal / No thanks', does: 'Answer a buyer\'s offer on the quay.' },
+      { label: 'Sign / Deliver', key: 'C / D', does: 'Sign a delivery contract, or hand over the crates.' },
     ],
   },
   nightRush: {
     goal: 'Run a night market stall and make the most profit.',
     steps: [
-      'In the afternoon, check the forecast, order fish balls and set your price.',
+      'In the afternoon, check the forecast and the wholesale price, order fish balls and set your price.',
+      'You can only serve so many alone. On a busy night a helper costs HK$70 and doubles your speed.',
       'Open the stall and serve the queue as fast as you can.',
       'Nudge the chalkboard price as the night goes on.',
     ],
     controls: [
       { label: 'Order − / +', key: '← →', does: 'Order fewer or more batches.' },
       { label: 'Price −1 / +1', key: '↓ ↑', does: 'Change the price.' },
+      { label: 'Hire a helper', key: 'H', does: 'Pay for a faster stall tonight.' },
       { label: 'Open the stall', key: 'Enter', does: 'Start the night.' },
       { label: 'Serve', key: 'Space', does: 'Serve the next customer.' },
     ],
@@ -965,6 +976,55 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '🛒', text: 'Tap something at a stall to walk there. Tap it again to buy it.' },
       { icon: '🔍', text: 'Compare the yellow price on each tag. The lowest one is the best value.' },
       { icon: '🏪', text: 'Be quick. Anything you miss costs more at the express shop.' },
+    ],
+  },
+  // ── Hong Kong buildings ──
+  lemonadeEmpire: {
+    goal: 'Turn one lemonade stand into a bigger business in six days.',
+    steps: [
+      { icon: '☀', text: 'Look at the weather. Make enough cups for the people who will come.' },
+      { icon: '🍋', text: 'Set a fair price, then open. Leftover lemonade is poured away.' },
+      { icon: '🏪', text: 'When you have enough cash, open another stand to sell more.' },
+    ],
+  },
+  dimSumDash: {
+    goal: 'Deliver food for three hours and keep as much money as you can.',
+    steps: [
+      { icon: '🥟', text: 'Orders pop up. Take the ones with a green light, and skip the red ones.' },
+      { icon: '🛵', text: 'Your scooter delivers what is in the bag. Food that waits gets a smaller tip.' },
+      { icon: '💰', text: 'You pay for fuel and the scooter. What is left is your real pay.' },
+    ],
+  },
+  ledgerDetective: {
+    goal: 'Find out who took the missing money. There are two cases.',
+    steps: [
+      { icon: '🧾', text: 'Look at the receipt. Tap the payment with the same name and amount.' },
+      { icon: '🔍', text: 'If a receipt has no tax number, or a number you have seen before, flag it as fake.' },
+      { icon: '⭐', text: 'The red payments left over are stolen. Tap the person whose initials are on them.' },
+    ],
+  },
+  garageGlobal: {
+    goal: 'Grow a bike repair shop for two years, and keep your savings safe.',
+    steps: [
+      { icon: '🤝', text: 'Decide how to share the company with your friend, in case they leave.' },
+      { icon: '🔧', text: 'Hire people until the light is green, so no customer is turned away.' },
+      { icon: '🏢', text: 'Register as an LLC early. It keeps your own savings safe if things go wrong.' },
+    ],
+  },
+  cargoCaptain: {
+    goal: 'Buy goods where they are cheap and sell them where they cost more.',
+    steps: [
+      { icon: '📦', text: 'Buy something with a green price at another port. Green means you would make money there.' },
+      { icon: '🚢', text: 'Insure your cargo in case of storms, then sail to that port.' },
+      { icon: '💰', text: 'Sell it when you dock. Then look for the next thing to buy.' },
+    ],
+  },
+  nightRush: {
+    goal: 'Run a snack stall for three nights and make a profit.',
+    steps: [
+      { icon: '🍜', text: 'Buy fish balls until the light is green. Any you do not sell go in the bin.' },
+      { icon: '💵', text: 'Set your price. A high price means fewer customers.' },
+      { icon: '🏮', text: 'Open the stall and press Serve quickly, before people give up and leave.' },
     ],
   },
   // ── City sims ──

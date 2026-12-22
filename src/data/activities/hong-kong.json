@@ -11,7 +11,7 @@
     {
       "id": "lemonade-empire", "name": "Lemonade to Empire", "kind": "lemonadeEmpire", "icon": "🍋", "building": "trade-hall", "city": "hong-kong",
       "topics": ["business", "earning"],
-      "blurb": "Grow one lemonade stand into a chain in twelve days. Read the forecast, pick a recipe, make the right number of cups and set the price, then open more stands, sell franchises and buy out the chain that moves in next door.",
+      "blurb": "Grow one lemonade stand into a chain in ten days. Read the forecast, pick a recipe, make the right number of cups and set the price, then open more stands, sell franchises at a royalty you choose and buy out the chain that moves in next door. A frost pushes lemon prices up halfway.",
       "entryBlurb": "Start with one lemonade stand and grow it into an empire! Watch the weather, set your price and open more stands.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
@@ -19,7 +19,7 @@
     {
       "id": "dim-sum-dash", "name": "Dim Sum Dash", "kind": "dimSumDash", "icon": "🛵", "building": "dim-sum", "city": "hong-kong",
       "topics": ["earning", "budgeting"],
-      "blurb": "Ride a four-hour delivery shift for Golden Dragon. Accept or skip orders, stack them in your bag, and race the fading tips. The app takes its cut, fuel is on you, and at the end you see what you really earned an hour.",
+      "blurb": "Ride a four-hour delivery shift for Golden Dragon. Accept or skip orders, stack them in your bag, and race the fading tips. The app takes its cut and dangles streak bonuses, some big tips vanish, fuel is on you, and at the end you see what you really earned an hour.",
       "entryBlurb": "Deliver dim sum on a scooter! Pick the best orders before the tips fade, then see what you really earned.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
@@ -27,7 +27,7 @@
     {
       "id": "ledger-detective", "name": "Ledger Detective", "kind": "ledgerDetective", "icon": "🔍", "building": "accounting-office", "city": "hong-kong",
       "topics": ["business", "safety"],
-      "blurb": "Money is missing from a trading company. Match every receipt to the bank payment it explains, flag the fakes, then accuse the culprit. Three cases, with forged receipts and a colleague framed while on leave.",
+      "blurb": "Money is missing from a trading company. Match every receipt to the bank payment it explains, flag the fakes, then accuse the culprit. Three cases, with forged receipts, honest mistakes that look like theft and a colleague framed while on leave.",
       "entryBlurb": "Be a money detective! Match receipts to bank payments, spot the fakes and catch the thief.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
@@ -35,7 +35,7 @@
     {
       "id": "garage-global", "name": "Garage to Global", "kind": "garageGlobal", "icon": "🔧", "building": "business-registry", "city": "hong-kong",
       "topics": ["business"],
-      "blurb": "Grow a bike-repair business from a garage over twelve quarters: hire, open branches, market and choose a structure. A co-founder quits, a lawsuit lands, an investor wants a slice and a huge order arrives. An LLC keeps your savings safe; vesting keeps the company with the people who stay.",
+      "blurb": "Grow a bike-repair business from a garage over twelve quarters: hire, open branches, borrow, market and choose a structure. A co-founder quits, a lawsuit lands, an investor wants a slice and a huge order arrives. An LLC keeps your savings safe; vesting keeps the company with the people who stay.",
       "entryBlurb": "Start a business in a garage and grow it into a chain! Hire people, open shops and protect your savings.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
@@ -43,7 +43,7 @@
     {
       "id": "cargo-captain", "name": "Cargo Captain", "kind": "cargoCaptain", "icon": "🚢", "building": "harbor-trading", "city": "hong-kong",
       "topics": ["economics", "business"],
-      "blurb": "Buy tea, electronics or silk where they're cheap, sail to a port where they sell high, and sell. Every crate you sell pushes the price down. Storms sink uninsured cargo, tariffs land mid-voyage and a buyer offers far too much, to be paid later.",
+      "blurb": "Buy tea, electronics or silk where they're cheap, sail to a port where they sell high, and sell. Every crate you sell pushes the price down, and fuel costs change. Sign contracts to lock in a price. Storms sink uninsured cargo, tariffs land mid-voyage and a buyer offers far too much, to be paid later.",
       "entryBlurb": "Captain a cargo ship! Buy goods where they're cheap and sell them where they cost more.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
@@ -51,7 +51,7 @@
     {
       "id": "night-rush", "name": "Night Market Rush", "kind": "nightRush", "icon": "🏮", "building": "night-market", "city": "hong-kong",
       "topics": ["business", "earning"],
-      "blurb": "Run a fish-ball stall on Temple Street for five nights. Each afternoon, read the weather and crowd forecast and buy the night's stock; at night, serve the queue fast and move the chalkboard price as the crowd changes. A rival cuts prices, rain empties the street and a food critic drops by.",
+      "blurb": "Run a fish-ball stall on Temple Street for five nights. Each afternoon, read the weather, the crowd forecast and the wholesale price, buy the night's stock and decide whether to hire a helper; at night, serve the queue fast and move the chalkboard price as the crowd changes. A rival cuts prices, rain empties the street and a food critic drops by.",
       "entryBlurb": "Run a snack stall at the night market! Buy the right amount, set your price and serve the queue fast.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }

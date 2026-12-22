@@ -37,13 +37,14 @@ const freshRun = () => {
 const unit = { sign: '$', pennies: false };
 export const signed = (v: number) => `${v < 0 ? '-' : '+'}${unit.sign}${unit.pennies ? Math.abs(v).toFixed(2) : Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const tiny = (v: number) => Math.abs(v) < (unit.pennies ? 0.005 : 0.5);
-/** Count in pounds instead of dollars while this game is open. */
-export function usePounds(pennies = false) {
+/** Count in another currency instead of dollars while this game is open. */
+export function useMoney(sign: string, pennies = false) {
   useEffect(() => {
-    Object.assign(unit, { sign: '£', pennies });
+    Object.assign(unit, { sign, pennies });
     return () => void Object.assign(unit, { sign: '$', pennies: false });
-  }, [pennies]);
+  }, [sign, pennies]);
 }
+export const usePounds = (pennies = false) => useMoney('£', pennies);
 
 /** Remember a decision for "Your 3 biggest calls". The same label adds up. Points instead of money with `points`. */
 export function call(label: string, value: number, points?: string) {
