@@ -5,7 +5,7 @@
  */
 import { act, getWorld } from '@/store/game';
 import { career, jobName } from '@/game/cityJobs';
-import { UNLOCKS, bankEdge, edgeFrom, hasEdge, takeEdges, unlocksAt, unlocksFor, type Edge, type EdgeId } from '@/game/careers';
+import { UNLOCKS, bankEdge, inWords, edgeFrom, hasEdge, takeEdges, unlocksAt, unlocksFor, type Edge, type EdgeId } from '@/game/careers';
 import { ACTIVITY_BY_ID } from '@/game/activities';
 
 /** A sim's name without a leading "The", for use after "the" or "your". */
@@ -54,7 +54,7 @@ export function CareerNote({ result }: { result: EdgeResult }) {
 
 /** On a promotion in a city sim: what it opened in the city's building games. */
 export function UnlockNews({ sim, rank }: { sim: string; rank: number }) {
-  const list = unlocksAt(sim, rank);
+  const list = unlocksAt(sim, rank).map((u) => inWords(u, getWorld()?.difficulty ?? 'entry'));
   if (!list.length) return null;
   return (
     <div className="gk-career new">
@@ -84,7 +84,8 @@ export function CareerIntro({ activity }: { activity: string }) {
   if (!edge || !w) return null;
   const sim = bare(edge.sim);
   const twists = unlocksFor(w, activity);
-  const next = UNLOCKS.find((u) => u.activity === activity && !twists.includes(u));
+  const later = UNLOCKS.find((u) => u.activity === activity && !twists.some((t) => t.rank === u.rank && t.sim === u.sim));
+  const next = later && inWords(later, w.difficulty);
   return (
     <div className={`gk-career intro ${hasEdge(w, edge.id) ? 'held' : 'missed'}`}>
       <small>Part of your {sim} career</small>

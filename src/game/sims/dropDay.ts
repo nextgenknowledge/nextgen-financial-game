@@ -5,10 +5,15 @@
  * (tests/sims/dropDay.test.ts); the screen is src/activities/kinds/games/DropDay.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const DROPS = 3;
 export const DROP_SECONDS = 35;
 export const START_CASH = 1500;
+/** Entry runs two drops, and fewer surprises. */
+export const EASY_DROPS = 2;
+/** Advanced: this share of buyers send theirs back, and returned shirts go to clearance. */
+export const RETURNS = 0.12;
 export const RESTOCK = { units: 40, delay: 5, premium: 1.35 } as const;
 /** Leftovers sell at this share of what they cost to make. */
 export const CLEARANCE = 0.3;
@@ -30,6 +35,8 @@ export interface DropPlan {
 }
 
 export interface DropState {
+  level?: Difficulty;
+  drops: number;
   drop: number;
   cash: number;
   /** Live drop. */
@@ -43,19 +50,22 @@ export interface DropState {
   /** Buyers who wanted one when you were sold out. */
   missed: number;
   incoming: { units: number; at: number }[];
-  results: { plan: DropPlan; sold: number; left: number; revenue: number; cost: number; missed: number; soldOutAt: number | null; clearance: number }[];
+  results: { plan: DropPlan; sold: number; left: number; revenue: number; cost: number; missed: number; soldOutAt: number | null; clearance: number; returned: number }[];
   soldOutAt: number | null;
   lost: null | { cause: string };
 }
 
-export function newStudio(): DropState {
-  return { drop: 0, cash: START_CASH, plan: null, stock: 0, t: 0, hype: 1, sold: 0, revenue: 0, cost: 0, missed: 0, incoming: [], results: [], soldOutAt: null, lost: null };
+export function newStudio(level?: Difficulty): DropState {
+  return { level, drops: level === 'entry' ? EASY_DROPS : DROPS, drop: 0, cash: START_CASH, plan: null, stock: 0, t: 0, hype: 1, sold: 0, revenue: 0, cost: 0, missed: 0, incoming: [], results: [], soldOutAt: null, lost: null };
 }
 
 export const unitCost = (f: Fabric) => FABRICS[f].cost;
 
 /** Units you need to sell at this price to cover making them. */
 export const breakEven = (p: DropPlan) => Math.ceil((p.units * unitCost(p.fabric)) / Math.max(1, p.price));
+
+/** Roughly how many would sell at this price if nothing unusual happens. */
+export const likelySales = (p: DropPlan) => Math.round(demandRate(p, 1) * DROP_SECONDS);
 
 /** Start a drop: pay to make the run. False when you can't afford it. */
 export function launch(s: DropState, p: DropPlan): boolean {
@@ -81,7 +91,8 @@ export function demandRate(p: DropPlan, hype: number): number {
   const over = p.price / FAIR_PRICE[p.fabric];
   // Past about 1.3 times what buyers expect, most simply walk away (nobody pays double)
   const walkAway = Math.max(0, 1 - Math.max(0, over - 1.3) / 0.7);
-  return base * hype * Math.pow(1 / Math.max(0.05, over), ELASTICITY) * walkAway;
+  // Going below half the usual price finds no more buyers: only so many people want a shirt
+  return base * hype * Math.pow(1 / Math.max(0.5, over), ELASTICITY) * walkAway;
 }
 
 export type DropEvent = { kind: 'influencer' | 'rival' | 'viral' | 'cold'; text: string } | null;
@@ -97,7 +108,7 @@ export function tick(s: DropState, dt: number, rng: Rng): DropEvent {
   // Hype drifts back toward normal; now and then something moves it
   s.hype += (1 - s.hype) * dt * 0.08;
   let ev: DropEvent = null;
-  if (rng.next() < dt * 0.09) {
+  if (rng.next() < dt * (s.level === 'entry' ? 0.05 : 0.09)) {
     const r = rng.next();
     if (r < 0.35) ev = { kind: 'influencer', text: 'A big creator just wore your drop. Demand is spiking!' };
     else if (r < 0.6) ev = { kind: 'rival', text: 'A rival brand dropped the same day. Buyers are split.' };
@@ -137,23 +148,31 @@ export function setPrice(s: DropState, price: number) {
 export function closeDrop(s: DropState) {
   const p = s.plan;
   if (!p) return;
-  const left = Math.round(s.stock + s.incoming.reduce((t, r) => t + r.units, 0));
+  // Returns: refunded in full, and the shirts come back too late to sell at full price
+  const returned = s.level === 'advanced' ? Math.round(s.sold * RETURNS) : 0;
+  const refund = s.sold > 0 ? returned * (s.revenue / s.sold) : 0;
+  s.cash -= refund;
+  s.revenue -= refund;
+  const left = Math.round(s.stock + s.incoming.reduce((t, r) => t + r.units, 0)) + returned;
   const clearance = left * unitCost(p.fabric) * CLEARANCE;
   s.cash += clearance;
   s.revenue += clearance;
-  s.results.push({ plan: { ...p }, sold: Math.round(s.sold), left, revenue: s.revenue, cost: s.cost, missed: Math.round(s.missed), soldOutAt: s.soldOutAt, clearance });
+  s.results.push({ plan: { ...p }, sold: Math.round(s.sold), left, revenue: s.revenue, cost: s.cost, missed: Math.round(s.missed), soldOutAt: s.soldOutAt, clearance, returned });
   s.plan = null;
   s.drop++;
   // Too little cash for even a small run: the studio closes
-  if (s.drop < DROPS && s.cash < 20 * FABRICS.basic.cost) s.lost = { cause: `Out of money after drop ${s.drop}: you made ${s.results[s.results.length - 1].plan.units} and sold only ${Math.round(s.sold)}, so the rest went to clearance at a loss.` };
+  if (s.drop < s.drops && s.cash < 20 * FABRICS.basic.cost) s.lost = { cause: `Out of money after drop ${s.drop}: you made ${s.results[s.results.length - 1].plan.units} and sold only ${Math.round(s.sold)}, so the rest went to clearance at a loss.` };
 }
 
 export const profit = (s: DropState) => s.cash - START_CASH;
 
-/** 0..100: profit over the three drops (about $3,000 is a great run). */
+/** Profit a drop that earns full marks. */
+export const GREAT_DROP = 1900;
+
+/** 0..100: profit against a great run. */
 export function dropScore(s: DropState): number {
   if (s.lost) return 10;
-  return Math.round(Math.max(0, Math.min(100, (profit(s) / 3000) * 100)));
+  return Math.round(Math.max(0, Math.min(100, (profit(s) / (GREAT_DROP * s.drops)) * 100)));
 }
 
 export function takeaway(s: DropState): string {

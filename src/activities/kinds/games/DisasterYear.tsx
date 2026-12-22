@@ -10,7 +10,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { RERATE, linePremium, INCOME, LINES, LIVING, ROLLS, SEASONS, disasterScore, finished, lossCause, netWorth, newDisaster, premium, roll, setPick, startSeason, takeaway, tick, type DisasterEvent, type DisasterState } from '@/game/sims/disasterYear';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function DisasterYear(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   if (!s.current) s.current = newDisaster(makeRng(seed), { rerate: activeUnlocks('disaster-year').length > 0 });
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Two years, eight seasons. Before each season, pick your cover: every card costs a premium each season, and you pay the deductible when something happens. Then roll across the board.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Two years, eight seasons. Before each season, pick your cover: every card costs a premium each season, and you pay the deductible when something happens. Then roll across the board.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -134,7 +134,7 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={(season - 1 + (v.phase === 'roll' ? v.roll / ROLLS : 0)) / SEASONS} label={`Year ${Math.ceil(season / 4)}, ${SEASON_NAMES[(season - 1) % 4]} · cover costs ${usd(premium(v))} a season`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="dy-board">
         {tiles.map((t, i) => {
           const seen = v.phase === 'roll' ? i < v.roll : false;

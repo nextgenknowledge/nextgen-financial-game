@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { FUND, PITCHES, PITCH_SECONDS, acceptCounter, chairScore, endValue, fastForward, fundMultiple, lossCause, newChair, offer, pass, pitch, pitchesOver, takeaway, valuation, type ChairState } from '@/game/sims/investorChair';
 import { activeUnlocks } from './career';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 const big = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000)}K`);
@@ -28,7 +28,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [pct, setPct] = useState(() => pitch(s.current)!.askPct);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You have ${usd(FUND)} to invest. Each founder asks for money in exchange for a slice of their company.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You have ${usd(FUND)} to invest. Each founder asks for money in exchange for a slice of their company.`, tone: 'info' });
   const [phase, setPhase] = useState<'pitch' | 'future'>('pitch');
   const t = useRef(0);
   const over = useRef(false);
@@ -141,7 +141,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <>
         <Meters items={meters} />
         <Progress value={v.deals.length ? v.revealed / v.deals.length : 1} label="Five years later…" />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="ic-results">
           {v.deals.map((d, k) => (
             <div key={d.startup.id} className={cls('ic-result', k < v.revealed && ((d.multiple ?? 0) >= 3 ? 'win' : (d.multiple ?? 0) < 0.5 ? 'lose' : 'meh'))}>
@@ -171,7 +171,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={t.current / PITCH_SECONDS} label={`Pitch ${v.i + 1} of ${PITCHES} · ${Math.ceil(PITCH_SECONDS - t.current)}s to decide`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="ic-stage">
         <div className="bk-app ic-pitch">
           <b className="gk-db-title">

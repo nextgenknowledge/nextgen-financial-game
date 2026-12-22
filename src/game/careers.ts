@@ -175,13 +175,15 @@ export interface Unlock {
   rank: number;
   name: string;
   does: string;
+  /** On Advanced, where the game starts with the twist above, the rank opens this one instead. */
+  advanced?: { name: string; does: string };
 }
 
 export const UNLOCKS: Unlock[] = [
   { activity: 'trading-floor', sim: 'earnings-desk', rank: 1, name: 'Earnings day', does: 'On the Trading Floor, Wednesday becomes earnings day: one stock reports at midday and gaps on the news.' },
   { activity: 'investor-chair', sim: 'earnings-desk', rank: 2, name: 'Growth rounds', does: "In the Investor's Chair, the last four founders are bigger companies raising growth rounds: larger cheques, fewer failures, smaller jackpots." },
-  { activity: 'score-climber', sim: 'loan-desk', rank: 1, name: 'Penalty rate', does: 'In Score Climber, one missed payment moves your card to a 29.99% penalty rate for the rest of the run.' },
-  { activity: 'run-the-bank', sim: 'loan-desk', rank: 2, name: 'Rate hikes', does: 'In Run the Bank, the central bank raises rates in month 10: savers want more, but loans you already made keep their old rate.' },
+  { activity: 'score-climber', sim: 'loan-desk', rank: 1, name: 'Penalty rate', does: 'In Score Climber, one missed payment moves your card to a 29.99% penalty rate for the rest of the run.', advanced: { name: 'Limit cut', does: 'In Score Climber, a missed payment or a card more than 60% used makes the bank cut your credit limit to $700.' } },
+  { activity: 'run-the-bank', sim: 'loan-desk', rank: 2, name: 'Rate hikes', does: 'In Run the Bank, the central bank raises rates halfway through the year: savers want more, but loans you already made keep their old rate.', advanced: { name: 'Second rate hike', does: 'In Run the Bank, rates rise twice in one year, so long-term cheap loans hurt more.' } },
   { activity: 'ledger-detective', sim: 'harbor-tower', rank: 1, name: 'Busy season', does: 'In Ledger Detective, forged receipts turn up from the first case, and the thief splits payments to stay under the sign-off limit.' },
   { activity: 'garage-global', sim: 'harbor-tower', rank: 2, name: 'Slow payers', does: 'In Garage to Global, the big order is paid six months after you do the work, so profit and cash come apart.' },
   { activity: 'ship-it', sim: 'seed-street', rank: 1, name: 'Funding winter', does: 'In Ship It, money is scarce by the Series A, and the clean offer values your company at less than half.' },
@@ -193,6 +195,8 @@ export const UNLOCKS: Unlock[] = [
 ];
 
 export const unlocked = (w: World, u: Unlock) => career(u.sim, servedAt(w, u.sim)).index >= u.rank;
-export const unlocksFor = (w: World, activity: string) => UNLOCKS.filter((u) => u.activity === activity && unlocked(w, u));
+/** An unlock as this level words it. */
+export const inWords = (u: Unlock, difficulty: string): Unlock => (difficulty === 'advanced' && u.advanced ? { ...u, ...u.advanced } : u);
+export const unlocksFor = (w: World, activity: string) => UNLOCKS.filter((u) => u.activity === activity && unlocked(w, u)).map((u) => inWords(u, w.difficulty));
 /** What a promotion to rank `rank` in `sim` opens, for the promotion message. */
 export const unlocksAt = (sim: string, rank: number) => UNLOCKS.filter((u) => u.sim === sim && u.rank === rank);

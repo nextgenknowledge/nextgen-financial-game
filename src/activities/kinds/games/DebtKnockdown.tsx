@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BUDGET, MONTHS, MONTH_SECONDS, PAYDAY_FEE, START_TOTAL, aim, decideSurprise, extra, finished, knockScore, lossCause, minimum, minimums, newKnock, owed, setMinimumsOnly, takeaway, tick, type KnockState } from '@/game/sims/debtKnockdown';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function DebtKnockdown(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -24,7 +24,7 @@ function Tower({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<KnockState>(newKnock(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You owe ${usd(START_TOTAL)} on four debts and have ${usd(BUDGET)} a month for them. The minimums are paid automatically; tap a block (or press 1 to 4) to aim the rest. Interest grows every block while you wait.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You owe ${usd(START_TOTAL)} on four debts and have ${usd(BUDGET)} a month for them. The minimums are paid automatically; tap a block (or press 1 to 4) to aim the rest. Interest grows every block while you wait.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -125,7 +125,7 @@ function Tower({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={(v.month - 1 + v.t / MONTH_SECONDS) / MONTHS} label={`Month ${Math.min(v.month, MONTHS)} of ${MONTHS} · minimums ${usd(minimums(v))} · extra ${usd(extra(v))}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {p && (
         <div className="bk-app cc-offer">
           <b>

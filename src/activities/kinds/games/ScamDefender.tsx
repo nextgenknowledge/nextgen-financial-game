@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BUILD, DEFENSES, LANES, LINE, START_MONEY, WAVES, active, defenderScore, finished, inspect, lossCause, newDefender, place, takeaway, tick, type DefenderState, type Defense } from '@/game/sims/scamDefender';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ScamDefender(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Lab({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>[
   const s = useRef<DefenderState>(newDefender());
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Scams are heading for your savings. Each defence stops one kind of trick. Read each message (tap it to see its red flag) and put the right defence in its lane before it reaches the line.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Scams are heading for your savings. Each defence stops one kind of trick. Read each message (tap it to see its red flag) and put the right defence in its lane before it reaches the line.', tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -113,7 +113,7 @@ function Lab({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>[
     <>
       <Meters items={meters} />
       <Progress value={(v.wave - 1) / WAVES} label={`Wave ${v.wave} of ${WAVES}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="sdf-lanes">
         {LANES.map((ln, lane) => {
           const l = v.lanes[lane];

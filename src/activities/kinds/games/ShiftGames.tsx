@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { DAYS, DOUBLE_DAY, JOBS, OVERTIME, PASS, SHIFT_SECONDS, TASK_TIME, TAXES, TAX_TOTAL, answer, decideDouble, finished, gross, isTestDay, job, knock, lossCause, netPay, newShifts, rate, shiftScore, startShift, takeaway, taxLines, testJob, tick, type JobId, type ShiftState } from '@/game/sims/shiftGames';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ShiftGames(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Week({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<ShiftState>(newShifts());
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Five days, one job a day. Pick a job each morning, then do it well: get too much wrong and you're sent home early. On ${DAY_NAMES[2]} there's a promotion test in the job you've worked most.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Five days, one job a day. Pick a job each morning, then do it well: get too much wrong and you're sent home early. On ${DAY_NAMES[2]} there's a promotion test in the job you've worked most.`, tone: 'info' });
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
   const over = useRef(false);
 
@@ -137,7 +137,7 @@ function Week({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.phase === 'payday' || v.phase === 'done' ? 1 : (day - 1 + (v.phase === 'shift' ? v.t / SHIFT_SECONDS : 0)) / DAYS} label={v.phase === 'payday' || v.phase === 'done' ? 'Payday' : `${DAY_NAMES[day - 1]}${v.kind === 'double' && v.phase === 'shift' ? ' night: double shift' : ''}${v.tired ? ' · tired' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.phase === 'board' && (
         <div className="sg-board">
           <b className="small">Pick today's job (1 to 3)</b>

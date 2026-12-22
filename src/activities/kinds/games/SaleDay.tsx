@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BUDGET, CARD_SECONDS, WISHES, answerTill, buyNow, card, cardsOver, discount, lossCause, newSale, openTill, payLater, saleScore, settle, skip, takeaway, tillOffer, tillOver, type SaleState } from '@/game/sims/saleDay';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function SaleDay(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -23,7 +23,7 @@ function Sale({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<SaleState>(newSale(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You came for the four things on your list, with ${gbp(BUDGET)} to spend. You know what they usually cost.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You came for the four things on your list, with ${gbp(BUDGET)} to spend. You know what they usually cost.`, tone: 'info' });
   const t = useRef(0);
   const over = useRef(false);
   const fakeClock = useRef(rng.int(300, 900));
@@ -186,7 +186,7 @@ function Sale({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       <>
         <Meters items={meters} />
         <Progress value={t.current / CARD_SECONDS} label="At the till" />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         {wishlist}
         {o && (
           <div className="bk-app sd-till">
@@ -212,7 +212,7 @@ function Sale({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={t.current / CARD_SECONDS} label={`Deal ${v.i + 1} of ${v.cards.length}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {wishlist}
       <div className="sd-card" key={c.id}>
         {c.banner === 'scarcity' && <span className="sd-banner">Only {(c.id % 3) + 1} left!</span>}

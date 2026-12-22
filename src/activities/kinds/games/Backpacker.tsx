@@ -9,8 +9,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { ATM_FEE, BUDGET, CITIES, CITY_SECS, DCC, GOAL, HOURS, MIN_STAY, MODES, MONEY, START, TRAVEL_SECS, advance, buy, chooseMoney, city, costUsd, dashScore, depart, fmt, newDash, offer, routes, takeaway, type DashState, type MoneyWay, type Offer, type Route } from '@/game/sims/backpacker';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { ATM_FEE, CITIES, CITY_SECS, DCC, MIN_STAY, MODES, MONEY, START, TRAVEL_SECS, advance, buy, chooseMoney, city, costUsd, dashScore, depart, fmt, newDash, offer, routes, takeaway, type DashState, type MoneyWay, type Offer, type Route } from '@/game/sims/backpacker';
+import { Debrief, Light, Meters, News, Progress, book, call, flash, guard, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from './kit';
 
 const usd = (v: number, cents = false) => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
 const clock = (h: number) => `Day ${Math.min(7, Math.floor((h - 9) / 24) + 1)}, ${String(Math.floor(h % 24)).padStart(2, '0')}:00`;
@@ -22,12 +22,16 @@ export default function Backpacker(props: KindProps) {
 
 function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<DashState>(newDash());
+  const s = useRef<DashState>(null as unknown as DashState);
+  const easy = isEntry();
+  if (!s.current) s.current = newDash(easy ? 'entry' : 'advanced');
+  const { goal: GOAL, hours: HOURS, budget: BUDGET } = s.current;
+  const slow = easy ? 1.4 : 1;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [legs, setLegs] = useState<Route[]>(() => routes(s.current, rng));
   const [deal, setDeal] = useState<Offer | null>(null);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You're in London with ${usd(BUDGET)}. Visit ${GOAL} more cities before the week is out.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You're in London with ${usd(BUDGET)}. Visit ${GOAL} more cities before ${easy ? 'your five days are up' : 'the week is out'}.`, tone: 'info' });
   const acc = useRef(0);
   const dealT = useRef(1);
   const id = useRef(0);
@@ -51,20 +55,21 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   useGameClock((dt) => {
     const v = s.current;
     if (over.current) return;
-    acc.current += dt / (v.moving ? TRAVEL_SECS : CITY_SECS);
+    acc.current += dt / (v.moving ? TRAVEL_SECS : CITY_SECS * slow);
     while (acc.current >= 1 && !over.current) {
       acc.current -= 1;
       const ev = advance(v, 1);
       if (ev === 'arrived') {
         const c = city(v.at);
         playSfx('coin');
-        setNote({ text: v.done ? `You made it to ${c.name}: that's ${GOAL} cities!` : `Welcome to ${c.name}! Prices here are in ${c.cur} (${c.rate} to the dollar). How will you pay?`, tone: 'good' });
+        setNote({ stamp: 'Arrived', rows: !easy && Math.abs(v.drift - 1) > 0.02 ? [{ label: 'Things here cost you', from: '100%', to: `${Math.round(v.drift * 100)}%`, tone: v.drift > 1 ? 'bad' : 'good' }] : undefined, text: v.done ? `You made it to ${c.name}: that's ${GOAL} cities!` : `Welcome to ${c.name}! Prices here are in ${c.cur} (${c.rate} to the dollar). How will you pay?`, tone: 'good' });
         setLegs(routes(v, rng));
         setDeal(null);
         dealT.current = 1.5;
       } else if (ev === 'night') {
         const c = city(v.at);
-        setNote({ text: `A night in a ${c.name} hostel: ${fmt(c.bed, c)} (${usd(costUsd(c.bed, c, v.way))}).`, tone: 'info' });
+        setNote({ text: `A night in a ${c.name} hostel: ${fmt(c.bed, c)} (${usd(costUsd(c.bed, c, v.way, false, v.drift))}).`, tone: 'info' });
+        flash(-costUsd(c.bed, c, v.way, false, v.drift), undefined, true);
       }
       if (v.done || v.lost) finishRun();
     }
@@ -72,14 +77,17 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       dealT.current -= dt;
       if (dealT.current <= 0) {
         setDeal(offer(v, rng, id.current++));
-        dealT.current = 4;
+        dealT.current = easy ? 7 : 4;
       }
     }
     refresh();
   }, true);
 
-  const getMoney = (w: MoneyWay) => {
+  const getMoney = (w: MoneyWay) => guard(w === 'kiosk' && { title: 'No fee is not free', text: 'Kiosks hide the cost in a bad rate. For every $100 you change, about $9 disappears.' }, () => cashOut(w));
+  const cashOut = (w: MoneyWay) => {
     chooseMoney(s.current, w);
+    setNote(w === 'kiosk' ? { stamp: 'Bad rate', text: 'The board said "no fee", but the rate is about 9% worse than the real one.', tone: 'bad' } : w === 'atm' ? { stamp: 'Good call', text: `One ${usd(ATM_FEE)} fee, then the real rate on everything here.`, tone: 'good' } : { stamp: 'Card it is', text: 'You pay 3% extra on everything. Fine for a short stop, dearer if you buy a lot.', tone: 'info' });
+    if (w === 'atm') call('Fees and bad rates', -ATM_FEE);
     playSfx('click');
     dealT.current = 0.6;
     refresh();
@@ -87,11 +95,25 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const take = (inDollars: boolean) => {
     const v = s.current;
     if (!deal) return;
+    const cost = costUsd(deal.local, city(v.at), v.way, inDollars, v.drift);
+    guard(
+      inDollars
+        ? { title: 'Pay in local money', text: `When a machine abroad offers to charge you in dollars, it uses its own bad rate. You would pay about ${Math.round(DCC * 100)}% extra.` }
+        : v.usd - cost < 90 && { title: 'Your money is getting low', text: `You would have ${usd(v.usd - cost)} left, and you still need tickets, food and beds.` },
+      () => payFor(inDollars),
+    );
+  };
+  const payFor = (inDollars: boolean) => {
+    const v = s.current;
+    if (!deal) return;
     const c = city(v.at);
-    const paid = costUsd(deal.local, c, v.way, inDollars);
+    const paid = costUsd(deal.local, c, v.way, inDollars, v.drift);
+    const fair = (deal.local / c.rate) * v.drift;
     buy(v, deal, inDollars);
-    playSfx(inDollars ? 'pop' : 'cash');
-    setNote(inDollars ? { text: `${deal.name}: charged ${usd(paid, true)} in dollars. The machine's rate added ${Math.round(DCC * 100)}%.`, tone: 'bad' } : { text: `${deal.name}: paid ${fmt(deal.local, c)} (${usd(paid, true)}). +${deal.memories} memories.`, tone: 'good' });
+    flash(-paid, deal.name, true);
+    call('Fun things to do', -fair);
+    call('Fees and bad rates', fair - paid);
+    setNote(inDollars ? { stamp: 'Overcharged', text: `${deal.name}: charged ${usd(paid, true)} in dollars. The machine's rate added ${Math.round(DCC * 100)}%.`, tone: 'bad' } : { stamp: `+${deal.memories} ${deal.memories === 1 ? 'memory' : 'memories'}`, text: `${deal.name}: paid ${fmt(deal.local, c)} (${usd(paid, true)}).`, tone: 'good' });
     setDeal(null);
     dealT.current = 2.5;
   };
@@ -101,11 +123,17 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   };
   const go = (r: Route) => {
     const v = s.current;
+    const left = v.usd - r.usd - r.bag;
+    const cheap = legs.filter((x) => x.to === r.to).reduce((a, b) => (a.usd + a.bag < b.usd + b.bag ? a : b));
+    guard(left < 60 && v.visited.length < GOAL - 1 && cheap !== r && { title: 'That ticket takes most of your money', text: `You would have ${usd(left)} left. ${MODES[cheap.mode].name} costs ${usd(cheap.usd + cheap.bag)}.` }, () => leave(r));
+  };
+  const leave = (r: Route) => {
+    const v = s.current;
     if (!depart(v, r, rng)) return;
-    playSfx('cash');
+    book(`${MODES[r.mode].name} to ${city(r.to).name}`, -(r.usd + r.bag), `${MODES[r.mode].name} ticket`, true);
     setDeal(null);
     const m = v.moving!;
-    setNote({ text: `${MODES[r.mode].name} to ${city(r.to).name}: ${usd(r.usd + r.bag)}${r.bag ? ` (incl. ${usd(r.bag)} bag fee)` : ''}, ${r.hours} hours${m.delay ? `. Delayed ${m.delay} more hours!` : ''}.`, tone: m.delay ? 'bad' : 'info' });
+    setNote({ stamp: m.delay ? 'Delayed' : 'On the way', text: `${MODES[r.mode].name} to ${city(r.to).name}: ${usd(r.usd + r.bag)}${r.bag ? ` (incl. ${usd(r.bag)} bag fee)` : ''}, ${r.hours} hours${m.delay ? `. Delayed ${m.delay} more hours!` : ''}.`, tone: m.delay ? 'bad' : 'info' });
     refresh();
   };
 
@@ -125,6 +153,16 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = s.current;
+    if (c.moving) return 'Sit back until you arrive.';
+    if (!c.way) return `Take cash from the bank machine: one ${usd(ATM_FEE)} fee and then the real rate. The kiosk is the worst deal.`;
+    const daysLeft = (HOURS + 9 - c.hour) / 24;
+    if (c.stay >= MIN_STAY) return daysLeft < (GOAL - c.visited.length) * 1.3 ? 'Time is short. Take a train or a flight to the nearest city.' : 'You can leave now. A bus or train to the nearest city saves money.';
+    if (deal) return costUsd(deal.local, city(c.at), c.way, false, c.drift) > c.usd * 0.08 ? 'This one is pricey for what it is. Skip it unless you have plenty left.' : `Good value. Pay in ${city(c.at).cur}, never in dollars.`;
+    return 'Look around until you can travel on. Cheap sights are worth it.';
+  });
+
   const v = s.current;
   const here = city(v.at);
   const pos = v.moving ? (() => {
@@ -134,7 +172,7 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
   })() : { x: here.x, y: here.y };
   const meters: MeterSpec[] = [
-    { label: 'Money', icon: '💵', value: v.usd, fill: v.usd / BUDGET, text: usd(v.usd), tone: v.usd < 120 ? 'bad' : v.usd < 250 ? 'warn' : 'good' },
+    { label: 'Money', icon: '💵', value: v.usd, fill: v.usd / BUDGET, text: usd(v.usd), tone: v.usd < 120 ? 'bad' : v.usd < 250 ? 'warn' : 'good', purse: true },
     { label: 'Cities', icon: '📍', value: v.visited.length, fill: v.visited.length / GOAL, text: `${v.visited.length}/${GOAL}` },
     { label: 'Memories', icon: '🎟', value: v.memories, fill: v.memories / 18, text: `${v.memories}` },
     { label: 'Fees paid', icon: '🧾', value: v.spent.fees, fill: v.spent.fees / 60, text: usd(v.spent.fees), tone: v.spent.fees > 25 ? 'bad' : 'good' },
@@ -145,7 +183,7 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={(v.hour - 9) / HOURS} label={`${clock(v.hour)} · ${Math.max(0, Math.ceil((HOURS + 9 - v.hour) / 24 * 10) / 10)} days left`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="bp-wrap">
         <div className="bp-map" aria-hidden="true">
           {CITIES.map((c) => (
@@ -169,12 +207,13 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
           ) : !v.way ? (
             <div className="bk-app">
               <b>Get some {here.cur} for {here.name}</b>
-              <span className="tiny muted">A night's bed here is {fmt(here.bed, here)} (about {usd(here.bed / here.rate)} at the real rate).</span>
+              <span className="tiny muted">A night's bed here is {fmt(here.bed, here)} (about {usd((here.bed / here.rate) * v.drift)} at the real rate).</span>
               {(['card', 'atm', 'kiosk'] as MoneyWay[]).map((w, i) => (
                 <button key={w} type="button" className="ll-app" onClick={() => getMoney(w)}>
                   <b>
                     {i + 1}. {MONEY[w].name}
                   </b>
+                  {easy && <Light tone={w === 'atm' ? 'good' : w === 'card' ? 'warn' : 'bad'} text={`$100 of money costs you ${usd({ atm: 105, card: 103, kiosk: 109 }[w])}`} />}
                   <span className="tiny">{MONEY[w].how}{w === 'atm' ? ` (${usd(ATM_FEE)} now)` : ''}</span>
                 </button>
               ))}
@@ -193,7 +232,7 @@ function Dash({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
                         Pay {fmt(deal.local, here)}
                       </button>
                       <button type="button" className="lf-choice right" onClick={() => take(true)}>
-                        Pay {usd(costUsd(deal.local, here, v.way, true), true)}
+                        Pay {usd(costUsd(deal.local, here, v.way, true, v.drift), true)}
                       </button>
                       <button type="button" className="lf-choice left" onClick={skip}>
                         Skip

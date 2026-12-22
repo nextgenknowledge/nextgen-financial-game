@@ -13,6 +13,9 @@ import { useGame } from '@/store/game';
 
 const speech = (h: HowTo) => [`Goal: ${h.goal}`, ...h.steps.map((s, i) => `Step ${i + 1}. ${s}`), ...h.controls.map((c) => `${c.label}: ${c.does}`)].join(' ');
 
+/** The one-line goal for an activity, in this level's words. */
+export const goalFor = (kind: string, entry: boolean) => (entry ? EASY_HOW_TO[kind]?.goal : undefined) ?? HOW_TO[kind]?.goal ?? '';
+
 /** `activity`: also list the harder twists this run has (career unlocks, src/game/careers.ts). */
 export function HowToPlay({ kind, className, activity }: { kind: string; className?: string; activity?: string }) {
   const h = HOW_TO[kind];

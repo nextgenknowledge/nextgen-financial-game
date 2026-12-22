@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { DAYS, DAY_SECONDS, EARNINGS_DAY, FEE, START_MONEY, TICK, TICKS_PER_DAY, buyIndex, buyStock, closeDay, flash, floorScore, ghostWorth, indexLevel, lossCause, newFloor, reportIn, sellAll, takeaway, tick, worth, type FloorState } from '@/game/sims/tradingFloor';
 import { activeUnlocks } from './career';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
@@ -38,7 +38,7 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<FloorState>(newFloor(rng, { earnings: activeUnlocks('trading-floor').some((u) => u.name === 'Earnings day') }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Hold a stock to own it, let go to sell. Or put it all in the index fund and sit tight.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Hold a stock to own it, let go to sell. Or put it all in the index fund and sit tight.', tone: 'info' });
   const acc = useRef(0);
   const newsT = useRef(5 + rng.next() * 4);
   const over = useRef(false);
@@ -172,7 +172,7 @@ function Floor({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           </span>
         )}
       </div>
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="tf-stocks">
         {v.stocks.map((k, i) => {
           const ch = k.price / k.open - 1;

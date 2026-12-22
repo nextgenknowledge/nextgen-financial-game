@@ -23,8 +23,12 @@ import { TOPIC_INFO } from '@/game/topics';
 import { LESSONS } from '@/game/progress/lessons';
 import { FinBucks } from '@/ui/FinBucks';
 import { ActivityPaused } from './paused';
-import { HowToPlay, HowToOverlay } from './HowToPlay';
+import { HowToPlay, HowToOverlay, goalFor } from './HowToPlay';
+import { SimFeedback } from './world/SimFeedback';
+import { useFeedback } from './world/feedback';
+import { whatNow } from './kinds/games/kit';
 import { ConceptHelp, DeskBriefing, openLesson } from '@/ui/learn/LearnBits';
+import { EASY_HOW_TO } from '@/game/howto';
 import { BRIEFINGS, conceptsIn, lessonsFor } from '@/game/learn';
 
 type Phase = 'intro' | 'play' | 'done';
@@ -70,6 +74,9 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
   const [helpUsed, setHelpUsed] = useState(false);
   // How to play card open during a run (pauses it)
   const [guide, setGuide] = useState(false);
+  // Narwhal is asking or explaining something: the run waits
+  const [reading, setReading] = useState(false);
+  const asking = useFeedback((s) => !!s.warning || !!s.tip);
   const helpRef = useRef(false);
   const location = useScene((s) => s.location);
   const interior = useScene((s) => s.interior);
@@ -171,7 +178,10 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
     }
   });
 
+  const isGame = GAME_KINDS.has(kind);
   return (
+    <>
+    {phase === 'play' && isGame && !hidden && <SimFeedback small />}
     <Modal
       hidden={hidden}
       onClose={leave}
@@ -258,9 +268,14 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
       {phase === 'play' && Kind && (
         <ActivityBoundary onClose={() => (setRun(null), close())}>
           <Suspense fallback={<p>Loading…</p>}>
-            <ActivityPaused.Provider value={hidden || guide}>
+            <ActivityPaused.Provider value={hidden || guide || asking || reading}>
               <HowToOverlay kind={kind} activity={def.id} open={guide && !hidden} setOpen={setGuide} />
               <div className="activity-play" ref={playRef}>
+                {isGame && (
+                  <p className="gk-goal">
+                    <b>Goal</b> {goalFor(kind, entry)}
+                  </p>
+                )}
                 <Kind key={seed} def={def} params={params} difficulty={w.difficulty} onFinish={onFinish} payRun={payRun} addReview={(r) => review.current.push(r)} seed={seed} />
               </div>
               {BRIEFINGS[def.id] && (
@@ -269,8 +284,13 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
                   def={def}
                   entry={entry}
                   used={helpUsed}
+                  free={isGame}
+                  onReading={isGame ? setReading : undefined}
+                  now={isGame && entry && EASY_HOW_TO[kind] ? () => whatNow() : undefined}
                   screen={playRef}
                   onUse={() => {
+                    // Building games teach by playing, so their help is free
+                    if (isGame) return;
                     helpRef.current = true;
                     setHelpUsed(true);
                   }}
@@ -283,6 +303,7 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
       {phase === 'play' && !Kind && <p>Unknown activity type: {kind}</p>}
       {phase === 'done' && result && <Results def={def} result={result} review={review.current} helpUsed={helpUsed} onAgain={start} onLeave={leave} />}
     </Modal>
+    </>
   );
 }
 

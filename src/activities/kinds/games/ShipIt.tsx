@@ -10,7 +10,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { ANGEL, cleanOffer, FEATURES, HIRE_COST, MONTHS, MONTH_SECONDS, SALARY, TOUGH, burn, companyValue, decideBug, decideFunding, finished, growth, hire, letGo, lossCause, monthlyRevenue, newShip, runway, setFocus, shipScore, squash, takeaway, tick, yourStake, type Offer, type ShipState } from '@/game/sims/shipIt';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ShipIt(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -24,7 +24,7 @@ function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRu
   const s = useRef<ShipState>(newShip({ winter: activeUnlocks('ship-it').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You and a co-founder have ${usd(250_000)} to build an app. Every engineer costs ${usd(SALARY)} a month: watch the runway. Build the core app to launch, then squash bugs as they appear.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You and a co-founder have ${usd(250_000)} to build an app. Every engineer costs ${usd(SALARY)} a month: watch the runway. Build the core app to launch, then squash bugs as they appear.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -132,7 +132,7 @@ function Startup({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRu
     <>
       <Meters items={meters} />
       <Progress value={(v.month - 1 + v.t / MONTH_SECONDS) / MONTHS} label={`Month ${v.month} of ${MONTHS} · burn ${usd(burn(v))}/mo · you own ${v.own}%`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.pending === 'bug' && (
         <div className="bk-app cc-offer">
           <b>Critical bug before launch</b>

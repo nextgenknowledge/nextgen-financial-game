@@ -10,7 +10,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { END_AGE, MATCH_CAP, RATES, START_AGE, TWIN_START, WORK_AGE, YEAR_SECONDS, decide, ending, finished, futureScore, lifeDelta, lossCause, matchFor, newFuture, rate, setRate, takeaway, tick, type FutureState } from '@/game/sims/futureYou';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function FutureYou(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Tower({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   if (!s.current) s.current = newFuture(makeRng(seed), { fees: activeUnlocks('future-you').length > 0 });
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You're 16. The elevator rides to ${END_AGE}. From ${WORK_AGE}, the dial sets how much of each paycheck you save. Your employer matches half of the first ${pct(MATCH_CAP)}. Save too hard and Life runs out.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You're 16. The elevator rides to ${END_AGE}. From ${WORK_AGE}, the dial sets how much of each paycheck you save. Your employer matches half of the first ${pct(MATCH_CAP)}. Save too hard and Life runs out.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -128,7 +128,7 @@ function Tower({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={frac} label={`Age ${v.age}${working ? ` · salary ${usd(v.salary)}` : ' · school and summer jobs'}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.pending && (
         <div className="bk-app cc-offer">
           <b>{v.pending.title}</b>

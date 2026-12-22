@@ -9,10 +9,12 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { ROOMS, TOTAL_SECONDS, WRONG_PENALTY, issuesIn, mysteryScore, newMystery, nextRoom, roomSolved, takeaway, tap, timeUp, type DocLine, type MysteryState } from '@/game/sims/mysteryRooms';
-import { Debrief, Meters, useGameClock, useRuns, type MeterSpec } from './kit';
+import { issuesIn, mysteryScore, newMystery, nextRoom, roomSolved, takeaway, tap, timeUp, type DocLine, type MysteryState } from '@/game/sims/mysteryRooms';
+import { Debrief, Meters, News, book, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from './kit';
 
 const amt = (v: number | undefined) => (v === undefined ? '' : `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`);
+
+const NAMES = { statement: 'Checking the bank statement', paystub: 'Checking the pay stub', lease: 'Reading the lease', phone: 'Checking the phone bill', receipt: 'Checking the receipt' };
 
 export default function MysteryRooms(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -20,10 +22,15 @@ export default function MysteryRooms(props: KindProps) {
 }
 
 function Rooms({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
-  const s = useRef<MysteryState>(newMystery(makeRng(seed)));
+  const s = useRef<MysteryState>(null as unknown as MysteryState);
+  const easy = isEntry();
+  if (!s.current) s.current = newMystery(makeRng(seed), easy ? 'entry' : 'advanced');
+  const { rooms: ROOMS, seconds: TOTAL_SECONDS, penalty: WRONG_PENALTY } = s.current.level;
+  /** Entry: the line "What now?" points at. */
+  const [look, setLook] = useState<string | null>(null);
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const opening = useRef(0);
   const over = useRef(false);
 
@@ -70,21 +77,31 @@ function Rooms({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     if (opening.current > 0 || over.current) return;
     const r = tap(v, l);
     if (r === 'found') {
-      playSfx('correct');
-      setNote({ text: l.issue!.why, tone: 'good' });
+      book(NAMES[v.rooms[v.room].kind], Math.max(1, l.issue!.cost), 'Saved');
+      setLook(null);
+      setNote({ stamp: 'Caught it', text: l.issue!.why, tone: 'good' });
       if (roomSolved(v)) {
         playSfx('levelup');
         opening.current = 1.6;
       }
     } else if (r === 'herring') {
       playSfx('wrong');
-      setNote({ text: `Red herring (−${WRONG_PENALTY}s): ${l.herring}`, tone: 'bad' });
+      setNote({ stamp: 'Red herring', text: `That cost ${WRONG_PENALTY} seconds. ${l.herring}`, tone: 'bad' });
     } else if (r === 'normal') {
       playSfx('wrong');
-      setNote({ text: `Nothing wrong with that line (−${WRONG_PENALTY}s).`, tone: 'bad' });
+      setNote({ stamp: 'That one is fine', text: `Nothing wrong with that line. It cost ${WRONG_PENALTY} seconds.`, tone: 'bad' });
     }
     refresh();
   };
+
+  useNow(() => {
+    const c = s.current;
+    if (opening.current > 0 || c.room >= ROOMS) return 'The door is open. On to the next room.';
+    const next = issuesIn(c.rooms[c.room]).find((l) => !c.found.has(l.id));
+    if (!next) return 'Keep reading.';
+    setLook(next.id);
+    return 'Look hard at the line with the yellow edge. Does it match what really happened? Is it something you should have to pay?';
+  });
 
   const v = s.current;
   const room = v.rooms[Math.min(v.room, ROOMS - 1)];
@@ -93,8 +110,8 @@ function Rooms({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const meters: MeterSpec[] = [
     { label: 'Time left', icon: '⏳', value: v.timeLeft, fill: v.timeLeft / TOTAL_SECONDS, text: `${Math.ceil(v.timeLeft)}s`, tone: v.timeLeft < 30 ? 'bad' : v.timeLeft < 70 ? 'warn' : 'good' },
     { label: 'Room', icon: '🚪', value: v.room, fill: v.room / ROOMS, text: `${Math.min(ROOMS, v.room + 1)} of ${ROOMS}` },
-    { label: 'Lock', icon: '🔐', value: got, fill: got / issues.length, text: `${got}/${issues.length} found`, tone: got === issues.length ? 'good' : 'warn' },
-    { label: 'Money saved', icon: '💰', value: v.saved, fill: Math.min(1, v.saved / 5000), text: `$${Math.round(v.saved).toLocaleString('en-US')}`, tone: 'good' },
+    { label: 'Lock', icon: '🔐', value: got, fill: got / issues.length, text: easy ? `${got}/${issues.length} found` : `${got} found`, tone: got === issues.length ? 'good' : 'warn' },
+    { label: 'Money saved', icon: '💰', value: v.saved, fill: Math.min(1, v.saved / 5000), text: `$${Math.round(v.saved).toLocaleString('en-US')}`, tone: 'good', purse: true },
   ];
   return (
     <>
@@ -107,24 +124,24 @@ function Rooms({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           <div className="col" style={{ gap: 2 }}>
             <b className="gk-db-title">{room.title}</b>
             <span className="small">
-              {room.brief} Find {issues.length} problem{issues.length > 1 ? 's' : ''} to unlock the door.
+              {room.brief} {easy ? `Tap the ${issues.length} line${issues.length > 1 ? 's' : ''} that should not be there.` : 'Find every problem to unlock the door.'}
             </span>
           </div>
           <div className="mr-lock" aria-label={`${got} of ${issues.length} locks open`}>
-            {issues.map((l) => (
+            {(easy ? issues : issues.filter((l) => v.found.has(l.id))).map((l) => (
               <span key={l.id} className={v.found.has(l.id) ? 'on' : ''} />
             ))}
           </div>
         </div>
         <div className="mr-doc" role="list">
           {room.lines.map((l) => (
-            <button key={l.id} type="button" role="listitem" className={cls('mr-line', v.found.has(l.id) && 'found', v.wrong.has(l.id) && 'wrong')} onClick={() => onTap(l)}>
+            <button key={l.id} type="button" role="listitem" className={cls('mr-line', v.found.has(l.id) && 'found', v.wrong.has(l.id) && 'wrong', look === l.id && 'look')} onClick={() => onTap(l)}>
               <span>{l.text}</span>
               <b>{amt(l.amount)}</b>
             </button>
           ))}
         </div>
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         {opening.current > 0 && <div className="mr-opened">Door unlocked!</div>}
       </div>
     </>

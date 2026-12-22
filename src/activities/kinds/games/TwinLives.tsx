@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { YEARS, YEAR_SECONDS, advanceYear, answer, cardsFor, finished, lossCause, makeMarket, netWorth, newTwins, takeaway, twinScore, wisePlay, type Card, type Twin, type TwinState } from '@/game/sims/twinLives';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function TwinLives(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -27,7 +27,7 @@ function Lives({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const refresh = () => bump((n) => n + 1);
   const queue = useRef<Card[]>(cardsFor(s.current));
   const hist = useRef<{ r: number; b: number }[]>([{ r: netWorth(s.current.renter), b: netWorth(s.current.buyer) }]);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Same job, same £35,000 of savings. One twin rents and invests the difference; the other buys a £250,000 flat. Steer both lives for fifteen years.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Same job, same £35,000 of savings. One twin rents and invests the difference; the other buys a £250,000 flat. Steer both lives for fifteen years.', tone: 'info' });
   const t = useRef(0);
   const over = useRef(false);
 
@@ -113,7 +113,7 @@ function Lives({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={(v.year - 1 + (queue.current.length ? 0 : t.current / YEAR_SECONDS)) / YEARS} label={c ? `Year ${v.year}: a decision` : `Year ${v.year} of ${YEARS}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="tl-split">
         <Side title="Renting twin" icon="🏢" t={v.renter} card={c?.who === 'renter' ? c : null} onPick={choose} dim={!!c && c.who !== 'renter'} />
         <Side title="Buying twin" icon="🏠" t={v.buyer} card={c?.who === 'buyer' ? c : null} onPick={choose} dim={!!c && c.who !== 'buyer'} />

@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { CASES, CASE_SECONDS, accuse, detectiveScore, finished, flag, lossCause, matchTo, newDetective, nextCase, receipt, receiptsDone, takeaway, timeUp, unmatched, type DetectiveState } from '@/game/sims/ledgerDetective';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function LedgerDetective(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -26,7 +26,7 @@ function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<DetectiveState>(newDetective(rng, { busy: activeUnlocks('ledger-detective').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Money is missing. Click the bank payment that each receipt explains, or flag the receipt as a fake. Real invoices have a tax number and an invoice number of their own.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Money is missing. Click the bank payment that each receipt explains, or flag the receipt as a fake. Real invoices have a tax number and an invoice number of their own.', tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -137,7 +137,7 @@ function Office({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
       <Meters items={meters} />
       <Progress value={Math.min(1, v.t / CASE_SECONDS)} label={`Case ${v.caseNo}: ${TITLES[v.caseNo - 1]}${done ? ' · accuse someone' : ` · ${Math.max(0, Math.ceil(CASE_SECONDS - v.t))}s`}`} />
       {v.busy && v.caseNo === 1 && v.i === 0 && <div className="bk-news info">Busy season: payments of HK$2,000 or more need a second signature from a manager.</div>}
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="ld-desk">
         <div className="ld-bank">
           <b className="small">Bank statement, May</b>

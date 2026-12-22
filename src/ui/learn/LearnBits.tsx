@@ -3,7 +3,8 @@
  * Learning pieces used around activities: the desk briefing on the intro screen, the Concept help
  * drawer during play, tappable glossary terms in question text, and concept cards.
  */
-import { useMemo, useState, type RefObject } from 'react';
+import { useFeedback } from '@/activities/world/feedback';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { useUI } from '@/store/ui';
 import { useGame } from '@/store/game';
 import { Button, ReadAloud } from '@/ui/common';
@@ -85,9 +86,15 @@ export function DeskBriefing({ def, entry }: { def: ActivityDef; entry: boolean 
  * it caps the run at 2 stars. `screen` is the activity's play area, read when the drawer opens so
  * the concepts on screen right now come first (works for every activity, no wiring needed).
  */
-export function ConceptHelp({ def, entry, used, onUse, screen }: { def: ActivityDef; entry: boolean; used: boolean; onUse: () => void; screen: RefObject<HTMLElement | null> }) {
+/** `free`: opening it costs no stars. `now`: on Entry, answer "what should I do now?" instead of opening the drawer. */
+export function ConceptHelp({ def, entry, used, onUse, screen, free, now, onReading }: { def: ActivityDef; entry: boolean; used: boolean; onUse: () => void; screen: RefObject<HTMLElement | null>; free?: boolean; now?: () => string | null; onReading?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    onReading?.(open);
+    return () => onReading?.(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const [onScreen, setOnScreen] = useState<Concept[]>([]);
   const [query, setQuery] = useState('');
   const b = BRIEFINGS[def.id];
@@ -111,12 +118,14 @@ export function ConceptHelp({ def, entry, used, onUse, screen }: { def: Activity
         className={cls('concept-help-btn', used && 'used')}
         onClick={() => {
           playSfx('pop');
-          if (used) show();
+          const tip = now?.();
+          if (tip) useFeedback.setState({ tip });
+          else if (used || free) show();
           else setAsking(true);
         }}
         title="Get help with the ideas behind this activity"
       >
-        💡 {entry ? 'Help' : 'Concept help'}
+        💡 {now ? 'What now?' : entry ? 'Help' : free ? 'Terms' : 'Concept help'}
       </button>
       {asking && (
         <div className="concept-ask" role="dialog" aria-label="Use Concept help?">
@@ -135,12 +144,12 @@ export function ConceptHelp({ def, entry, used, onUse, screen }: { def: Activity
       {open && (
         <aside className="concept-drawer" role="dialog" aria-label="Concept help">
           <div className="row between" style={{ gap: 8 }}>
-            <b className="concept-drawer-title">💡 {entry ? 'Help' : 'Concept help'}</b>
+            <b className="concept-drawer-title">💡 {entry ? 'Help' : free ? 'Terms' : 'Concept help'}</b>
             <button className="fp-close" aria-label="Close help" onClick={() => setOpen(false)}>
               ✕
             </button>
           </div>
-          <span className="tiny muted">This round can earn at most 2 stars.</span>
+          {!free && <span className="tiny muted">This round can earn at most 2 stars.</span>}
           {onScreen.length > 0 && (
             <section className="col" style={{ gap: 8 }}>
               <span className="learn-kicker dark">On screen now</span>

@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { CALL_SECONDS, FEES, QUARTERS, QUARTER_SECONDS, calm, client, clientScore, fundScore, missedCall, newFunds, quarter, sellForThem, setMix, takeaway, worstClient, type ClientState, type FundState } from '@/game/sims/fundManager';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
@@ -44,7 +44,7 @@ function Fund({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [phase, setPhase] = useState<'setup' | 'run'>('setup');
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const qT = useRef(0);
   const over = useRef(false);
 
@@ -176,7 +176,7 @@ function Fund({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.q / QUARTERS} label={`Year ${Math.min(10, Math.floor(v.q / 4) + 1)}, quarter ${(v.q % 4) + 1}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {caller && v.call && (
         <div className="bk-app fm-call" role="alertdialog">
           <b>

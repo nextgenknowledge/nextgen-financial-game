@@ -16,7 +16,7 @@ import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJob
 import type { RunEnd } from '../kinds/games/kit';
 import { UnlockNews } from '../kinds/games/career';
 import { BiggestCalls } from './SimFeedback';
-import { clearFeedback, isEntry, type Call } from './feedback';
+import { clearFeedback, isEntry, type Call, easeScore } from './feedback';
 import { Fragment, createElement } from 'react';
 import { unlocksAt } from '@/game/careers';
 
@@ -79,8 +79,6 @@ export interface Settled {
   calls?: Call[];
 }
 
-/** Entry stars are kinder: a finished run starts from 20. */
-export const easeScore = (score: number, entry: boolean) => (entry && score > 0 ? Math.min(100, Math.round(20 + score * 0.8)) : score);
 
 /** Pay a run, move the career on, go back to the building and show how it went. */
 export function settleRun(id: string, run: Settled) {

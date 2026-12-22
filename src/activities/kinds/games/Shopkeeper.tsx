@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { INFLATION, INFLATION_DAY, costOf, CHANGE_SECONDS, CUSTOMER_SECONDS, DAYS, DEAL, DEAL_DAY, PRODUCTS, RENT, START_CASH, SUPERMARKET_DAY, changeOptions, closeDay, customersFor, demandFor, giveChange, gbp, lossCause, newShop, orderCost, over, placeOrder, product, profit, refPrice, serve, shopScore, stock, supermarketOpen, takeaway, type Customer, type ProductId, type ShopState } from '@/game/sims/shopkeeper';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function Shopkeeper(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -27,7 +27,7 @@ function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const refresh = () => bump((n) => n + 1);
   const [phase, setPhase] = useState<'morning' | 'open'>('morning');
   const [deal, setDeal] = useState(false);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Your corner shop, ${gbp(START_CASH)} in the till and ${gbp(RENT)} rent due every night. Order today's stock and set your prices.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Your corner shop, ${gbp(START_CASH)} in the till and ${gbp(RENT)} rent due every night. Order today's stock and set your prices.`, tone: 'info' });
   const queue = useRef<Customer[]>([]);
   const served = useRef(0);
   const change = useRef<Change | null>(null);
@@ -183,7 +183,7 @@ function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       <>
         <Meters items={meters} />
         <Progress value={(v.day - 1) / DAYS} label={`Morning of day ${v.day} of ${DAYS}${supermarketOpen(v) ? ' · supermarket open down the road' : ''}`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="sk-morning">
           {shelfRows.map(({ p, n, goesOff }) => (
             <div key={p.id} className="bk-app sk-prod">
@@ -248,7 +248,7 @@ function Shop({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={served.current / Math.max(1, q.length)} label={`Day ${v.day} of ${DAYS} · customer ${served.current} of ${q.length}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="sk-shelf">
         {shelfRows.map(({ p, n }) => (
           <span key={p.id} className={cls('sk-slot', !n && 'empty')}>

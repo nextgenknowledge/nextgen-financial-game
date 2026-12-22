@@ -59,6 +59,7 @@ export function HUD() {
   const decor = useUI((s) => s.decor);
   const shiftId = useUI((s) => (JOB_BY_ID.has(s.worldActivity?.id ?? '') ? s.worldActivity!.id : null));
   const shift = !!shiftId;
+  const road = useUI((s) => s.worldActivity?.id === 'road-trip');
   const crane = useUI((s) => s.worldActivity?.id === 'harbor-tower');
   const desk = useUI((s) => s.worldActivity?.id === 'earnings-desk');
   const street = useUI((s) => s.worldActivity?.id === 'seed-street');
@@ -112,7 +113,7 @@ export function HUD() {
       {loan && <LoanHud />}
       {storm && <StormHud />}
       {street && <StreetHud />}
-      {shiftId && <SimFeedback key={`fb-${shiftId}`} />}
+      {(shiftId || road) && !panel && <SimFeedback key={`fb-${shiftId ?? 'road'}`} small={!shiftId} />}
       {shiftId && <SimTutorial key={shiftId} id={shiftId} />}
       <QuickApps />
       <NavTips />

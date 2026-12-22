@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BOXES, CUSTOMERS, DAY_SECONDS, LOAN_FEE, STD_DEDUCTION, customer, decideLoan, decideMissing, drop, finished, leftOutBill, lossCause, newTax, paper, taxScore, takeaway, tick, totals, type Box, type TaxState } from '@/game/sims/taxDayRush';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function TaxDayRush(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -29,7 +29,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<TaxState>(newTax(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: "It's the last day of tax season. Drop each paper into the right box on the return (keys 1 to 5). Get every return right before the office closes at 5pm.", tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: "It's the last day of tax season. Drop each paper into the right box on the return (keys 1 to 5). Get every return right before the office closes at 5pm.", tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -148,7 +148,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.t / DAY_SECONDS} label={`${clock(v.t)} · closes at 5:00 pm`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.pending === 'missing' && c && (
         <div className="bk-app cc-offer">
           <b>{c.name}: "Oh no, I also did photography through an app this year. They sent me a 1099 but I left it at home. Can we just file without it?"</b>

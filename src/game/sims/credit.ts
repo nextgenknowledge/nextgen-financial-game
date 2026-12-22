@@ -54,11 +54,18 @@ export interface CreditState {
   apr: number;
   /** Penalty rate (unlocked at the Loan Desk): one late payment moves the card to PENALTY_APR for good. */
   penalty: boolean;
+  /** Limit cut (a later unlock): heavy use or a missed payment shrinks the credit limit to CUT_LIMIT. */
+  cuts: boolean;
+  wasCut: boolean;
+  /** Statements in this run (Entry plays one year). */
+  months: number;
 }
+export const CUT_LIMIT = 700;
+export const EASY_MONTHS = 12;
 export const PENALTY_APR = 0.2999;
 
-export function newCredit(opts: { penalty?: boolean } = {}): CreditState {
-  const s: CreditState = { apr: APR, penalty: !!opts.penalty, month: 0, cash: 300, limit: START_LIMIT, balance: 0, history: [], inquiries: 0, newCardAge: 99, cards: 1, interestPaid: 0, fees: 0, util: 0, score: 0, lost: null };
+export function newCredit(opts: { penalty?: boolean; cuts?: boolean; easy?: boolean } = {}): CreditState {
+  const s: CreditState = { apr: APR, penalty: !!opts.penalty, cuts: !!opts.cuts, wasCut: false, months: opts.easy ? EASY_MONTHS : MONTHS, month: 0, cash: 300, limit: START_LIMIT, balance: 0, history: [], inquiries: 0, newCardAge: 99, cards: 1, interestPaid: 0, fees: 0, util: 0, score: 0, lost: null };
   s.score = creditScore(s);
   return s;
 }
@@ -71,7 +78,8 @@ export function creditScore(s: CreditState): number {
   const n = s.history.length;
   const late = s.history.filter((h) => h === 'late').length;
   const recentLate = s.history.slice(-6).filter((h) => h === 'late').length;
-  const payment = n === 0 ? 0.6 : Math.max(0, 1 - late * 0.22 - recentLate * 0.12);
+  // The first missed payment does the most damage: about 100 points on a clean record
+  const payment = n === 0 ? 0.6 : Math.max(0, 1 - (late ? 0.25 : 0) - late * 0.22 - recentLate * 0.12);
   const util = s.util <= 0.1 ? 1 : Math.max(0, 1 - (s.util - 0.1) / 0.8);
   const length = Math.min(1, (n + 6) / 48) * (s.newCardAge < 6 ? 0.85 : 1);
   const fresh = Math.max(0, 1 - s.inquiries * 0.25);
@@ -133,7 +141,8 @@ export function minimumDue(s: CreditState): number {
  * The statement: pay in full, pay the minimum or skip it. Whatever stays on the card is charged
  * interest; a skipped payment adds a late fee. Income arrives after.
  */
-export function payStatement(s: CreditState, how: Pay): { paid: number; interest: number } {
+export function payStatement(s: CreditState, how: Pay): { paid: number; interest: number; cut: boolean } {
+  const hadCut = s.wasCut;
   s.util = s.limit > 0 ? s.balance / s.limit : 0;
   let paid = 0;
   if (how === 'full') {
@@ -159,6 +168,10 @@ export function payStatement(s: CreditState, how: Pay): { paid: number; interest
     if (s.penalty) s.apr = PENALTY_APR;
   }
   s.history.push(how);
+  if (s.cuts && !s.wasCut && (how === 'late' || s.util > 0.6)) {
+    s.wasCut = true;
+    s.limit = CUT_LIMIT + (s.cards - 1) * 500;
+  }
   s.month++;
   s.newCardAge++;
   if (s.month % 12 === 0) s.inquiries = Math.max(0, s.inquiries - 1);
@@ -166,13 +179,13 @@ export function payStatement(s: CreditState, how: Pay): { paid: number; interest
   s.score = creditScore(s);
   const last2 = s.history.slice(-2);
   if (!s.lost && last2.length === 2 && last2.every((h) => h === 'late')) s.lost = { cause: `Sent to collections in month ${s.month}: two payments missed in a row. Your score fell to ${s.score}.` };
-  return { paid, interest };
+  return { paid, interest, cut: s.wasCut && !hadCut };
 }
 
-/** 0..100 from the final credit score (580 = nothing, 800+ = everything) and the interest paid. */
+/** 0..100 from the final credit score (580 = nothing, 800+ = everything, or 775 in a one-year run) and the interest paid. */
 export function climbScore(s: CreditState): number {
   if (s.lost) return 10;
-  const sc = Math.max(0, Math.min(1, (s.score - 580) / 220));
+  const sc = Math.max(0, Math.min(1, (s.score - 580) / (s.months < MONTHS ? 195 : 220)));
   const cost = Math.max(0, Math.min(1, s.interestPaid / 300));
   return Math.round(Math.max(0, Math.min(100, sc * 85 + (1 - cost) * 15)));
 }

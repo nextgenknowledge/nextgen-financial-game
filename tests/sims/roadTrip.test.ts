@@ -23,6 +23,13 @@ function year(car: CarId, pay: PayId, seed: number, metres = 128) {
 }
 
 describe('Real Cost Road Trip', () => {
+  it('leaving the car parked all year does not win', () => {
+    const { s, g } = year('used', 'cash', 3, 0);
+    expect(tripScore(s, g)).toBe(0);
+    const drove = year('used', 'cash', 3);
+    expect(tripScore(drove.s, drove.g)).toBeGreaterThan(50);
+  });
+
   it('a cheap used car bought with cash costs less over a year than a new one on a loan', () => {
     let used = 0;
     let fresh = 0;

@@ -11,8 +11,8 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
-import { MONTHS, MONTH_SECONDS, buy, climbScore, minimumDue, newCredit, offer, payStatement, purchase, takeOffer, takeaway, type CreditState, type Offer, type Pay, type Purchase } from '@/game/sims/credit';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { CUT_LIMIT, LATE_FEE, MONTH_SECONDS as MONTH, buy, climbScore, minimumDue, newCredit, offer, payStatement, purchase, takeOffer, takeaway, type CreditState, type Offer, type Pay, type Purchase } from '@/game/sims/credit';
+import { Debrief, Meters, News, Progress, call, flash, guard, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
@@ -23,13 +23,20 @@ export default function ScoreClimber(props: KindProps) {
 
 function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<CreditState>(newCredit({ penalty: activeUnlocks('score-climber').length > 0 }));
+  const s = useRef<CreditState>(null as unknown as CreditState);
+  const easy = isEntry();
+  const MONTH_SECONDS = easy ? MONTH + 1.5 : MONTH;
+  if (!s.current) {
+    const extra = activeUnlocks('score-climber').length > 0;
+    s.current = newCredit({ easy, penalty: !easy || extra, cuts: !easy && extra });
+  }
+  const MONTHS = s.current.months;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [item, setItem] = useState<Purchase | null>(null);
   const [deal, setDeal] = useState<Offer | null>(null);
   const [statement, setStatement] = useState(false);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const t = useRef(0);
   const gap = useRef(0.6);
   const age = useRef(0);
@@ -47,21 +54,39 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       title: v.lost ? 'Sent to collections' : v.score >= 760 ? `Summit: ${v.score}` : `Climbed to ${v.score}`,
       cause: v.lost?.cause ?? (v.score < 680 ? `Your score ended at ${v.score}: ${v.history.filter((h) => h === 'late').length} late payments and ${Math.round(v.util * 100)}% of your limit used held it down.` : undefined),
       takeaway: takeaway(v),
-      summary: `Credit score ${v.score} after two years.`,
+      summary: `Credit score ${v.score} after ${easy ? 'one year' : 'two years'}.`,
     });
   };
 
   const settle = (how: Pay) => {
     const v = s.current;
+    const canPay = v.balance > 0 && v.cash >= v.balance;
+    guard(
+      v.balance <= 0
+        ? null
+        : how === 'late' && v.cash >= minimumDue(v)
+          ? { title: 'Skipping hurts the most', text: `One missed payment adds a ${usd(LATE_FEE)} fee and drops your score a lot. You have ${usd(v.cash)}, so you can at least pay the minimum.` }
+          : how === 'min' && canPay && { title: 'You can pay it all', text: `You have ${usd(v.cash)} and you owe ${usd(v.balance)}. If you pay only the minimum, the card charges you interest on the rest.` },
+      () => pay(how),
+    );
+  };
+  const pay = (how: Pay) => {
+    const v = s.current;
+    const was = v.score;
     const r = payStatement(v, how);
     const last = v.history[v.history.length - 1];
-    playSfx(last === 'full' ? 'coin' : last === 'min' ? 'pop' : 'wrong');
+    playSfx(last === 'full' ? 'coin' : 'pop');
+    const cost = r.interest + (last === 'late' ? LATE_FEE : 0);
+    if (cost >= 1) flash(-cost, last === 'late' ? 'Late fee and interest' : 'Interest on what you still owe');
+    call(last === 'full' ? 'Paying in full' : last === 'min' ? 'Paying only the minimum' : 'Missing a payment', v.score - was, 'points');
+    const rows = [{ label: 'Score', from: `${was}`, to: `${v.score}`, tone: v.score >= was ? ('good' as const) : ('bad' as const) }];
+    const cut = r.cut ? ` The bank also cut your limit to ${usd(CUT_LIMIT)}.` : '';
     setNote(
       last === 'full'
-        ? { text: `Paid in full (${usd(r.paid)}). Solid platform, no interest.`, tone: 'good' }
+        ? { stamp: 'Paid in full', text: `${r.paid ? `${usd(r.paid)} paid, and` : 'Nothing owed, so'} no interest to pay.${v.util > 0.3 ? ` But you used ${Math.round(v.util * 100)}% of your limit, and over 30% holds your score back.` : ''}${cut}`, tone: 'good', rows }
         : last === 'min'
-          ? { text: `Paid the minimum. ${usd(r.interest)} interest added to what's left.`, tone: 'info' }
-          : { text: `Missed payment! $35 late fee and a big hit to your score.${v.penalty ? ` Your card's rate is now ${(v.apr * 100).toFixed(2)}% for good.` : ''}`, tone: 'bad' },
+          ? { stamp: 'Cracked', text: `Only the minimum paid. ${usd(r.interest)} of interest was added to what you owe.${cut}`, tone: 'bad', rows }
+          : { stamp: 'Missed', rows, text: `${usd(LATE_FEE)} late fee and a big hit to your score.${v.penalty ? ` Your card's rate is now ${(v.apr * 100).toFixed(2)}% for good.` : ''}${cut}`, tone: 'bad' },
     );
     setStatement(false);
     gap.current = 0.8;
@@ -71,12 +96,20 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
 
   const choose = (how: 'card' | 'debit' | 'skip', withDeal = false) => {
     const v = s.current;
+    if (!item || over.current) return;
+    const after = (v.balance + item.amount) / v.limit;
+    guard(how === 'card' && after > 0.5 && after <= 1 && v.cash >= item.amount && { title: 'That fills up your card', text: `You would be using ${Math.round(after * 100)}% of your limit. Under 30% is best for your score, and you have ${usd(v.cash)} in cash.` }, () => doBuy(how, withDeal));
+  };
+  const doBuy = (how: 'card' | 'debit' | 'skip', withDeal: boolean) => {
+    const v = s.current;
     const p = item;
-    if (!p || over.current) return;
+    if (!p) return;
     if (withDeal && deal) {
+      const was = v.score;
       takeOffer(v);
+      call('Opening a store card', v.score - was, 'points');
       p.amount = Math.round(p.amount * (1 - deal.saving / 100));
-      setNote({ text: `New store card: ${deal.saving}% off, $500 more credit, and a hard inquiry on your report.`, tone: 'info' });
+      setNote({ stamp: 'New card', text: `New store card: ${deal.saving}% off, $500 more credit, and a hard inquiry on your report.`, tone: 'info' });
     }
     if (!buy(v, p, how)) {
       playSfx('wrong');
@@ -98,7 +131,7 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     if (item) {
       age.current += dt;
       // Left too long: needs go on the card, wants are skipped
-      if (age.current > 4) {
+      if (age.current > (easy ? 7 : 4)) {
         const how = item.need ? 'card' : 'skip';
         if (!buy(v, item, how)) buy(v, item, 'debit');
         setItem(null);
@@ -109,7 +142,7 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     } else if (gap.current <= 0 && t.current < MONTH_SECONDS - 1) {
       const p = purchase(rng, id.current++);
       setItem(p);
-      setDeal(!p.need && v.cards < 3 && rng.next() < 0.18 ? offer(rng, id.current++) : null);
+      setDeal(!easy && !p.need && v.cards < 3 && rng.next() < 0.18 ? offer(rng, id.current++) : null);
       age.current = 0;
     }
     if (t.current >= MONTH_SECONDS) {
@@ -147,11 +180,19 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = s.current;
+    if (statement) return c.balance <= 0 ? 'You owe nothing this month. Pay in full to keep your record clean.' : c.cash >= c.balance ? `You have enough to pay all ${usd(c.balance)}. Pay in full, so there is no interest.` : 'You cannot pay it all, so pay the minimum. Never skip: a missed payment hurts your score the most.';
+    if (!item) return 'Wait for the next thing to buy.';
+    if (!item.need) return c.cash < 200 ? `${item.label} is a want and your cash is low. Skip it.` : `${item.label} is a want, not a need. Skip it, or pay from your cash.`;
+    return (c.balance + item.amount) / c.limit > 0.3 ? 'You need this one. Use debit, because your card is already getting full.' : 'You need this one. Putting it on the card is fine if you pay the card off at the end of the month.';
+  });
+
   const v = s.current;
   const util = v.limit > 0 ? v.balance / v.limit : 0;
   const meters: MeterSpec[] = [
     { label: 'Credit score', icon: '📈', value: v.score, fill: (v.score - 300) / 550, text: `${v.score}`, tone: v.score >= 720 ? 'good' : v.score >= 640 ? 'warn' : 'bad' },
-    { label: 'Cash', icon: '💵', value: v.cash, fill: v.cash / 1000, text: usd(v.cash), tone: v.cash < 50 ? 'warn' : 'good' },
+    { label: 'Cash', icon: '💵', value: v.cash, fill: v.cash / 1000, text: usd(v.cash), tone: v.cash < 50 ? 'warn' : 'good', purse: true },
     { label: 'Card balance', icon: '💳', value: v.balance, fill: util, text: `${usd(v.balance)} · ${Math.round(util * 100)}%`, tone: util > 0.5 ? 'bad' : util > 0.3 ? 'warn' : 'good' },
     { label: 'Interest paid', icon: '🔥', value: v.interestPaid, fill: v.interestPaid / 300, text: usd(v.interestPaid + v.fees), tone: v.interestPaid + v.fees > 0 ? 'bad' : 'good' },
   ];
@@ -163,7 +204,7 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <div className="sc-wrap">
         <Tower s={v} />
         <div className="sc-side">
-          {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+          <News note={note} />
           {statement ? (
             <div className="bk-app sc-statement">
               <b className="gk-db-title">Statement due</b>
@@ -201,7 +242,7 @@ function Climb({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
                   <b>
                     {item.label}: {usd(item.amount)}
                   </b>
-                  <span className="small">{item.need ? 'A need' : 'A want'}</span>
+                  <span className="small">{item.need ? 'Something you need' : 'Something you want'}</span>
                 </div>
               </div>
               <div className="sc-pay">

@@ -6,6 +6,7 @@
  * tests/sims/lifeIn60.test.ts); the screen is src/activities/kinds/games/LifeIn60.tsx.
  */
 import { makeRng, type Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export type Meter = 'cash' | 'savings' | 'happy' | 'stress';
 export type Tag = 'save' | 'spend' | 'work' | 'invest' | 'travel' | 'business' | 'safety' | 'give' | 'borrow';
@@ -89,6 +90,25 @@ export const MONTHS = 12;
 export const MONTH_SECONDS = 6;
 /** Cards per month: a decision every few seconds. */
 export const CARDS_PER_MONTH = 2;
+/** Entry deals fewer cards: two one month, one the next. */
+export const cardsIn = (s: LifeState) => (s.level === 'entry' && s.month % 2 ? 1 : CARDS_PER_MONTH);
+/** Advanced: a big repair bill always lands this month, to test your safety net. */
+export const EMERGENCY_MONTH = 7;
+export const EMERGENCY_CARD: Card = {
+  id: 'laptop',
+  icon: '💻',
+  text: 'Your laptop dies the week before finals. A replacement is $400, or $48 a month for 10 months.',
+  left: { label: 'Pay monthly', fx: { stress: 5, set: ['laptopPlan'], tags: ['borrow'] }, after: 'Ten payments of $48 is $480 for a $400 laptop.' },
+  right: { label: 'Pay $400 now', fx: { cash: -400, tags: ['safety'] }, after: '$400 gone at once. This is what savings are for.' },
+  surprise: true,
+  idle: 'left',
+};
+/** Entry: Narwhal speaks up before these. */
+export const TRAPS: Record<string, { side: 'left' | 'right'; title: string; text: string }> = {
+  scam: { side: 'right', title: 'Does this feel right?', text: 'A real prize never asks you to pay first. This looks like a scam.' },
+  meme: { side: 'right', title: 'That is a big gamble', text: 'Nobody can promise that a coin will go up. You could lose all $150.' },
+  phone: { side: 'right', title: 'Add up the payments', text: '$45 a month for 24 months is $1,080. That is $180 more than the phone costs.' },
+};
 export const ALLOWANCE = 40;
 
 export interface LifeState {
@@ -110,10 +130,11 @@ export interface LifeState {
   seen: Set<string>;
   /** Set when the year ends early. */
   lost: null | { cause: string; meter: Meter };
+  level?: Difficulty;
 }
 
-export function newLife(): LifeState {
-  return { month: 0, cash: 120, savings: 300, happy: 60, stress: 25, flags: new Set(), tags: {}, wants: 0, interest: 0, phonePaid: 0, subscriptions: 0, earned: 0, coveredBySavings: 0, seen: new Set(), lost: null };
+export function newLife(level?: Difficulty): LifeState {
+  return { level, month: 0, cash: 120, savings: 300, happy: 60, stress: 25, flags: new Set(), tags: {}, wants: 0, interest: 0, phonePaid: 0, subscriptions: 0, earned: 0, coveredBySavings: 0, seen: new Set(), lost: null };
 }
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
@@ -160,6 +181,7 @@ export function endMonth(s: LifeState, rng?: Rng) {
   }
   if (f.has('bus')) s.cash -= 40;
   if (f.has('car')) s.cash -= 160;
+  if (f.has('laptopPlan')) s.cash -= 48;
   if (f.has('autosave')) {
     const move = Math.min(40, Math.max(0, s.cash));
     s.cash -= move;
@@ -202,6 +224,7 @@ function checkLoss(s: LifeState) {
 /** The next card: a due surprise first, otherwise a fresh choice that fits your situation. */
 export function nextCard(s: LifeState, rng: Rng): Card | null {
   const ok = (c: Card) => (c.repeat || !s.seen.has(c.id)) && (c.from ?? 0) <= s.month && (c.needs ?? []).every((f) => s.flags.has(f)) && (c.not ?? []).every((f) => !s.flags.has(f));
+  if (s.level === 'advanced' && s.month >= EMERGENCY_MONTH && !s.seen.has('laptop')) return EMERGENCY_CARD;
   const surprises = CARDS.filter((c) => c.surprise && ok(c));
   // Roughly one surprise every other month, more likely late in a month
   if (surprises.length && rng.next() < 0.28) return rng.pick(surprises);

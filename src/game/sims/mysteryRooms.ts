@@ -6,10 +6,16 @@
  * src/activities/kinds/games/MysteryRooms.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const ROOMS = 5;
 export const TOTAL_SECONDS = 180;
 export const WRONG_PENALTY = 8;
+/** Entry: three rooms and a small penalty. Advanced: a tighter clock, and you aren't told how many problems a page has. */
+export const LEVELS: Record<Difficulty, { rooms: number; seconds: number; penalty: number }> = {
+  entry: { rooms: 3, seconds: 170, penalty: 4 },
+  advanced: { rooms: ROOMS, seconds: 160, penalty: 12 },
+};
 
 export interface DocLine {
   id: string;
@@ -127,6 +133,7 @@ export function makeRooms(rng: Rng): Room[] {
 }
 
 export interface MysteryState {
+  level: { rooms: number; seconds: number; penalty: number };
   room: number;
   rooms: Room[];
   found: Set<string>;
@@ -137,8 +144,9 @@ export interface MysteryState {
   lost: null | { cause: string };
 }
 
-export function newMystery(rng: Rng): MysteryState {
-  return { room: 0, rooms: makeRooms(rng), found: new Set(), wrong: new Set(), timeLeft: TOTAL_SECONDS, saved: 0, herringsTapped: 0, lost: null };
+export function newMystery(rng: Rng, difficulty?: Difficulty): MysteryState {
+  const level = difficulty ? LEVELS[difficulty] : { rooms: ROOMS, seconds: TOTAL_SECONDS, penalty: WRONG_PENALTY };
+  return { level, room: 0, rooms: makeRooms(rng).slice(0, level.rooms), found: new Set(), wrong: new Set(), timeLeft: level.seconds, saved: 0, herringsTapped: 0, lost: null };
 }
 
 export const issuesIn = (r: Room) => r.lines.filter((l) => l.issue);
@@ -152,7 +160,7 @@ export function tap(s: MysteryState, line: DocLine): 'found' | 'herring' | 'norm
     return 'found';
   }
   s.wrong.add(line.id);
-  s.timeLeft = Math.max(0, s.timeLeft - WRONG_PENALTY);
+  s.timeLeft = Math.max(0, s.timeLeft - s.level.penalty);
   if (line.herring) s.herringsTapped++;
   return line.herring ? 'herring' : 'normal';
 }
@@ -175,8 +183,8 @@ export function timeUp(s: MysteryState) {
 
 /** 0..100: rooms escaped, with a bonus for time to spare. */
 export function mysteryScore(s: MysteryState): number {
-  const rooms = s.room / ROOMS;
-  const spare = s.room >= ROOMS ? s.timeLeft / TOTAL_SECONDS : 0;
+  const rooms = s.room / s.level.rooms;
+  const spare = s.room >= s.level.rooms ? s.timeLeft / s.level.seconds : 0;
   return Math.round(Math.max(0, Math.min(100, rooms * 80 + spare * 40 - s.herringsTapped * 3)));
 }
 

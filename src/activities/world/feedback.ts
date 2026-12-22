@@ -32,6 +32,8 @@ export interface Cash {
   up: boolean;
   text: string;
   note?: string;
+  /** A small, frequent amount: a few coins and no shake. */
+  mini?: boolean;
 }
 /** A decision and what it did to the money, for the strip at the end. */
 export interface Call {
@@ -50,8 +52,10 @@ interface Feedback {
   warning: Warning | null;
   /** Answer to "What now?". */
   tip: string | null;
+  /** Counts up for each shower of confetti. */
+  party: number;
 }
-export const useFeedback = create<Feedback>(() => ({ verdict: null, cash: null, warning: null, tip: null }));
+export const useFeedback = create<Feedback>(() => ({ verdict: null, cash: null, warning: null, tip: null, party: 0 }));
 
 /** Counts up with each win or loss, for the coins and lamps in the scene. */
 export const pulse: { n: number; up: boolean; big: boolean; at: [number, number, number] | null } = { n: 0, up: true, big: false, at: null };
@@ -66,13 +70,16 @@ export function clearFeedback() {
   useFeedback.setState({ verdict: null, cash: null, warning: null, tip: null });
 }
 /** Money made or lost. `big` adds confetti; `at` puts the burst somewhere other than the scene's usual spot. */
-export function money(value: number, text: string, o: { note?: string; big?: boolean; at?: [number, number, number] } = {}) {
+export function money(value: number, text: string, o: { note?: string; big?: boolean; mini?: boolean; at?: [number, number, number] } = {}) {
   const up = value >= 0;
   shownAt.t = performance.now();
-  useFeedback.setState({ cash: { id: next++, up, text, note: o.note } });
+  useFeedback.setState({ cash: { id: next++, up, text, note: o.note, mini: o.mini } });
   Object.assign(pulse, { n: pulse.n + 1, up, big: !!o.big, at: o.at ?? null });
-  playSfx(up ? 'cash' : 'alarm');
+  playSfx(up ? 'cash' : o.mini ? 'wrong' : 'alarm');
 }
+export const celebrate = () => useFeedback.setState((s) => ({ party: s.party + 1 }));
+/** Entry marks more kindly: any score above zero is lifted toward full marks. */
+export const easeScore = (score: number, entry: boolean) => (entry && score > 0 ? Math.min(100, Math.round(20 + score * 0.8)) : score);
 export function verdict(v: Omit<Verdict, 'id'>) {
   shownAt.t = performance.now();
   useFeedback.setState({ verdict: { ...v, id: next++ } });

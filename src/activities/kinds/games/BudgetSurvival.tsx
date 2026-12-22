@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { DAYS, DAY_SECONDS, PERKS, RENT, WEEKS, answerCard, autoSplit, budgetScore, dailyNeeds, drawCard, drop, endDay, finished, lossCause, newBudget, offerPerks, payBills, pickPerk, saved, takeaway, weeklyNeeds, type BudgetState, type Jar, type PerkId } from '@/game/sims/budgetSurvival';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function BudgetSurvival(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -28,7 +28,7 @@ function Month({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<BudgetState>(newBudget());
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Payday! Drop your pay into the three jars. Rent comes out of Needs straight away, and food and travel every day.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Payday! Drop your pay into the three jars. Rent comes out of Needs straight away, and food and travel every day.', tone: 'info' });
   const t = useRef(0);
   const over = useRef(false);
 
@@ -182,7 +182,7 @@ function Month({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <>
         <Meters items={meters} />
         <Progress value={(v.day - 1) / DAYS} label={`End of week ${week - 1}: pick a perk`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="bs-perks">
           {v.perkOffer.map((p, k) => (
             <button key={p} type="button" className="bk-app bs-perk" onClick={() => perk(p)}>
@@ -204,7 +204,7 @@ function Month({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <>
         <Meters items={meters} />
         <Progress value={(v.day - 1) / DAYS} label={`Payday, week ${week} of ${WEEKS}`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="bs-pay">
           <b>
             {gbp(v.toSplit)} left to split
@@ -228,7 +228,7 @@ function Month({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={(v.day - 1 + t.current / DAY_SECONDS) / DAYS} label={`Week ${week}, day ${((v.day - 1) % 7) + 1} · ${DAYS - v.day + 1} days to go`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className={cls('bs-card', c.kind)}>
         <span aria-hidden="true" className="bs-icon">
           {c.icon}

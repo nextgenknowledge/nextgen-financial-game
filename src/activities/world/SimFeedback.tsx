@@ -8,7 +8,7 @@ import { NarwhalPortrait } from '@/ui/NarwhalPortrait';
 import { playSfx } from '@/engine/audio';
 import { answerWarning, biggest, calm, isEntry, useFeedback, type Call } from './feedback';
 
-const ROOTS = '.ln, .ss, .st, .au, .dk';
+const ROOTS = '.ln, .ss, .st, .au, .dk, .gk-game';
 /** The money readout coins fly to: the one marked `data-cash` in the sim's top bar. */
 const purse = () => document.querySelector<HTMLElement>('[data-cash]');
 
@@ -22,14 +22,14 @@ function Coins() {
     const box = purse()?.getBoundingClientRect();
     purse()?.animate?.([{ color: cash.up ? '#4be07a' : '#ff6a4d', transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 900, delay: cash.up ? 650 : 0, easing: 'ease-out' });
     if (calm()) return;
-    if (!cash.up) document.querySelector(ROOTS)?.animate?.([0, -9, 8, -6, 5, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420, composite: 'add' });
+    if (!cash.up && !cash.mini) document.querySelector(ROOTS)?.animate?.([0, -9, 8, -6, 5, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420, composite: 'add' });
     const g = c.getContext('2d');
     if (!g) return;
     const [W, H] = [innerWidth, innerHeight];
     c.width = W;
     c.height = H;
     const to = box && box.width ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: W / 2, y: 24 };
-    const n = useSettings.getState().quality === 'low' ? 12 : 30;
+    const n = cash.mini ? 7 : useSettings.getState().quality === 'low' ? 12 : 30;
     const size = Math.max(7, Math.min(12, H / 60));
     const coins = Array.from({ length: n }, (_, i) =>
       cash.up
@@ -72,6 +72,42 @@ function Coins() {
   return <canvas ref={ref} className="sfb-coins" aria-hidden="true" />;
 }
 
+/** Confetti over the whole screen when a run goes well. */
+function Confetti() {
+  const party = useFeedback((s) => s.party);
+  const seen = useRef(party);
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const g = c?.getContext('2d');
+    if (party === seen.current || !c || !g || calm()) return;
+    seen.current = party;
+    const [W, H] = [innerWidth, innerHeight];
+    c.width = W;
+    c.height = H;
+    const colors = ['#ffcf3f', '#22d38f', '#4fb3ff', '#ff6b5a', '#f6f0e2'];
+    const bits = Array.from({ length: useSettings.getState().quality === 'low' ? 28 : 90 }, (_, i) => ({ x: Math.random() * W, vx: (Math.random() - 0.5) * 90, v: H * (0.35 + Math.random() * 0.4), wait: Math.random() * 0.5, spin: Math.random() * 6, c: colors[i % 5] }));
+    let raf = 0;
+    const start = performance.now();
+    const draw = (now: number) => {
+      const t = (now - start) / 1000;
+      g.clearRect(0, 0, W, H);
+      g.globalAlpha = Math.max(0, Math.min(1, (2.6 - t) / 0.6));
+      for (const b of bits) {
+        const s = t - b.wait;
+        if (s < 0) continue;
+        g.fillStyle = b.c;
+        g.fillRect(b.x + b.vx * s, -16 + b.v * s, 3 + 8 * Math.abs(Math.cos(b.spin + s * 7)), 12);
+      }
+      if (t < 2.6) raf = requestAnimationFrame(draw);
+      else g.clearRect(0, 0, W, H);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [party]);
+  return <canvas ref={ref} className="sfb-coins" aria-hidden="true" />;
+}
+
 /** True for `ms` after `id` changes. */
 function useBrief(id: number | undefined, ms: number) {
   const [on, setOn] = useState<number | null>(null);
@@ -84,7 +120,8 @@ function useBrief(id: number | undefined, ms: number) {
   return on !== null && on === id;
 }
 
-export function SimFeedback() {
+/** `small`: over a building game, where the amount is smaller and stamps sit in the game's own news line. */
+export function SimFeedback({ small }: { small?: boolean }) {
   const { verdict: v, cash, warning, tip } = useFeedback();
   const slow = isEntry();
   const showV = useBrief(v?.id, slow ? 6500 : 4200);
@@ -96,9 +133,11 @@ export function SimFeedback() {
     useUI.setState({ coach: true });
     return () => useUI.setState({ coach: false });
   }, [ask]);
+  // Listening from the start puts this ahead of the game's own shortcuts
   useEffect(() => {
-    if (!ask) return;
     const k = (e: KeyboardEvent) => {
+      const { warning, tip } = useFeedback.getState();
+      if (!warning && !tip) return;
       if (e.key === 'Tab' || e.metaKey || e.ctrlKey) return;
       e.stopImmediatePropagation();
       if (e.key === 'Escape') {
@@ -109,12 +148,13 @@ export function SimFeedback() {
     };
     window.addEventListener('keydown', k, true);
     return () => window.removeEventListener('keydown', k, true);
-  }, [ask, tip]);
+  }, []);
   return (
-    <div className="sfb">
+    <div className={cls('sfb', small && 'small')}>
       <Coins />
+      {small && <Confetti />}
       {showC && cash && (
-        <div key={cash.id} className={cls('sfb-cash', cash.up ? 'up' : 'down')} role="status">
+        <div key={cash.id} className={cls('sfb-cash', cash.up ? 'up' : 'down', cash.mini && 'mini')} role="status">
           <b>{cash.text}</b>
           {cash.note && <span>{cash.note}</span>}
         </div>
@@ -203,13 +243,13 @@ export function Roll({ value, show, className, purse: isPurse }: { value: number
 }
 
 /** On the results card: the three decisions that moved the money most, as bars either side of zero. */
-export function BiggestCalls({ calls }: { calls: Call[] }) {
+export function BiggestCalls({ calls, title }: { calls: Call[]; title?: string }) {
   const top = biggest(calls);
   if (!top.length) return null;
   const max = Math.max(...top.map((c) => Math.abs(c.value)));
   return (
     <div className="gk-calls">
-      <small>Your {top.length === 1 ? 'biggest call' : `${top.length} biggest calls`}</small>
+      <small>{title ?? `Your ${top.length === 1 ? 'biggest call' : `${top.length} biggest calls`}`}</small>
       <ul>
         {top.map((c, i) => (
           <li key={i} className={c.value >= 0 ? 'up' : 'down'}>

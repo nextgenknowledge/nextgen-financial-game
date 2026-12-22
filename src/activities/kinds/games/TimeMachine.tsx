@@ -9,7 +9,7 @@ import type { KindProps } from '../../types';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { END_YEAR, PANICS, START_MONEY, START_YEAR, YEAR_SECONDS, decide, done, floorOf, frontPages, getBackIn, liveYear, lossCause, machineScore, newMachine, panicFor, realValue, setMix, takeaway, yearReturns, type MachineState, type Mix, type Panic } from '@/game/sims/timeMachine';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
@@ -47,7 +47,7 @@ function Tower({ onEnd }: { onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const refresh = () => bump((n) => n + 1);
   const [going, setGoing] = useState(false);
   const [panic, setPanic] = useState<Panic | null>(null);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const [shake, setShake] = useState(false);
   const t = useRef(0);
   const asked = useRef(new Set<number>());
@@ -152,7 +152,7 @@ function Tower({ onEnd }: { onEnd: ReturnType<typeof useRuns>['finish'] }) {
     <>
       {going && <Meters items={meters} />}
       {going && <Progress value={(v.year - START_YEAR + t.current / YEAR_SECONDS) / (END_YEAR - START_YEAR + 1)} label={`Floor ${floor} of 11 · ${Math.floor(Math.min(v.year, END_YEAR) / 10) * 10}s`} />}
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="tm-wrap">
         <div className={cls('tm-tower', shake && 'shake')} aria-hidden="true">
           {Array.from({ length: 11 }, (_, i) => 11 - i).map((f) => (

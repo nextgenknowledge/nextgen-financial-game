@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { GOODS, HOLD, PORTS, SAIL_SECONDS, TARIFF, VOYAGES, acceptFakeBuyer, buy, buyPrice, cargoScore, declineFakeBuyer, finished, good, held, insure, insuranceCost, lossCause, newCargo, profit, sail, sell, sellPrice, takeaway, worth, type CargoState, type SeaEvent } from '@/game/sims/cargoCaptain';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function CargoCaptain(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -24,7 +24,7 @@ function Voyage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<CargoState>(newCargo(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You have ${hk(15_000)} and a ship that holds ${HOLD} crates. Buy where goods are cheap, sail, and sell where they're dear.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You have ${hk(15_000)} and a ship that holds ${HOLD} crates. Buy where goods are cheap, sail, and sell where they're dear.`, tone: 'info' });
   const sea = useRef<{ to: number; t: number; ev: SeaEvent; shown: boolean } | null>(null);
   const over = useRef(false);
 
@@ -141,7 +141,7 @@ function Voyage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
       <>
         <Meters items={meters} />
         <Progress value={x.t / SAIL_SECONDS} label={`Voyage ${v.voyage} of ${VOYAGES}: sailing to ${PORTS[x.to].name}`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="cc-sea">
           <span className="cc-ship" style={{ left: `${Math.min(92, (x.t / SAIL_SECONDS) * 92)}%` }} aria-hidden="true">
             🚢
@@ -155,7 +155,7 @@ function Voyage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     <>
       <Meters items={meters} />
       <Progress value={v.voyage / VOYAGES} label={`Docked at ${PORTS[v.at].name} · ${VOYAGES - v.voyage} voyages left`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.fakeBuyer && (
         <div className="bk-app cc-offer">
           <b>

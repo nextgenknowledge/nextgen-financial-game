@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { STALLS, TRIPS, TRIP_SECONDS, bestTotal, buy, cover, done, endTrip, gbp, grabCoupon, itemDef, listDone, lossCause, newSweep, perMeal, spawnCoupon, startTrip, sweepScore, takeaway, tick, unitPrice, walk, type Offer, type SweepState } from '@/game/sims/marketSweep';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 type Coupon = { item: string; stall: number; off: number; left: number };
 
@@ -35,7 +35,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   }
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Tap an item at another stall to walk there, then tap it again to buy. Check the unit price on each tag.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Tap an item at another stall to walk there, then tap it again to buy. Check the unit price on each tag.', tone: 'info' });
   const coupon = useRef<Coupon | null>(null);
   const nextCoupon = useRef(6);
   const over = useRef(false);
@@ -140,7 +140,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={v.t / TRIP_SECONDS} label={`${Math.ceil(left)}s before the market closes${v.walking ? ` · walking to ${STALLS[v.walkTo].name}…` : ` · at ${STALLS[v.at].name}`}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="ms-top">
         <div className="ms-list">
           <b className="small">Shopping list</b>

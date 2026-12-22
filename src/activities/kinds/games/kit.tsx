@@ -5,6 +5,8 @@
  *  - shows its meters along the top (Meters),
  *  - ends a run with a short debrief card: win or the one thing that sank you, one takeaway with
  *    a real number, the stars and what was paid into the real game (Debrief),
+ *  - says what each decision did: coins and an amount (book), a stamp in the news line (News), and
+ *    your three biggest calls on the card at the end,
  *  - offers Play Again straight away. Each finished run is paid as it ends (payRun), and Done
  *    hands the totals to the host so nothing is paid twice.
  */
@@ -20,6 +22,83 @@ import { cls } from '@/ui/format';
 import { act } from '@/store/game';
 import { spend } from '@/game/finance/accounts';
 import { CareerNote, settleEdge } from './career';
+import { celebrate, clearFeedback, easeScore, isEntry, money, type Call, type Change } from '../../world/feedback';
+import { BiggestCalls } from '../../world/SimFeedback';
+
+export { guard, isEntry } from '../../world/feedback';
+
+/** The run in progress: its decisions so far, and what "What now?" should say. */
+const live: { calls: Call[]; now: (() => string) | null } = { calls: [], now: null };
+const freshRun = () => {
+  live.calls = [];
+  clearFeedback();
+};
+export const signed = (v: number) => `${v < 0 ? '-' : '+'}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+
+/** Remember a decision for "Your 3 biggest calls". The same label adds up. Points instead of dollars with `unit`. */
+export function call(label: string, value: number, unit?: string) {
+  if (Math.abs(value) < 0.5) return;
+  const text = (v: number) => (unit ? `${v < 0 ? '-' : '+'}${Math.abs(Math.round(v))} ${unit}` : signed(v));
+  const old = live.calls.find((c) => c.label === label);
+  if (old) Object.assign(old, { value: old.value + value, text: text(old.value + value) });
+  else live.calls.push({ label, value, text: text(value) });
+}
+/** Money made or lost by a decision: coins, the amount, a sound, and a place among your biggest calls. */
+export function book(label: string, value: number, note?: string, mini?: boolean) {
+  if (Math.abs(value) < 0.5) return;
+  call(label, value);
+  money(value, signed(value), { note, mini });
+}
+/** Money in or out that no single decision caused: coins and the amount only. */
+export const flash = (value: number, note?: string, mini?: boolean) => Math.abs(value) >= 0.5 && money(value, signed(value), { note, mini });
+
+/** On Entry the "What now?" button says this. Pass a function that reads the game as it is now. */
+export function useNow(now: () => string) {
+  const ref = useRef(now);
+  ref.current = now;
+  useEffect(() => {
+    const f = () => ref.current();
+    live.now = f;
+    return () => {
+      if (live.now === f) live.now = null;
+    };
+  }, []);
+}
+export const whatNow = () => live.now?.() ?? null;
+
+export interface Note {
+  text: string;
+  tone: 'good' | 'bad' | 'info';
+  /** Two or three words, stamped at the front. */
+  stamp?: string;
+  /** Figures before and after. */
+  rows?: Change[];
+}
+/** What just happened, in one line: a stamp, the reason, and the figures it moved. */
+export function News({ note }: { note: Note | null }) {
+  if (!note) return null;
+  return (
+    <div key={note.text} className={cls('bk-news', note.tone, note.stamp && 'stamped')} role="status">
+      {note.stamp && <b className="bk-stamp">{note.stamp}</b>}
+      <span>{note.text}</span>
+      {note.rows?.map((r) => (
+        <span key={r.label} className="bk-change">
+          {r.label} <s>{r.from}</s> <i aria-hidden="true">→</i> <b className={r.tone}>{r.to}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Entry's traffic light: how risky something looks, in words as well as color. */
+export function Light({ tone, text }: { tone: 'good' | 'warn' | 'bad'; text: string }) {
+  return (
+    <span className={cls('gk-light', tone)}>
+      <i aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
 
 /** Calls `tick(dt)` every animation frame while `running` and the activity isn't tucked away. */
 export function useGameClock(tick: (dt: number) => void, running: boolean) {
@@ -51,6 +130,8 @@ export interface MeterSpec {
   tone?: 'good' | 'bad' | 'warn';
   /** Flash briefly when it just changed: +1 up, -1 down. */
   pulse?: number;
+  /** Your money: coins fly here. */
+  purse?: boolean;
 }
 
 export function Meters({ items }: { items: MeterSpec[] }) {
@@ -64,7 +145,9 @@ export function Meters({ items }: { items: MeterSpec[] }) {
           <span className="gk-meter-bar">
             <span style={{ width: `${Math.round(Math.max(0, Math.min(1, m.fill)) * 100)}%` }} />
           </span>
-          <b className="gk-meter-text">{m.text}</b>
+          <b className="gk-meter-text" data-cash={m.purse ? '' : undefined}>
+            {m.text}
+          </b>
         </div>
       ))}
     </div>
@@ -105,9 +188,15 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
   const [ended, setEnded] = useState<null | { end: RunEnd; out: RewardOutcome }>(null);
   const totals = useRef<RewardOutcome | null>(null);
   const best = useRef(0);
+  useEffect(() => {
+    freshRun();
+    return freshRun;
+  }, []);
   const finish = useCallback(
     (end: RunEnd) => {
-      const r: ActivityResult = { score: Math.max(0, Math.min(100, Math.round(end.score))), stats: end.stats, summary: end.summary };
+      const calls = live.calls;
+      clearFeedback();
+      const r: ActivityResult = { score: easeScore(Math.max(0, Math.min(100, Math.round(end.score))), isEntry()), stats: end.stats, summary: end.summary };
       if (!payRun) {
         onFinish(r);
         return;
@@ -119,8 +208,9 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
         ? { ...out, stars: Math.max(t.stars, out.stars), cash: t.cash + out.cash, xp: t.xp + out.xp, tickets: t.tickets + out.tickets, newBest: t.newBest || out.newBest, firstTime: t.firstTime }
         : out;
       playSfx(end.won ? (out.stars >= 3 ? 'levelup' : 'star') : 'wrong');
+      if (end.won && (out.stars ?? starsFor(def, r.score)) >= 2) celebrate();
       const edge = settleEdge(def.id, end.edge ?? (out.stars ?? starsFor(def, r.score)) >= 2);
-      setEnded({ end: edge ? { ...end, extra: <>{end.extra}<CareerNote result={edge} /></> } : end, out });
+      setEnded({ end: { ...end, extra: <>{calls.length > 0 && <BiggestCalls calls={calls} />}{end.extra}{edge && <CareerNote result={edge} />}</> }, out });
     },
     [payRun, onFinish, def.id],
   );
@@ -134,6 +224,7 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
       if (!ok) return;
       playSfx('coin');
     } else playSfx('click');
+    freshRun();
     setEnded(null);
     setRun((n) => n + 1);
   }, [def.fee, def.name]);
@@ -160,7 +251,7 @@ export function Debrief({ end, out, onAgain, onDone, starsDef }: { end: RunEnd; 
   }, [onAgain]);
   const stars = out.stars ?? starsFor(starsDef, end.score);
   return (
-    <div className={cls('gk-debrief', end.won ? 'won' : 'lost')} role="dialog" aria-label="Run over">
+    <div className={cls('gk-debrief', end.won ? 'won' : 'lost', stars < 2 && 'poor')} role="dialog" aria-label="Run over">
       <div className="gk-db-head">
         <span className="gk-db-icon" aria-hidden="true">
           {end.icon}

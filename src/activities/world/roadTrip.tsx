@@ -7,7 +7,7 @@
  * reopens on the debrief card.
  */
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { createElement, useRef } from 'react';
 import * as THREE from 'three';
 import { rt } from '@/engine/runtime';
 import { mountVehicle, dismountVehicle } from '@/engine/vehicles';
@@ -42,6 +42,9 @@ import {
   type PayId,
   type TripState,
 } from '@/game/sims/roadTrip';
+import { FUEL_SPIKE, EASY_EXTRA, MIN_KM } from '@/game/sims/roadTrip';
+import { easeScore, isEntry, money, clearFeedback, type Call } from './feedback';
+import { BiggestCalls } from './SimFeedback';
 import type { RunEnd } from '../kinds/games/kit';
 
 /** Stops on the park's ring road (road centre lines at x, z = ±64). */
@@ -66,6 +69,9 @@ interface RoadRun {
   fueledAt: number;
   pendingRepair: number;
   notes: string[];
+  easy: boolean;
+  /** Pump prices now: Advanced has a price jump halfway through the year. */
+  fuel: { near: number; far: number };
 }
 
 export const roadTrip: {
@@ -100,8 +106,8 @@ export function RoadTripRunner() {
       mountVehicle('rental', CARS[p.car].model, sx, sz, Math.PI);
       useRide.getState().set('rental');
       rt.camYaw = 0;
-      roadTrip.run = { activityId: p.activityId, car: p.car, pay: p.pay, s, ghost: newTrip(g.car, g.pay), rng: makeRng(p.seed), t: 0, kmThisMonth: 0, lastX: sx, lastZ: sz, fueledAt: -10, pendingRepair: 0, notes: [] };
-      ui.sayNarwhal(`Your ${CARS[p.car].name} (${PAYS[p.pay].name.toLowerCase()}) is ready. Drive the loop: a year goes by in two minutes. Watch the fuel gauge and the money!`, 'hyped');
+      roadTrip.run = { activityId: p.activityId, car: p.car, pay: p.pay, s, ghost: newTrip(g.car, g.pay), rng: makeRng(p.seed), t: 0, kmThisMonth: 0, lastX: sx, lastZ: sz, fueledAt: -10, pendingRepair: 0, notes: [], easy: isEntry(), fuel: { ...FUEL_PRICE } };
+      ui.sayNarwhal(`Your ${CARS[p.car].name} (${PAYS[p.pay].name.toLowerCase()}) is ready. Drive the loop: a year goes by in two minutes. ${isEntry() ? 'When fuel runs low, follow the marker to the green station: it is the cheapest.' : 'Watch the fuel gauge, the money and the price of petrol!'}`, 'hyped');
     }
     const run = roadTrip.run;
     if (!run) return;
@@ -128,15 +134,15 @@ export function RoadTripRunner() {
     if (run.t - run.fueledAt > 4 && s.fuelKm < s.car.tankKm * 0.95) {
       for (const k of ['near', 'far'] as const)
         if (at(STOPS[k])) {
-          const cost = refuel(s, FUEL_PRICE[k]);
+          const cost = refuel(s, run.fuel[k]);
           run.fueledAt = run.t;
-          playSfx('cash');
-          ui.pushToast({ text: `${STOPS[k].label}: filled up for ${usd(cost)} ($${FUEL_PRICE[k].toFixed(2)} a litre)`, icon: '⛽', tone: 'info' });
+          money(-cost, `-${usd(cost)}`, { note: k === 'near' ? `Fuel, ${usd(cost * (1 - run.fuel.far / run.fuel.near))} more than at Saver Gas` : 'Fuel at the cheap station', mini: true });
+          ui.pushToast({ text: `${STOPS[k].label}: filled up for ${usd(cost)} ($${run.fuel[k].toFixed(2)} a litre)`, icon: '🚗', tone: 'info' });
         }
     }
     if (s.flat && at(STOPS.shop)) {
       repair(s, run.pendingRepair);
-      playSfx('cash');
+      money(-run.pendingRepair, `-${usd(run.pendingRepair)}`, { note: 'Repair bill' });
       ui.pushToast({ text: `Repaired for ${usd(run.pendingRepair)}. Back to full speed!`, icon: '🔧', tone: 'info' });
       run.pendingRepair = 0;
     }
@@ -148,6 +154,14 @@ export function RoadTripRunner() {
       const wasFlat = s.flat;
       const ev = endMonth(s, r1, r2);
       stepGhost(run.ghost, run.kmThisMonth, r1, r2);
+      if (run.easy) {
+        s.cash += EASY_EXTRA;
+        run.ghost.cash += EASY_EXTRA;
+      } else if (s.month === FUEL_SPIKE.month) {
+        run.fuel = { near: FUEL_PRICE.near * FUEL_SPIKE.times, far: FUEL_PRICE.far * FUEL_SPIKE.times };
+        playSfx('alarm');
+        ui.pushToast({ text: `Petrol prices jump ${Math.round((FUEL_SPIKE.times - 1) * 100)}%. Every kilometre costs more now.`, icon: '🚗', tone: 'bad' });
+      }
       run.kmThisMonth = 0;
       if (ev?.kind === 'breakdown' && !wasFlat) {
         run.pendingRepair = ev.cost;
@@ -174,7 +188,7 @@ export function RoadTripRunner() {
           lines: [
             s.flat ? 'BROKEN DOWN: crawl to the red beam' : s.fuelKm <= 0 ? 'EMPTY: crawl to a gas station' : `Fuel ${bars} ${fuelPct}%`,
             `You ${usd(netPosition(s))} · Ghost ${usd(netPosition(run.ghost))}`,
-            `Gas: green $${FUEL_PRICE.far.toFixed(2)} · orange $${FUEL_PRICE.near.toFixed(2)}`,
+            `Gas: green $${run.fuel.far.toFixed(2)} · orange $${run.fuel.near.toFixed(2)}`,
           ],
         },
       });
@@ -197,18 +211,26 @@ function finish(run: RoadRun) {
     dismountVehicle();
     useRide.getState().set(null);
   }
-  const score = tripScore(s, g);
-  const mine = yearCost(s);
-  const theirs = yearCost(g);
+  clearFeedback();
+  const score = easeScore(tripScore(s, g), run.easy);
+  // The extra Entry pay went to both cars, so take it out of the cost of owning one
+  const extra = run.easy ? EASY_EXTRA * s.month : 0;
+  const mine = yearCost(s) + extra;
+  const theirs = yearCost(g) + (run.easy ? EASY_EXTRA * g.month : 0);
+  const L = s.ledger;
+  const lostValue = s.pay === 'lease' ? 0 : s.car.price * s.car.depreciation;
+  const calls: Call[] = ([['Value the car lost', lostValue], ['Insurance', L.insurance], ['Fuel', L.fuel], ['Repairs', L.repairs], ['Loan interest', L.interest], ['Lease payments', s.pay === 'lease' ? L.payments : 0], ['Tax and fees', L.fees]] as [string, number][]).filter((c) => c[1] >= 1).map(([label, v]) => ({ label, value: -v, text: `-${usd(v)}` }));
   const gc = ghostChoice(run.car, run.pay);
-  const won = !s.broke && mine <= theirs;
+  const parked = !s.broke && s.km < MIN_KM;
+  const won = !s.broke && !parked && mine <= theirs;
   const end: RunEnd = {
     score,
-    won: !s.broke,
+    won: !s.broke && !parked,
     icon: s.broke ? '💸' : won ? '🏁' : '👻',
-    title: s.broke ? 'Out of money' : won ? 'You beat your ghost!' : 'The ghost won this year',
-    cause: s.broke ? s.broke.cause : won ? undefined : `The ${CARS[gc.car].name.toLowerCase()} (${PAYS[gc.pay].name.toLowerCase()}) cost ${usd(theirs)} against your ${usd(mine)}.`,
-    takeaway: takeaway(s),
+    title: s.broke ? 'Out of money' : parked ? 'The car hardly moved' : won ? 'You beat your ghost!' : 'The ghost won this year',
+    cause: s.broke ? s.broke.cause : parked ? `You drove ${Math.round(s.km).toLocaleString('en-US')} km all year. A car that sits still is cheap, but you still paid for it. Drive at least ${MIN_KM.toLocaleString('en-US')} km to see what it really costs.` : won ? undefined : `The ${CARS[gc.car].name.toLowerCase()} (${PAYS[gc.pay].name.toLowerCase()}) cost ${usd(theirs)} against your ${usd(mine)}.`,
+    takeaway: takeaway(s, extra),
+    extra: createElement(BiggestCalls, { calls, title: 'Where the money went' }),
     summary: `${CARS[run.car].name}, ${PAYS[run.pay].name}: ${usd(mine)} for the year.`,
     stats: { roadTripRuns: 1 },
   };

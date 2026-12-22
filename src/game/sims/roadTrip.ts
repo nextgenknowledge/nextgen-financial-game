@@ -57,6 +57,10 @@ export const LEASE_MONTHS = 36;
 /** A lease allows this many km a year; every km over costs extra. */
 export const LEASE_KM_YEAR = 12000;
 export const LEASE_OVER_PER_KM = 0.15;
+/** Advanced: petrol jumps this much from this month on. */
+export const FUEL_SPIKE = { month: 6, times: 1.45 } as const;
+/** Entry earns a little more a month, so one repair doesn't end the year. */
+export const EASY_EXTRA = 150;
 /** Real kilometres per game metre driven (the park loop stands in for a year of trips). */
 export const KM_PER_METRE = 10;
 export const MONTHS = 12;
@@ -245,6 +249,9 @@ export function ghostChoice(car: CarId, pay: PayId): { car: CarId; pay: PayId } 
   return { car: car === 'used' ? 'new' : 'used', pay: 'cash' };
 }
 
+/** A year of errands: drive less than this and the run counts for less, so parking all year can't win. */
+export const MIN_KM = 5000;
+
 /** 0..100: how well you came out of the year compared with the best sensible choice. */
 export function tripScore(s: TripState, ghost: TripState): number {
   if (s.broke) return 15;
@@ -253,12 +260,12 @@ export function tripScore(s: TripState, ghost: TripState): number {
   // Beat the ghost and keep the year's car cost low
   const vsGhost = theirs > 0 ? Math.max(0, Math.min(1, (theirs - mine) / theirs + 0.5)) : 0.5;
   const cheap = Math.max(0, Math.min(1, 1 - (mine - 3000) / 9000));
-  return Math.round(Math.max(0, Math.min(100, vsGhost * 55 + cheap * 45)));
+  return Math.round(Math.max(0, Math.min(100, vsGhost * 55 + cheap * 45)) * Math.min(1, s.km / MIN_KM));
 }
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
-export function takeaway(s: TripState): string {
+export function takeaway(s: TripState, extra = 0): string {
   const L = s.ledger;
   const lost = s.pay === 'lease' ? 0 : s.car.price - resaleValue(s);
   const parts = [
@@ -268,7 +275,7 @@ export function takeaway(s: TripState): string {
     L.repairs > 0 && `repairs ${usd(L.repairs)}`,
     lost > 0 && `value lost ${usd(lost)}`,
   ].filter(Boolean);
-  return `Your ${s.car.name} really cost ${usd(yearCost(s))} this year: ${parts.join(', ')}. The sticker price is only the start.`;
+  return `Your ${s.car.name} really cost ${usd(yearCost(s) + extra)} this year: ${parts.join(', ')}. The sticker price is only the start.`;
 }
 
 /** Average pump price per litre; the two stations on the loop sit either side of it. */

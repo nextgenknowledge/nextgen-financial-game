@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { ROUNDS, conveyorScore, finished, lossCause, newConveyor, shopper, sort, takeaway, tick, type Bin, type ConveyorState } from '@/game/sims/conveyorChaos';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ConveyorChaos(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -28,7 +28,7 @@ function Belt({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<ConveyorState>(newConveyor(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Read the shopper card. Needs get bought, wants only while the fun budget lasts, and everything else goes to Save. Keys 1, 2 and 3 sort the item nearest the end; or click an item first.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Read the shopper card. Needs get bought, wants only while the fun budget lasts, and everything else goes to Save. Keys 1, 2 and 3 sort the item nearest the end; or click an item first.', tone: 'info' });
   const [picked, setPicked] = useState<number | null>(null);
   const over = useRef(false);
   const tAcc = useRef(0);
@@ -120,7 +120,7 @@ function Belt({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.round / ROUNDS} label={`Shopper ${Math.min(v.round + 1, ROUNDS)} of ${ROUNDS}${v.pause > 0 ? ' · read the card' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className={cls('cv-card', v.pause > 0 && 'fresh')}>
         <b>{sh.name}</b>
         <span className="small">{sh.about}</span>

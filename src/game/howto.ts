@@ -27,6 +27,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Sights pop up as you go. Take the ones worth it and skip the rest.',
       'When a shop offers to charge you in your home currency, think twice: that usually costs more.',
       'Pick the next leg (bus, train or flight). Cheaper is slower, and the clock never stops.',
+      'Exchange rates move each time you travel. A weaker dollar makes everything abroad dearer.',
     ],
     controls: [
       { label: 'Card / ATM / Kiosk', key: '1 2 3', does: 'Choose how you get local money in this city.' },
@@ -39,7 +40,8 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Own a rental home for three years and come out ahead without running out of cash.',
     steps: [
       'Pick a home: compare the price, the rent it can earn and its condition.',
-      'Choose a down payment. A bigger one means a smaller mortgage each month.',
+      'Choose a down payment. A bigger one means a smaller mortgage each month, and 20% avoids mortgage insurance.',
+      'Choose a fixed loan, or an adjustable one that starts cheaper and moves to the market rate after a year.',
       'Months tick by on their own. When the home is empty, choose a tenant from the offers.',
       'Repairs come up. Fixing them costs money now; leaving them can cost more later.',
     ],
@@ -54,8 +56,8 @@ export const HOW_TO: Record<string, HowTo> = {
   petHotel: {
     goal: 'Run the pet hotel for a week, keep every guest happy and finish with the most profit.',
     steps: [
-      'First decide whether to buy insurance for the week. A vet emergency is coming.',
-      'Set the price for each night, then open up.',
+      'First pick an insurance plan, or none. A higher premium buys a lower deductible, and a vet emergency is coming.',
+      'Set the price for each night, then open up. Pet food gets dearer from night three.',
       'Guests show what they need (food, a walk, play). Tap their kennel to look after them before their patience runs out.',
     ],
     controls: [
@@ -67,9 +69,9 @@ export const HOW_TO: Record<string, HowTo> = {
   flipRoom: {
     goal: 'Furnish rooms for three clients that fit their style and stay inside their budget.',
     steps: [
-      'Each client has a room, a style and a budget, and you have 45 seconds.',
+      'Each client has a room, a style and a budget, and you have 35 seconds.',
       'Furniture offers slide past. Buy the pieces that fit; pass on the rest.',
-      'Watch out for fake sales and a sudden budget cut.',
+      'Watch out for fake sales, pay-later prices that add 10%, and a sudden budget cut.',
       'Hand the room over when it is done, or when time runs out.',
     ],
     controls: [
@@ -81,7 +83,8 @@ export const HOW_TO: Record<string, HowTo> = {
   clawOfOdds: {
     goal: 'Learn how the odds work: decide when to keep playing and when to walk away.',
     steps: [
-      'The machine shows its real payout rate. Each grab costs a token.',
+      'The machine lists every prize, its chance and what it is worth. Each grab costs a token.',
+      'Multiply chance by prize and add them up: that is what a grab is worth on average.',
       'Some grabs win, most do not. Watch what happens to your tokens over time.',
       'Cash out whenever you like.',
     ],
@@ -92,7 +95,7 @@ export const HOW_TO: Record<string, HowTo> = {
   },
   compoundRunner: {
     goal: 'Collect coins and dodge the impulse-buy shops while your pot grows on its own.',
-    steps: ['Switch lanes to catch coins and avoid shops.', 'Every few seconds your pot grows by a share of what is already in it: that is compounding.'],
+    steps: ['Switch lanes to catch coins and avoid shops.', 'Every few seconds your pot grows by a share of what is already in it: that is compounding.', 'The market drops 30% once, just past halfway. What you had invested, and when, decides how much it hurts.'],
     controls: [
       { label: '← Left', key: '←', does: 'Move one lane left.' },
       { label: 'Right →', key: '→', does: 'Move one lane right.' },
@@ -100,7 +103,7 @@ export const HOW_TO: Record<string, HowTo> = {
   },
   scamSmash: {
     goal: 'Smash every scam message in 60 seconds, and leave the real ones alone.',
-    steps: ['Messages pop up all over the screen.', 'Read each one quickly. Tap the scams to smash them.', 'Smashing a real message costs you points.'],
+    steps: ['Messages pop up all over the screen.', 'Read each one quickly. Tap the scams to smash them. Some look professional, and some real ones look odd.', 'Smashing a real message costs you points.'],
     controls: [{ label: 'A message', does: 'Tap it to smash it as a scam.' }],
   },
   mayor: {
@@ -110,6 +113,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Choose a service to build, then tap a neighbourhood that needs it. Every service has a monthly upkeep.',
       'Answer petitions and grant offers as they arrive.',
       'When a storm hits, decide how to pay for the repairs.',
+      'Owe more than $120k and the city is downgraded: all your borrowing then costs 10% instead of 6%.',
     ],
     controls: [
       { label: 'Tax slider', does: 'Raise or lower the tax rate.' },
@@ -123,8 +127,8 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Escape five rooms by spotting the real mistakes in each money document.',
     steps: [
       'Each room is a document: a bill, a receipt, a payslip and so on.',
-      'Tap the lines that are really wrong to unlock the door.',
-      'One line per room is a red herring. Tapping it costs you time on the shared clock.',
+      'Tap the lines that are really wrong to unlock the door. You are not told how many there are.',
+      'One line per room is a red herring. A wrong tap costs 12 seconds on the shared clock.',
     ],
     controls: [{ label: 'Document lines', does: 'Tap a line you think is wrong.' }],
   },
@@ -134,6 +138,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Plan each drop: choose the fabric, how many to make and the price.',
       'Launch it. For 35 seconds, hype rises and falls.',
       'Reprice, restock or mark down as you go. Anything left over sells below cost.',
+      'About one buyer in eight sends theirs back for a full refund, so plan for returns.',
     ],
     controls: [
       { label: 'Plan options', does: 'Set fabric, quantity and price before the drop.' },
@@ -148,6 +153,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Purchases come up. Put each one on the credit card, pay by debit or skip it.',
       'Each month a statement arrives. Paying in full builds a solid platform.',
       'Paying only the minimum cracks it and interest piles up. Skipping leaves a gap.',
+      'Miss one payment and the card moves to a 29.99% penalty rate for good.',
     ],
     controls: [
       { label: '← Card', key: '← or C', does: 'Put this purchase on the credit card.' },
@@ -164,6 +170,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'You take over a bank with some loans already made. Set the savings rate you pay and the loan rate you charge.',
       'Two big loan applications come in each month. Approve the safe ones and decline the risky ones.',
       'Four times a year the clock stops for a bigger call: a costly deposit, a borrower falling behind, the bank examiner and an offer for your loans.',
+      'Halfway through the year the central bank raises rates. Savers want more at once, but loans you already made keep their old rate.',
       'Keep enough cash in the vault for people taking their savings out.',
     ],
     controls: [
@@ -269,7 +276,7 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Find out what a car really costs over a year, beyond its price tag.',
     steps: [
       'Pick a car and a way to pay for it.',
-      'Hit the road and drive a year of it around the park. Fuel, insurance and repairs come up as you go.',
+      'Hit the road and drive a year of it around the park. Fuel, insurance and repairs come up as you go, and petrol jumps 45% halfway through the year.',
       'Come back to see the real total.',
     ],
     controls: [
@@ -284,6 +291,7 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'A card shows a choice. Swipe it left or right.',
       'Watch your cash, savings, happiness and stress change.',
+      'In August a $400 emergency always lands. Your savings decide whether it hurts.',
       'Different choices lead to different endings. Try to collect them all.',
     ],
     controls: [
@@ -737,18 +745,132 @@ export const HOW_TO: Record<string, HowTo> = {
 
 /** Entry: the big sims in three plain steps with a picture each, shown in place of the full guide. */
 export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; text: string }[] }> = {
+  // ── Park buildings ──
+  backpacker: {
+    goal: 'Visit three cities in five days before your money or your time runs out.',
+    steps: [
+      { icon: '💵', text: 'Get local money when you arrive. The green light shows the best deal.' },
+      { icon: '🎟', text: 'Do fun things that are cheap. Always pay in local money, not in dollars.' },
+      { icon: '🚌', text: 'Pick a bus, train or plane to the next city. Cheap ones are slow.' },
+    ],
+  },
+  landlord: {
+    goal: 'Buy a home, rent it out for two years, and end up with more money.',
+    steps: [
+      { icon: '🏠', text: 'Pick a home that leaves you money each month. The light on each one shows you.' },
+      { icon: '🔑', text: 'Choose a tenant with a green light. They are likely to pay the rent on time.' },
+      { icon: '🔧', text: 'Fix broken things quickly. They cost more every month you wait.' },
+    ],
+  },
+  petHotel: {
+    goal: 'Look after every pet before its bar runs out, and make a profit in three nights.',
+    steps: [
+      { icon: '🛡️', text: 'Choose insurance or not. One pet will get sick, and vets are expensive.' },
+      { icon: '💰', text: 'Pick a price. Cheap brings more pets, high brings fewer.' },
+      { icon: '🐾', text: 'Tap a kennel to feed, walk or play. Help the shortest bar first.' },
+    ],
+  },
+  flipRoom: {
+    goal: 'Fill two rooms with furniture the client likes, without going over budget.',
+    steps: [
+      { icon: '🎨', text: 'Look at the lights on each piece. Green means it fits their style, or it is cheap.' },
+      { icon: '💵', text: 'Buy it or pass. Save enough for all five pieces.' },
+      { icon: '🏷️', text: 'Do not trust every SALE sign. Some of them are the normal price.' },
+    ],
+  },
+  clawOfOdds: {
+    goal: 'Keep as many of your 20 tokens as you can.',
+    steps: [
+      { icon: '🕹️', text: 'Each grab costs 1 token. Press Grab when the claw is over the prize.' },
+      { icon: '🧸', text: 'About 1 grab in 10 wins 4 tokens. The other 9 win nothing.' },
+      { icon: '🪙', text: 'Walk away whenever you like. That is how you keep your tokens.' },
+    ],
+  },
+  compoundRunner: {
+    goal: 'Grab coins early and watch your pile grow by itself.',
+    steps: [
+      { icon: '🪙', text: 'Move left and right to run into coins.' },
+      { icon: '🛍️', text: 'Stay away from shopping bags. They take a bite out of your pile.' },
+      { icon: '📈', text: 'Every few seconds your pile grows. The bigger it is, the more it grows.' },
+    ],
+  },
+  scamSmash: {
+    goal: 'Tap the scam messages and leave the real ones alone.',
+    steps: [
+      { icon: '🔨', text: 'Tap a message if it asks for gift cards, a password or a payment first.' },
+      { icon: '📱', text: 'Leave messages from people who are just telling you something.' },
+      { icon: '🛡️', text: 'After each tap you see what gave it away.' },
+    ],
+  },
+  mayor: {
+    goal: 'Be mayor for eight months. Keep people happy without running out of money.',
+    steps: [
+      { icon: '🌳', text: 'Pick something to build, then tap a square. Build where many people live.' },
+      { icon: '🏛️', text: 'Taxes pay for it all. High tax brings in more, but people like it less.' },
+      { icon: '🌪️', text: 'When a storm hits, pay for the repairs or borrow the money.' },
+    ],
+  },
+  mysteryRooms: {
+    goal: 'Find what is wrong on each page to open three doors.',
+    steps: [
+      { icon: '🔍', text: 'Read the page. Look for charges twice, things you cancelled, or the wrong amount.' },
+      { icon: '🔐', text: 'Tap the lines that should not be there. Find them all to open the door.' },
+      { icon: '⏳', text: 'A wrong tap costs 4 seconds. Some lines only look strange.' },
+    ],
+  },
+  dropDay: {
+    goal: 'Make T-shirts, sell them, and end with more money than you started with.',
+    steps: [
+      { icon: '👕', text: 'Choose how many to make and the price. The light says how many should sell.' },
+      { icon: '🔥', text: 'Sales come in live. If they sell fast, raise the price. If they are slow, lower it.' },
+      { icon: '📦', text: 'Leftover shirts sell for less than they cost, so do not make too many.' },
+    ],
+  },
+  scoreClimber: {
+    goal: 'Use a credit card for a year and get your credit score as high as you can.',
+    steps: [
+      { icon: '💳', text: 'Buy things with the card or with your own cash. Keep the card less than a third full.' },
+      { icon: '📄', text: 'When the bill comes, pay it all. Then there is no interest.' },
+      { icon: '📈', text: 'Never skip a bill. One missed payment drops your score a lot.' },
+    ],
+  },
+  runTheBank: {
+    goal: 'Lend to people who will pay you back, and keep cash in the vault.',
+    steps: [
+      { icon: '🏦', text: 'People ask to borrow. Look at the light: green is safe, red will probably cost you.' },
+      { icon: '🤝', text: 'Approve or decline. Good loans earn interest all year.' },
+      { icon: '🔐', text: 'Keep some cash in the vault. Savers can ask for their money any time.' },
+    ],
+  },
+  roadTrip: {
+    goal: 'Pick a car, drive it for a year, and see what it really costs.',
+    steps: [
+      { icon: '🚗', text: 'Choose a car and how to pay for it.' },
+      { icon: '🚗', text: 'Drive the loop. When fuel is low, follow the marker to the cheap station.' },
+      { icon: '🔧', text: 'If the car breaks down, drive slowly to the repair shop.' },
+    ],
+  },
+  lifeIn60: {
+    goal: 'Live one year as a 16-year-old. Keep some money and stay happy.',
+    steps: [
+      { icon: '📱', text: 'Read the card. Under each choice you can see what it will do.' },
+      { icon: '🤝', text: 'Pick left or right. Take your time, the clock waits for you.' },
+      { icon: '🏆', text: 'Every year ends in a different way. Try to find them all.' },
+    ],
+  },
+  // ── City sims ──
   loanDesk: {
     goal: 'Lend to people who will pay the bank back, and say no to the risky ones.',
     steps: [
       { icon: '📄', text: 'Check the papers. Press the real pay and the real debts, because people sometimes write better numbers.' },
-      { icon: '🚦', text: 'Look at the light. Green is safe enough, red would probably lose money, yellow could go either way.' },
+      { icon: '🛡️', text: 'Look at the light. Green is safe enough, red would probably lose money, yellow could go either way.' },
       { icon: '🤝', text: 'Lend the money or say no. At the end five years go by and you see who paid.' },
     ],
   },
   earningsDesk: {
     goal: 'Guess whether a stock will jump or drop, and grow your $10M fund.',
     steps: [
-      { icon: '🔎', text: 'Read the clues about the company. An arrow up is a good sign and an arrow down is a warning.' },
+      { icon: '🔍', text: 'Read the clues about the company. An arrow up is a good sign and an arrow down is a warning.' },
       { icon: '⚖️', text: 'Bet that the stock rises, bet that it falls, or sit out. A bigger bet wins or loses more.' },
       { icon: '📈', text: 'See the news, watch the market, and find out which clues were right.' },
     ],
@@ -756,7 +878,7 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
   auctionRoom: {
     goal: 'Buy companies for less than they are worth.',
     steps: [
-      { icon: '🔎', text: 'Pay for checks. They find problems the seller did not tell you about.' },
+      { icon: '🔍', text: 'Pay for checks. They find problems the seller did not tell you about.' },
       { icon: '🏷️', text: 'See the most you should pay. It drops when a problem is found.' },
       { icon: '🔨', text: 'Bid while the price is under your number. When it goes past, let it go.' },
     ],
@@ -773,7 +895,7 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
     goal: 'Collect more money from ports than storms cost you.',
     steps: [
       { icon: '🗺️', text: 'Tap a port and see what it pays. Green means the price covers the risk.' },
-      { icon: '📨', text: 'Send your quotes. Ports that say yes pay you to protect them.' },
+      { icon: '✉️', text: 'Send your quotes. Ports that say yes pay you to protect them.' },
       { icon: '🌀', text: 'Watch the storms. If one heads for your ports, buy last-minute cover.' },
     ],
   },

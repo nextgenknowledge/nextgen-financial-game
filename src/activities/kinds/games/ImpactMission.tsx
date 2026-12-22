@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BUDGET, CARDS, GRANT, act, bestPossible, current, finished, impactScore, isMatched, lossCause, matching, newImpact, takeaway, type Action, type ImpactState } from '@/game/sims/impactMission';
-import { Debrief, Meters, Progress, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ImpactMission(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -24,7 +24,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   if (!s.current) s.current = newImpact(makeRng(seed));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You run a ${usd(BUDGET)} giving fund. ${CARDS} charities will ask for a ${usd(GRANT)} grant. Fund the ones that do the most good, pass on the rest, and report the fakes.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You run a ${usd(BUDGET)} giving fund. ${CARDS} charities will ask for a ${usd(GRANT)} grant. Fund the ones that do the most good, pass on the rest, and report the fakes.`, tone: 'info' });
   const over = useRef(false);
   const wasMatching = useRef(false);
 
@@ -116,7 +116,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.ix / CARDS} label={`Charity ${Math.min(v.ix + 1, CARDS)} of ${CARDS}${matching(v) ? ` · matching donor: ${CAUSE[v.matchCause]} doubled` : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {c && (
         <div className={cls('im-card', c && isMatched(v, c) && 'match')}>
           <div className="im-head">

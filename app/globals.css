@@ -5010,3 +5010,24 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
 
 .gk-calls { padding: 8px 10px; border: 2px solid #3a4250; background: #fff; color: #22262e; } .gk-calls small { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 900; font-size: 0.7rem; color: #5a6270; } .gk-calls ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; } .gk-calls li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; } .gk-calls li > i { position: relative; height: 14px; background: linear-gradient(#8a92a0, #8a92a0) 50% / 2px 100% no-repeat, #eef1f6; } .gk-calls em { position: absolute; top: 0; bottom: 0; background: #1f7a43; border-radius: 0 4px 4px 0; } .gk-calls .down em { background: #c23b22; border-radius: 4px 0 0 4px; } .gk-calls b { min-width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .howto-easy { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .howto-easy li { display: flex; flex-direction: column; gap: 8px; line-height: 1.4; } .howto-pic { display: grid; place-items: center; height: 72px; font-size: 2.6rem; background: #e8eefb; border: 2px solid #0b1533; } @media (max-width: 620px) { .howto-easy { grid-template-columns: 1fr; } .howto-easy li { flex-direction: row; align-items: center; } .howto-pic { flex: none; width: 60px; height: 60px; font-size: 2rem; } }
+
+/* ───────── Building games: goal line, stamped news, Entry lights, smaller amounts ───────── */
+.gk-goal { margin: 0 0 8px; padding: 4px 12px; background: #ffe9a8; color: #2a2006; font-weight: 700; line-height: 1.35; border: 2px solid #0b1533; } .gk-goal b { margin-right: 6px; }
+.activity-modal.adv .gk-goal { background: #2b2413; color: #ffd98a; border-color: #8a6a14; }
+.bk-news { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; animation: gk-pop 0.2s steps(4); } .bk-news > span:not(.bk-change) { flex: 1 1 220px; }
+.bk-news.good { border-color: #1d6b3c; background: #e4f2e6; color: #174f2e; }
+.bk-stamp { flex: none; padding: 1px 10px; text-transform: uppercase; color: #fff; background: #1f4f8a; transform: rotate(-2deg); animation: sfb-slam 0.3s cubic-bezier(0.2, 1.6, 0.5, 1) both; } .bk-news.good .bk-stamp { background: #1f7a43; } .bk-news.bad .bk-stamp { background: #b3321e; }
+.bk-change { white-space: nowrap; font-variant-numeric: tabular-nums; } .bk-change s { text-decoration: none; opacity: 0.75; } .bk-change i { font-style: normal; }
+.gk-light { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 3px 12px 3px 8px; font-weight: 800; color: #1f2a44; background: #e4f2e6; border: 2px solid #1d6b3c; } .gk-light i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #1f9a50; border: 2px solid #0b1533; } .gk-light.warn { background: #fff2c2; border-color: #9a6206; } .gk-light.warn i { background: #ffc42e; } .gk-light.bad { background: #ffe4e0; border-color: #8e1f22; } .gk-light.bad i { background: #d8382a; }
+.sfb.small .sfb-cash { top: 24%; } .sfb.small .sfb-cash b { font-size: clamp(2rem, 7vmin, 3.8rem); }
+@media (max-height: 500px) and (orientation: landscape) { .gk-goal { margin-bottom: 4px; padding: 1px 8px; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gk-light { font-size: 0.78rem; padding: 1px 8px 1px 6px; } .bk-change { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bk-news, .bk-stamp { animation: none; } }
+.bk-fixed { margin: 0; padding: 6px 12px; background: #e6f4ff; color: #1f2a44; border: 2px solid #1f4f8a; line-height: 1.4; }
+@media (max-height: 500px) and (orientation: landscape) { .bk-fixed { display: none; } }
+.sfb-cash.mini { top: 15%; } .sfb.small .sfb-cash.mini { top: 13%; } .sfb.small .sfb-cash.mini b { font-size: clamp(1.4rem, 4.4vmin, 2.2rem); -webkit-text-stroke-width: 6px; } .sfb-cash.mini span { display: none; }
+.lf-hint { display: block; margin-top: 3px; font-size: 0.78rem; font-weight: 700; opacity: 0.95; }
+.lf-stage > .bk-news { width: min(520px, 100%); padding: 12px 14px; font-size: 1.05rem; line-height: 1.4; }
+.mr-line.look { box-shadow: inset 6px 0 0 #ffc42e, inset 0 0 0 2px #ffc42e; }
+.bk-stamp { margin-right: 9px; }
+.rt-sum { color: #0b1533; } .rt-sum .muted { color: #44506b; }
+.gk-debrief.won.poor .gk-db-cause { background: #ffe4e0; border-color: #8e1f22; color: #8e1f22; }

@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BATCH, BUYOUT, BUYOUT_STANDS, DAYS, DAY_SECONDS, FRANCHISE_COST, FRANCHISE_FROM, RECIPES, RIVAL_DAY, RIVAL_PRICE, ROYALTY, STAND_COST, STAND_RENT, WEATHER_ICON, remakeCost, standNeeds, buyFranchise, buyRival, canBuyout, canFranchise, closeDay, cupCost, dayOver, empire, fairPrice, finished, forecastCustomers, lemonScore, lossCause, newLemonade, openDay, openStand, pourSour, profit, rent, rivalOpen, sellSour, setCups, takeaway, tick, type LemonState, type Recipe } from '@/game/sims/lemonadeEmpire';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function LemonadeEmpire(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Stand({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<LemonState>(newLemonade(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'One stand, HK$300 and twelve days. Make cups to match the forecast (leftover lemonade is poured away), price near what your recipe is worth, and grow.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'One stand, HK$300 and twelve days. Make cups to match the forecast (leftover lemonade is poured away), price near what your recipe is worth, and grow.', tone: 'info' });
   const over = useRef(false);
   const flash = useRef(0);
 
@@ -182,7 +182,7 @@ function Stand({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <>
         <Meters items={meters} />
         <Progress value={v.t / DAY_SECONDS} label={`Day ${v.day + 1} of ${DAYS} · ${WNAME[v.weather[v.day]]} · open for business`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         {v.sourPending ? (
           <div className="bk-app cc-offer">
             <b>This batch is sour. What do you do?</b>
@@ -227,7 +227,7 @@ function Stand({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={v.day / DAYS} label={`Morning of day ${v.day + 1} of ${DAYS}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="le-forecast">
         {[0, 1, 2].map((k) =>
           d + k < DAYS ? (

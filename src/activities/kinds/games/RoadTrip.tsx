@@ -12,7 +12,7 @@ import { Button } from '@/ui/common';
 import { cls } from '@/ui/format';
 import { CARS, PAYS, LEASE_KM_YEAR, START_SAVINGS, leasePayment, monthlyPayment, type CarId, type PayId } from '@/game/sims/roadTrip';
 import { requestRoadTrip, roadTrip } from '../../world/roadTrip';
-import { Debrief } from './kit';
+import { Debrief, guard, isEntry } from './kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
@@ -22,6 +22,8 @@ export default function RoadTrip({ def, seed, onFinish }: KindProps) {
   const [car, setCar] = useState<CarId>(last?.car ?? 'used');
   const [pay, setPay] = useState<PayId>(last?.pay ?? 'cash');
 
+  const easy = isEntry();
+  const start = () => guard(car === 'new' && pay !== 'cash' && { title: 'A new car is an expensive first car', text: `It loses about ${usd(CARS.new.price * CARS.new.depreciation)} of its value in the first year alone, on top of the payments.` }, () => go(car, pay));
   const go = (c: CarId, p: PayId) => {
     requestRoadTrip(def.id, c, p, seed + Math.floor(Math.random() * 1e6));
     const ui = useUI.getState();
@@ -42,6 +44,8 @@ export default function RoadTrip({ def, seed, onFinish }: KindProps) {
       </div>
     );
 
+  // Paying cash for the new car isn't possible with these savings
+  const blocked = pay === 'cash' && CARS[car].price * 1.06 > START_SAVINGS;
   const c = CARS[car];
   const monthly = pay === 'loan' ? monthlyPayment(c.price * 0.9) : pay === 'lease' ? leasePayment(c) : 0;
   const upfront = pay === 'cash' ? c.price * 1.06 : pay === 'loan' ? c.price * 0.16 : 1000;
@@ -60,12 +64,12 @@ export default function RoadTrip({ def, seed, onFinish }: KindProps) {
           </button>
         ))}
       </div>
-      <div className="rt-pick three">
-        {(Object.keys(PAYS) as PayId[]).map((id) => (
+      <div className={cls('rt-pick', !easy && 'three')}>
+        {(Object.keys(PAYS) as PayId[]).filter((id) => !easy || id !== 'lease').map((id) => (
           <button key={id} type="button" className={cls('rt-option', pay === id && 'on')} onClick={() => setPay(id)}>
             <span className="rt-icon">{PAYS[id].icon}</span>
             <b>{PAYS[id].name}</b>
-            <span className="small">{PAYS[id].blurb}</span>
+            <span className="small">{easy && id === 'loan' ? 'Pay a little now and the rest every month, plus interest.' : PAYS[id].blurb}</span>
           </button>
         ))}
       </div>
@@ -79,8 +83,9 @@ export default function RoadTrip({ def, seed, onFinish }: KindProps) {
         </span>
         {pay === 'lease' && <span className="small">Lease cap {LEASE_KM_YEAR.toLocaleString('en-US')} km a year, 15¢ for every km over</span>}
       </div>
-      <div className="row" style={{ justifyContent: 'flex-end' }}>
-        <Button variant="gold" size="big" onClick={() => go(car, pay)}>
+      <div className="row" style={{ justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
+        {blocked && <b className="bad">You have {usd(START_SAVINGS)}, so you can&apos;t pay cash for this one.</b>}
+        <Button variant="gold" size="big" disabled={blocked} onClick={start}>
           Hit the road
         </Button>
       </div>

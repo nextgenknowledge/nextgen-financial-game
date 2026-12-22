@@ -13,6 +13,11 @@ export const START_CASH = 70_000;
 export const EVICTION = 2500;
 export const PMI_RATE = 0.01;
 
+/** Entry plays two years, and homes earn a little more rent. */
+export const EASY_MONTHS = 24;
+/** Advanced: an adjustable loan starts lower, then moves to the market rate after a year. */
+export const ARM = { start: 0.055, resetAt: 12, low: 0.05, high: 0.09 } as const;
+
 export interface Listing {
   id: number;
   name: string;
@@ -56,6 +61,11 @@ export interface LandlordState {
   downPayment: number;
   evictions: number;
   pmiPaid: number;
+  /** Months in this run. */
+  months: number;
+  /** The loan's yearly rate now. */
+  rate: number;
+  arm: boolean;
   lost: null | { cause: string };
 }
 
@@ -73,22 +83,22 @@ const PLACES: [string, string][] = [
   ['Townhouse on Mill Hill', '🏡'],
 ];
 
-export function listings(rng: Rng): Listing[] {
+export function listings(rng: Rng, easy = false): Listing[] {
   return rng.shuffle([...PLACES]).slice(0, 3).map(([name, icon], i) => {
     const price = Math.round((170 + rng.next() * 140) / 5) * 5000;
     const wear = rng.next();
     // Worn places are cheaper for the rent they bring, but need more repairs
-    const yieldPct = 0.075 + wear * 0.025 + (rng.next() - 0.5) * 0.01;
+    const yieldPct = (easy ? 0.092 : 0.075) + wear * 0.025 + (rng.next() - 0.5) * 0.01;
     return { id: i, name, icon, price, rent: Math.round((price * yieldPct) / 12 / 25) * 25, wear };
   });
 }
 
-export function newLandlord(): LandlordState {
-  return { month: 0, cash: START_CASH, home: null, loan: 0, payment: 0, value: 0, tenant: null, vacantMonths: 0, repair: null, rentIn: 0, mortgagePaid: 0, interestPaid: 0, upkeep: 0, repairsPaid: 0, missedRent: 0, downPayment: 0, evictions: 0, pmiPaid: 0, lost: null };
+export function newLandlord(easy = false): LandlordState {
+  return { months: easy ? EASY_MONTHS : MONTHS, rate: MORTGAGE_RATE, arm: false, month: 0, cash: START_CASH, home: null, loan: 0, payment: 0, value: 0, tenant: null, vacantMonths: 0, repair: null, rentIn: 0, mortgagePaid: 0, interestPaid: 0, upkeep: 0, repairsPaid: 0, missedRent: 0, downPayment: 0, evictions: 0, pmiPaid: 0, lost: null };
 }
 
 /** Buy with `downPct` down (plus 3% closing costs). False if you can't afford it. */
-export function buyHome(s: LandlordState, l: Listing, downPct: number): boolean {
+export function buyHome(s: LandlordState, l: Listing, downPct: number, arm = false): boolean {
   const down = l.price * downPct;
   const closing = l.price * 0.03;
   if (down + closing > s.cash) return false;
@@ -96,7 +106,9 @@ export function buyHome(s: LandlordState, l: Listing, downPct: number): boolean 
   s.downPayment = down + closing;
   s.home = l;
   s.loan = l.price - down;
-  s.payment = monthlyPayment(s.loan);
+  s.arm = arm;
+  s.rate = arm ? ARM.start : MORTGAGE_RATE;
+  s.payment = monthlyPayment(s.loan, s.rate);
   s.value = l.price;
   return true;
 }
@@ -114,6 +126,9 @@ export function applicant(rng: Rng, rent: number, id: number): Applicant {
 export function accept(s: LandlordState, a: Applicant) {
   s.tenant = a;
 }
+
+/** How likely an applicant is to keep paying. */
+export const tenantLight = (a: Applicant): 'good' | 'warn' | 'bad' => (a.risk < 0.12 ? 'good' : a.risk < 0.2 ? 'warn' : 'bad');
 
 /** Fix the waiting repair now. */
 export function fixRepair(s: LandlordState): boolean {
@@ -133,7 +148,7 @@ const REPAIRS: [string, number][] = [
   ['Fridge died', 900],
 ];
 
-export type MonthEvent = { kind: 'repair'; what: string; cost: number } | { kind: 'missed'; amount: number } | { kind: 'moveOut'; why: string } | null;
+export type MonthEvent = { kind: 'repair'; what: string; cost: number } | { kind: 'missed'; amount: number } | { kind: 'moveOut'; why: string } | { kind: 'reset'; from: number; to: number; payment: number } | null;
 
 /** A month passes: rent, mortgage, taxes and insurance, upkeep, surprises and the market. */
 export function endMonth(s: LandlordState, rng: Rng): MonthEvent {
@@ -158,7 +173,7 @@ export function endMonth(s: LandlordState, rng: Rng): MonthEvent {
     }
   } else s.vacantMonths++;
   // Mortgage: interest first, the rest pays down the loan
-  const interest = s.loan * (MORTGAGE_RATE / 12);
+  const interest = s.loan * (s.rate / 12);
   s.loan = Math.max(0, s.loan - (s.payment - interest));
   s.cash -= s.payment;
   s.mortgagePaid += s.payment;
@@ -199,11 +214,21 @@ export function endMonth(s: LandlordState, rng: Rng): MonthEvent {
   // The market: about 4% a year on average, with wobbles
   s.value *= 1 + (0.04 + (rng.next() - 0.5) * 0.06) / 12;
   s.month++;
+  // An adjustable loan moves to the market rate, whatever that is by then
+  if (s.arm && s.month === ARM.resetAt) {
+    const from = s.rate;
+    s.rate = ARM.low + (ARM.high - ARM.low) * rng.next();
+    s.payment = monthlyPayment(s.loan, s.rate, 29);
+    ev = { kind: 'reset', from, to: s.rate, payment: s.payment };
+  }
   if (!s.lost && s.cash < 0) s.lost = { cause: `Foreclosure in month ${s.month}: your cash ran out and the $${Math.round(s.payment).toLocaleString('en-US')} mortgage payment bounced.${s.vacantMonths > 4 ? ` The place sat empty for ${s.vacantMonths} months.` : ''}` };
   return ev;
 }
 
 export const equity = (s: LandlordState) => s.value - s.loan;
+
+/** Tax, insurance, upkeep and any mortgage insurance for a month. */
+export const running = (h: Listing, loan: number) => (h.price * (0.017 + h.wear * 0.008)) / 12 + (loan > h.price * 0.8 ? (loan * PMI_RATE) / 12 : 0);
 
 /** Return on the money you put in: cash gained plus equity, over the down payment. */
 export function roi(s: LandlordState): number {
@@ -213,13 +238,14 @@ export function roi(s: LandlordState): number {
 
 export function landlordScore(s: LandlordState): number {
   if (s.lost) return 10;
-  return Math.round(Math.max(0, Math.min(100, 30 + roi(s) * 120)));
+  return Math.round(Math.max(0, Math.min(100, 30 + ((roi(s) * MONTHS) / s.months) * 120)));
 }
 
 export function takeaway(s: LandlordState): string {
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
   const cashFlow = (s.rentIn - s.mortgagePaid - s.upkeep - s.repairsPaid) / Math.max(1, s.month);
   if (s.lost) return `Your monthly costs (a ${usd(s.payment)} mortgage payment plus about ${usd(s.upkeep / Math.max(1, s.month))} for tax, insurance and upkeep) kept going when the rent didn't. Landlords keep a cash reserve of several months' costs for empty months and surprise repairs.`;
+  if (s.arm && s.month >= ARM.resetAt && Math.abs(s.rate - MORTGAGE_RATE) > 0.005) return `Your adjustable loan started at ${ARM.start * 100}% and reset to ${(s.rate * 100).toFixed(1)}%, against ${MORTGAGE_RATE * 100}% for a fixed one. ${s.rate > MORTGAGE_RATE ? 'It was cheap at first and then cost you more' : 'This time the gamble paid off'}: with an adjustable rate, you carry the risk of rates rising instead of the bank.`;
   if (s.pmiPaid > 500) return `A small down payment meant ${usd(s.pmiPaid)} in mortgage insurance (PMI) on top of ${usd(s.interestPaid)} in interest. Cash flow averaged ${usd(cashFlow)} a month and your equity reached ${usd(equity(s))}. Putting 20% down avoids PMI.`;
   return `Over ${s.month} months you collected ${usd(s.rentIn)} in rent and paid ${usd(s.interestPaid)} in mortgage interest; cash flow averaged ${usd(cashFlow)} a month and your equity grew to ${usd(equity(s))}. Rentals earn from two places: rent and a home's rising value.`;
 }

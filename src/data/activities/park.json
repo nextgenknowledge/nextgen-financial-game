@@ -5,7 +5,7 @@
       "id": "backpacker-dash", "name": "Backpacker Dash", "kind": "backpacker", "icon": "🧳", "building": "map-travel", "city": "park",
       "topics": ["budgeting", "fees", "economics"],
       "blurb": "Reach five cities in seven days on a backpacker's budget. Pick cheap-and-slow or fast-and-pricey for every leg, get local money without paying silly fees, and choose which sights are worth the cash.",
-      "entryBlurb": "Race across five cities in a week! Buses are cheap but slow, planes are fast but cost more.",
+      "entryBlurb": "Visit three cities in five days! Buses are cheap but slow, planes are fast but cost more.",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
     },
@@ -61,7 +61,7 @@
       "id": "mayor-year", "name": "Mayor for a Year", "kind": "mayor", "icon": "🏛️", "building": "town-hall", "city": "park",
       "topics": ["taxes", "budgeting", "debt"],
       "blurb": "Run the park's city for a year. Set the property tax, build schools, clinics, bus lines and parks where people need them, answer petitions, and decide how to pay when storms hit: borrow, tax, or cut.",
-      "entryBlurb": "Be the mayor! Use tax money to build things people love, and keep the city happy for a whole year.",
+      "entryBlurb": "Be the mayor! Use tax money to build things people love, and keep the city happy for eight months.",
       "entry": {}, "advanced": {},
       "stars": [40, 65, 85], "rewards": { "cash": [30, 60, 95], "xp": [50, 85, 130] }
     },

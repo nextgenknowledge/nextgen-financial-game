@@ -5,6 +5,7 @@
  * the screen is src/activities/kinds/games/FlipRoom.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const CLIENTS = 3;
 export const CLIENT_SECONDS = 35;
@@ -32,7 +33,11 @@ export interface Offer {
   quality: number;
   /** A "sale" tag: the "was" price shown. Fake when the item never sold for that. */
   sale?: { was: number; fake: boolean };
+  /** Advanced: sold as this many payments, with the total (10% more) left for you to work out. */
+  payments?: number;
 }
+export const EASY_CLIENTS = 2;
+export const PAY_LATER = { payments: 4, extra: 0.1 } as const;
 
 export interface Client {
   name: string;
@@ -44,6 +49,7 @@ export interface Client {
 export interface FlipState {
   client: number;
   clients: Client[];
+  level?: Difficulty;
   room: Partial<Record<Slot, Offer>>;
   spent: number;
   budgetCut: boolean;
@@ -56,14 +62,14 @@ export interface FlipState {
 
 const NAMES = ['Maya', 'Jon', 'Priya', 'Leo', 'Aisha', 'Tom', 'Hana', 'Kofi', 'Ruth', 'Dev'];
 
-export function newFlip(rng: Rng): FlipState {
-  const clients: Client[] = Array.from({ length: CLIENTS }, (_, i) => ({
+export function newFlip(rng: Rng, level?: Difficulty): FlipState {
+  const clients: Client[] = Array.from({ length: level === 'entry' ? EASY_CLIENTS : CLIENTS }, (_, i) => ({
     name: NAMES[Math.floor(rng.next() * NAMES.length)],
     budget: [900, 1100, 1300][i] + Math.round(rng.next() * 4) * 50,
     style: (['cozy', 'modern', 'retro'] as Style[])[Math.floor(rng.next() * 3)],
     needs: ['bed', 'desk', 'chair', 'lamp', 'storage'],
   }));
-  return { client: 0, clients, room: {}, spent: 0, budgetCut: false, results: [], savedUsed: 0, fakeSales: 0, lost: null };
+  return { level, client: 0, clients, room: {}, spent: 0, budgetCut: false, results: [], savedUsed: 0, fakeSales: 0, lost: null };
 }
 
 export const budget = (s: FlipState) => {
@@ -92,7 +98,9 @@ export function nextOffer(s: FlipState, rng: Rng, id: number): Offer {
       price = Math.round((price * 0.7) / 5) * 5;
     }
   }
-  return { id, slot, style, used, price, quality, sale };
+  const later = s.level === 'advanced' && !used && !sale && rng.next() < 0.4;
+  if (later) price = Math.round((price * (1 + PAY_LATER.extra)) / 4) * 4;
+  return { id, slot, style, used, price, quality, sale, payments: later ? PAY_LATER.payments : undefined };
 }
 
 /** Buy an offer into its slot (swapping out what was there: it's returned for half). */
@@ -131,18 +139,27 @@ export function handOver(s: FlipState) {
   s.budgetCut = false;
 }
 
-/** A client's score: every need filled, in their style, good quality, money left for them. */
+/** What the client pays you: more for a better room. Over budget, you cover the difference. */
+export const fee = (r: FlipState['results'][number], limit: number) => (r.over ? -Math.round(r.spent - limit) : Math.round((roomScore(r) * 1.5) / 5) * 5);
+
+/** Is this a good price for what it is? */
+export function priceLight(o: Offer): 'good' | 'warn' | 'bad' {
+  const [lo, hi] = SLOTS[o.slot].newPrice;
+  return o.price < lo ? 'good' : o.price > (lo + hi) / 2 ? 'bad' : 'warn';
+}
+
+/** A client's score: a room that all goes together counts most (a mixed one much less), then every need filled, money left for them and quality. */
 export function roomScore(r: FlipState['results'][number]): number {
   if (r.over) return 0;
   const n = r.client.needs.length;
   const left = Math.max(0, r.client.budget - r.spent) / r.client.budget;
-  return (r.filled / n) * 50 + (r.styleMatch / n) * 25 + r.quality * 15 + Math.min(1, left * 3) * 10;
+  return (r.filled / n) * 30 + (r.styleMatch / n) ** 2 * 45 + r.quality * 10 + Math.min(1, left * 3) * 15;
 }
 
 export function flipScore(s: FlipState): number {
   if (s.lost) return 10;
   if (!s.results.length) return 0;
-  return Math.round(s.results.reduce((t, r) => t + roomScore(r), 0) / CLIENTS);
+  return Math.round(s.results.reduce((t, r) => t + roomScore(r), 0) / s.clients.length);
 }
 
 export function takeaway(s: FlipState): string {

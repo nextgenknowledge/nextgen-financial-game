@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BURIED, DURATION, LANES, LOAN_APR, PLAYER_X, finished, inStorm, lossCause, move, newRainy, progress, rainyScore, takeaway, tick, type RainyState } from '@/game/sims/rainyDay';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function RainyDayRun(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -24,7 +24,7 @@ function Runner({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<RainyState>(newRainy(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Up and down arrows (or W and S) change lanes. Catch paychecks to fill your umbrella fund and dodge the wants. Emergency bills fill every lane: your fund has to pay them.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Up and down arrows (or W and S) change lanes. Catch paychecks to fill your umbrella fund and dodge the wants. Emergency bills fill every lane: your fund has to pay them.', tone: 'info' });
   const over = useRef(false);
   const frame = useRef(0);
 
@@ -107,7 +107,7 @@ function Runner({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     <>
       <Meters items={meters} />
       <Progress value={progress(v)} label={`${Math.max(0, Math.round(DURATION - v.t))} seconds to go${storm ? ' · laid off!' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className={cls('rd-track', storm && 'storm')}>
         {Array.from({ length: LANES }, (_, lane) => (
           <button key={lane} type="button" className="rd-lane" style={{ top: `${(lane / LANES) * 100}%`, height: `${100 / LANES}%` }} onClick={() => go(lane < v.lane ? -1 : lane > v.lane ? 1 : 0)} aria-label={`Lane ${lane + 1}`} />

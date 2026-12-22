@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BATCH, COST, NIGHTS, NIGHT_SECONDS, PATIENCE, RIVAL_PRICE, STALL_FEE, buyBatch, closeNight, finished, forecastCustomers, lossCause, newRush, nightOver, openNight, profit, rushScore, serve, takeaway, tick, tonight, type RushState } from '@/game/sims/nightRush';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function NightRush(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -27,7 +27,7 @@ function Stall({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const refresh = () => bump((n) => n + 1);
   const [phase, setPhase] = useState<'prep' | 'night'>('prep');
   const [order, setOrder] = useState(2);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Your fish-ball stall on Temple Street. Fish balls cost ${hk(COST)} each and don't keep overnight; the pitch costs ${hk(STALL_FEE)} a night.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Your fish-ball stall on Temple Street. Fish balls cost ${hk(COST)} each and don't keep overnight; the pitch costs ${hk(STALL_FEE)} a night.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -154,7 +154,7 @@ function Stall({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       <>
         <Meters items={meters} />
         <Progress value={v.night / NIGHTS} label={`Afternoon before night ${v.night + 1} of ${NIGHTS}`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="nr-prep">
           <div className="bk-app nr-forecast">
             <b>Tonight's forecast</b>
@@ -195,7 +195,7 @@ function Stall({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={Math.min(1, v.t / NIGHT_SECONDS)} label={`Night ${v.night + 1} of ${NIGHTS}${v.t >= NIGHT_SECONDS ? ' · last orders' : ''}${n.rain ? ' · rain' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="nr-night">
         <div className="nr-queue">
           {v.queue.length ? (

@@ -9,7 +9,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BEDS, CD_PENALTY, SEED, SEED_SECONDS, YEARS, YEAR_SECONDS, allSavings, cdTotal, cdUnlocked, decideStorm, finished, gardenScore, lossCause, newGarden, payEmergency, plant, takeaway, tick, total, type Bed, type GardenState } from '@/game/sims/moneyGarden';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function MoneyGarden(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Garden({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<GardenState>(newGarden(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Every few seconds a ${usd(SEED)} seed falls. Plant it in a bed (1, 2 or 3) before it lands in the jar, where it earns nothing. You have ${YEARS} years.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Every few seconds a ${usd(SEED)} seed falls. Plant it in a bed (1, 2 or 3) before it lands in the jar, where it earns nothing. You have ${YEARS} years.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -129,7 +129,7 @@ function Garden({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     <>
       <Meters items={meters} />
       <Progress value={(v.year - 1 + v.t / YEAR_SECONDS) / YEARS} label={`Year ${Math.min(v.year, YEARS)} of ${YEARS}${v.debt > 0 ? ` · card debt ${usd(v.debt)}` : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {pend?.kind === 'storm' && (
         <div className="bk-app cc-offer">
           <b>Storm over the index grove</b>

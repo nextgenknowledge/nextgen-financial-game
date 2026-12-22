@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '@/game/rng';
-import { MONTHS, buy, climbScore, newCredit, payStatement, purchase, takeaway, type Pay } from '@/game/sims/credit';
+import { MONTHS, buy, climbScore, creditScore, newCredit, payStatement, purchase, takeaway, type Pay } from '@/game/sims/credit';
 
 function play(seed: number, card: (amount: number, need: boolean) => 'card' | 'debit' | 'skip', pay: Pay) {
   const rng = makeRng(seed);
@@ -45,6 +45,18 @@ describe('Score Climber', () => {
     const s = play(2, () => 'card', 'late');
     expect(s.lost?.cause).toMatch(/collections/);
     expect(climbScore(s)).toBeLessThan(20);
+  });
+
+  it('a missed payment never raises the score, even in the first month', () => {
+    for (let before = 0; before < 6; before++) {
+      const s = newCredit();
+      s.score = creditScore(s);
+      for (let i = 0; i < before; i++) (buy(s, { id: i, icon: '', label: '', amount: 40, need: true }, 'card'), payStatement(s, 'full'));
+      buy(s, { id: 9, icon: '', label: '', amount: 90, need: true }, 'card');
+      const was = s.score;
+      payStatement(s, 'late');
+      expect(s.score).toBeLessThan(was - 25);
+    }
   });
 
   it('takeaways always carry a real number', () => {

@@ -7,12 +7,15 @@
  * screen is src/activities/kinds/games/Backpacker.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const DAYS = 7;
 export const HOURS = DAYS * 24;
 export const GOAL = 5;
 export const BUDGET = 820;
 export const MIN_STAY = 8;
+/** Entry: three cities in five days. */
+export const EASY = { goal: 3, hours: 5 * 24, budget: 560 } as const;
 /** Real seconds per game hour, in a city and on the move. */
 export const CITY_SECS = 2;
 export const TRAVEL_SECS = 0.5;
@@ -80,6 +83,12 @@ export interface Offer {
 }
 
 export interface DashState {
+  level?: Difficulty;
+  goal: number;
+  hours: number;
+  budget: number;
+  /** Advanced: how much dearer (or cheaper) foreign money has become since you set off. */
+  drift: number;
   hour: number;
   at: string;
   visited: string[];
@@ -99,8 +108,9 @@ export interface DashState {
 export const city = (id: string) => CITIES.find((c) => c.id === id)!;
 export const km = (a: City, b: City) => Math.hypot(a.x - b.x, a.y - b.y) * KM_PER_UNIT;
 
-export function newDash(): DashState {
-  return { hour: 9, at: START, visited: [], usd: BUDGET, way: null, stay: 0, moving: null, memories: 0, road: 0, spent: { travel: 0, beds: 0, food: 0, fun: 0, fees: 0, dcc: 0 }, log: [], lost: null, done: false };
+export function newDash(level?: Difficulty): DashState {
+  const [goal, hours, budget] = level === 'entry' ? [EASY.goal, EASY.hours, EASY.budget] : [GOAL, HOURS, BUDGET];
+  return { level, goal, hours, budget, drift: 1, hour: 9, at: START, visited: [], usd: budget, way: null, stay: 0, moving: null, memories: 0, road: 0, spent: { travel: 0, beds: 0, food: 0, fun: 0, fees: 0, dcc: 0 }, log: [], lost: null, done: false };
 }
 
 /** Prices for the three ways to every city you haven't been to. */
@@ -119,8 +129,8 @@ export function routes(s: DashState, rng: Rng): Route[] {
 }
 
 /** What a purchase of `local` money really costs in dollars, the way you're paying. */
-export function costUsd(local: number, c: City, way: MoneyWay | null, inDollars = false): number {
-  const base = local / c.rate;
+export function costUsd(local: number, c: City, way: MoneyWay | null, inDollars = false, drift = 1): number {
+  const base = (local / c.rate) * drift;
   if (inDollars) return base * (1 + DCC);
   return base * (1 + MARKUP[way ?? 'card']);
 }
@@ -140,8 +150,8 @@ export function chooseMoney(s: DashState, way: MoneyWay) {
 /** Buy an experience (or skip it). `inDollars` means accepting the machine's offer to charge in USD. */
 export function buy(s: DashState, o: Offer, inDollars: boolean) {
   const c = city(s.at);
-  const plain = o.local / c.rate;
-  const real = costUsd(o.local, c, s.way, inDollars);
+  const plain = (o.local / c.rate) * s.drift;
+  const real = costUsd(o.local, c, s.way, inDollars, s.drift);
   pay(s, plain, 'fun', real - plain);
   if (inDollars) s.spent.dcc += real - plain;
   s.memories += o.memories;
@@ -154,6 +164,8 @@ export function depart(s: DashState, r: Route, rng: Rng): boolean {
   const delay = rng.next() < MODES[r.mode].delay ? 2 + Math.floor(rng.next() * 5) : 0;
   s.moving = { route: r, left: r.hours + delay, delay };
   s.way = null;
+  // Exchange rates move while you travel: a weaker dollar makes everything abroad dearer
+  if (s.level === 'advanced') s.drift = Math.max(0.85, Math.min(1.25, s.drift * (0.94 + rng.next() * 0.16)));
   return true;
 }
 
@@ -173,19 +185,20 @@ export function advance(s: DashState, h: number): 'arrived' | 'night' | null {
       s.moving = null;
       s.stay = 0;
       ev = 'arrived';
-      if (s.visited.length >= GOAL) s.done = true;
+      if (s.visited.length >= s.goal) s.done = true;
     }
   } else {
     s.stay += h;
     // A bed for every night you spend in a city (overnight buses and trains save one)
     if (Math.floor((before - 22) / 24) !== Math.floor((s.hour - 22) / 24)) {
       const c = city(s.at);
-      pay(s, c.bed / c.rate, 'beds', costUsd(c.bed, c, s.way) - c.bed / c.rate);
+      const plain = (c.bed / c.rate) * s.drift;
+      pay(s, plain, 'beds', costUsd(c.bed, c, s.way, false, s.drift) - plain);
       ev = 'night';
     }
   }
-  if (!s.done && s.usd < 0) s.lost = { cause: `Out of money ${s.moving ? 'on the way to ' + city(s.moving.route.to).name : 'in ' + city(s.at).name} with ${s.visited.length} of ${GOAL} cities: $${Math.round(s.spent.travel)} went on tickets and $${Math.round(s.spent.fees + s.spent.dcc)} on fees.` };
-  else if (!s.done && s.hour >= HOURS + 9) s.lost = { cause: `Out of days with ${s.visited.length} of ${GOAL} cities. Slow legs added up: ${Math.round(s.road)} hours were spent on the road.` };
+  if (!s.done && s.usd < 0) s.lost = { cause: `Out of money ${s.moving ? 'on the way to ' + city(s.moving.route.to).name : 'in ' + city(s.at).name} with ${s.visited.length} of ${s.goal} cities: $${Math.round(s.spent.travel)} went on tickets and $${Math.round(s.spent.fees + s.spent.dcc)} on fees.` };
+  else if (!s.done && s.hour >= s.hours + 9) s.lost = { cause: `Out of days with ${s.visited.length} of ${s.goal} cities. Slow legs added up: ${Math.round(s.road)} hours were spent on the road.` };
   return ev;
 }
 
@@ -217,15 +230,16 @@ export const fmt = (local: number, c: City) => `${c.sym}${Math.round(local).toLo
 
 /** 0..100: cities reached, memories made and money left. */
 export function dashScore(s: DashState): number {
-  const cities = (s.visited.length / GOAL) * 45;
-  const mem = Math.min(1, s.memories / 18) * 30;
-  const left = Math.min(1, Math.max(0, s.usd) / 250) * 25;
+  const cities = (s.visited.length / s.goal) * 45;
+  const mem = Math.min(1, s.memories / ((18 * s.goal) / GOAL)) * 30;
+  const left = Math.min(1, Math.max(0, s.usd) / ((250 * s.budget) / BUDGET)) * 25;
   if (s.lost) return Math.round(Math.min(30, cities * 0.6));
   return Math.round(cities + mem + left);
 }
 
 export function takeaway(s: DashState): string {
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
+  if (Math.abs(s.drift - 1) > 0.09) return `The dollar ended the trip ${Math.round(Math.abs(1 - 1 / s.drift) * 100)}% ${s.drift > 1 ? 'weaker, so every bed and ticket abroad cost you more' : 'stronger, so everything abroad got cheaper'}. That is currency risk: prices in another country can change for you even when nobody there changes them.`;
   if (s.spent.dcc > 3) return `Paying in dollars when the card machine offered cost you ${usd(s.spent.dcc)} extra: its "convenient" rate was about 7% worse. Abroad, always choose to pay in the local currency.`;
   if (s.spent.fees > 25) return `Fees and poor exchange rates cost you ${usd(s.spent.fees)} this trip. A card with no foreign transaction fee, or one ATM withdrawal per city, keeps that close to zero.`;
   return `Tickets cost ${usd(s.spent.travel)} and you spent ${Math.round(hoursOnRoad(s))} hours on the road. Slow and cheap saves money but spends days; every trip trades time against money.`;

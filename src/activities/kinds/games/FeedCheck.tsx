@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { POSTS, POST_SECONDS, START_MONEY, current, due, feedScore, follow, lossCause, newFeed, over, skip, takeaway, type FeedState, type Post } from '@/game/sims/feedCheck';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
@@ -46,7 +46,7 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<FeedState>(newFeed(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Follow a post and your portfolio acts on it. Skip it and nothing happens. Results land a couple of posts later.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Follow a post and your portfolio acts on it. Skip it and nothing happens. Results land a couple of posts later.', tone: 'info' });
   const t = useRef(0);
   const finished = useRef(false);
 
@@ -137,7 +137,7 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={(v.i + t.current / POST_SECONDS) / POSTS} label={`Post ${Math.min(POSTS, v.i + 1)} of ${POSTS}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="fc-phone">
         {prev.map((q) => (
           <Card key={q.id} p={q} faded />

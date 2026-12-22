@@ -6,12 +6,19 @@
  * src/activities/kinds/games/Mayor.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const SIZE = 5;
 export const MONTHS = 12;
 export const MONTH_SECONDS = 9;
 export const DEBT_LIMIT = 400_000;
 export const BOND_RATE = 0.06;
+/** Entry governs for eight months, with three kinds of service. */
+export const EASY_MONTHS = 8;
+export const EASY_SERVICES: Service[] = ['park', 'bus', 'school'];
+/** Advanced: past this much debt the city's credit rating drops and all its borrowing costs more. */
+export const DOWNGRADE_AT = 120_000;
+export const JUNK_RATE = 0.1;
 
 export type Service = 'school' | 'clinic' | 'bus' | 'fire' | 'park';
 export const SERVICES: Record<Service, { name: string; icon: string; build: number; upkeep: number; boost: number; reach: number }> = {
@@ -36,6 +43,10 @@ export type EventCard =
   | { kind: 'grant'; amount: number; condition: Service };
 
 export interface MayorState {
+  level?: Difficulty;
+  months: number;
+  /** What the city pays to borrow now. */
+  bondRate: number;
   month: number;
   tiles: Tile[];
   treasury: number;
@@ -53,14 +64,14 @@ export interface MayorState {
 
 const NAMES = ['Northgate', 'Elm Row', 'Mill Hill', 'Lakeside', 'Old Town', 'Harbor Rd', 'Fountain Sq', 'Oak Park', 'Rail Yards', 'Riverside', 'Market St', 'Hilltop', 'Civic Ctr', 'Bay View', 'Pine Hollow', 'Southside', 'Canal St', 'Midtown', 'Brookfield', 'West End', 'Garden Row', 'Union Sq', 'Kite Hill', 'Ferry Lane', 'Stone Gate'];
 
-export function newCity(rng: Rng): MayorState {
+export function newCity(rng: Rng, level?: Difficulty): MayorState {
   const tiles: Tile[] = NAMES.map((name, i) => {
     const x = i % SIZE;
     const y = Math.floor(i / SIZE);
     const central = 2 - Math.max(Math.abs(x - 2), Math.abs(y - 2));
     return { name, pop: Math.round((800 + central * 900 + rng.next() * 700) / 50) * 50, service: null, damaged: false };
   });
-  const s: MayorState = { month: 0, tiles, treasury: 250_000, debt: 0, tax: 1.0, happy: 55, interestPaid: 0, servicesBuilt: 0, revenue: 0, spending: 0, lost: null, log: [] };
+  const s: MayorState = { level, months: level === 'entry' ? EASY_MONTHS : MONTHS, bondRate: BOND_RATE, month: 0, tiles, treasury: 250_000, debt: 0, tax: 1.0, happy: 55, interestPaid: 0, servicesBuilt: 0, revenue: 0, spending: 0, lost: null, log: [] };
   s.happy = cityHappiness(s);
   return s;
 }
@@ -138,7 +149,8 @@ export function payStorm(s: MayorState, ev: Extract<EventCard, { kind: 'storm' }
 export function endMonth(s: MayorState) {
   const rev = monthlyRevenue(s);
   const up = monthlyUpkeep(s);
-  const interest = s.debt * (BOND_RATE / 12);
+  if (s.level === 'advanced') s.bondRate = s.debt > DOWNGRADE_AT ? JUNK_RATE : BOND_RATE;
+  const interest = s.debt * (s.bondRate / 12);
   s.treasury += rev - up - interest;
   s.revenue += rev;
   s.spending += up;
@@ -162,7 +174,7 @@ export function endMonth(s: MayorState) {
   s.month++;
   s.happy = cityHappiness(s);
   if (!s.lost && s.happy < 25) s.lost = { cause: `Voted out in month ${s.month}: happiness fell to ${s.happy}. ${s.tax > 1.4 ? `A ${s.tax.toFixed(2)}% tax rate` : 'Too few services'} left people unhappy.` };
-  else if (!s.lost && s.debt > DEBT_LIMIT) s.lost = { cause: `The city hit its debt limit in month ${s.month}: $${Math.round(s.debt / 1000)}k borrowed, costing $${Math.round((s.debt * BOND_RATE) / 12 / 1000)}k a month in interest.` };
+  else if (!s.lost && s.debt > DEBT_LIMIT) s.lost = { cause: `The city hit its debt limit in month ${s.month}: $${Math.round(s.debt / 1000)}k borrowed, costing $${Math.round((s.debt * s.bondRate) / 12 / 1000)}k a month in interest.` };
 }
 
 /** This month's event: a storm, a petition from a neighbourhood, or a grant offer. */
@@ -177,10 +189,11 @@ export function rollEvent(s: MayorState, rng: Rng): EventCard | null {
   if (r < 0.66) {
     const lonely = s.tiles.map((_, i) => i).filter((i) => tileHappiness(s, i) < 55);
     const tile = lonely.length ? lonely[Math.floor(rng.next() * lonely.length)] : Math.floor(rng.next() * s.tiles.length);
-    const want = (Object.keys(SERVICES) as Service[])[Math.floor(rng.next() * 5)];
+    const list = s.level === 'entry' ? EASY_SERVICES : (Object.keys(SERVICES) as Service[]);
+    const want = list[Math.floor(rng.next() * list.length)];
     return { kind: 'petition', tile, want };
   }
-  if (r < 0.88) return { kind: 'grant', amount: 30_000 + Math.floor(rng.next() * 4) * 10_000, condition: (Object.keys(SERVICES) as Service[])[Math.floor(rng.next() * 5)] };
+  if (r < 0.88) return { kind: 'grant', amount: 30_000 + Math.floor(rng.next() * 4) * 10_000, condition: (s.level === 'entry' ? EASY_SERVICES : (Object.keys(SERVICES) as Service[]))[Math.floor(rng.next() * (s.level === 'entry' ? EASY_SERVICES.length : 5))] };
   return null;
 }
 

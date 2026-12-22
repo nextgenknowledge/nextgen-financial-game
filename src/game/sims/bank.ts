@@ -33,6 +33,8 @@ export interface Loan {
   rate: number;
   risk: number;
   defaulted: boolean;
+  /** Who borrowed it (loans you made, not the ones that came with the bank). */
+  name?: string;
 }
 
 export interface BankState {
@@ -59,19 +61,24 @@ export interface BankState {
   rival: { save: number; loan: number };
   /** Rate hikes (unlocked at the Loan Desk): the central bank raises rates at HIKE_MONTH. */
   hikes: boolean;
+  /** A second rise at HIKE_AGAIN. */
+  hikeAgain: boolean;
+  /** Entry: rates stay put and only two of the big decisions come up. */
+  easy: boolean;
   /** A big depositor's money, paid its own higher rate (the big-deposit decision). */
   bigDeposit: number;
 }
 export const HIKE_MONTH = 6;
+export const HIKE_AGAIN = 9;
 export const HIKE = 0.025;
 
 /** You take over a working bank: half the deposits are already lent out to steady borrowers. */
 export const STARTING_BOOK = [80_000, 70_000, 60_000, 50_000, 45_000, 35_000];
 
-export function newBank(opts: { hikes?: boolean } = {}): BankState {
+export function newBank(opts: { hikes?: boolean; hikeAgain?: boolean; easy?: boolean } = {}): BankState {
   const loans: Loan[] = STARTING_BOOK.map((amount, i) => ({ id: -1 - i, amount, rate: 0.085, risk: 0.04, defaulted: false }));
   const lent = STARTING_BOOK.reduce((a, b) => a + b, 0);
-  return { week: 0, deposits: 1_000_000, vault: 1_000_000 - lent, loans, saveRate: RIVAL.save, loanRate: RIVAL.loan, profit: 0, interestEarned: 0, interestPaid: 0, defaults: 0, rumour: 0, lost: null, lastWithdrawal: 0, approved: 0, declined: 0, emergency: false, owedCentral: 0, rival: { ...RIVAL }, hikes: !!opts.hikes, bigDeposit: 0 };
+  return { week: 0, deposits: 1_000_000, vault: 1_000_000 - lent, loans, saveRate: RIVAL.save, loanRate: RIVAL.loan, profit: 0, interestEarned: 0, interestPaid: 0, defaults: 0, rumour: 0, lost: null, lastWithdrawal: 0, approved: 0, declined: 0, emergency: false, owedCentral: 0, rival: { ...RIVAL }, hikes: !!opts.hikes, hikeAgain: !!opts.hikeAgain, easy: !!opts.easy, bigDeposit: 0 };
 }
 
 /** A strong year's profit (full marks for profit). */
@@ -90,7 +97,7 @@ const NAMES: [string, string, string][] = [
   ['Leo', '🧒', 'pay for college'],
   ['Hana', '👩', 'open a nail studio'],
   ['Sam', '🧑', 'consolidate credit card debt'],
-  ['The Garcias', '👪', 'buy their first home'],
+  ['Elena', '👩', 'buy a first home'],
   ['Dev', '🧑', 'launch a phone app'],
   ['Ruth', '🧓', 'renovate a rental flat'],
   ['Kofi', '🧑', 'buy farm equipment'],
@@ -110,11 +117,23 @@ export function applicant(rng: Rng, id: number): Applicant {
   return { id, name, icon, purpose, amount, score, dti, risk };
 }
 
+/** What a loan should bring in by year end at today's rate: the interest, and the likely loss to set against it. */
+export function outlook(s: BankState, a: Applicant): { interest: number; loss: number } {
+  const left = (MONTHS - s.week) / MONTHS;
+  const steep = Math.max(0, s.loanRate - s.rival.loan) * 3;
+  return { interest: a.amount * s.loanRate * left, loss: a.amount * 0.6 * (a.risk + steep) * left };
+}
+/** Good, could go either way, or likely to lose money. */
+export function riskLight(s: BankState, a: Applicant): 'good' | 'warn' | 'bad' {
+  const o = outlook(s, a);
+  return o.loss < o.interest * 0.5 ? 'good' : o.loss < o.interest ? 'warn' : 'bad';
+}
+
 /** Approve a loan: cash leaves the vault and starts earning interest. */
 export function approve(s: BankState, a: Applicant): boolean {
   if (a.amount > s.vault) return false;
   s.vault -= a.amount;
-  s.loans.push({ id: a.id, amount: a.amount, rate: s.loanRate, risk: a.risk, defaulted: false });
+  s.loans.push({ id: a.id, amount: a.amount, rate: s.loanRate, risk: a.risk, defaulted: false, name: a.name });
   s.approved++;
   return true;
 }
@@ -127,11 +146,17 @@ export function decline(s: BankState) {
  * A month passes: interest in and out, deposits flowing with your savings rate, loans repaying
  * or defaulting, and the withdrawals that test your vault.
  */
-export function endMonth(s: BankState, rng: Rng): { withdrawn: number; defaulted: number; repaid: number; rush: boolean; hike: boolean } {
+export function endMonth(s: BankState, rng: Rng): { withdrawn: number; defaulted: number; repaid: number; rush: boolean; hike: boolean; net: number; paidIn: { name: string; amount: number }[]; failed: { name?: string; loss: number }[] } {
   const w = 1 / 12;
   // Interest earned on loans and paid to savers
   let earned = 0;
-  for (const l of s.loans) if (!l.defaulted) earned += l.amount * l.rate * w;
+  const paidIn: { name: string; amount: number }[] = [];
+  const failed: { name?: string; loss: number }[] = [];
+  for (const l of s.loans)
+    if (!l.defaulted) {
+      earned += l.amount * l.rate * w;
+      if (l.name) paidIn.push({ name: l.name, amount: l.amount * l.rate * w });
+    }
   const paid = (s.deposits - s.bigDeposit) * s.saveRate * w + s.bigDeposit * BIG_DEPOSIT.rate * w;
   s.interestEarned += earned;
   s.interestPaid += paid;
@@ -154,6 +179,7 @@ export function endMonth(s: BankState, rng: Rng): { withdrawn: number; defaulted
       l.defaulted = true;
       defaulted += l.amount;
       s.defaults += l.amount;
+      failed.push({ name: l.name, loss: l.amount * 0.6 });
       s.profit -= l.amount * 0.6; // about 40% is recovered
       s.vault += l.amount * 0.4;
     } else if (rng.next() < 0.03) {
@@ -179,9 +205,9 @@ export function endMonth(s: BankState, rng: Rng): { withdrawn: number; defaulted
   if (rng.next() < 0.08 + thin * 1.5) s.rumour = 0.07 + rng.next() * 0.08 + thin * 0.8;
   s.week++;
   // The central bank raises rates: savers expect more at once, but loans already made keep their old rate
-  const hike = s.hikes && s.week === HIKE_MONTH;
+  const hike = (s.hikes && s.week === HIKE_MONTH) || (s.hikeAgain && s.week === HIKE_AGAIN);
   if (hike) s.rival = { save: s.rival.save + HIKE, loan: s.rival.loan + HIKE };
-  return { withdrawn, defaulted, repaid, rush, hike };
+  return { withdrawn, defaulted, repaid, rush, hike, net: earned - paid, paidIn, failed };
 }
 
 /** Emergency cash from the central bank: keeps the doors open, at a price. */
@@ -230,7 +256,7 @@ const worstLoan = (s: BankState) => [...s.loans].filter((l) => !l.defaulted).sor
 /** The decision for this month, if there is one (null when it doesn't apply, say no loans to sell). */
 export function situationFor(s: BankState): Situation | null {
   const id = SITUATIONS.find(([m]) => m === s.week)?.[1];
-  if (!id) return null;
+  if (!id || (s.easy && id !== 'late-borrower' && id !== 'examiner')) return null;
   if (id === 'big-deposit')
     return {
       id,
@@ -334,7 +360,7 @@ export function bankScore(s: BankState): number {
 export function takeaway(s: BankState): string {
   if (s.lost) return 'Banks lend out most of your deposit and keep only a slice as cash. That works until everyone wants their money at once, which is why deposit insurance (up to $250,000 per person in the US) exists.';
   const old = s.hikes ? s.loans.filter((l) => l.rate < s.rival.loan - 0.005).length : 0;
-  if (s.hikes && old) return `When rates rose ${HIKE * 100} points, savers wanted more straight away, but ${old} loan${old === 1 ? '' : 's'} you had already made kept the old rate. Borrowing short and lending long squeezes a bank when rates climb: it is what sank several US banks in 2023.`;
+  if (s.hikes && old) return `When rates rose ${HIKE * 100 * (s.hikeAgain ? 2 : 1)} points, savers wanted more straight away, but ${old} loan${old === 1 ? '' : 's'} you had already made kept the old rate. Borrowing short and lending long squeezes a bank when rates climb: it is what sank several US banks in 2023.`;
   const spread = ((s.interestEarned - s.interestPaid) / Math.max(1, s.interestEarned)) * 100;
   return `Your bank earned ${k(s.interestEarned)} in loan interest and paid savers ${k(s.interestPaid)}: that gap (the spread) is how banks make money. Bad loans cost you ${k(s.defaults * 0.6)}${spread > 0 ? '' : ', more than the spread earned'}.`;
 }

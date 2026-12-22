@@ -10,7 +10,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { ADVERTISED, APP_CUT, DETOUR_KM, FUEL_JUMP, HOUR_SECONDS, MAX_BAG, OFFER_LIFE, RENT, SHIFT_HOURS, SHIFT_SECONDS, accept, dashScore, earned, endShift, finished, fuelFor, hour, hourly, keep, lossCause, net, newDash, raining, skip, takeaway, tick, type DashState } from '@/game/sims/dimSumDash';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function DimSumDash(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -29,7 +29,7 @@ function Shift({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<DashState>(newDash(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `Orders pop up every few seconds. Accept the good ones; your scooter takes everything in the bag on its next run. Tips shrink while food waits, the app keeps ${Math.round(APP_CUT * 100)}% of every fee, and fuel is on you.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Orders pop up every few seconds. Accept the good ones; your scooter takes everything in the bag on its next run. Tips shrink while food waits, the app keeps ${Math.round(APP_CUT * 100)}% of every fee, and fuel is on you.`, tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -141,7 +141,7 @@ function Shift({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={v.t / SHIFT_SECONDS} label={`${clock(v.t)} · hour ${hour(v) + 1} of ${SHIFT_HOURS}${raining(v) ? ' · raining' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="dd-desk">
         <div className="dd-offers">
           <b className="small">New orders (A accept, S skip)</b>

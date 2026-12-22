@@ -5,8 +5,8 @@ import type { KindProps } from '../../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { CABINET_SECONDS, smashScore, spawnMsg, type Msg, type SmashScore } from '@/game/sims/arcade';
-import { Debrief, Meters, useGameClock, useRuns, type MeterSpec } from '../kit';
+import { CABINET_SECONDS, giveaway, smashScore, spawnMsg, type Msg, type SmashScore } from '@/game/sims/arcade';
+import { Debrief, Meters, News, call, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from '../kit';
 
 export default function ScamSmash(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -16,6 +16,8 @@ export default function ScamSmash(props: KindProps) {
 function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const easy = isEntry();
+  const [note, setNote] = useState<Note | null>(null);
   const [flash, setFlash] = useState<Record<number, 'good' | 'bad'>>({});
   const sc = useRef<SmashScore>({ smashed: 0, mistakes: 0, missed: 0 });
   const t = useRef(0);
@@ -42,16 +44,20 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
         else if (m.scam) sc.current.missed++;
       }
       if (spawnT.current <= 0) {
-        spawnT.current = Math.max(0.45, 0.9 - t.current / 120);
+        spawnT.current = Math.max(0.45, 0.9 - t.current / 120) * (easy ? 1.9 : 1.15);
         const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => !next.some((m) => m.slot === i));
-        if (free.length) next.push(spawnMsg(rng, id.current++, free[Math.floor(rng.next() * free.length)], t.current));
+        if (free.length) next.push(spawnMsg(rng, id.current++, free[Math.floor(rng.next() * free.length)], t.current, easy ? 'entry' : 'advanced'));
       }
       return next;
     });
     if (t.current >= CABINET_SECONDS) {
       over.current = true;
       const s = sc.current;
-      const score = smashScore(s);
+      // Entry shows about half as many messages, so each one counts for more
+      const score = easy ? smashScore({ ...s, smashed: s.smashed * 1.7 }) : smashScore(s);
+      call('Scams smashed', s.smashed, 'caught');
+      call('Real messages smashed', -s.mistakes, 'by mistake');
+      call('Scams that got through', -s.missed, 'missed');
       onEnd({
         score,
         won: score >= 30,
@@ -70,14 +76,18 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     if (m.scam) {
       sc.current.smashed++;
       playSfx('coin');
+      setNote({ stamp: 'Scam', text: giveaway(m.text), tone: 'good' });
     } else {
       sc.current.mistakes++;
       playSfx('wrong');
+      setNote({ stamp: 'That was real', text: `${m.from} did not ask for money, passwords or a click on a strange link.`, tone: 'bad' });
     }
     setFlash((f) => ({ ...f, [m.slot]: m.scam ? 'good' : 'bad' }));
     setTimeout(() => setFlash((f) => ({ ...f, [m.slot]: undefined as unknown as 'good' })), 250);
     setMsgs((list) => list.filter((x) => x.id !== m.id));
   };
+
+  useNow(() => 'Smash messages that ask for money, gift cards, passwords or a click on a strange link. Leave messages from people just telling you something.');
 
   const s = sc.current;
   const meters: MeterSpec[] = [
@@ -89,6 +99,7 @@ function Board({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   return (
     <>
       <Meters items={meters} />
+      {note ? <News note={note} /> : <div className="bk-news info">Tap the messages that are scams. Leave the real ones alone.</div>}
       <div className="ss-grid">
         {Array.from({ length: 9 }, (_, slot) => {
           const m = msgs.find((x) => x.slot === slot);

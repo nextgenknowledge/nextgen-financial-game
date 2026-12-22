@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { rivalMargin, WAR_AT, BANK_LOT, KIND_TEXT, QUOTES, QUOTE_SECONDS, RIVAL_MARGIN, TRAVELLERS, bankBuy, bankSell, bestPossible, dayProfit, drift, finished, gets, lossCause, newRush, newsSoon, profitAt, quote, rushScore, takeaway, traveller, type RushState } from '@/game/sims/exchangeRush';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function ExchangeRush(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -26,7 +26,7 @@ function Booth({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   const s = useRef<RushState>(newRush(rng, { priceWar: activeUnlocks('exchange-rush').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Your booth is open. Quote each traveller a margin: too high and they cross the hall to the rival, too low and you earn nothing.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Your booth is open. Quote each traveller a margin: too high and they cross the hall to the rival, too low and you earn nothing.', tone: 'info' });
   const t = useRef(0);
   const over = useRef(false);
 
@@ -135,7 +135,7 @@ function Booth({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     <>
       <Meters items={meters} />
       <Progress value={t.current / QUOTE_SECONDS} label={`Traveller ${v.i + 1} of ${TRAVELLERS} · real rate ${midText}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {v.priceWar && v.i >= WAR_AT && v.i < WAR_AT + 3 && <div className="bk-news bad">Price war: the booth across the hall just cut its hidden margin to 4.5%. Savvy travellers will compare.</div>}
       {newsSoon(v) && <div className="bk-news bad">Breaking: a Bank of England announcement is due any minute. The pound could move sharply.</div>}
       <div className="xr-hall">

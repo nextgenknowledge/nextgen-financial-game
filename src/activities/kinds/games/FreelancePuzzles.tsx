@@ -11,7 +11,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { BURNOUT, CAPACITY, LIVING, OFFER_LIFE, TAX_POTS, TAX_RATE, WEEKS, WEEK_SECONDS, accept, decline, finished, freelanceScore, lossCause, net, newFreelance, offeredHours, payFor, setPot, setRate, startWeek, strain, takeaway, tap, tick, type FreelanceState } from '@/game/sims/freelance';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function FreelancePuzzles(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -25,7 +25,7 @@ function Cafe({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   const s = useRef<FreelanceState>(newFreelance({ bust: activeUnlocks('freelance-puzzles').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: `You're a freelance coder with ${usd(500)} and ${usd(LIVING)} a week of living costs. Set your hourly rate and a tax pot, then take on client jobs. Clients pay the week after you deliver.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You're a freelance coder with ${usd(500)} and ${usd(LIVING)} a week of living costs. Set your hourly rate and a tax pot, then take on client jobs. Clients pay the week after you deliver.`, tone: 'info' });
   const [shake, setShake] = useState(0);
   const over = useRef(false);
 
@@ -143,7 +143,7 @@ function Cafe({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
       <>
         <Meters items={meters} />
         <Progress value={(v.week - 1) / WEEKS} label={`Monday, week ${v.week} of ${WEEKS}`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="le-morning fl-monday">
           <div className="le-col">
             <b className="small">Your hourly rate</b>
@@ -189,7 +189,7 @@ function Cafe({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     <>
       <Meters items={meters} />
       <Progress value={v.phase === 'off' ? 1 : v.t / WEEK_SECONDS} label={v.phase === 'off' ? `Week ${v.week}: burned out, resting` : `Week ${v.week} of ${WEEKS} · ${usd(v.rate)} an hour`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       <div className="fl-hours">
         <span className="small">Booked this week</span>
         <div className="fl-bar">

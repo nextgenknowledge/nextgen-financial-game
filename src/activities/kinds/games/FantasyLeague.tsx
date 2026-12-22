@@ -11,7 +11,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { DEADLINE_WEEK, PICKS, PICK_SECONDS, SECTORS, SWAP_FEE, WEEKS, WEEK_SECONDS, autoPick, botPick, draft, freeAgents, leagueScore, lossCause, newLeague, owner, playWeek, ret, roster, standings, swap, takeaway, team, value, type Company, type LeagueState, type TeamId } from '@/game/sims/fantasyLeague';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
@@ -38,7 +38,7 @@ function League({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<LeagueState>(newLeague(rng));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'Draft five companies. Last year\'s return is shown, but last year is not this year.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'Draft five companies. Last year\'s return is shown, but last year is not this year.', tone: 'info' });
   const [picking, setPicking] = useState<number | null>(null);
   const [deadline, setDeadline] = useState<null | { out: Company; inn: Company }>(null);
   const t = useRef(0);
@@ -156,7 +156,7 @@ function League({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     return (
       <>
         <Progress value={yours ? t.current / PICK_SECONDS : 0} label={yours ? `Round ${round} of ${PICKS}: your pick (${Math.ceil(PICK_SECONDS - t.current)}s)` : `Round ${round}: ${team(v, v.order[0]).name} is picking…`} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="fl-pool">
           {v.companies.map((c) => {
             const by = owner(v, c.id);
@@ -182,7 +182,7 @@ function League({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     <>
       <Meters items={meters} />
       <Progress value={(v.week + t.current / WEEK_SECONDS) / WEEKS} label={`Week ${Math.min(WEEKS, v.week + 1)} of ${WEEKS}${v.week < DEADLINE_WEEK ? ` · trade deadline after week ${DEADLINE_WEEK}` : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {deadline && (
         <div className="bk-app fm-call" role="alertdialog">
           <b>Trade deadline!</b>

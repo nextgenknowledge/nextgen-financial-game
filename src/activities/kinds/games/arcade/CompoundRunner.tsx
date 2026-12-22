@@ -6,7 +6,7 @@ import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { CABINET_SECONDS, GROWTH, LANES, newRunner, runnerScore, stepRunner, type RunnerState } from '@/game/sims/arcade';
-import { Debrief, Meters, useGameClock, useRuns, type MeterSpec } from '../kit';
+import { Debrief, Meters, call, flash, isEntry, useGameClock, useNow, useRuns, type MeterSpec } from '../kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 
@@ -17,7 +17,9 @@ export default function CompoundRunner(props: KindProps) {
 
 function Track({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<RunnerState>(newRunner());
+  const s = useRef<RunnerState>(null as unknown as RunnerState);
+  const easy = isEntry();
+  if (!s.current) s.current = newRunner(easy ? 'entry' : 'advanced');
   const id = useRef(0);
   const over = useRef(false);
   const [pop, setPop] = useState<string | null>(null);
@@ -29,15 +31,23 @@ function Track({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     const r = stepRunner(v, dt, rng, () => id.current++);
     if (r.got === 'coin') playSfx('coin');
     if (r.got === 'shop') {
-      playSfx('wrong');
-      setPop('Impulse buy! −20% of your pot');
+      flash(-(r.bite ?? 0), 'Impulse buy', true);
+      setPop(`Impulse buy! −${easy ? 12 : 20}% of your pot`);
     }
     if (r.grew) {
-      playSfx('star');
+      flash(r.grew, 'Growth', true);
       setPop(`Growth: +${usd(r.grew)}`);
+    }
+    if (r.fell) {
+      flash(-r.fell, 'The market dropped 30%');
+      setPop('Market drop! Keep saving: it grows back');
     }
     if (v.t >= CABINET_SECONDS) {
       over.current = true;
+      call('Coins you saved', v.saved);
+      call('Growth on top', v.growth);
+      call('Impulse buys', -v.spent);
+      if (v.crashed) call('The market drop', -v.crashed);
       const share = v.saved > 0 ? Math.round((v.growth / v.saved) * 100) : 0;
       onEnd({
         score: runnerScore(v),
@@ -45,7 +55,7 @@ function Track({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
         icon: '🏃',
         title: `Pot: ${usd(v.pot)}`,
         cause: v.spent > v.pot ? `Impulse buys took ${usd(v.spent)}, more than you ended with.` : undefined,
-        takeaway: `You put in ${usd(v.saved)} and growth added ${usd(v.growth)} on top, ${share}% more without lifting a finger. Money saved early grows the longest, because growth earns growth.`,
+        takeaway: `You put in ${usd(v.saved)} and growth added ${usd(v.growth)} on top, ${share}% more without lifting a finger. Money saved early grows the longest, because growth earns growth.${v.crashed ? ` The market drop took ${usd(v.crashed)}, but whatever stayed in kept growing.` : ''}`,
         summary: `Pot ${usd(v.pot)}.`,
       });
     }
@@ -70,10 +80,12 @@ function Track({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     return () => clearTimeout(id2);
   }, [pop]);
 
+  useNow(() => 'Move into the lanes with coins and out of the lanes with shopping bags. Coins you grab early grow the most.');
+
   const v = s.current;
   const meters: MeterSpec[] = [
     { label: 'Time', icon: '⏱️', value: CABINET_SECONDS - v.t, fill: 1 - v.t / CABINET_SECONDS, text: `${Math.ceil(CABINET_SECONDS - v.t)}s` },
-    { label: 'Pot', icon: '💰', value: v.pot, fill: v.pot / 600, text: usd(v.pot), tone: 'good' },
+    { label: 'Pot', icon: '💰', value: v.pot, fill: v.pot / 600, text: usd(v.pot), tone: 'good', purse: true },
     { label: 'Put in', icon: '🪙', value: v.saved, fill: v.saved / 400, text: usd(v.saved) },
     { label: 'Growth', icon: '📈', value: v.growth, fill: v.growth / 200, text: `+${usd(v.growth)} · every ${GROWTH.every}s`, tone: 'good' },
   ];

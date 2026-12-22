@@ -11,7 +11,7 @@ import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { activeUnlocks } from './career';
 import { BRANCH_COST, INVESTOR, LLC_COST, MARKETING, ORDER_PENALTY, PARTS, PRICE, QUARTERS, QUARTER_SECONDS, SALARY, becomeLlc, capacity, chooseSplit, companyValue, costs, demand, eventFor, finished, fire, garageScore, hire, lossCause, newGarage, openBranch, ownPct, resolve, runQuarter, takeaway, yourWealth, type Event, type GarageState } from '@/game/sims/garageGlobal';
-import { Debrief, Meters, Progress, useGameClock, useRuns, type MeterSpec } from './kit';
+import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function GarageGlobal(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -26,7 +26,7 @@ function Garage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
   const s = useRef<GarageState>(newGarage({ slowPay: activeUnlocks('garage-global').length > 0 }));
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<{ text: string; tone: 'good' | 'bad' | 'info' } | null>({ text: 'You and a friend are starting a bike-repair business in your garage. First: how do you split the company?', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: 'You and a friend are starting a bike-repair business in your garage. First: how do you split the company?', tone: 'info' });
   const ev = useRef<Event | null>(null);
   const t = useRef(0);
   const over = useRef(false);
@@ -146,7 +146,7 @@ function Garage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     return (
       <>
         <Meters items={meters} />
-        {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+        <News note={note} />
         <div className="gg-split">
           <button type="button" className="bk-app gg-choice" onClick={() => split('equal')}>
             <b>Fifty-fifty, today (1)</b>
@@ -168,7 +168,7 @@ function Garage({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRun
     <>
       <Meters items={meters} />
       <Progress value={(v.q - 1 + (e ? 0 : t.current / QUARTER_SECONDS)) / QUARTERS} label={`Quarter ${v.q} of ${QUARTERS} (year ${Math.ceil(v.q / 4)})${e ? ' · decision' : ''}`} />
-      {note && <div className={cls('bk-news', note.tone)}>{note.text}</div>}
+      <News note={note} />
       {e && (
         <div className="bk-app gg-event">
           <b>
