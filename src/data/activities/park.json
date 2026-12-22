@@ -124,7 +124,8 @@
     {
       "id": "odd-jobs", "name": "Odd Jobs Board", "kind": "job", "icon": "📌", "building": "park", "city": "park",
       "topics": ["earning"],
-      "blurb": "Quick jobs around the park. Do a good job, get paid!",
+      "blurb": "Quick jobs around the park. Each one has its own skill game, and your pay depends on how well you do it. Good shifts lead to promotions.",
+      "entryBlurb": "Quick jobs around the park. Do a good job, get paid!",
       "entry": { "board": "park" },
       "advanced": { "board": "park" },
       "stars": [40, 70, 90], "rewards": { "cash": [0, 0, 0], "xp": [25, 40, 55] }

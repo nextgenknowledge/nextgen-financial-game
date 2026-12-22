@@ -63,6 +63,13 @@ export function book(label: string, value: number, note?: string, mini?: boolean
 /** Money in or out that no single decision caused: coins and the amount only. */
 export const flash = (value: number, note?: string, mini?: boolean) => !tiny(value) && money(value, signed(value), { note, mini });
 
+/** Like `book`, for games that count something other than money, such as people helped. */
+export function tally(label: string, value: number, unitName: string, note?: string) {
+  if (Math.abs(value) < 0.5) return;
+  call(label, value, unitName);
+  money(value, `${value < 0 ? '-' : '+'}${Math.abs(Math.round(value)).toLocaleString('en-US')} ${unitName}`, { note });
+}
+
 /** On Entry the "What now?" button says this. Pass a function that reads the game as it is now. */
 export function useNow(now: () => string) {
   const ref = useRef(now);

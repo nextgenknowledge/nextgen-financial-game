@@ -702,19 +702,27 @@ export const HOW_TO: Record<string, HowTo> = {
 
   // ── Singapore ──
   impactMission: {
-    goal: 'Give a $10,000 fund to the charities that do the most good, and catch the fakes.',
-    steps: ['Charities cross your desk one at a time.', 'Read the details: what they do and how much reaches the cause.', 'Fund, pass or report each one.'],
+    goal: 'Give a $6,000 fund to the charities that do the most good, and catch the fakes.',
+    steps: [
+      'Charities cross your desk one at a time, and you can only afford half of them.',
+      'Read the claim closely. People reached, views and leaflets are not people helped.',
+      'You have four checks. Use them on claims you doubt: a check shows the register, red flags and real results.',
+      'Fund, pass or report each one. A matching donor doubles one cause for a while.',
+    ],
     controls: [
       { label: 'Fund', key: '1', does: 'Give this charity money.' },
       { label: 'Pass', key: '2', does: 'Do not give this time.' },
       { label: 'Report as fake', key: '3', does: 'Flag it as a scam charity.' },
+      { label: 'Look into it', key: '4', does: 'Use a check to see what is behind the claim.' },
     ],
   },
   debtKnockdown: {
     goal: 'Knock down a tower of debts before interest makes it grow too big.',
     steps: [
       'Each month you have extra money to pay on top of the minimums.',
-      'Aim it at one debt. Interest makes the blocks grow, so the order matters.',
+      'Aim it at one debt. Interest makes the blocks grow, so the highest rate usually comes first.',
+      'The store card is 0% until month 9. If anything is left then, all the interest it hid is added at once.',
+      'A balance transfer can stop interest for ten months, for a fee. Pay it down before the rate jumps.',
       'Temptations and emergencies come up. Decide how to handle them.',
     ],
     controls: [
@@ -729,16 +737,21 @@ export const HOW_TO: Record<string, HowTo> = {
       'Run along three lanes. Catch paychecks to fill your umbrella fund.',
       'Dodge temptations that drain it.',
       'Some emergencies cannot be dodged. Your fund pays for them, if it is big enough.',
+      'Once the fund covers the biggest bill, invest the spare cash. The index fund grows, but it falls when the layoffs come.',
     ],
     controls: [
       { label: 'Up', key: '↑ or W', does: 'Move up a lane.' },
       { label: 'Down', key: '↓ or S', does: 'Move down a lane.' },
+      { label: 'Invest', key: 'Space', does: 'Move $300 of cash into the index fund.' },
+      { label: 'Cash it in', key: 'X', does: 'Bring the index fund back to cash, paying off any loan first.' },
     ],
   },
   disasterYear: {
-    goal: 'Get through a year of everyday risks without being wiped out.',
+    goal: 'Get through six seasons of everyday risks without being wiped out.',
     steps: [
       'Before each season, choose your insurance cards. Each has a cost (premium) and maybe a deductible.',
+      'After the health deductible you still pay a share (coinsurance), up to a yearly most.',
+      'Health plans only change in seasons 1 and 5. Flood cover starts one season after you buy it.',
       'Start the season and roll across a board of risks.',
       'Insurance pays for what it covers. Anything else comes from your pocket.',
     ],
@@ -753,6 +766,8 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Set your saving dial. Save at least up to the match: your employer adds money to what you save.',
       'Life choices come up on the way. Each one changes what you can save.',
+      'The match vests over time. If you leave a job early, part of it stays behind.',
+      'At 65, choose how much to spend a year. Spend too fast and the money runs out before you do.',
       'Your twin starts saving at 32. See how far ahead starting early gets you.',
     ],
     controls: [
@@ -761,9 +776,10 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
   },
   moneyGarden: {
-    goal: 'Grow your money over 25 years by planting it in the right places.',
+    goal: 'Grow your money over 22 years, and have a $9,000 house deposit ready in year 14.',
     steps: [
-      'Plant seed money in savings, CDs (locked for a while) or the index-fund grove.',
+      'Plant seed money in savings, CDs (locked for five years) or the index-fund grove.',
+      'Interest rates change. A CD keeps the rate it was planted at, even after a rate cut.',
       'Storms knock the grove down for a while. Hold on, or dig it up and sell.',
       'Emergencies need paying. Choose which bed to take the money from.',
     ],
@@ -986,6 +1002,72 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '🛒', text: 'Tap something at a stall to walk there. Tap it again to buy it.' },
       { icon: '🔍', text: 'Compare the yellow price on each tag. The lowest one is the best value.' },
       { icon: '🏪', text: 'Be quick. Anything you miss costs more at the express shop.' },
+    ],
+  },
+  // ── Pitch Night and the job boards ──
+  startups: {
+    goal: 'Put your play money behind the business ideas most likely to work.',
+    steps: [
+      { icon: '🔍', text: 'Read the facts. Real customers are a good sign. Big promises with no customers are not.' },
+      { icon: '🪙', text: 'Tap + to put coins behind an idea, and - to take them back.' },
+      { icon: '⚖', text: 'Share your coins between two or more. Even good ideas can fail.' },
+    ],
+  },
+  job: {
+    goal: 'Do a good job and get paid.',
+    steps: [
+      { icon: '📋', text: 'Pick a job from the board. Better jobs open up as you play.' },
+      { icon: '⭐', text: 'Play its quick game. The better you do, the more you earn.' },
+      { icon: '💵', text: 'Collect your pay at the end.' },
+    ],
+  },
+  // ── Singapore buildings ──
+  impactMission: {
+    goal: 'Give your money to the charities that help the most people.',
+    steps: [
+      { icon: '🔍', text: 'Read what $1,000 does. How many people does it help?' },
+      { icon: '💝', text: 'Fund the ones that help many. Pass on the ones that help a few.' },
+      { icon: '🚩', text: 'Report it as fake if you see warning signs, like asking for gift cards.' },
+    ],
+  },
+  debtKnockdown: {
+    goal: 'Pay off your debts before they cost you too much.',
+    steps: [
+      { icon: '🎯', text: 'Tap the debt marked Costs most. Your extra money goes there.' },
+      { icon: '💥', text: 'When a debt is gone, you have more money for the next one.' },
+      { icon: '⚠', text: 'Skip things you do not need, and say no to the payday loan.' },
+    ],
+  },
+  rainyDayRun: {
+    goal: 'Save enough to pay for surprises on a rainy day.',
+    steps: [
+      { icon: '🪙', text: 'Move up and down to catch coins.' },
+      { icon: '🛍', text: 'Dodge the things you do not need. They cost money.' },
+      { icon: '☂', text: 'Big bills cannot be dodged. When the light is green, you are ready for them.' },
+    ],
+  },
+  disasterYear: {
+    goal: 'Get through a year of surprises without running out of money.',
+    steps: [
+      { icon: '🛡', text: 'Pick what to protect. Cover the things marked Too big to pay.' },
+      { icon: '🎲', text: 'Start the season and roll across the board.' },
+      { icon: '💰', text: 'If something goes wrong, insurance pays most of it for what you covered.' },
+    ],
+  },
+  futureYou: {
+    goal: 'Save for when you are old, from 16 all the way to 65.',
+    steps: [
+      { icon: '🪙', text: 'Pick how much of your pay to save. At 6% or more your boss adds free money.' },
+      { icon: '🧑', text: 'Watch the Life bar. If it gets low, save a little less.' },
+      { icon: '📈', text: 'Leave the money alone, even when prices crash. Time makes it grow.' },
+    ],
+  },
+  moneyGarden: {
+    goal: 'Plant your money and grow it for fifteen years.',
+    steps: [
+      { icon: '🌱', text: 'Tap a bed to plant each seed before it lands in the jar.' },
+      { icon: '🐷', text: 'Fill savings first, so you can pay for an emergency.' },
+      { icon: '🌳', text: 'Then plant index trees. If a storm hits, hold on. They grow back.' },
     ],
   },
   // ── San Francisco buildings ──
