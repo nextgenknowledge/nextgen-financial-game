@@ -7,6 +7,7 @@
  * (tests/sims/budgetSurvival.test.ts); the screen is src/activities/kinds/games/BudgetSurvival.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const WEEKS = 4;
 export const DAYS = WEEKS * 7;
@@ -20,6 +21,11 @@ export const SPLURGE = 40;
 export const COIN = 10;
 /** Savings goal: 20% of what you earn (the 50/30/20 rule). */
 export const SAVE_SHARE = 0.2;
+/** Entry: two weeks. */
+export const EASY_WEEKS = 2;
+/** Advanced: shift work, so no two paydays match, and one yearly bill you know is coming. */
+export const SHIFT_PAYS = [200, 230, 290, 320];
+export const YEARLY_BILL = { day: 18, cost: 90, name: 'yearly contents insurance' } as const;
 
 export type Jar = 'needs' | 'wants' | 'save';
 export type PerkId = 'mealprep' | 'bike' | 'cashback' | 'library' | 'sidegig' | 'alerts';
@@ -73,6 +79,10 @@ const FREES: [string, string, number][] = [
 ];
 
 export interface BudgetState {
+  weeks: number;
+  /** Each week's pay. */
+  pays: number[];
+  yearly: boolean;
   day: number;
   jars: Record<Jar, number>;
   /** Pay waiting to be split. */
@@ -92,8 +102,10 @@ export interface BudgetState {
   moodSum: number;
 }
 
-export function newBudget(): BudgetState {
-  return { day: 1, jars: { needs: 0, wants: 0, save: 40 }, toSplit: PAY, mood: 70, subs: [], subsPaid: 0, fees: 0, feesPaid: 0, splurges: 0, perks: [], perkOffer: null, card: null, wantsSpent: 0, earned: PAY + 40, trialsKept: 0, moodSum: 0 };
+export function newBudget(rng?: Rng, level?: Difficulty): BudgetState {
+  const weeks = level === 'entry' ? EASY_WEEKS : WEEKS;
+  const pays = level === 'advanced' && rng ? rng.shuffle([...SHIFT_PAYS]) : Array(weeks).fill(PAY);
+  return { weeks, pays, yearly: level === 'advanced', day: 1, jars: { needs: 0, wants: 0, save: 40 }, toSplit: pays[0], mood: 70, subs: [], subsPaid: 0, fees: 0, feesPaid: 0, splurges: 0, perks: [], perkOffer: null, card: null, wantsSpent: 0, earned: pays[0] + 40, trialsKept: 0, moodSum: 0 };
 }
 
 export const has = (s: BudgetState, p: PerkId) => s.perks.includes(p);
@@ -193,8 +205,10 @@ export function answerCard(s: BudgetState, yes: boolean) {
 }
 
 /** End of a day: daily needs, mood drifts down; at zero mood you splurge. Returns true at the end of a week. */
-export function endDay(s: BudgetState): { splurged: boolean; weekEnd: boolean } {
+export function endDay(s: BudgetState): { splurged: boolean; weekEnd: boolean; yearly: boolean } {
   spend(s, 'needs', dailyNeeds(s));
+  const yearly = s.yearly && s.day === YEARLY_BILL.day;
+  if (yearly) spend(s, 'needs', YEARLY_BILL.cost);
   // Staying overdrawn costs a little every day
   if (s.jars.needs < 0) (s.jars.needs -= 2), (s.feesPaid += 2);
   s.mood -= has(s, 'library') ? 3 : 4.5;
@@ -209,7 +223,7 @@ export function endDay(s: BudgetState): { splurged: boolean; weekEnd: boolean } 
   s.moodSum += s.mood;
   s.day++;
   const weekEnd = (s.day - 1) % 7 === 0;
-  return { splurged, weekEnd };
+  return { splurged, weekEnd, yearly };
 }
 
 export function offerPerks(s: BudgetState, rng: Rng) {
@@ -225,12 +239,12 @@ export function pickPerk(s: BudgetState, p: PerkId) {
 }
 
 export function startWeek(s: BudgetState) {
-  const pay = PAY + (has(s, 'sidegig') ? 30 : 0);
+  const pay = s.pays[Math.floor((s.day - 1) / 7)] + (has(s, 'sidegig') ? 30 : 0);
   s.toSplit += pay;
   s.earned += pay;
 }
 
-export const finished = (s: BudgetState) => s.day > DAYS;
+export const finished = (s: BudgetState) => s.day > s.weeks * 7;
 export const balance = (s: BudgetState) => s.jars.needs + s.jars.wants + s.jars.save;
 
 /** Savings at the end: the Savings jar plus anything left over in the others. */

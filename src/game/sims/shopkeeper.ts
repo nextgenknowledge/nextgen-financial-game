@@ -6,6 +6,7 @@
  * (tests/sims/shopkeeper.test.ts); the screen is src/activities/kinds/games/Shopkeeper.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const DAYS = 6;
 export const START_CASH = 60;
@@ -14,6 +15,17 @@ export const SUPERMARKET_DAY = 4;
 export const DEAL_DAY = 2;
 export const CUSTOMER_SECONDS = 0.45;
 export const CHANGE_SECONDS = 5;
+
+/** Entry: four days and no supermarket. */
+export const EASY_DAYS = 4;
+/** Advanced: the weather moves demand, and the forecast is right three days in four. */
+export type Weather = 'normal' | 'sun' | 'rain';
+export const FORECAST_RIGHT = 0.75;
+export const WEATHER: Record<Weather, { name: string; icon: string; pull: Record<ProductId, number> }> = {
+  normal: { name: 'Cloudy', icon: '⛅', pull: { milk: 1, bread: 1, snacks: 1 } },
+  sun: { name: 'Hot and sunny', icon: '☀️', pull: { milk: 1, bread: 0.8, snacks: 1.6 } },
+  rain: { name: 'Heavy rain', icon: '🌧', pull: { milk: 0.7, bread: 0.6, snacks: 0.6 } },
+};
 
 export type ProductId = 'milk' | 'bread' | 'snacks';
 export interface Product {
@@ -43,6 +55,12 @@ export interface Batch {
 }
 
 export interface ShopState {
+  /** Days to trade, and the day a supermarket opens. */
+  total: number;
+  rival: number;
+  target: number;
+  forecast: Weather;
+  weather: Weather;
   day: number;
   cash: number;
   shelf: Record<ProductId, Batch[]>;
@@ -70,8 +88,14 @@ export const INFLATION = 0.35;
 /** Shoppers accept some of a price rise, not all of it. */
 export const PASS_ON = 0.12;
 
-export function newShop(opts: { inflation?: boolean } = {}): ShopState {
+export function newShop(opts: { inflation?: boolean; level?: Difficulty } = {}): ShopState {
+  const easy = opts.level === 'entry';
   return {
+    total: easy ? EASY_DAYS : DAYS,
+    rival: easy ? Infinity : SUPERMARKET_DAY,
+    target: easy ? EASY_TARGET : TARGET,
+    forecast: 'normal',
+    weather: 'normal',
     inflation: !!opts.inflation,
     day: 1,
     cash: START_CASH,
@@ -95,7 +119,14 @@ export function newShop(opts: { inflation?: boolean } = {}): ShopState {
   };
 }
 
-export const supermarketOpen = (s: ShopState) => s.day >= SUPERMARKET_DAY;
+/** Advanced, each morning: tomorrow's sky and what the forecast says about it. */
+export function rollWeather(s: ShopState, rng: Rng) {
+  const roll = (): Weather => rng.pick(['normal', 'normal', 'sun', 'rain'] as Weather[]);
+  s.weather = roll();
+  s.forecast = rng.chance(FORECAST_RIGHT) ? s.weather : roll();
+}
+
+export const supermarketOpen = (s: ShopState) => s.day >= s.rival;
 export const inflated = (s: ShopState) => s.inflation && s.day >= INFLATION_DAY;
 export const refPrice = (s: ShopState, p: Product) => (supermarketOpen(s) ? p.refLater : p.ref) * (inflated(s) ? 1 + PASS_ON : 1);
 /** What the supplier charges you today. */
@@ -118,11 +149,11 @@ export function placeOrder(s: ShopState, takeDeal = false): boolean {
 }
 
 /** Expected shoppers wanting a product at your price today (before randomness). */
-export function demandFor(s: ShopState, p: Product, price = s.price[p.id]): number {
+export function demandFor(s: ShopState, p: Product, price = s.price[p.id], sky: Weather = s.forecast): number {
   const r = price / refPrice(s, p);
   // Above the supermarket's price, many walk down the road instead
   const pull = Math.max(0, 1.8 - 0.8 * r * r) * (supermarketOpen(s) && r > 1.05 ? 0.55 : 1);
-  return p.demand * pull * s.rep;
+  return p.demand * pull * s.rep * WEATHER[sky].pull[p.id];
 }
 
 export interface Customer {
@@ -136,7 +167,7 @@ export interface Customer {
 export function customersFor(s: ShopState, rng: Rng): Customer[] {
   const wants: ProductId[] = [];
   for (const p of PRODUCTS) {
-    const n = Math.max(0, Math.round(demandFor(s, p) + rng.normal() * 1.5));
+    const n = Math.max(0, Math.round(demandFor(s, p, s.price[p.id], s.weather) + rng.normal() * 1.5));
     for (let k = 0; k < n; k++) wants.push(p.id);
   }
   const shuffled = rng.shuffle(wants);
@@ -239,18 +270,19 @@ export function closeDay(s: ShopState) {
   s.day++;
 }
 
-export const over = (s: ShopState) => s.broke || s.day > DAYS;
+export const over = (s: ShopState) => s.broke || s.day > s.total;
 /** Profit counts unsold stock still good at cost. */
 export const stockValue = (s: ShopState) => PRODUCTS.reduce((t, p) => t + stock(s, p.id) * costOf(s, p), 0);
 export const profit = (s: ShopState) => s.cash + stockValue(s) - START_CASH;
 
 export const TARGET = 45;
+export const EASY_TARGET = 40;
 export function shopScore(s: ShopState): number {
   if (s.broke) return 10;
-  return Math.round(Math.max(0, Math.min(100, 25 + (75 * profit(s)) / TARGET)));
+  return Math.round(Math.max(0, Math.min(100, 25 + (75 * profit(s)) / s.target)));
 }
 
-export const gbp = (v: number) => `£${v.toFixed(2)}`;
+export const gbp = (v: number) => `${v < -0.004 ? '-' : ''}£${Math.abs(v).toFixed(2)}`;
 
 export function lossCause(s: ShopState): string | undefined {
   if (shopScore(s) >= 45) return undefined;

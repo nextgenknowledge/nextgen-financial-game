@@ -418,10 +418,11 @@ export const HOW_TO: Record<string, HowTo> = {
   budgetSurvival: {
     goal: 'Get through a whole month on your pay without your Needs jar running dry.',
     steps: [
-      'Each payday, split your pay into three jars: Needs, Wants and Savings. Rent comes out of Needs straight away.',
+      'You work shifts, so every payday is different. Split each one into three jars: Needs, Wants and Savings. Rent comes out of Needs straight away.',
+      'A £90 insurance bill lands in week 3. Put a little aside for it early.',
       'Then each day brings a card: a bill, a treat or a free trial. Decide yes or no.',
       'At the end of each week, pick a perk.',
-      'Running out of Needs money costs you fees and mood.',
+      'When Needs and Savings are both empty, you go overdrawn and pay a £25 fee.',
     ],
     controls: [
       { label: '+£10 / −£10', key: '1 2 3', does: 'Move £10 into or out of a jar. The keys add to Needs, Wants and Savings.' },
@@ -436,7 +437,8 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'The years tick by on their own.',
       'When life throws a choice at one twin, their side lights up and waits for you.',
-      'Compare their wealth on the chart at the end.',
+      'Watch for the slow ones: a managed fund\'s yearly fee, a floating mortgage rate, interest-only payments.',
+      'At the end you see what each choice was worth by year 15.',
     ],
     controls: [
       { label: 'Left choice', key: '1 or ←', does: 'Pick the first option for that twin.' },
@@ -448,20 +450,23 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Travellers step up one at a time to buy or sell euros.',
       'Choose a margin. A bigger margin earns more, but they may walk to the "0% commission" booth.',
-      'Keep enough euros in the drawer, and watch the news for rate changes.',
+      'Keep enough euros in the drawer.',
+      'Halfway through, the Bank of England makes an announcement. The euros you hold could gain or lose 5% or so. Sell some, pay £12 to hedge, or take the risk.',
     ],
     controls: [
       { label: 'Margin buttons', does: 'Quote this traveller a rate. Each shows what they get and what you earn.' },
       { label: 'Buy from the bank', key: 'B', does: 'Restock your drawer with euros.' },
       { label: 'Sell to the bank', key: 'S', does: 'Turn spare euros back into pounds.' },
+      { label: 'Hedge the drawer', key: 'H', does: 'Lock today\'s rate before the news. You neither gain nor lose.' },
     ],
   },
   shopkeeper: {
-    goal: 'Run a corner shop for a week and make a profit.',
+    goal: 'Run a corner shop for six days and make a profit.',
     steps: [
-      'Each morning, order stock and set your prices.',
+      'Each morning, check the forecast, order stock and set your prices. The forecast is right about three days in four.',
       'Open up. Customers buy what is on the shelf.',
       'Some pay with a note: pick the right change before they get fed up.',
+      'On day 4 a supermarket opens nearby and shoppers expect lower prices.',
     ],
     controls: [
       { label: '−5 / −1 / +1 / +5', does: 'Change how many of an item you order.' },
@@ -474,7 +479,8 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Get everything on your wish list at a good price, without overspending.',
     steps: [
       'Deal cards fly past every few seconds.',
-      'Buy now, pay later or skip each one. Pay later means paying more in the end.',
+      'Buy now, pay later or skip each one. If you cannot cover the later payments, you pay late fees.',
+      'Read the small print. A 20% code or a delivery charge changes the real price.',
       'At the till, say yes or no to the add-ons.',
     ],
     controls: [
@@ -487,9 +493,9 @@ export const HOW_TO: Record<string, HowTo> = {
   marketSweep: {
     goal: 'Buy everything on your shopping list for the least money.',
     steps: [
-      'Four timed shopping trips. Each stall sells different sizes and deals.',
+      'Three timed shopping trips. Each stall sells different sizes and deals.',
       'Tap an offer at another stall to walk there (walking takes time), then tap it again to buy.',
-      'Compare the price per unit to spot shrunken packs, "3 for" deals and creeping prices.',
+      'Some tags leave out the unit price, so work it out. Compare it to spot shrunken packs, "3 for" deals and creeping prices.',
       'Grab coupons as they fly past.',
     ],
     controls: [
@@ -910,6 +916,55 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '📈', text: 'Tap a stock to buy it. Tap it again to sell.' },
       { icon: '🧾', text: 'Every trade costs a fee, so trading a lot eats your money.' },
       { icon: '🐢', text: 'Or buy the index fund. It owns all three stocks, and you can just wait.' },
+    ],
+  },
+  // ── London buildings ──
+  budgetSurvival: {
+    goal: 'Make your pay last two weeks, and save some of it.',
+    steps: [
+      { icon: '💵', text: 'Payday! Put your pay into three jars. Fill Needs until its light turns green.' },
+      { icon: '🎟', text: 'Each day brings a card. Buy fun things only if your Wants jar can pay.' },
+      { icon: '🐷', text: 'Keep some in Savings. It pays for surprises, like a broken phone.' },
+    ],
+  },
+  twinLives: {
+    goal: 'Help two twins make good choices for fifteen years. One rents, one buys a home.',
+    steps: [
+      { icon: '🏠', text: 'Both twins start with the same money. The years go by on their own.' },
+      { icon: '🤔', text: 'Sometimes a twin has a choice to make. Pick what helps them most later on.' },
+      { icon: '🐢', text: 'Do not sell when prices fall, and do not borrow on a credit card.' },
+    ],
+  },
+  exchangeRush: {
+    goal: 'Swap money for travellers and make a profit.',
+    steps: [
+      { icon: '🔍', text: 'Read what each traveller is like. Some compare prices, some are in a hurry.' },
+      { icon: '💱', text: 'Pick Cheap, Fair or Dear. If you ask too much, they walk to the other booth.' },
+      { icon: '💶', text: 'If your euros run low, buy more from the bank.' },
+    ],
+  },
+  shopkeeper: {
+    goal: 'Run a corner shop for four days and make a profit.',
+    steps: [
+      { icon: '🛒', text: 'Order stock for the day until each light is green. Too much milk or bread goes off.' },
+      { icon: '🏪', text: 'Open the shop. Customers buy what is on the shelf.' },
+      { icon: '💷', text: 'If someone pays with a note, give them the right change.' },
+    ],
+  },
+  saleDay: {
+    goal: 'Buy the four things on your list for less than they usually cost.',
+    steps: [
+      { icon: '🏷', text: 'Look at the price now and the usual price. Buy it only if now is a lot less.' },
+      { icon: '🛍', text: 'Skip things that are not on your list, even if they look cheap.' },
+      { icon: '🧾', text: 'At the till, you can say no to the extras.' },
+    ],
+  },
+  marketSweep: {
+    goal: 'Buy everything on your list for the least money.',
+    steps: [
+      { icon: '🛒', text: 'Tap something at a stall to walk there. Tap it again to buy it.' },
+      { icon: '🔍', text: 'Compare the yellow price on each tag. The lowest one is the best value.' },
+      { icon: '🏪', text: 'Be quick. Anything you miss costs more at the express shop.' },
     ],
   },
   // ── City sims ──

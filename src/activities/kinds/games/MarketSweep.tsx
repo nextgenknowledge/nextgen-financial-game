@@ -1,6 +1,6 @@
 'use client';
 /**
- * Market Sweep (Covered Market): four timed shopping trips. Tap an offer at another stall to walk
+ * Market Sweep (Covered Market): three timed shopping trips. Tap an offer at another stall to walk
  * there (walking takes time), tap it again to buy. Compare unit prices to dodge shrunken packs,
  * "3 for" multibuys and creeping prices; grab coupons as they fly past. Model: src/game/sims/marketSweep.ts.
  */
@@ -9,8 +9,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { STALLS, TRIPS, TRIP_SECONDS, bestTotal, buy, cover, done, endTrip, gbp, grabCoupon, itemDef, listDone, lossCause, newSweep, perMeal, spawnCoupon, startTrip, sweepScore, takeaway, tick, unitPrice, walk, type Offer, type SweepState } from '@/game/sims/marketSweep';
-import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
+import { STALLS, bestOffer, bestTotal, buy, cover, done, endTrip, gbp, grabCoupon, itemDef, listDone, lossCause, newSweep, perMeal, spawnCoupon, startTrip, sweepScore, takeaway, tick, unitPrice, walk, type Offer, type SweepState } from '@/game/sims/marketSweep';
+import { Debrief, Meters, News, Progress, call, flash, guard, isEntry, useGameClock, useNow, usePounds, useRuns, type MeterSpec, type Note } from './kit';
 
 type Coupon = { item: string; stall: number; off: number; left: number };
 
@@ -29,13 +29,16 @@ const unitText = (o: Offer) => `${unitPrice(o).toFixed(1)}p ${itemDef(o.item).un
 function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
   const s = useRef<SweepState>(null as unknown as SweepState);
+  const easy = isEntry();
+  usePounds(true);
   if (!s.current) {
-    s.current = newSweep();
+    s.current = newSweep(easy ? 'entry' : 'advanced');
     startTrip(s.current, rng);
   }
+  const { trips: TRIPS, seconds: TRIP_SECONDS } = s.current;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<Note | null>({ text: 'Tap an item at another stall to walk there, then tap it again to buy. Check the unit price on each tag.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `Tap an item at another stall to walk there, then tap it again to buy. ${easy ? 'The yellow price lets you compare big and small packs.' : 'Some tags leave out the unit price: work it out.'}`, tone: 'info' });
   const coupon = useRef<Coupon | null>(null);
   const nextCoupon = useRef(6);
   const over = useRef(false);
@@ -49,7 +52,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       score,
       won: score >= 45,
       icon: score >= 70 ? '🏆' : score >= 45 ? '🛒' : '💸',
-      title: `Three trips for ${gbp(v.spent)}: ${gbp(perMeal(v.spent))} a meal`,
+      title: `${TRIPS === 2 ? 'Two' : 'Three'} trips for ${gbp(v.spent)}: ${gbp(perMeal(v, v.spent))} a meal`,
       cause: lossCause(v),
       takeaway: takeaway(v),
       summary: `Spent ${gbp(v.spent)} against a best basket of ${gbp(bestTotal(v))}.`,
@@ -58,13 +61,17 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
 
   const endThisTrip = (why: string) => {
     const v = s.current;
+    const expressBefore = v.express;
     endTrip(v);
     const r = v.results[v.results.length - 1];
+    const extra = v.express - expressBefore;
+    if (extra) (call('The express shop', -extra / 100), flash(-extra / 100, 'Express shop'));
+    const gap = (r.spent - r.best) / 100;
     coupon.current = null;
     if (done(v)) return finishRun();
     startTrip(v, rng);
     nextCoupon.current = 6;
-    setNote({ text: `${why} Trip ${v.results.length}: ${gbp(r.spent)} (best possible ${gbp(r.best)})${r.express.length ? `, plus express shop for ${r.express.join(', ')}` : ''}. New list!`, tone: r.express.length || r.spent > r.best * 1.1 ? 'bad' : 'good' });
+    setNote({ stamp: gap < 0.5 ? 'Great basket' : gap < 2 ? 'Good basket' : 'Overpaid', rows: [{ label: 'Best vs you', from: gbp(r.best), to: gbp(r.spent), tone: gap < 1 ? 'good' : 'bad' }], text: `${why} Trip ${v.results.length} is done${r.express.length ? `, with a dear express shop stop for ${r.express.join(', ')}` : ''}. Here is a new list.`, tone: r.express.length || r.spent > r.best * 1.1 ? 'bad' : 'good' });
     playSfx('pop');
     refresh();
   };
@@ -97,10 +104,33 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       refresh();
       return;
     }
+    const best = bestOffer(v, o.item);
+    const cost = cover(o, itemDef(o.item).need).cost;
+    guard(cost > cover(best, itemDef(o.item).need).cost * 1.12 && { title: `Cheaper ${itemDef(o.item).name.toLowerCase()} elsewhere`, text: `Compare the yellow prices. ${STALLS[best.stall].name} has a better one${o.trick === 'multibuy' ? ', and "3 for" makes you buy more than you need' : ''}.` }, () => take(o));
+  };
+  const take = (o: Offer) => {
+    const v = s.current;
+    const best = bestOffer(v, o.item);
+    const cheapest = cover(best, itemDef(o.item).need).cost;
     const c = buy(v, o);
     if (!c) return;
-    playSfx('coin');
-    setNote(o.trick === 'shrink' ? { text: `Bought ${itemDef(o.item).name}. Hmm, that pack used to be ${o.was} ${itemDef(o.item).unit}.`, tone: 'bad' } : { text: `Bought ${c.packs} x ${itemDef(o.item).name} for ${gbp(c.cost)}.`, tone: 'info' });
+    const name = itemDef(o.item).name;
+    const over = (c.cost - cheapest) / 100;
+    if (over > 0.02) call(name, -over);
+    if (o.coupon) call('Coupons', o.coupon / 100);
+    flash(-c.cost / 100, name, true);
+    if (over > 0.3) playSfx('wrong');
+    const unit = itemDef(o.item).unit === 'each' ? 'items' : itemDef(o.item).unit;
+    setNote(
+      over <= 0.02
+        ? { stamp: 'Best price', text: `${name} for ${gbp(c.cost)}. Nobody here sells it for less.`, tone: 'good' }
+        : {
+            stamp: o.trick === 'shrink' ? 'Shrunken pack' : o.trick === 'multibuy' ? 'Multibuy trap' : o.trick === 'rose' ? 'Price crept up' : 'Overpaid',
+            text: o.trick === 'shrink' ? `That pack used to hold ${o.was} ${unit}. Same price, less inside.` : o.trick === 'multibuy' ? `"3 for" cost more than you needed to spend on ${name.toLowerCase()}.` : o.trick === 'rose' ? `${name} was ${gbp(o.was!)} here last week.` : `${STALLS[best.stall].name} had ${name.toLowerCase()} for less.`,
+            tone: over > 0.3 ? 'bad' : 'info',
+            rows: [{ label: 'Best vs you', from: gbp(cheapest), to: gbp(c.cost), tone: 'bad' }],
+          },
+    );
     if (listDone(v)) endThisTrip('List done!');
     else refresh();
   };
@@ -110,7 +140,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     if (!c) return;
     grabCoupon(s.current, c);
     playSfx('cash');
-    setNote({ text: `Coupon kept: ${gbp(c.off)} off ${itemDef(c.item).name} at ${STALLS[c.stall].name}.`, tone: 'good' });
+    setNote({ stamp: 'Coupon', text: `${gbp(c.off)} off ${itemDef(c.item).name} at ${STALLS[c.stall].name}.`, tone: 'good' });
     coupon.current = null;
   };
 
@@ -127,10 +157,19 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = s.current;
+    const todo = c.list.filter((i) => !c.bought[i]).map((i) => bestOffer(c, i));
+    if (!todo.length) return 'You have everything on your list.';
+    if (c.walking) return `You are walking to ${STALLS[c.walkTo].name}.`;
+    const next = todo.find((o) => o.stall === c.at) ?? todo[0];
+    return next.stall === c.at ? `Buy the ${itemDef(next.item).name.toLowerCase()} here, at the best price in the market.` : `Walk to ${STALLS[next.stall].name}. It has the cheapest ${itemDef(next.item).name.toLowerCase()}.`;
+  });
+
   const v = s.current;
   const spentNow = v.spent + Object.values(v.bought).reduce((t, b) => t + b.cost, 0);
   const meters: MeterSpec[] = [
-    { label: 'Spent', icon: '🛒', value: spentNow, fill: Math.min(1, spentNow / 6000), text: gbp(spentNow) },
+    { label: 'Spent', icon: '🛒', value: spentNow, fill: Math.min(1, spentNow / 6000), text: gbp(spentNow), purse: true },
     { label: 'List', icon: '📝', value: Object.keys(v.bought).length, fill: Object.keys(v.bought).length / v.list.length, text: `${Object.keys(v.bought).length} of ${v.list.length}` },
     { label: 'Trip', icon: '🧭', value: v.trip + 1, fill: (v.trip + 1) / TRIPS, text: `${v.trip + 1} of ${TRIPS}` },
   ];
@@ -187,7 +226,7 @@ function Sweep({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
                       </span>
                       <span className="row between tiny">
                         <span>{sizeText(o)}</span>
-                        <span className="ms-unit">{unitText(o)}</span>
+                        {o.noUnit ? <span className="muted">no unit price</span> : <span className="ms-unit">{unitText(o)}</span>}
                       </span>
                       {o.coupon ? <span className="tiny ms-off">Coupon {gbp(o.coupon)} off</span> : null}
                       {here && !got && <span className="tiny muted">Tap to buy {c.packs} for {gbp(c.cost)}</span>}

@@ -7,6 +7,7 @@
  * (tests/sims/exchangeRush.test.ts); the screen is src/activities/kinds/games/ExchangeRush.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const TRAVELLERS = 20;
 export const QUOTE_SECONDS = 5;
@@ -18,7 +19,13 @@ export const START_GBP = 2000;
 export const BANK_LOT = 1000;
 export const BANK_FEE = 0.003;
 /** The news lands before this traveller (index); a warning comes two travellers earlier. */
-export const NEWS_AT = 22;
+export const NEWS_AT = 10;
+/** Entry: fewer travellers, a fuller drawer and no news. */
+export const EASY_TRAVELLERS = 12;
+export const EASY_EUR = 5000;
+export const EASY_QUOTES = [0.01, 0.07, 0.1];
+/** Advanced: what the bank charges to lock today's rate on your drawer until the news is out. */
+export const HEDGE_FEE = 12;
 
 export type Kind = 'savvy' | 'sign' | 'hurry';
 export const KIND_TEXT: Record<Kind, string> = {
@@ -40,6 +47,13 @@ export interface Traveller {
 }
 
 export interface RushState {
+  level?: Difficulty;
+  /** What the drawer was worth at opening. */
+  opened: number;
+  hedged: boolean;
+  hedgeFees: number;
+  /** The drawer's change in value when the news landed (before any hedge). */
+  newsResult: number;
   i: number;
   people: Traveller[];
   mid: number;
@@ -67,15 +81,17 @@ export const accepts = (s: { priceWar: boolean } | undefined, t: Traveller) => (
 
 const NAMES = ['Ama', 'Ben', 'Chloé', 'Dev', 'Ella', 'Finn', 'Grace', 'Hugo', 'Isla', 'Jonas', 'Kofi', 'Lena', 'Marco', 'Nia', 'Omar', 'Priya', 'Quinn', 'Rosa', 'Sami', 'Tess', 'Uma', 'Vic', 'Wren', 'Xavi', 'Yara', 'Zed', 'Ali', 'Bea', 'Cal', 'Dina', 'Eli', 'Femi', 'Gus', 'Hana', 'Ivo', 'Jade', 'Kai', 'Luz', 'Mo', 'Noor'];
 
-export function newRush(rng: Rng, opts: { priceWar?: boolean } = {}): RushState {
-  const people: Traveller[] = rng.shuffle([...NAMES]).slice(0, TRAVELLERS).map((name, id) => {
+export function newRush(rng: Rng, opts: { priceWar?: boolean; level?: Difficulty } = {}): RushState {
+  const easy = opts.level === 'entry';
+  const eur = easy ? EASY_EUR : START_EUR;
+  const people: Traveller[] = rng.shuffle([...NAMES]).slice(0, easy ? EASY_TRAVELLERS : TRAVELLERS).map((name, id) => {
     const side = rng.chance(0.68) ? 'buy' : 'sell';
     const kind = rng.pick(['savvy', 'savvy', 'sign', 'hurry'] as Kind[]);
     const amount = side === 'buy' ? rng.pick([150, 200, 300, 400, 500, 750]) : rng.pick([100, 200, 300, 400]);
     return { id, name, kind, side, amount };
   });
   const newsMove = rng.chance(0.5) ? 0.06 : -0.05;
-  return { i: 0, people, mid: START_MID, gbp: START_GBP, eur: START_EUR, earned: 0, served: 0, lost: { savvy: 0, sign: 0, hurry: 0 }, tooCheap: 0, fxResult: 0, newsMove, newsDone: false, noStock: 0, bankFees: 0, priceWar: !!opts.priceWar };
+  return { level: opts.level, opened: START_GBP + eur / START_MID, hedged: false, hedgeFees: 0, newsResult: 0, i: 0, people, mid: START_MID, gbp: START_GBP, eur, earned: 0, served: 0, lost: { savvy: 0, sign: 0, hurry: 0 }, tooCheap: 0, fxResult: 0, newsMove, newsDone: easy, noStock: 0, bankFees: 0, priceWar: !!opts.priceWar };
 }
 
 export const traveller = (s: RushState): Traveller | null => s.people[s.i] ?? null;
@@ -127,7 +143,19 @@ export function applyNews(s: RushState) {
   const before = s.eur / s.mid;
   // A stronger pound means more euros per pound, so each euro you hold is worth fewer pounds
   s.mid *= 1 + s.newsMove;
-  s.fxResult += s.eur / s.mid - before;
+  s.newsResult = s.eur / s.mid - before;
+  // A hedge pays out exactly what the drawer lost, and takes back what it gained
+  if (s.hedged) s.gbp -= s.newsResult;
+  else s.fxResult += s.newsResult;
+}
+
+/** Lock today's rate on the euros in the drawer until the news is out. */
+export function hedge(s: RushState): boolean {
+  if (s.hedged || s.newsDone || s.gbp < HEDGE_FEE) return false;
+  s.hedged = true;
+  s.hedgeFees += HEDGE_FEE;
+  s.gbp -= HEDGE_FEE;
+  return true;
 }
 
 /** Small daily drift between travellers. */
@@ -155,12 +183,13 @@ export function bankSell(s: RushState): boolean {
 }
 
 export const value = (s: RushState) => s.gbp + s.eur / s.mid;
-export const startValue = START_GBP + START_EUR / START_MID;
-export const dayProfit = (s: RushState) => value(s) - startValue;
+export const dayProfit = (s: RushState) => value(s) - s.opened;
 /** The most a booth could have earned from these travellers with perfect quotes. */
 export const bestPossible = (s: RushState) => s.people.reduce((t, p) => t + (p.side === 'buy' ? p.amount : p.amount / START_MID) * bestQuote(p, s), 0);
 
 export function rushScore(s: RushState): number {
+  // Quoting everyone the same earns about four fifths of the best possible: worth two stars, not three
+  if (s.level) return Math.round(Math.max(0, Math.min(100, ((dayProfit(s) / bestPossible(s) - 0.35) / 0.6) * 100)));
   return Math.round(Math.max(0, Math.min(100, 15 + (85 * dayProfit(s)) / (bestPossible(s) * 0.85))));
 }
 

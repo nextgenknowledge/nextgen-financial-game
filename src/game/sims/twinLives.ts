@@ -7,6 +7,7 @@
  * (tests/sims/twinLives.test.ts); the screen is src/activities/kinds/games/TwinLives.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const YEARS = 15;
 export const YEAR_SECONDS = 5.5;
@@ -20,6 +21,10 @@ export const RATE0 = 0.045;
 export const TERM = 25;
 export const CARD_APR = 0.24;
 export const CASH_RATE = 0.03;
+/** Entry: only the six biggest choices. */
+const EASY_CARDS = ['trip2', 'slump', 'boiler', 'rentjump', 'crash', 'car'];
+/** Advanced: what a managed fund charges each year on top of an index fund. */
+export const FUND_FEE = 0.014;
 
 export interface Market {
   stocks: number[];
@@ -34,6 +39,10 @@ export interface Twin {
   /** Years left out of the market after panic-selling. */
   outYears: number;
   debt: number;
+  /** Yearly fund fee on investments (Advanced). */
+  fee: number;
+  /** Pays only the interest, so the mortgage never shrinks (Advanced). */
+  interestOnly: boolean;
   // Buyer only
   owns: boolean;
   value: number;
@@ -60,6 +69,7 @@ export interface Card {
 }
 
 export interface TwinState {
+  level?: Difficulty;
   year: number;
   market: Market;
   renter: Twin;
@@ -95,6 +105,8 @@ function twin(owns: boolean): Twin {
     inStocks: !owns,
     outYears: 0,
     debt: 0,
+    fee: 0,
+    interestOnly: false,
     owns,
     value: owns ? PRICE : 0,
     balance: owns ? balance : 0,
@@ -107,9 +119,9 @@ function twin(owns: boolean): Twin {
   };
 }
 
-export function newTwins(market: Market): TwinState {
+export function newTwins(market: Market, level?: Difficulty): TwinState {
   const buyer = twin(true);
-  return { year: 1, market, renter: twin(false), buyer, budget: buyer.payment + PRICE * 0.01, answered: {}, wise: 0, unwise: 0 };
+  return { level, year: 1, market, renter: twin(false), buyer, budget: buyer.payment + PRICE * 0.01, answered: {}, wise: 0, unwise: 0 };
 }
 
 /** The year's decision cards. */
@@ -140,8 +152,14 @@ export function cardsFor(s: TwinState): Card[] {
     add('buyer', 'kitchen', 'A shiny £20,000 kitchen, borrowed on a loan at 9%. It adds about £10,000 to the flat\'s value.', { label: 'Do it', wise: false }, { label: 'Not now', wise: true });
   if (y === 13 && b.owns)
     add('buyer', 'roof', `The roof leaks: £6,000.${b.pot < 6000 ? ' Savings are short.' : ''} Pay from savings or a credit card?`, { label: 'Credit card', wise: false }, { label: 'Pay from savings', wise: true });
+  if (s.level === 'advanced') {
+    if (y === 4)
+      add('renter', 'fund', `An adviser offers a managed fund that "beats the market". It charges ${((FUND_FEE + 0.001) * 100).toFixed(1)}% a year; the index fund charges 0.1%.`, { label: 'Take the managed fund', wise: false }, { label: 'Stay in the index fund', wise: true });
+    if (y === 12 && b.owns)
+      add('buyer', 'interestonly', `The lender offers interest-only payments: £${Math.round((b.payment - b.balance * b.rate) / 12).toLocaleString('en-GB')} less a month, but the loan stops shrinking.`, { label: 'Go interest-only', wise: false }, { label: 'Keep repaying', wise: true });
+  }
   void r;
-  return out;
+  return s.level === 'entry' ? out.filter((c) => EASY_CARDS.includes(c.id)) : out;
 }
 
 /** Apply an answer (0 or 1, or null when time ran out: counts as the second option). */
@@ -195,6 +213,12 @@ export function answer(s: TwinState, c: Card, pick: 0 | 1 | null) {
     case 'kitchen':
       if (k === 0) (b.debt += 20_000 * 1.25), (b.value += 10_000);
       break;
+    case 'fund':
+      if (k === 0) r.fee = FUND_FEE;
+      break;
+    case 'interestonly':
+      if (k === 0) (b.interestOnly = true), (b.payment = b.balance * b.rate);
+      break;
     case 'roof':
       pay(b, 6000, k === 0);
       break;
@@ -222,7 +246,7 @@ export function advanceYear(s: TwinState) {
   }
   for (const t of [s.renter, s.buyer]) {
     // Market moves on what you hold
-    const ret = t.inStocks && t.outYears === 0 ? m.stocks[y - 1] : CASH_RATE;
+    const ret = t.inStocks && t.outYears === 0 ? m.stocks[y - 1] - t.fee : CASH_RATE;
     t.pot *= 1 + ret;
     if (t.outYears > 0 && --t.outYears === 0) t.inStocks = true;
     let housing: number;
@@ -254,17 +278,66 @@ export const netWorth = (t: Twin) => t.pot + (t.owns ? t.value - t.balance : 0) 
 export const finished = (s: TwinState) => s.year > YEARS;
 
 /** The same fifteen years, every card answered wisely. */
-export function wisePlay(market: Market): TwinState {
-  const s = newTwins(market);
+export function wisePlay(market: Market, level?: Difficulty): TwinState {
+  return playOut(newTwins(market, level));
+}
+/** From here to year 15, every remaining card answered wisely. */
+function playOut(s: TwinState): TwinState {
   while (!finished(s)) {
-    for (const c of cardsFor(s)) answer(s, c, c.choices[0].wise ? 0 : 1);
+    for (const c of cardsFor(s)) if (s.answered[c.id] === undefined) answer(s, c, c.choices[0].wise ? 0 : 1);
     advanceYear(s);
   }
   return s;
 }
+/** What an answer is worth by year 15, in pounds, against the other answer on the same market. */
+export function effect(s: TwinState, c: Card, pick: 0 | 1): number {
+  const end = (k: 0 | 1) => {
+    const t = structuredClone(s);
+    answer(t, c, k);
+    playOut(t);
+    return netWorth(t.renter) + netWorth(t.buyer);
+  };
+  return end(pick) - end(pick ? 0 : 1);
+}
+/** Each card's two answers, as they read on the end card. */
+export const CALLS: Record<string, [string, string]> = {
+  trip2: ['First holiday', 'Investing early'],
+  trip8: ['Second holiday', 'Skipping a holiday'],
+  trip12: ['Third holiday', 'Skipping a holiday'],
+  phone: ['The new phone', 'Keeping the old phone'],
+  cruise: ['The cruise', 'Skipping the cruise'],
+  car: ['The nicer car', 'Keeping the old car'],
+  slump: ['Selling the flat in a slump', 'Keeping the flat in a slump'],
+  fix: ['Fixing the mortgage', 'Floating the mortgage'],
+  boiler: ['Boiler on a credit card', 'Boiler from savings'],
+  roof: ['Roof on a credit card', 'Roof from savings'],
+  rentjump: ['Moving somewhere cheaper', 'Staying after the rent rise'],
+  crash: ['Selling in the crash', 'Holding on in the crash'],
+  kitchen: ['Borrowing for a kitchen', 'Skipping the kitchen loan'],
+  fund: ['The managed fund', 'Staying in the index fund'],
+  interestonly: ['Going interest-only', 'Repaying the mortgage'],
+};
+/** One line on why each choice matters. */
+export const WHY: Record<string, string> = {
+  trip2: 'Money invested early has the longest time to grow, so spending it early costs the most.',
+  trip8: 'A £3,000 trip also costs whatever that £3,000 would have grown into.',
+  trip12: 'A £3,000 trip also costs whatever that £3,000 would have grown into.',
+  phone: 'Renting only keeps up with buying if the spare money really gets invested.',
+  cruise: 'Those savings are what pays for the next broken boiler.',
+  car: 'A car loses value every year. Investments usually gain it.',
+  slump: 'Selling after a fall locks it in, and selling costs 4% on top. You only lose the drop if you sell.',
+  fix: 'Fixing buys certainty. Floating is cheaper unless rates rise.',
+  boiler: 'At 24% interest, a card balance doubles in just over three years. This is what savings are for.',
+  roof: 'At 24% interest, a card balance doubles in just over three years. This is what savings are for.',
+  rentjump: 'The move costs £1,500 once. The lower rent saves money every month after that.',
+  crash: 'The market had already fallen. Sellers keep the loss and usually miss the rebound.',
+  kitchen: 'It costs £20,000 plus interest and adds about £10,000 to the value.',
+  fund: 'A 1.4% fee sounds small, but it comes out every year, whether or not the fund does well.',
+  interestonly: 'The payment falls because you stop buying the flat. The whole loan is still owed at the end.',
+};
 
 export function twinScore(s: TwinState): number {
-  const w = wisePlay(s.market);
+  const w = wisePlay(s.market, s.level);
   const mine = netWorth(s.renter) + netWorth(s.buyer);
   const best = netWorth(w.renter) + netWorth(w.buyer);
   // One point per £1,000 left behind against the wise path

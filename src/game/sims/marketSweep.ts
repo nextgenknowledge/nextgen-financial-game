@@ -7,12 +7,15 @@
  * the screen is src/activities/kinds/games/MarketSweep.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const TRIPS = 3;
 export const TRIP_SECONDS = 45;
 export const WALK_SECONDS_PER_STEP = 1.1;
 export const EXPRESS_MARKUP = 1.45;
 export const MEALS_PER_TRIP = 6;
+/** Entry: two shorter lists with more time and a quicker walk. */
+export const EASY = { trips: 2, seconds: 75, items: 4, step: 0.7 } as const;
 
 export interface ItemDef {
   id: string;
@@ -52,6 +55,8 @@ export interface Offer {
   /** For 'shrink': the old size; for 'rose': last week's price. */
   was?: number;
   coupon?: number;
+  /** Advanced: the tag leaves the unit price off, so you work it out. */
+  noUnit?: boolean;
 }
 
 export interface Stall {
@@ -71,6 +76,11 @@ export const STALLS: Stall[] = [
 ];
 
 export interface SweepState {
+  level?: Difficulty;
+  trips: number;
+  seconds: number;
+  items: number;
+  step: number;
   trip: number;
   list: string[];
   offers: Offer[];
@@ -108,13 +118,14 @@ export function unitPrice(o: Offer): number {
   return d.unit === 'each' ? per : per * 100;
 }
 
-export function newSweep(): SweepState {
-  return { trip: 0, list: [], offers: [], at: 4, walking: 0, walkTo: 4, bought: {}, t: 0, coupons: [], spent: 0, best: 0, express: 0, trapped: { shrink: 0, multibuy: 0, rose: 0 }, results: [] };
+export function newSweep(level?: Difficulty): SweepState {
+  const size = level === 'entry' ? EASY : { trips: TRIPS, seconds: TRIP_SECONDS, items: 6, step: WALK_SECONDS_PER_STEP };
+  return { level, ...size, trip: 0, list: [], offers: [], at: 4, walking: 0, walkTo: 4, bought: {}, t: 0, coupons: [], spent: 0, best: 0, express: 0, trapped: { shrink: 0, multibuy: 0, rose: 0 }, results: [] };
 }
 
 /** A new trip: a fresh list of six items, each on sale at two or three stalls, with tricks mixed in. */
 export function startTrip(s: SweepState, rng: Rng) {
-  s.list = rng.shuffle(ITEMS.map((i) => i.id)).slice(0, 6);
+  s.list = rng.shuffle(ITEMS.map((i) => i.id)).slice(0, s.items);
   s.offers = [];
   s.bought = {};
   s.t = 0;
@@ -124,7 +135,7 @@ export function startTrip(s: SweepState, rng: Rng) {
   for (const item of s.list) {
     const d = itemDef(item);
     const stalls = rng.shuffle(STALLS.map((x) => x.id)).slice(0, rng.int(2, 3));
-    const tricks: Trick[] = rng.shuffle(['shrink', 'multibuy', 'rose', null, null] as Trick[]);
+    const tricks: Trick[] = rng.shuffle((s.level === 'entry' ? ['shrink', 'multibuy', null, null, null] : ['shrink', 'multibuy', 'rose', null, null]) as Trick[]);
     stalls.forEach((stall, k) => {
       const size = rng.pick(d.sizes);
       const unitFair = d.fair * rng.range(0.85, 1.2);
@@ -144,6 +155,7 @@ export function startTrip(s: SweepState, rng: Rng) {
         price = Math.round(price * rng.range(1.15, 1.3));
         o.price = price;
       } else if (trick === 'shrink') o.trick = null;
+      if (s.level === 'advanced') o.noUnit = o.trick === 'multibuy' || rng.chance(0.35);
       s.offers.push(o);
     });
   }
@@ -154,7 +166,7 @@ export function walk(s: SweepState, to: number) {
   if (to === s.at && !s.walking) return;
   const a = STALLS[s.walking ? s.walkTo : s.at], b = STALLS[to];
   s.walkTo = to;
-  s.walking = (Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) * WALK_SECONDS_PER_STEP;
+  s.walking = (Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) * s.step;
 }
 
 /** A coupon flies past: tap to keep it (money off one offer). */
@@ -200,14 +212,19 @@ export function endTrip(s: SweepState) {
     s.express += cost;
   }
   s.spent += spent;
-  s.results.push({ spent, best: s.best, secondsLeft: Math.max(0, TRIP_SECONDS - s.t), express: missing.map((m) => itemDef(m).name) });
+  s.results.push({ spent, best: s.best, secondsLeft: Math.max(0, s.seconds - s.t), express: missing.map((m) => itemDef(m).name) });
   s.trip++;
 }
 
-export const done = (s: SweepState) => s.trip >= TRIPS;
+export const done = (s: SweepState) => s.trip >= s.trips;
+/** The cheapest way on show to cover what the list needs of an item. */
+export const bestOffer = (s: SweepState, item: string) => {
+  const need = itemDef(item).need;
+  return s.offers.filter((o) => o.item === item).sort((a, b) => cover(a, need).cost - cover(b, need).cost)[0];
+};
 export const listDone = (s: SweepState) => s.list.every((i) => s.bought[i]);
 export const bestTotal = (s: SweepState) => s.results.reduce((t, r) => t + r.best, 0);
-export const perMeal = (pence: number) => pence / (TRIPS * MEALS_PER_TRIP);
+export const perMeal = (s: SweepState, pence: number) => pence / (s.trips * MEALS_PER_TRIP);
 
 /** 0..100: how close to the best possible basket (80) plus time left over (20). */
 export function sweepScore(s: SweepState): number {
@@ -215,7 +232,7 @@ export function sweepScore(s: SweepState): number {
   if (!best) return 0;
   const over = s.spent / best - 1;
   const price = Math.max(0, 1 - over / 0.35);
-  const time = s.results.reduce((t, r) => t + r.secondsLeft, 0) / (TRIPS * TRIP_SECONDS);
+  const time = s.results.reduce((t, r) => t + r.secondsLeft, 0) / (s.trips * s.seconds);
   return Math.round(Math.max(0, Math.min(100, price * 80 + Math.min(1, time * 2.5) * 20)));
 }
 
@@ -233,8 +250,8 @@ export function lossCause(s: SweepState): string | undefined {
 
 export function takeaway(s: SweepState): string {
   const over = s.spent - bestTotal(s);
-  if (s.trapped.shrink) return `Shrinkflation caught you ${s.trapped.shrink} time${s.trapped.shrink > 1 ? 's' : ''}: same price, less inside. Your meals cost ${gbp(perMeal(s.spent))} each against ${gbp(perMeal(bestTotal(s)))} for the best basket. Compare the unit price (per 100 g or per item), not the pack price.`;
-  if (s.trapped.multibuy) return `A "3 for" deal isn't always a deal: you paid more than three singles would have cost. Your meals cost ${gbp(perMeal(s.spent))} each; the best basket was ${gbp(perMeal(bestTotal(s)))}.`;
-  if (over <= 0) return `Coupons took you ${gbp(-over)} under the best basket on show: ${gbp(perMeal(s.spent))} a meal. Comparing unit prices finds the best stall; a coupon on top is a real saving only on things you were buying anyway.`;
-  return `Your meals cost ${gbp(perMeal(s.spent))} each, ${gbp(over)} over the best basket in total. The small unit price on every tag is the fastest way to compare different pack sizes.`;
+  if (s.trapped.shrink) return `Shrinkflation caught you ${s.trapped.shrink} time${s.trapped.shrink > 1 ? 's' : ''}: same price, less inside. Your meals cost ${gbp(perMeal(s, s.spent))} each against ${gbp(perMeal(s, bestTotal(s)))} for the best basket. Compare the unit price (per 100 g or per item), not the pack price.`;
+  if (s.trapped.multibuy) return `A "3 for" deal isn't always a deal: you paid more than three singles would have cost. Your meals cost ${gbp(perMeal(s, s.spent))} each; the best basket was ${gbp(perMeal(s, bestTotal(s)))}.`;
+  if (over <= 0) return `Coupons took you ${gbp(-over)} under the best basket on show: ${gbp(perMeal(s, s.spent))} a meal. Comparing unit prices finds the best stall; a coupon on top is a real saving only on things you were buying anyway.`;
+  return `Your meals cost ${gbp(perMeal(s, s.spent))} each, ${gbp(over)} over the best basket in total. The small unit price on every tag is the fastest way to compare different pack sizes.`;
 }

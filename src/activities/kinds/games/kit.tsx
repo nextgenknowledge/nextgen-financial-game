@@ -33,24 +33,34 @@ const freshRun = () => {
   live.calls = [];
   clearFeedback();
 };
-export const signed = (v: number) => `${v < 0 ? '-' : '+'}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+/** The money this game counts in. Small shops count pennies too. */
+const unit = { sign: '$', pennies: false };
+export const signed = (v: number) => `${v < 0 ? '-' : '+'}${unit.sign}${unit.pennies ? Math.abs(v).toFixed(2) : Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+const tiny = (v: number) => Math.abs(v) < (unit.pennies ? 0.005 : 0.5);
+/** Count in pounds instead of dollars while this game is open. */
+export function usePounds(pennies = false) {
+  useEffect(() => {
+    Object.assign(unit, { sign: '£', pennies });
+    return () => void Object.assign(unit, { sign: '$', pennies: false });
+  }, [pennies]);
+}
 
-/** Remember a decision for "Your 3 biggest calls". The same label adds up. Points instead of dollars with `unit`. */
-export function call(label: string, value: number, unit?: string) {
-  if (Math.abs(value) < 0.5) return;
-  const text = (v: number) => (unit ? `${v < 0 ? '-' : '+'}${Math.abs(Math.round(v))} ${unit}` : signed(v));
+/** Remember a decision for "Your 3 biggest calls". The same label adds up. Points instead of money with `points`. */
+export function call(label: string, value: number, points?: string) {
+  if (tiny(value)) return;
+  const text = (v: number) => (points ? `${v < 0 ? '-' : '+'}${Math.abs(Math.round(v))} ${points}` : signed(v));
   const old = live.calls.find((c) => c.label === label);
   if (old) Object.assign(old, { value: old.value + value, text: text(old.value + value) });
   else live.calls.push({ label, value, text: text(value) });
 }
 /** Money made or lost by a decision: coins, the amount, a sound, and a place among your biggest calls. */
 export function book(label: string, value: number, note?: string, mini?: boolean) {
-  if (Math.abs(value) < 0.5) return;
+  if (tiny(value)) return;
   call(label, value);
   money(value, signed(value), { note, mini });
 }
 /** Money in or out that no single decision caused: coins and the amount only. */
-export const flash = (value: number, note?: string, mini?: boolean) => Math.abs(value) >= 0.5 && money(value, signed(value), { note, mini });
+export const flash = (value: number, note?: string, mini?: boolean) => !tiny(value) && money(value, signed(value), { note, mini });
 
 /** On Entry the "What now?" button says this. Pass a function that reads the game as it is now. */
 export function useNow(now: () => string) {

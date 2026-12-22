@@ -5057,3 +5057,51 @@ html body .hud.on-crane .r-bc, html body .hud.on-crane .r-tc, html body .hud.on-
   .ic-stage .bk-app { padding: 8px; gap: 3px; font-size: 0.82rem; }
   .ic-stats > span { padding: 2px 4px; font-size: 0.76rem; line-height: 1.2; }
 }
+.sd-print { padding: 0 6px; font-weight: 800; color: #1f4f8a; border: 1px dashed #1f4f8a; }
+.tl-key { display: flex; gap: 14px; margin-bottom: -4px; }
+.tl-key .r::before, .tl-key .b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 1px solid #0b1533; background: #2f6fd8; }
+.tl-key .b::before { background: #d0302a; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .bs-pay { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+  .bs-pay > .muted { font-size: 0.72rem; }
+  .bs-pay .btn { padding: 2px 8px; min-height: 0; font-size: 0.76rem; }
+  .bs-jar { display: grid; grid-template-columns: auto 1fr auto; padding: 4px 8px; gap: 0 6px; align-items: center; text-align: left; }
+  .bs-jar > .tiny, .bs-jar > .gk-light { grid-column: 1 / -1; font-size: 0.68rem; }
+  .bs-jar .bs-icon { font-size: 1.1rem; }
+  .bs-jar .bs-amt { font-size: 1rem; }
+  .bs-coins { grid-column: 1 / -1; justify-content: center; }
+  .bs-go { padding: 4px 14px; min-height: 0; }
+  .bs-card { max-width: 620px; padding: 5px 10px; gap: 2px; }
+  .bs-card .bs-icon { font-size: 1.2rem; }
+  .sk-prod { padding: 5px 8px; gap: 1px; box-shadow: none; }
+  .sk-prod > .tiny { font-size: 0.66rem; line-height: 1.2; }
+  .sk-prod .gk-light { font-size: 0.68rem; padding: 0 5px; }
+  .sk-step .btn { padding: 1px 5px; font-size: 0.74rem; }
+  .sk-deal { padding: 3px 8px; font-size: 0.78rem; box-shadow: none; }
+  .sk-open { padding: 4px 14px; min-height: 0; font-size: 0.84rem; }
+  .xr-person { padding: 7px 9px; gap: 2px; }
+  .xr-quotes .lf-choice { padding: 3px 6px; font-size: 0.8rem; }
+  .xr-rival { padding: 5px; gap: 2px; }
+  .xr-bank .btn { padding: 2px 8px; min-height: 0; font-size: 0.76rem; }
+  .ms-list { padding: 2px 8px; gap: 1px 8px; }
+  .ms-need { font-size: 0.72rem; }
+  .ms-coupon { padding: 2px 8px; }
+  .ms-stalls { gap: 4px; }
+  .ms-stall { padding: 2px 4px; gap: 1px; border-width: 2px; }
+  .ms-offer { font-size: 0.72rem; line-height: 1.12; padding: 1px 4px; }
+  .ms-offer .tiny { font-size: 0.64rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .bs-pay > .muted { max-width: 390px; text-align: left; }
+  .bs-jar > .tiny { display: none; }
+  .xr-quotes { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+  .sd-list { flex-wrap: nowrap; overflow: hidden; gap: 8px; white-space: nowrap; }
+  .sd-wish { font-size: 0.68rem; }
+  .sd-wish .tiny { font-size: 0.62rem; }
+  .sd-card { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 0.8fr); align-items: center; justify-items: start; gap: 2px 10px; }
+  .sd-card > * { grid-column: 2; }
+  .sd-card > .sd-big { grid-column: 1; grid-row: 1 / span 5; }
+  .sd-card > .lf-choices { grid-column: 3; grid-row: 1 / span 5; display: flex; flex-direction: column; width: 100%; margin: 0; }
+  .sd-card > .lf-choices .lf-choice { padding: 5px 8px; }
+  .sd-card > .sd-banner { top: -14px; right: -6px; }
+}

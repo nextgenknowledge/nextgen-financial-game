@@ -6,6 +6,7 @@
  * prices. Pure model (tests/sims/saleDay.test.ts); the screen is src/activities/kinds/games/SaleDay.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const BUDGET = 160;
 export const CARD_SECONDS = 7;
@@ -49,7 +50,14 @@ export interface Card {
   now: number;
   banner: Banner;
   payLater: boolean;
+  /** Advanced, in the small print: a share off at the till, or a delivery charge on top. */
+  code?: number;
+  delivery?: number;
 }
+/** What a card really costs once the small print is counted. */
+export const real = (c: Card) => Math.round(c.now * (1 - (c.code ?? 0))) + (c.delivery ?? 0);
+export const CODE_OFF = 0.2;
+export const DELIVERY = 9;
 
 export interface TillOffer {
   id: 'warranty' | 'wrap' | 'storecard';
@@ -57,6 +65,7 @@ export interface TillOffer {
 }
 
 export interface SaleState {
+  level?: Difficulty;
   cards: Card[];
   i: number;
   cash: number;
@@ -76,7 +85,8 @@ export interface SaleState {
 const pct = (c: Card) => Math.round((1 - c.now / c.was) * 100);
 export const discount = pct;
 
-export function newSale(rng: Rng): SaleState {
+export function newSale(rng: Rng, level?: Difficulty): SaleState {
+  const easy = level === 'entry';
   const cards: Card[] = [];
   let id = 0;
   const banner = (): Banner => (rng.chance(0.55) ? rng.pick(['scarcity', 'countdown'] as Banner[]) : null);
@@ -86,18 +96,28 @@ export function newSale(rng: Rng): SaleState {
     cards.push({ id: id++, name: w.name, icon: w.icon, wish: w.id, usual: w.usual, was: Math.round(w.usual * rng.range(1, 1.1)), now: Math.round(good), banner: banner(), payLater: rng.chance(0.4) });
     const fake = Math.round(w.usual * rng.range(0.95, 1.08));
     cards.push({ id: id++, name: w.name, icon: w.icon, wish: w.id, usual: w.usual, was: Math.round(fake * rng.range(1.7, 2.2)), now: fake, banner: banner() ?? 'countdown', payLater: rng.chance(0.6) });
+    if (easy) continue;
     const meh = Math.round(w.usual * rng.range(0.84, 0.92));
     cards.push({ id: id++, name: w.name, icon: w.icon, wish: w.id, usual: w.usual, was: Math.round(w.usual * rng.range(1.05, 1.3)), now: meh, banner: banner(), payLater: rng.chance(0.4) });
+    if (level) continue;
     const fake2 = Math.round(w.usual * rng.range(1, 1.15));
     cards.push({ id: id++, name: w.name, icon: w.icon, wish: w.id, usual: w.usual, was: Math.round(fake2 * rng.range(1.4, 1.8)), now: fake2, banner: banner() ?? 'scarcity', payLater: true });
   }
-  for (const [name, icon, usual] of [...rng.shuffle([...EXTRAS]), ...rng.shuffle([...EXTRAS]).slice(0, 4)]) {
+  for (const [name, icon, usual] of [...rng.shuffle([...EXTRAS]), ...rng.shuffle([...EXTRAS]).slice(0, 4)].slice(0, easy ? 4 : level ? 7 : 14)) {
     const now = Math.round(usual * rng.range(0.7, 1.05));
     cards.push({ id: id++, name, icon, wish: null, usual, was: Math.round(usual * rng.range(1.6, 2.4)), now, banner: banner() ?? 'scarcity', payLater: rng.chance(0.5) });
   }
+  // Entry has no pay-later; Advanced hides part of the price in the small print
+  if (easy) for (const c of cards) c.payLater = false;
+  if (level === 'advanced')
+    for (const c of cards) {
+      const r = rng.next();
+      if (r < 0.35) (c.code = CODE_OFF), (c.now = Math.round(c.now / (1 - CODE_OFF))), (c.was = Math.max(c.was, c.now + 4));
+      else if (r < 0.7 && c.now > 20) (c.delivery = DELIVERY), (c.now -= DELIVERY);
+    }
   // Shuffle, but keep the first card for each list item from being its only good deal late on
   const order = rng.shuffle(cards);
-  return { cards: order, i: 0, cash: BUDGET, owed: 0, laterUsed: 0, got: {}, extras: 0, extrasCount: 0, addons: 0, storeCard: false, till: [], tillI: 0, log: [] };
+  return { level, cards: order, i: 0, cash: BUDGET, owed: 0, laterUsed: 0, got: {}, extras: 0, extrasCount: 0, addons: 0, storeCard: false, till: [], tillI: 0, log: [] };
 }
 
 export const card = (s: SaleState): Card | null => s.cards[s.i] ?? null;
@@ -107,8 +127,8 @@ export type BuyResult = 'ok' | 'broke' | 'have';
 
 export function buyNow(s: SaleState): BuyResult {
   const c = card(s)!;
-  if (s.cash < c.now) return 'broke';
-  s.cash -= c.now;
+  if (s.cash < real(c)) return 'broke';
+  s.cash -= real(c);
   record(s, c);
   s.i++;
   return 'ok';
@@ -118,10 +138,10 @@ export function buyNow(s: SaleState): BuyResult {
 export function payLater(s: SaleState): BuyResult {
   const c = card(s)!;
   if (!c.payLater) return 'broke';
-  const first = Math.round(c.now / 4);
+  const first = Math.round(real(c) / 4);
   if (s.cash < first) return 'broke';
   s.cash -= first;
-  s.owed += c.now - first;
+  s.owed += real(c) - first;
   s.laterUsed++;
   record(s, c);
   s.i++;
@@ -129,9 +149,9 @@ export function payLater(s: SaleState): BuyResult {
 }
 
 function record(s: SaleState, c: Card) {
-  if (c.wish && s.got[c.wish] === undefined) s.got[c.wish] = c.now;
+  if (c.wish && s.got[c.wish] === undefined) s.got[c.wish] = real(c);
   else {
-    s.extras += c.now;
+    s.extras += real(c);
     s.extrasCount++;
   }
 }
@@ -143,7 +163,7 @@ export function skip(s: SaleState) {
 /** The till: add-ons offered on what you bought. */
 export function openTill(s: SaleState) {
   const t: TillOffer[] = [];
-  if (s.got.headphones !== undefined) t.push({ id: 'warranty', text: `Add a 2-year warranty on your headphones for £12?` });
+  if (s.level !== 'entry' && s.got.headphones !== undefined) t.push({ id: 'warranty', text: `Add a 2-year warranty on your headphones for £12?` });
   t.push({ id: 'wrap', text: 'Gift wrap everything for £4?' });
   t.push({ id: 'storecard', text: 'Open a store card and save 10% on everything today?' });
   s.till = t;
@@ -198,7 +218,7 @@ export function settle(s: SaleState): Bill {
   const cardSaving = s.storeCard ? Math.round(spent * 0.1) : 0;
   const cardInterest = s.storeCard ? storeCardInterest(s) : 0;
   const total = listPaid + missing + s.extras + s.addons + lateFees - cardSaving + cardInterest;
-  const best = WISHES.reduce((t, w) => t + w.usual - Math.min(...s.cards.filter((c) => c.wish === w.id).map((c) => c.now)), 0);
+  const best = WISHES.reduce((t, w) => t + w.usual - Math.min(...s.cards.filter((c) => c.wish === w.id).map(real)), 0);
   return { usualTotal, listPaid, missing, extras: s.extras, addons: s.addons, lateFees, cardSaving, cardInterest, total, saved: usualTotal - total, best };
 }
 
@@ -214,7 +234,7 @@ export function lossCause(s: SaleState, b: Bill): string | undefined {
     [fakes * 25, `${fakes} of your list items were "sale" prices no lower than usual: the "was" price was made up.`],
     [b.lateFees, `Pay later caught up with you: you couldn't cover the instalments, and late fees came to £${b.lateFees}.`],
     [b.addons + b.cardInterest - b.cardSaving, `The till add-ons cost you £${b.addons + b.cardInterest - b.cardSaving} more than they saved.`],
-    [b.missing * 0.3, `You missed ${WISHES.filter((w) => s.got[w.id] === undefined).length} list item(s) and had to buy them later at full price (£${b.missing}).`],
+    [b.missing * 0.3, `You missed ${WISHES.filter((w) => s.got[w.id] === undefined).length} of the 4 things on your list and paid full price later (£${b.missing}).`],
   ];
   leaks.sort((a, z) => z[0] - a[0]);
   return leaks[0][1];
@@ -223,6 +243,6 @@ export function lossCause(s: SaleState, b: Bill): string | undefined {
 export function takeaway(s: SaleState, b: Bill): string {
   if (b.extras > 20) return `Your list cost £${b.listPaid + b.missing} against £${b.usualTotal} usual, but £${b.extras} went on ${s.extrasCount} thing${s.extrasCount === 1 ? '' : 's'} you didn't plan to buy. Shops design sales to make you buy things you came in without.`;
   if (s.storeCard) return `The store card's 10% saved you £${b.cardSaving}, but at ${Math.round(STORE_CARD_APR * 100)}% APR paying it off slowly costs about £${b.cardInterest} in interest. "Save today" cards usually cost more later.`;
-  const fakeSeen = s.cards.filter((c) => c.wish && c.now >= c.usual * 0.95).length;
+  const fakeSeen = s.cards.filter((c) => c.wish && real(c) >= c.usual * 0.95).length;
   return `${fakeSeen} of the "sale" tags on your list items were no cheaper than usual. Knowing the normal price before a sale is the only way to know a deal: ${b.saved > 0 ? `you saved £${b.saved} of a possible £${b.best}` : `the real deals could have saved you £${b.best}`}.`;
 }
