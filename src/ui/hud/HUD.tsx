@@ -5,7 +5,7 @@ import { AuctionHud } from '@/activities/world/AuctionHud';
 import { LoanHud } from '@/activities/world/LoanHud';
 import { StormHud } from '@/activities/world/StormHud';
 import { StreetHud } from '@/activities/world/StreetHud';
-import { TowerHud } from '@/activities/world/TowerHud';
+import { DocksHud } from '@/activities/world/DocksHud';
 import { SimTutorial } from '@/activities/world/SimTutorial';
 import { JOB_BY_ID } from '@/game/cityJobs';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -60,7 +60,7 @@ export function HUD() {
   const shiftId = useUI((s) => (JOB_BY_ID.has(s.worldActivity?.id ?? '') ? s.worldActivity!.id : null));
   const shift = !!shiftId;
   const road = useUI((s) => s.worldActivity?.id === 'road-trip');
-  const crane = useUI((s) => s.worldActivity?.id === 'harbor-tower');
+  const docks = useUI((s) => s.worldActivity?.id === 'trade-docks');
   const desk = useUI((s) => s.worldActivity?.id === 'earnings-desk');
   const street = useUI((s) => s.worldActivity?.id === 'seed-street');
   const storm = useUI((s) => s.worldActivity?.id === 'storm-desk');
@@ -70,7 +70,7 @@ export function HUD() {
   return (
     // Same layout as the earlier Fin-City build: settings top left, map top right, phone bottom
     // right, Narwhal bottom left. Everything else lives in the phone.
-    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', crane && 'on-crane', (desk || loan || storm || street || auction) && 'on-desk')}>
+    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', (desk || docks || loan || storm || street || auction) && 'on-desk')}>
       <div className="hud-region r-tl">
         <div className="tl-row">
           <TopLeftButtons />
@@ -108,7 +108,7 @@ export function HUD() {
         <NarwhalDialog />
       </div>
       {desk && <DeskTerminal />}
-      {crane && <TowerHud />}
+      {docks && <DocksHud />}
       {auction && <AuctionHud />}
       {loan && <LoanHud />}
       {storm && <StormHud />}

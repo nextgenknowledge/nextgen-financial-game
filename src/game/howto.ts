@@ -255,21 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
-  skyCrane: {
-    goal: 'Build a tower, finance it, and sell it for more than investors could have earned elsewhere.',
+  tradeDocks: {
+    goal: 'Pay sellers for cargo on its way abroad, and get paid back with a profit.',
     steps: [
-      'Pick what the next floor is. Compare what it costs with what it will be worth, and how long it takes to fill.',
-      'Let go when the floor lines up with the tower below. Perfect drops come in under budget; crooked ones need costly rework.',
-      'Draw on the construction loan when cash runs low. You get three drops a quarter, then rent comes in and interest goes out.',
-      'Each quarter the bank tests your loan-to-value and your coverage. Fail twice in a row and it takes the tower.',
-      'Forecasts come with odds. Fix your rate, slow down or change what you build if you do not like them.',
-      'Sell while the return still beats the 12% hurdle.',
+      'Tap a ship and read the file. The seller wants paying now; the buyer pays when the ship arrives.',
+      "Pick who should pay you back. A letter of credit is the buyer's bank, buying the invoice is the buyer, and an unsecured loan is the seller. The weaker the promise, the bigger the fee.",
+      'Check the papers when something looks odd, and before any letter of credit. One mistake lets the bank refuse, and some cargo does not exist.',
+      'Set your fee. A seller in a hurry will pay more, and one with another offer will not.',
+      'Buyers pay in their own currency. Lock the rate when it is swinging, and save the cost when it is steady.',
+      'Watch the ships. If a buyer gets into trouble, sell the debt or trust whoever owes you. Fall below $15M and head office closes your desk.',
     ],
     controls: [
-      { label: 'Drop', key: 'Space', does: 'Let go of the floor. Clicking or tapping the scene works too.' },
-      { label: 'Choose a use', key: '1 to 3', does: 'Apartments, offices or hotel.' },
-      { label: 'Loan', key: 'D, R and F', does: 'Draw, repay, or fix the rate.' },
-      { label: 'End quarter or sell', key: 'Q and X', does: 'Move on without building, or cash out.' },
+      { label: 'Open a ship', does: 'Tap it at the dock, or its name in the list.' },
+      { label: 'Who pays you back', key: '1 to 3', does: "Buyer's bank, buyer or seller." },
+      { label: 'Lock the rate', key: 'L', does: "Fix today's exchange rate for a small cost." },
+      { label: 'Check papers', key: 'C', does: 'Find mistakes and fakes.' },
+      { label: 'Pay or turn down', key: 'Space and X', does: 'Send the ship, or leave it to another bank.' },
     ],
   },
   roadTrip: {
@@ -1199,6 +1200,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  tradeDocks: {
+    goal: 'Lend money for ships full of cargo, and make sure you get paid back.',
+    steps: [
+      { icon: '🚢', text: 'Tap a ship. The seller needs money today, before the buyer pays.' },
+      { icon: '🤝', text: 'Pick who pays you back. Choose someone with a green light. Bigger fees are riskier.' },
+      { icon: '🔒', text: 'If the currency is swinging, lock the rate. Then watch the ship bring your money home.' },
     ],
   },
   stormDesk: {

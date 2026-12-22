@@ -4,7 +4,7 @@ import { makeRng } from '@/game/rng';
 import { EDGES, UNLOCKS } from '@/game/careers';
 import { CITY_JOBS } from '@/game/cityJobs';
 import { askThem, expected, fundingOf, openDesk, questionsOf, now } from '@/game/sims/loanDesk';
-import { leased, loanRate, startCrane, type Crane } from '@/game/sims/harbourTower';
+import { feeOf, openDock } from '@/game/sims/tradeDocks';
 import { pitching, startFund } from '@/game/sims/ventureFund';
 import { bookOf, expensesOf, markupOf, startStorm } from '@/game/sims/stormDesk';
 import { CHECK_COST, check, myIrr, startRoom } from '@/game/sims/auctionRoom';
@@ -43,13 +43,12 @@ describe('edges change the sims', () => {
     expect(questionsOf(openDesk(0, makeRng(3)))).toBe(d.rank.questions);
   });
 
-  it('Harbor Tower: Audited books cuts the loan rate, Tenant list fills offices in a quarter', () => {
-    const plain = startCrane(0, makeRng(4));
-    const edged = startCrane(0, makeRng(4), ['audited-books', 'tenant-list']);
-    expect(loanRate(plain) - loanRate(edged)).toBeCloseTo(0.008, 6);
-    const office = { use: 'offices', built: 0 } as Crane['floors'][number];
-    expect(leased({ ...edged, season: 1 }, office)).toBe(1);
-    expect(leased({ ...plain, season: 1 }, office)).toBeLessThan(1);
+  it('Trade Finance Docks: Audited books lifts fees, Export contacts brings sound sellers', () => {
+    const plain = openDock(0, makeRng(4));
+    const edged = openDock(0, makeRng(4), ['audited-books', 'tenant-list']);
+    expect(feeOf(edged, 'loan')).toBeCloseTo(feeOf(plain, 'loan') * 1.1, 6);
+    const sound = (d: typeof plain) => d.ships.filter((s) => s.sellerGrade === 'strong').length;
+    expect(sound(edged)).toBe(sound(plain) + 3);
   });
 
   it('Seed Street: Product eye and Cash sense open papers without spending hours', () => {

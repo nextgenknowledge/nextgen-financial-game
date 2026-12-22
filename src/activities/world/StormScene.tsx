@@ -16,7 +16,7 @@ import { makeRng } from '@/game/rng';
 import { SimFx } from './SimFx';
 import { PORTS, drift, gone, spawnStorm, stepStorm, type Storm } from '@/game/sims/stormDesk';
 import { makeLabel, paint, text } from './labels';
-import { Kit, painted, studioLight } from './deskModels';
+import { Kit, painted, studioLight, swells } from './deskModels';
 import { STORM, STORM_SCENE, endStorm, mil, onStorm, openPort, storm } from './stormRun';
 
 /** Islands: where, how wide, how tall, how stretched. Every port sits on a shore. */
@@ -95,23 +95,7 @@ function buildChart(gl: THREE.WebGLRenderer, fancy: boolean) {
   land.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const landMat = mat('#ffffff', 0.95, 0, { vertexColors: true });
   // Long swells, as a bump on the water
-  const swell = keep(
-    painted(256, 256, (x, r) => {
-      x.fillStyle = '#808080';
-      x.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 420; i++) {
-        const X = r.next() * 256;
-        const Y = r.next() * 256;
-        x.strokeStyle = r.chance(0.5) ? `rgba(255,255,255,${r.range(0.04, 0.2)})` : `rgba(0,0,0,${r.range(0.04, 0.2)})`;
-        x.lineWidth = r.range(1, 3);
-        for (const [a, b] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) {
-          x.beginPath();
-          x.ellipse(X + a, Y + b, r.range(8, 26), 3, 0.25, Math.PI, Math.PI * 2);
-          x.stroke();
-        }
-      }
-    }, 4),
-  );
+  const swell = keep(swells());
   swell.repeat.set(7, 4.6);
   const sea = mat('#256274', 0.3, 0.05, { transparent: true, opacity: 0.72, bumpMap: fancy ? swell : null, bumpScale: 1.1, envMapIntensity: 0.6 });
   const brass = mat('#a98241', 0.35, 0.8);

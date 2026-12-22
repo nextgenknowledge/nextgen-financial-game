@@ -13,12 +13,15 @@ import { desk } from './deskRun';
 import { auction, gbp } from './auctionRun';
 import { street } from './streetRun';
 import { storm } from './stormRun';
+import { METHODS, METHOD_IDS, foreign, swinging } from '@/game/sims/tradeDocks';
+import { atSea, docks, picked, trust } from './docksRun';
 
 export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
   'loan-desk': { entry: 'Goal: lend to people who will pay the bank back. Say no to the risky ones.', advanced: 'Goal: lend where the rate covers the risk, and turn down the rest.' },
   'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
   'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
   'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'trade-docks': { entry: 'Goal: lend money for each ship to someone who will pay it back.', advanced: 'Goal: earn fees on every sound deal without holding a debt nobody will pay.' },
   'storm-desk': { entry: 'Goal: collect more money from ports than storms cost you.', advanced: 'Goal: grow your capital over four seasons without letting one storm sink you.' },
 };
 
@@ -63,6 +66,18 @@ export const WHAT_NOW: Record<string, () => string> = {
     if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
     if (f.paid) return 'You backed this one. Look at the others, or close the year.';
     return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'trade-docks': () => {
+    const d = docks.run;
+    if (!d) return '';
+    const s = picked();
+    if (!s) return d.ships.some((k) => k.state === 'docked') ? 'Tap the ship at the dock to see who is buying and who is selling.' : atSea(d).length ? 'Watch the ship cross the harbour. You are paid back when it reaches the other side.' : 'Wait for the next ship.';
+    const safe = METHOD_IDS.filter((m) => trust(s, m) === 'green').sort((a, b) => METHODS[b].fee - METHODS[a].fee);
+    if (!safe.length) return 'Nobody here has a green light, so nobody is likely to pay you back. Turn it down.';
+    const who = METHODS[safe[0]].payer.toLowerCase();
+    if (docks.method !== safe[0]) return safe.length > 1 ? `More than one light is green. The ${who} earns you the biggest fee, so pick that.` : `Only the ${who} has a green light. Pick that.`;
+    if (foreign(s) && swinging(d, s.cur) !== docks.lock) return docks.lock ? 'This currency is steady, so you do not need to pay to lock it.' : 'This currency is swinging. Lock the exchange rate.';
+    return 'That looks good. Press the big button to pay the seller and send the ship.';
   },
   'storm-desk': () => {
     const d = storm.run;

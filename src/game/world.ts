@@ -132,6 +132,25 @@ export function createWorld(opts: NewWorldOptions): WorldState {
   };
 }
 
+/** Trade Finance Docks replaced Harbor Tower: a career there (counted in floors) carries on at the same rank, with its stars. */
+function dockRanks(w: WorldState) {
+  const p = w.progress;
+  const floors = p?.stats?.['served:harbor-tower'];
+  if (floors !== undefined) {
+    const [was, now] = [[0, 12, 40, 90], [0, 10, 32, 75]];
+    const i = was.findLastIndex((n) => floors >= n);
+    const share = i < 3 ? (floors - was[i]) / (was[i + 1] - was[i]) : 0;
+    p.stats['served:trade-docks'] ??= i < 3 ? Math.floor(now[i] + share * (now[i + 1] - now[i])) : now[3];
+    delete p.stats['served:harbor-tower'];
+    delete p.stats['bestShift:harbor-tower'];
+  }
+  const old = p?.activities?.['harbor-tower'];
+  if (old) {
+    p.activities['trade-docks'] ??= old;
+    delete p.activities['harbor-tower'];
+  }
+}
+
 /** Upgrades older saves to the current shape. Add a case per version bump. */
 export function migrateWorld(raw: unknown): WorldState {
   const w = raw as WorldState;
@@ -144,6 +163,7 @@ export function migrateWorld(raw: unknown): WorldState {
   if ((w.version ?? 1) < 3) {
     for (const a of w.progress?.quests?.active ?? []) if (a.id === 'q3b-starter' && a.step >= 3) a.step += 2;
   }
+  dockRanks(w);
   // Fill in any fields added after a save was made (defensive merge).
   const fresh = createWorld({ name: w.name, nickname: w.nickname, difficulty: w.difficulty, seed: w.seed });
   const merged = deepFillDefaults(w, fresh) as WorldState;

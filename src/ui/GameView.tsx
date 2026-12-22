@@ -38,7 +38,7 @@ import { updateGoalMarker } from './goal';
 import { getOff } from '@/world/ParkedVehicles';
 import { WorldActivityRunner } from '@/activities/world/WorldActivityRunner';
 import { RoadTripRunner, RoadTripBeacons } from '@/activities/world/roadTrip';
-import { CraneSite } from '@/activities/world/CraneSite';
+import { DocksScene } from '@/activities/world/DocksScene';
 import { DeskScene } from '@/activities/world/DeskScene';
 import { AuctionScene } from '@/activities/world/AuctionScene';
 import { AUCTION_SCENE } from '@/activities/world/auctionRun';
@@ -49,7 +49,7 @@ import { STORM_SCENE } from '@/activities/world/stormRun';
 import { StreetScene } from '@/activities/world/StreetScene';
 import { STREET_SCENE } from '@/activities/world/streetRun';
 import { DESK_SCENE } from '@/activities/world/deskRun';
-import { CRANE_SCENE } from '@/activities/world/craneRun';
+import { DOCKS_SCENE } from '@/activities/world/docksRun';
 import { PlayerPets } from '@/world/Pets';
 
 export default function GameView() {
@@ -176,9 +176,8 @@ export default function GameView() {
 
   const home = interior?.startsWith('home:') ? interior.slice(5) : null;
   const building = interior && !home ? buildingById(interior)?.building : null;
-  const site = interior === CRANE_SCENE;
-  const shift = site || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
-  const indoors = !!building || !!home || (shift && !site);
+  const shift = interior === DOCKS_SCENE || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
+  const indoors = !!building || !!home || shift;
   const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
   // While an on-screen sim is open the world is paused behind it, so stop drawing it too: weak
@@ -221,8 +220,8 @@ export default function GameView() {
               <LoanScene />
             ) : interior === AUCTION_SCENE ? (
               <AuctionScene />
-            ) : site ? (
-              <CraneSite />
+            ) : interior === DOCKS_SCENE ? (
+              <DocksScene />
             ) : building ? (
               <InteriorScene building={building} difficulty={difficulty} />
             ) : (

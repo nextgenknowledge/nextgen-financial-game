@@ -172,9 +172,9 @@
       "blurb": "Start real businesses that earn monthly profit (or losses!). Upgrade them, hire staff, or sell.",
       "stations": [
         {
-          "activity": "harbor-tower",
-          "label": "Harbor Tower",
-          "icon": "🏗️",
+          "activity": "trade-docks",
+          "label": "Trade Finance Docks",
+          "icon": "🚢",
           "npc": "banker"
         },
         {
@@ -197,9 +197,9 @@
       },
       "entryStations": [
         {
-          "activity": "harbor-tower",
-          "label": "Harbor Tower",
-          "icon": "🏗️",
+          "activity": "trade-docks",
+          "label": "Trade Finance Docks",
+          "icon": "🚢",
           "npc": "banker"
         },
         {

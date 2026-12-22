@@ -61,7 +61,7 @@ export interface DetectiveState {
   flagged: number[];
   t: number;
   accused: number | null;
-  /** Busy season (unlocked at Harbor Tower): forgeries from case 1, and thefts split under the sign-off limit. */
+  /** Busy season (unlocked at Trade Finance Docks): forgeries from case 1, and thefts split under the sign-off limit. */
   busy: boolean;
   level?: Difficulty;
   total: number;

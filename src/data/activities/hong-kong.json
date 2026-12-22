@@ -1,10 +1,10 @@
 {
   "activities": [
     {
-      "id": "harbor-tower", "name": "Harbor Tower", "kind": "skyCrane", "icon": "🏗️", "building": "business-registry", "city": "hong-kong",
-      "topics": ["credit", "investing"],
-      "blurb": "Develop a waterfront tower from the crane cab. Choose apartments, offices or hotel floors by yield and cap rate, draw on a construction loan, keep inside the bank's loan-to-value and coverage tests, and sell for more than a 12% hurdle. Interest rates, recessions and credit crunches arrive with odds, not promises.",
-      "entryBlurb": "Run the crane and build a skyscraper! Pick what goes on each floor, borrow carefully, and sell it for more than it cost.",
+      "id": "trade-docks", "name": "Trade Finance Docks", "kind": "tradeDocks", "icon": "🚢", "building": "business-registry", "city": "hong-kong",
+      "topics": ["credit", "business"],
+      "blurb": "Run a bank's trade finance desk on the harbour. Pay exporters before their buyers do, by letter of credit, by buying the invoice or with an unsecured loan. Read who can really pay, check papers for mistakes and made-up cargo, price your fee, hedge currencies and sell debts that turn bad at sea.",
+      "entryBlurb": "Ships are leaving Hong Kong! Lend the sellers money, pick who you trust to pay you back, and watch your money sail home.",
       "entry": {}, "advanced": {},
       "stars": [40, 65, 85], "rewards": { "cash": [40, 75, 110], "xp": [60, 100, 150] }
     },

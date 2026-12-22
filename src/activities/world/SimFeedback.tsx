@@ -8,7 +8,7 @@ import { NarwhalPortrait } from '@/ui/NarwhalPortrait';
 import { playSfx } from '@/engine/audio';
 import { answerWarning, biggest, calm, isEntry, useFeedback, type Call } from './feedback';
 
-const ROOTS = '.ln, .ss, .st, .au, .dk, .gk-game';
+const ROOTS = '.td, .ln, .ss, .st, .au, .dk, .gk-game';
 /** The money readout coins fly to: the one marked `data-cash` in the sim's top bar. */
 const purse = () => document.querySelector<HTMLElement>('[data-cash]');
 

@@ -11,7 +11,7 @@
  * Write steps by reading the HUD: `at` is a CSS selector for the control, and a step whose control is
  * not on screen is skipped. Keep each to what the button does and the one idea behind it.
  */
-import { crane } from './craneRun';
+import { docks, picked } from './docksRun';
 import { desk } from './deskRun';
 import { auction } from './auctionRun';
 import { loan } from './loanRun';
@@ -157,19 +157,36 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
     },
   ],
 
-  'harbor-tower': [
+  'trade-docks': [
     {
-      id: 'build',
-      when: () => crane.run?.phase === 'swing',
-      ready: '.tw-uses',
+      id: 'dock',
+      when: () => docks.run?.phase === 'open' && docks.pick === null && docks.run.ships.some((s) => s.state === 'docked'),
+      ready: '.td-list',
       steps: [
-        { title: 'Build a tower, sell it for a profit', text: 'You own a waterfront site. Stack floors, let them fill with tenants, then sell the tower. A tower is worth its yearly rent divided by the cap rate, so rent you have not collected yet still adds value.' },
-        { at: '.tw-uses', title: 'Choose each floor', text: 'Apartments are cheap and fill fast. Offices pay more but take longer to rent. Hotels pay the most but swing with travel. Each shows what it costs and what it adds to the value.', keys: 'Keys 1, 2 and 3 pick a use.' },
-        { at: '.tw-drop', title: 'Drop the floor', text: 'The floor swings on the crane. Let go when it lines up with the tower. Clean drops keep the tower straight; sloppy ones cost rework. Take as long as you like to aim.', keys: 'Space drops it.' },
-        { at: '.tw-turn', title: 'Quarters and selling', text: 'You get three drops a quarter. End the quarter to collect rent, less interest. Sell the tower once it has a few floors.' },
-        { at: '.tw-deal', title: 'The construction loan', text: 'Borrow to build faster. The bank checks two limits: the loan against the tower\'s value, and rent against interest. Break one and you must pay some back.' },
-        { at: '.tw-news', title: 'Read the forecast', text: 'Rate rises, office gluts and storms are forecast a quarter ahead. Plan what you build, or sell, around them.' },
-        { at: '.tw-top', title: 'How you win', text: 'Your score is the profit beyond what investors could have earned elsewhere (a 12% yearly hurdle). Keep an eye on the IRR if sold now.' },
+        { title: 'You are the bank at the docks', text: 'A seller has cargo to ship and wants paying today. The buyer pays only when the ship arrives. You pay the seller now, collect later, and keep a fee.', entry: 'Sellers need money today, but buyers only pay when the ship arrives. You lend the money in between and earn a fee.' },
+        { at: '.td-list', do: () => docks.pick !== null, title: 'Open the first ship', text: 'Tap the ship at the dock, or its name here, to see the deal.' },
+      ],
+    },
+    {
+      id: 'deal',
+      when: () => !!picked(),
+      ready: '.td-ways',
+      steps: [
+        { at: '.td-ways', title: 'Who can you trust?', text: "Three different people could owe you this money. Their files show how likely each is to pay: the buyer's bank, the buyer and the seller.", entry: 'Three people could pay you back. A green light means they can be trusted. Red means they may not pay.' },
+        { at: '.td-papers', title: 'The papers', text: "A letter of credit only pays if the papers are perfect, and some cargo is made up. You have a few checks for the whole run, so spend them where something looks odd or you need the bank's promise." },
+        { at: '.td-ways', do: () => docks.method !== null, title: 'Pick who pays you back', text: 'The weaker the promise, the bigger the fee. Take the biggest fee from someone who can really pay.', entry: 'Pick someone with a green light. If two are green, take the bigger fee.' },
+        { at: '.td-fees', title: 'Your fee', text: 'Ask for more and you earn more, if the seller says yes. One in a hurry will pay up. One with another offer will walk.' },
+        { at: '.td-lock', title: 'The exchange rate', text: "Buyers pay in their own currency. If it falls while the ship is at sea, you get less back. Locking the rate removes that risk for a small cost, so it is worth it when the currency is swinging.", entry: 'This buyer pays in another currency. If that currency drops, you get less back. Lock the rate if it says swinging.' },
+        { at: '.td-do', do: () => !picked(), title: 'Pay the seller', text: 'Press the big button to pay the seller and send the ship. If nobody can be trusted to pay you back, turn it down.' },
+      ],
+    },
+    {
+      id: 'sea',
+      when: () => !!docks.run?.ships.some((s) => s.state === 'sea') && !picked(),
+      ready: '.td-sea',
+      steps: [
+        { at: '.td-sea', title: 'Your money is at sea', text: 'This list shows who owes you and how far each ship has to go. The money comes back when it arrives, and until then you cannot lend it again.', entry: 'This shows who owes you. When the ship reaches the other side, you get your money back and your fee.' },
+        { at: '.td-fx', title: 'Exchange rates', text: 'Watch for a currency that starts swinging. You can still lock the rate for a ship at sea, and sell the debt if its buyer gets into trouble.', entry: 'These are the currencies buyers pay in. Yellow means it is jumping around.' },
       ],
     },
   ],

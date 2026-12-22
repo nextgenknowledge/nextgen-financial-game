@@ -102,6 +102,24 @@ export function facade(kind: number) {
   );
 }
 
+/** Long swells, as a bump map for open water. */
+export const swells = () =>
+  painted(256, 256, (x, r) => {
+    x.fillStyle = '#808080';
+    x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      const X = r.next() * 256;
+      const Y = r.next() * 256;
+      x.strokeStyle = r.chance(0.5) ? `rgba(255,255,255,${r.range(0.04, 0.2)})` : `rgba(0,0,0,${r.range(0.04, 0.2)})`;
+      x.lineWidth = r.range(1, 3);
+      for (const [a, b] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) {
+        x.beginPath();
+        x.ellipse(X + a, Y + b, r.range(8, 26), 3, 0.25, Math.PI, Math.PI * 2);
+        x.stroke();
+      }
+    }
+  }, 4);
+
 /** Collects geometry per material, then merges each into one mesh. */
 export class Kit {
   parts = new Map<THREE.Material, THREE.BufferGeometry[]>();

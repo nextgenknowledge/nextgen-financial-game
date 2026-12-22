@@ -50,6 +50,20 @@ describe('export/import format', () => {
     expect(m.finance.goals).toEqual([]);
     expect(m.market.prices.FCX).toBeGreaterThan(0);
   });
+  it('carries a Harbor Tower career over to Trade Finance Docks at the same rank', () => {
+    const ranks = [[0, 0], [11, 0], [12, 1], [39, 1], [40, 2], [89, 2], [90, 3], [400, 3]];
+    for (const [floors, rank] of ranks) {
+      const w = mk('Tower') as unknown as Record<string, any>;
+      w.progress.stats['served:harbor-tower'] = floors;
+      w.progress.stats['bestShift:harbor-tower'] = 9;
+      w.progress.activities['harbor-tower'] = { best: 3 };
+      const p = migrateWorld(migrateWorld(w)).progress as unknown as Record<string, any>;
+      const deals = p.stats['served:trade-docks'];
+      expect([0, 10, 32, 75].findLastIndex((n) => deals >= n), `${floors} floors`).toBe(rank);
+      expect(Object.keys({ ...p.stats, ...p.activities }).some((k) => k.includes('harbor-tower'))).toBe(false);
+      expect(p.activities['trade-docks']).toEqual({ best: 3 });
+    }
+  });
 });
 
 describe('IndexedDB worlds', () => {

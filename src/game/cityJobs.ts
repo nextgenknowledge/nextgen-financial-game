@@ -3,7 +3,7 @@
  * arrive, the building they run in and the career ladder. Each is only open in its own city.
  */
 import { DESK_RANKS } from './sims/earningsDesk';
-import { CRANE_RANKS } from './sims/harbourTower';
+import { DOCK_RANKS } from './sims/tradeDocks';
 import { AUCTION_RANKS } from './sims/auctionRoom';
 import { LOAN_RANKS } from './sims/loanDesk';
 import { STORM_RANKS } from './sims/stormDesk';
@@ -18,7 +18,7 @@ export interface CityJob {
   /** What you do, in a few words. */
   pitch: string;
   /** What the career counts. */
-  unit: 'floors' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners';
+  unit: 'deals' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners';
   /** The skills in it, in a few words. */
   length: string;
   /** Where the marquee stands if nowhere in front of the arrival spot is clear (src/world/mainEvent.ts). */
@@ -29,7 +29,7 @@ export const CITY_JOBS: CityJob[] = [
   { id: 'loan-desk', city: 'park', building: 'bank', pitch: 'Meet borrowers, check their story, set the rate.', unit: 'loans', length: 'Papers, risk, rates', board: { x: -2.9, z: 28.5, rot: 0.2 } },
   { id: 'earnings-desk', city: 'new-york', building: 'ny-exchange', pitch: 'Run a $10M book through earnings season.', unit: 'wins', length: 'Long, short, options', board: { x: -3.6, z: -5.4, rot: 0.35 } },
   { id: 'auction-room', city: 'london', building: 'currency-exchange', pitch: 'Value companies and buy them at auction.', unit: 'calls', length: 'Checks, bids, buyouts', board: { x: -3.6, z: 5.4, rot: 0.35 } },
-  { id: 'harbor-tower', city: 'hong-kong', building: 'business-registry', pitch: 'Build and finance a waterfront tower.', unit: 'floors', length: 'Loans, leases, exit', board: { x: -3.6, z: 2.4, rot: 0.35 } },
+  { id: 'trade-docks', city: 'hong-kong', building: 'business-registry', pitch: 'Pay for ships full of cargo, and pick who pays you back.', unit: 'deals', length: 'Credit, cargo, currencies', board: { x: -3.6, z: 2.4, rot: 0.35 } },
   { id: 'seed-street', city: 'san-francisco', building: 'tech-campus', pitch: 'Back startups before anyone knows who wins.', unit: 'winners', length: 'Pitches, rounds, exits', board: { x: 3.6, z: 4.4, rot: -0.35 } },
   { id: 'storm-desk', city: 'singapore', building: 'savings-garden', pitch: 'Insure island ports, then watch the typhoons come.', unit: 'seasons', length: 'Quotes, cover, storms', board: { x: -3.8, z: 4.4, rot: 0.4 } },
 ];
@@ -42,15 +42,14 @@ export const jobName = (id: string) => ACTIVITY_BY_ID.get(id)?.name ?? id;
 /** Stat that counts a sim's good results over every run. */
 export const servedKey = (id: string) => `served:${id}`;
 
-const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'harbor-tower': CRANE_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
+const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'trade-docks': DOCK_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
 /** What the career bar counts, spelled out. */
-export const UNIT = { floors: 'floors', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed' } as const;
+export const UNIT = { deals: 'sound deals', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed' } as const;
 
 /** A personal best, in what the sim counts. */
 export function bestText(id: string, best: number): string {
   switch (JOB_BY_ID.get(id)?.unit) {
-    case 'floors':
-      return `+$${best}M in net present value`;
+    case 'deals':
     case 'wins':
       return `+$${best}k`;
     case 'winners':

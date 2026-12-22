@@ -746,16 +746,16 @@
         },
         {
           "id": "hk-sim",
-          "text": "Play Harbor Tower, Hong Kong’s main event",
+          "text": "Play Trade Finance Docks, Hong Kong’s main event",
           "goal": {
             "type": "activity",
-            "target": "harbor-tower"
+            "target": "trade-docks"
           },
           "say": [
-            "Hong Kong’s main event is Harbor Tower. You work the crane and the loan: stack the floors, rent them out, and sell when the numbers are right."
+            "Hong Kong’s main event is Trade Finance Docks. Sellers want paying before their ships sail, so you lend the money and choose who pays you back."
           ],
           "entrySay": [
-            "In Hong Kong you build a tower with a giant crane! Stack the floors, then sell it. Look for the big bright sign."
+            "In Hong Kong you lend money for ships full of cargo! Pick who you trust to pay you back. Look for the big bright sign."
           ]
         }
       ],

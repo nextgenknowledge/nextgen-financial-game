@@ -690,19 +690,19 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
-    "harbor-tower": {
+    "trade-docks": {
       "ideas": [
-        "A building is worth its yearly income divided by the return buyers want. That return is called the cap rate.",
-        "Borrowing lifts your return when floors earn more than the loan costs, and sinks it when they do not.",
-        "Banks test a loan all the time. Leave room, because rents and values can fall while you build."
+        "Sellers want paying when goods leave, and buyers want to pay when they arrive. Trade finance is a bank covering the gap.",
+        "Every way of doing it swaps whose promise you hold: the buyer's bank, the buyer or the seller. Safer promises earn smaller fees.",
+        "A sale in another currency can be paid in full and still lose money. Locking the rate takes that risk away."
       ],
       "concepts": [
         "collateral",
-        "interest-rate-risk"
+        "accounts-receivable"
       ],
       "entry": [
-        "Borrowed money has to be paid back with extra.",
-        "A building is worth more when more rent comes in."
+        "Before you lend, ask who will pay you back.",
+        "The biggest reward usually comes with the biggest risk."
       ]
     },
     "auction-room": {

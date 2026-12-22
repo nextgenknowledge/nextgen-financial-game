@@ -74,7 +74,7 @@ export interface GarageState {
   lastDemand: number;
   broke: boolean;
   history: { q: number; profit: number; cash: number }[];
-  /** Slow payers (unlocked at Harbor Tower): the big order is paid PAY_LAG quarters after the work. */
+  /** Slow payers (unlocked at Trade Finance Docks): the big order is paid PAY_LAG quarters after the work. */
   slowPay: boolean;
   /** Money the chain owes you, and the quarter it arrives. */
   owed: null | { amount: number; due: number };
