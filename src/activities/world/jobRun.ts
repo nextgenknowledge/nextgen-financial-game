@@ -15,7 +15,9 @@ import { recordEvent } from '@/game/progress/events';
 import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
 import type { RunEnd } from '../kinds/games/kit';
 import { UnlockNews } from '../kinds/games/career';
-import { createElement } from 'react';
+import { BiggestCalls } from './SimFeedback';
+import { clearFeedback, isEntry, type Call } from './feedback';
+import { Fragment, createElement } from 'react';
 import { unlocksAt } from '@/game/careers';
 
 import { CRANE, startCraneRun } from './craneRun';
@@ -56,6 +58,7 @@ export function startShift(id: string): boolean {
   }
   if (rt.vehicle) getOff();
   if (rt.vehicle) return false;
+  clearFeedback();
   STARTS[id]();
   return true;
 }
@@ -72,10 +75,17 @@ export interface Settled {
   cause: string;
   takeaway: string;
   summary: string;
+  /** What each decision did to the money: the three biggest go on the results card. */
+  calls?: Call[];
 }
 
+/** Entry stars are kinder: a finished run starts from 20. */
+export const easeScore = (score: number, entry: boolean) => (entry && score > 0 ? Math.min(100, Math.round(20 + score * 0.8)) : score);
+
 /** Pay a run, move the career on, go back to the building and show how it went. */
-export function settleRun(id: string, r: Settled) {
+export function settleRun(id: string, run: Settled) {
+  const r = { ...run, score: easeScore(run.score, isEntry()) };
+  clearFeedback();
   const ui = useUI.getState();
   ui.setWorldActivity(null);
   ui.setPrompt(null);
@@ -94,8 +104,8 @@ export function settleRun(id: string, r: Settled) {
     won: up || r.score >= (def.stars?.[0] ?? 40),
     icon: up || record ? '🏆' : (r.icon ?? def.icon),
     title: up ? `Promoted to ${now.rank.name}!` : `${r.title}${record ? ', a new best!' : ''}`,
-    extra: up && unlocksAt(id, now.index).length ? createElement(UnlockNews, { sim: id, rank: now.index }) : undefined,
-    cause: [up ? `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${bestText(id, best)}.` : ''].filter(Boolean).join(' '),
+    extra: createElement(Fragment, null, r.calls ? createElement(BiggestCalls, { calls: r.calls }) : null, up && unlocksAt(id, now.index).length ? createElement(UnlockNews, { sim: id, rank: now.index }) : null),
+    cause: [up ? isEntry() ? `${r.title}.` : `${r.title}. ${now.rank.news}` : '', r.cause, !up && !record && best > 0 ? `Your best is ${bestText(id, best)}.` : ''].filter(Boolean).join(' '),
     takeaway: r.takeaway,
     summary: r.summary,
     stats: { [servedKey(id)]: r.count, shiftsWorked: 1 },

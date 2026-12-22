@@ -2,9 +2,10 @@
 /** Seed Street on paper: the startup you are looking at, the year's choices, and the fund so far. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
-import { ASKS, ASK_IDS, CHEQUES, FUND, YEARS, answer, backed, marks, multiple, payout, pitching, type Startup, type Street } from '@/game/sims/ventureFund';
+import { ASKS, ASK_IDS, CHEQUES, FUND, YEARS, answer, backed, marks, multiple, payout, pitchLight, pitching, type AskId, type Startup, type Street } from '@/game/sims/ventureFund';
 import { askFounder, cheque, choose, endYear, leaveStreet, onNextYear, settleChoice, street, usd } from './streetRun';
-import { SimHelp } from './SimTutorial';
+import { Roll } from './SimFeedback';
+import { SimGoal, SimHelp } from './SimTutorial';
 import { EdgeBadge } from './EdgeBadge';
 
 const TERMS: Record<string, [string, string]> = {
@@ -44,6 +45,12 @@ function Spark({ f }: { f: Startup }) {
   );
 }
 
+const EASY_ASKS: Record<AskId, string> = { unit: 'Do you make money on each customer?', stay: 'Do customers stay with you?', burn: 'How fast are you spending cash?' };
+const EASY_ANSWERS: Record<AskId, Record<'good' | 'mid' | 'bad', string>> = {
+  unit: { good: 'Yes. Each customer brings in far more than it costs to find them.', mid: 'A little. Finding new customers is expensive.', bad: 'No. Finding a customer costs almost as much as they pay.' },
+  stay: { good: 'They stay, and they buy more every year.', mid: 'Some stay and some leave.', bad: 'Many of them leave within a year.' },
+  burn: { good: 'Slowly. The money you give will last.', mid: 'At a normal speed for a startup.', bad: 'Very fast. The money may run out soon.' },
+};
 function Pitch({ s, f }: { s: Street; f: Startup }) {
   return (
     <>
@@ -55,13 +62,13 @@ function Pitch({ s, f }: { s: Street; f: Startup }) {
           <dd>{usd(f.arr)}</dd>
         </div>
         <div>
-          <dt>Growth last year, says the deck</dt>
+          <dt>{s.entry ? 'They say they grew' : 'Growth last year, says the deck'}</dt>
           <dd>{pct(f.shown)}</dd>
         </div>
         <div>
           <dt>Raising</dt>
           <dd>
-            {usd(f.raise)} at {usd(f.post)} <T id="post">post-money</T>
+            {s.entry ? `${usd(f.raise)}, whole company worth ${usd(f.post)}` : <>{usd(f.raise)} at {usd(f.post)} <T id="post">post-money</T></>}
           </dd>
         </div>
       </dl>
@@ -73,16 +80,22 @@ function Pitch({ s, f }: { s: Street; f: Startup }) {
           const got = f.asked.includes(a) ? answer(f, a) : null;
           return got ? (
             <p key={a} className={got.tone}>
-              {got.text}
+              {s.entry ? EASY_ANSWERS[a][got.tone] : got.text}
             </p>
           ) : (
             <button key={a} type="button" disabled={s.hours < 1} onClick={() => askFounder(a)}>
-              <b>{ASKS[a].name}</b>
-              <span>{ASKS[a].asks}</span>
+              <b>{s.entry ? EASY_ASKS[a] : ASKS[a].name}</b>
+              {!s.entry && <span>{ASKS[a].asks}</span>}
             </button>
           );
         })}
       </div>
+      {s.entry && pitchLight(f) && (
+        <p className={cls('ss-light', pitchLight(f))}>
+          <i aria-hidden="true" />
+          {{ green: 'Looks promising so far', yellow: 'Mixed answers so far', red: 'Warning signs so far' }[pitchLight(f)!]}
+        </p>
+      )}
       <h3>Your cheque</h3>
       <div className="ss-cheques" role="group" aria-label="Cheque size">
         {[0, ...CHEQUES].map((c) => (
@@ -205,22 +218,25 @@ export function StreetHud() {
             Year {s.year} of {YEARS}
           </b>
           <span>
-            Cash <b>{usd(s.cash)}</b>
+            Cash <Roll purse value={s.cash} show={usd} />
           </span>
           <span>
             Shares worth <b>{usd(marks(s))}</b>
           </span>
           <span>
-            <T id="x">Fund</T> <b className={x >= 1 ? 'good' : 'bad'}>{x.toFixed(2)}x</b>
+            {s.entry ? 'Every $1 is now' : <T id="x">Fund</T>} <b className={x >= 1 ? 'good' : 'bad'}>{s.entry ? `$${x.toFixed(2)}` : `${x.toFixed(2)}x`}</b>
           </span>
-          <span>
-            <T id="mood">Money market</T> <b className={s.mood > 1.2 ? 'good' : s.mood < 0.82 ? 'bad' : ''}>{moodWord(s.mood)}</b>
-          </span>
+          {!s.entry && (
+            <span>
+              <T id="mood">Money market</T> <b className={s.mood > 1.2 ? 'good' : s.mood < 0.82 ? 'bad' : ''}>{moodWord(s.mood)}</b>
+            </span>
+          )}
           <EdgeBadge edges={s.edges} />
-          <SimHelp />
+          <SimHelp id="seed-street" terms={TERMS} />
           <button type="button" onClick={leaveStreet}>
             Leave
           </button>
+          <SimGoal id="seed-street" />
         </div>
 
         {f && (

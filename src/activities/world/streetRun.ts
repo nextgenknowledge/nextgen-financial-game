@@ -3,7 +3,8 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { FUND, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, multiple, nextYear, pitching, question, startFund, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { clearFeedback, guard, money, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
@@ -25,7 +26,7 @@ export const usd = (v: number) => (Math.abs(v) >= 100 ? `$${v.toFixed(0)}M` : `$
 export function startStreetRun() {
   const w = getWorld();
   if (!w) return;
-  street.run = startFund(career(STREET, servedAt(w, STREET)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STREET));
+  street.run = startFund(career(STREET, servedAt(w, STREET)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STREET), w.difficulty);
   Object.assign(street, { pick: null, ready: false, leaving: 0, beat: street.beat + 1 });
   enterShiftRoom(STREET, STREET_SCENE);
 }
@@ -45,7 +46,17 @@ export function askFounder(a: AskId) {
 export function cheque(v: number) {
   const s = street.run;
   if (!s || street.pick === null) return;
-  playSfx(fund(s, street.pick, v) ? (v ? 'cash' : 'click') : 'error');
+  const id = street.pick;
+  const f = s.firms[id];
+  const l = pitchLight(f);
+  guard(
+    v > 0 && !f.paid
+      ? !l
+        ? { title: 'You have not asked anything yet', text: 'The pitch only shows the good side. Ask a question or two before you put money in.' }
+        : l === 'red' && { title: 'The answers were not good', text: `${f.name} has trouble under the surface. Most startups like this run out of money.` }
+      : null,
+    () => playSfx(fund(s, id, v) ? (v ? 'cash' : 'click') : 'error'),
+  );
 }
 const follow = (s: Street) => {
   street.pick = s.queue[0]?.id ?? null;
@@ -54,21 +65,50 @@ const follow = (s: Street) => {
 export function endYear() {
   const s = street.run;
   if (!s || s.phase !== 'pitch') return;
+  guard(pitching(s).length > 0 && s.year >= PITCH_YEARS && !backed(s).length && { title: 'You have not backed anyone', text: 'This is the last year startups pitch. A fund that never invests cannot win.' }, () => finishYear(s));
+}
+function finishYear(s: Street) {
+  const before = s.cash + marks(s);
+  const alive = backed(s).filter((f) => f.status !== 'dead').length;
   closeYear(s);
   follow(s);
-  playSfx('star');
+  const now = s.cash + marks(s);
+  const d = now - before;
+  const died = backed(s).filter((f) => f.status === 'dead').length - (backed(s).length - alive);
+  const best = backed(s).filter((f) => f.status === 'live').sort((a, b) => b.grew - a.grew)[0];
+  if (Math.abs(d) < 0.05) {
+    playSfx('star');
+    return;
+  }
+  verdict({
+    tone: d > 0 ? 'good' : died ? 'bad' : 'warn', stamp: d > 0 ? 'A good year' : died ? 'Startup failed' : 'A slow year',
+    why: died ? `${died === 1 ? 'One startup' : `${died} startups`} ran out of cash. That is normal: a winner has to pay for them.` : best ? `${best.name} ${best.grew >= 0 ? 'grew' : 'shrank'} ${Math.abs(best.grew * 100).toFixed(0)}% this year, ${best.grew > 0.5 ? 'which pulls the whole fund up.' : 'the best of your startups.'}` : 'Your startups are worth less than last year.',
+    rows: [{ label: 'Your fund', from: usd(before), to: usd(now), tone: d > 0 ? 'good' : 'bad' }],
+  });
+  money(d, `${d > 0 ? '+' : '-'}${usd(Math.abs(d))}`, { big: d > 4 });
 }
 export function settleChoice(yes: boolean) {
   const s = street.run;
   if (!s) return;
   const d = s.queue[0];
+  const f = d && s.firms[d.id];
+  const own = f?.own ?? 0;
   const n = decide(s, yes);
-  if (n) playSfx(d.kind === 'offer' && yes ? 'cash' : yes ? 'coin' : 'click');
+  if (n && d.kind === 'offer' && yes) {
+    const g = d.yours - f.paid;
+    verdict({ tone: g > 0 ? 'good' : 'bad', stamp: g > 0 ? 'Cashed out' : 'Sold at a loss', why: `You put ${usd(f.paid)} into ${f.name} and got ${usd(d.yours)} back, ${(d.yours / f.paid).toFixed(1)}x your money.` });
+    money(g, `${g >= 0 ? '+' : '-'}${usd(Math.abs(g))}`, { big: g > 2 });
+  } else if (n && d.kind === 'raise') {
+    const kept = f.own >= own - 1e-6;
+    verdict({ tone: kept ? 'good' : 'warn', stamp: kept ? 'Share kept' : 'Diluted', why: kept ? `You put in ${usd(d.yours)} more, so your slice of ${f.name} stays the same size.` : `New investors got new shares, so your slice of ${f.name} shrank.`, rows: [{ label: 'You own', from: `${(own * 100).toFixed(1)}%`, to: `${(f.own * 100).toFixed(1)}%`, tone: kept ? 'good' : 'warn' }] });
+    playSfx(kept ? 'coin' : 'click');
+  } else if (n) playSfx('click');
   follow(s);
 }
 export function onNextYear() {
   const s = street.run;
   if (!s || s.phase !== 'decide' || s.queue.length) return;
+  clearFeedback();
   nextYear(s);
   street.beat++;
   if ((s.phase as string) === 'over') {
@@ -97,6 +137,7 @@ export function endStreet() {
   // Leaving in the first year counts for nothing, or cash sitting still would score
   const played = s.year > 1;
   settleRun(STREET, {
+    calls: played ? b.map((f) => { const g = result(f) * f.paid - f.paid; return { label: `Backed ${f.name}`, value: g, text: `${g >= 0 ? '+' : '-'}${usd(Math.abs(g))}` }; }) : [],
     score: played ? fundScore(s) : 0,
     count: played ? winners(s) : 0,
     best: played ? Math.round(x * 10) / 10 : 0,

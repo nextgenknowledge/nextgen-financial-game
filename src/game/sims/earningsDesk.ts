@@ -11,6 +11,7 @@
  * Pure model (tests/sims/earningsDesk.test.ts); the scene is src/activities/world/DeskScene.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const BOOK = 10_000_000;
 export const TICKS = 180;
@@ -40,6 +41,12 @@ export const DESK_RANKS: DeskRank[] = [
   { name: 'Portfolio Manager', news: 'Macro news moves everything. Hedge with the index.', at: DESK_AT[2], days: 4, options: true, hedge: true, macro: 0.014, squeeze: false, target: 6 },
   { name: 'Partner', news: 'Crowded shorts can squeeze. Five reports in a row.', at: DESK_AT[3], days: 5, options: true, hedge: true, macro: 0.018, squeeze: true, target: 8 },
 ];
+/** A rank as it plays at each difficulty: Entry is shares only, Advanced has rougher market news. */
+export function deskLevel(rank: DeskRank, level?: Difficulty): DeskRank {
+  if (level === 'entry') return { ...rank, days: 3, options: false, hedge: false, macro: 0.003, squeeze: false, target: 3 };
+  if (level === 'advanced') return { ...rank, macro: rank.macro + 0.004 };
+  return rank;
+}
 export function deskRank(wins: number) {
   let r = 0;
   DESK_AT.forEach((at, i) => wins >= at && (r = i));
@@ -320,6 +327,8 @@ export interface Desk {
   limit: 1 | 0.5;
   closed: boolean;
   guess: number;
+  /** Entry: the accounts are read out as clues, and the position is one of five buttons. */
+  entry: boolean;
   /** Edges earned in New York's building games for this season (src/game/careers.ts). */
   edges: string[];
 }
@@ -330,14 +339,53 @@ export const costScale = (s: Desk) => (s.edges.includes('floor-contacts') ? 0.5 
 const flat = () => ({ shares: 0, calls: 0, puts: 0, hedge: 0 });
 const noBy = (): Attribution => ({ stock: 0, market: 0, options: 0, hedge: 0, costs: 0 });
 
-export function startDesk(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
-  const rank = DESK_RANKS[rankIndex];
+export function startDesk(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Desk {
+  const rank = deskLevel(DESK_RANKS[rankIndex], level);
   const firms = rng.shuffle([...FIRMS]).slice(0, rank.days);
   const companies = firms.map((f) => makeCompany(f, rank, rng));
   return {
-    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth, edges,
+    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth, entry: level === 'entry', edges,
   };
 }
+
+/* ───────── Entry: clues and five buttons ───────── */
+
+export interface Clue {
+  dir: -1 | 0 | 1;
+  text: string;
+}
+const PLAIN: Record<TellKind, [string, string, string]> = {
+  dso: ['Customers are paying faster.', 'Customers pay about as fast as usual.', 'Customers are taking longer to pay.'],
+  inventory: ['Goods are selling quickly.', 'Goods are selling at the usual speed.', 'Unsold goods are piling up.'],
+  cash: ['The profits are turning into real cash.', 'Cash coming in looks normal.', 'It reports profits, but less cash is coming in.'],
+  deferred: ['More customers are paying ahead.', 'About as many customers pay ahead as before.', 'Fewer customers are paying ahead.'],
+  data: ['Outside data shows more customers than expected.', 'Outside data looks as expected.', 'Outside data shows fewer customers than expected.'],
+};
+const side = (v: number, lim: number): Clue['dir'] => (v > lim ? 1 : v < -lim ? -1 : 0);
+export function clues(c: Company): Clue[] {
+  const hype = impliedGrowth(c) - c.growth;
+  const h = side(-hype, 0.02);
+  return [
+    ...c.tells.map((t) => {
+      const dir = side(t.x, 0.3);
+      return { dir, text: PLAIN[t.kind][1 - dir] };
+    }),
+    { dir: h, text: h > 0 ? 'The price is low: investors do not expect much, so it is easy to impress them.' : h < 0 ? 'The price is high: investors already expect great news.' : 'The price looks fair for how fast it grows.' },
+  ];
+}
+/** Which way the clues point: above 0 the stock should rise. */
+export function lean(c: Company): number {
+  const q = c.tells.reduce((a, t) => a + t.x, 0) / Math.max(1, c.tells.length);
+  return q * 0.8 - ((impliedGrowth(c) - c.growth) / 0.055) * 0.45;
+}
+export const leanDir = (c: Company) => side(lean(c), 0.22);
+export const PICKS = [
+  { at: -0.3, name: 'Big bet it falls' },
+  { at: -0.12, name: 'Small bet it falls' },
+  { at: 0, name: 'Sit out' },
+  { at: 0.12, name: 'Small bet it rises' },
+  { at: 0.3, name: 'Big bet it rises' },
+] as const;
 
 export const company = (s: Desk) => s.companies[s.day];
 export const openPrice = (c: Company) => c.price * (1 + c.report.gap);

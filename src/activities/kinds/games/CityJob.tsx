@@ -20,23 +20,34 @@ const INTRO: Record<string, string> = {
   'harbor-tower': 'Investors give you a waterfront lot and $12 million. Build it, borrow against it, and sell when the numbers are right.',
 };
 
+/** Entry plays by gentler, steadier rules at every rank, so its cards say what you do, not what gets harder. */
+export const EASY_JOB: Record<string, string> = {
+  'loan-desk': 'Four people a day ask for a loan. Pick the ones who will pay it back.',
+  'earnings-desk': 'Three companies share their news. Guess which way each stock goes.',
+  'auction-room': 'Three companies for sale. Find out what they are worth, then bid.',
+  'seed-street': 'New startups pitch each year. Back the good ones.',
+  'storm-desk': 'Five ports need protecting. Pick the ones that pay well.',
+};
+
 export function CareerLadder({ id, served }: { id: string; served: number }) {
   const { ranks, index, next } = career(id, served);
   const from = ranks[index].at;
   const unit = JOB_BY_ID.get(id)?.unit ?? 'calls';
+  const easy = useGame((s) => s.world?.difficulty === 'entry') ? EASY_JOB[id] : undefined;
+  const left = next ? next.at - served : 0;
   return (
     <div className="job-career">
       <ol>
         {ranks.map((k, i) => (
           <li key={k.name} className={cls(i < index && 'done', i === index && 'now')}>
             <b>{k.name}</b>
-            <span>{i <= index ? k.news : `${k.at} ${UNIT[unit]}`}</span>
+            <span>{i <= index ? (easy ? (i === index ? easy : 'Done') : k.news) : `${k.at} ${UNIT[unit]}`}</span>
           </li>
         ))}
       </ol>
       <div className="job-next">
         <i style={{ transform: `scaleX(${next ? (served - from) / (next.at - from) : 1})` }} />
-        <span>{next ? `${next.at - served} more ${UNIT[unit]} until ${next.name}` : `Top of the ladder. ${served} ${UNIT[unit]}.`}</span>
+        <span>{next ? `${left} more ${left === 1 ? UNIT[unit].replace(/s$/, '') : UNIT[unit]} until ${next.name}` : `Top of the ladder. ${served} ${UNIT[unit]}.`}</span>
       </div>
     </div>
   );

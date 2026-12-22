@@ -9,6 +9,7 @@
  * src/activities/world/StormScene.tsx.
  */
 import { makeRng, type Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const CAPITAL = 40;
 export const SEASONS = 4;
@@ -37,6 +38,13 @@ export const STORM_RANKS: StormRank[] = [
   { name: 'Head of Storm Risk', news: 'Sea temperature now changes every year. Warm seas bring stronger storms than past records show.', at: 8, ports: 8, rate: 1.6, heat: 0.35, target: 0.11 },
   { name: 'Chief Underwriter', news: 'Every port on the chart, and seas that can run very warm.', at: 16, ports: 9, rate: 1.8, heat: 0.5, target: 0.12 },
 ];
+
+/** A rank as it plays at each difficulty: Entry has five ports and steady seas, Advanced has more storms and warm water from the start. */
+export function stormLevel(rank: StormRank, level?: Difficulty): StormRank {
+  if (level === 'entry') return { ...rank, ports: 5, rate: 1.2, heat: 0, target: 0.06 };
+  if (level === 'advanced') return { ...rank, rate: rank.rate + 0.1, heat: Math.max(0.15, rank.heat) };
+  return rank;
+}
 
 export interface Port {
   id: number;
@@ -166,6 +174,8 @@ export interface Desk {
   live: Omit<Season, 'profit'>;
   seasons: Season[];
   closed: boolean;
+  /** Entry: two prices to choose from, and the reinsurance is bought for you. */
+  entry: boolean;
   /** Edges from Singapore's building games (src/game/careers.ts). */
   edges: string[];
 }
@@ -174,9 +184,9 @@ export const expensesOf = (d: { edges: string[] }) => (d.edges.includes('claims-
 /** Pension money (Future You): pension funds buy catastrophe bonds, so the reinsurer's markup is smaller. */
 export const markupOf = (d: { edges: string[] }) => (d.edges.includes('pension-money') ? 1.06 : 1.18);
 
-export function startStorm(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
-  const rank = STORM_RANKS[rankIndex];
-  const d: Desk = { rankIndex, rank, rng, season: 1, phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false, edges };
+export function startStorm(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Desk {
+  const rank = stormLevel(STORM_RANKS[rankIndex], level);
+  const d: Desk = { rankIndex, rank, rng, season: 1, phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false, entry: level === 'entry', edges };
   openSeason(d);
   return d;
 }
@@ -232,8 +242,19 @@ export function bookOf(d: Desk): Book {
 
 export function quote(d: Desk, id: number, q: QuoteId | null) {
   const k = d.risks.find((x) => x.port.id === id);
-  if (d.phase === 'price' && k) k.quote = k.quote === q ? null : q;
+  if (d.phase !== 'price' || !k) return;
+  k.quote = k.quote === q ? null : q;
+  if (d.entry) autoLayer(d);
 }
+/** Entry: the smallest reinsurance that keeps a 1-in-100 year to a third of the capital. */
+function autoLayer(d: Desk) {
+  for (const l of LAYERS) {
+    d.layer = l;
+    if (bookOf(d).bad <= d.capital / 3) return;
+  }
+}
+/** Premium against expected loss. Under about 1.2 the price does not cover the risk and the office. */
+export const priceRatio = (k: Risk, q: QuoteId | null = k.quote) => (q ? (k.market * quoteOf(q).by) / k.expected : 0);
 export function setLayer(d: Desk, l: number) {
   if (d.phase === 'price') d.layer = l;
 }

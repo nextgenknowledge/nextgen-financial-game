@@ -9,6 +9,7 @@
  * src/activities/world/LoanScene.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const FUNDING = 0.03; // what the bank pays its savers
 export const YEARS = 5;
@@ -33,6 +34,13 @@ export const LOAN_RANKS: LoanRank[] = [
   { name: 'Credit Manager', news: 'There is now a one in three chance of a recession, and more people miss payments in one.', at: 14, people: 7, questions: 1, fib: 0.5, slump: 0.33 },
   { name: 'Chief Credit Officer', news: 'Eight borrowers, one question each and a shaky economy.', at: 28, people: 8, questions: 1, fib: 0.55, slump: 0.45 },
 ];
+
+/** A rank as it plays at each difficulty: Entry has fewer people and no recessions, Advanced has both twists from the start. */
+export function loanLevel(rank: LoanRank, level?: Difficulty): LoanRank {
+  if (level === 'entry') return { ...rank, people: 4, questions: 2, fib: Math.min(0.4, rank.fib), slump: 0 };
+  if (level === 'advanced') return { ...rank, fib: Math.min(0.6, rank.fib + 0.1), slump: Math.max(0.2, rank.slump) };
+  return rank;
+}
 
 export type AskId = 'work' | 'debt' | 'plan';
 export const ASKS: Record<AskId, string> = { work: 'How steady is your work?', debt: 'Is there any debt you did not list?', plan: 'What happens if this goes wrong?' };
@@ -177,6 +185,8 @@ export interface Desk {
   asked: AskId[];
   rulings: Ruling[];
   recession: boolean;
+  /** Entry: the rate is set for you and a risk light sums up the papers. */
+  entry: boolean;
   /** Edges from the park's building games (src/game/careers.ts). */
   edges: string[];
 }
@@ -187,13 +197,37 @@ export const questionsOf = (d: Desk) => d.rank.questions + (d.edges.includes('bu
 export const now = (d: Desk) => d.people[d.at];
 const fresh = (b: Borrower): Sheet => ({ pay: b.saidPay, debts: b.saidDebts, rate: 0.1, paySeen: false, debtsSeen: false });
 
-export function openDesk(rankIndex: number, rng: Rng, edges: string[] = []): Desk {
-  const rank = LOAN_RANKS[rankIndex];
+export function openDesk(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Desk {
+  const rank = loanLevel(LOAN_RANKS[rankIndex], level);
   const who = rng.shuffle([...PEOPLE]);
   const plans = rng.shuffle([...PLANS]);
   const people = Array.from({ length: rank.people }, (_, i) => borrower(rank, who[i], plans[i % plans.length], rng));
-  return { rankIndex, rank, rng, people, at: 0, phase: 'meet', sheet: fresh(people[0]), asked: [], rulings: [], recession: false, edges };
+  const d: Desk = { rankIndex, rank, rng, people, at: 0, phase: 'meet', sheet: fresh(people[0]), asked: [], rulings: [], recession: false, entry: level === 'entry', edges };
+  autoRate(d);
+  return d;
 }
+/** Entry: the bank lends at one house rate, so the choice is who to lend to. */
+export const HOUSE = 0.1;
+function autoRate(d: Desk) {
+  if (d.entry) d.sheet.rate = Math.min(HOUSE, now(d).limit);
+}
+/** The best the player could have done with a borrower: any rate they would accept, or on Entry the house rate. */
+function idealOf(d: Desk, b: Borrower): { rate: number | null; worth: number } {
+  const s = d.rank.slump * SLUMP;
+  if (!d.entry) return best(b, s, fundingOf(d));
+  const rate = Math.min(HOUSE, b.limit);
+  const worth = expected(b, rate, chance(b, rate, { slump: s }), fundingOf(d));
+  return worth > 0 ? { rate, worth } : { rate: null, worth: 0 };
+}
+export type Light = 'green' | 'yellow' | 'red';
+/** The worksheet in one colour: green pays well for its risk, red loses money, yellow could go either way. */
+export function light(d: Desk): Light {
+  const b = now(d);
+  const w = expected(b, d.sheet.rate, estimate(d), fundingOf(d)) / b.amount;
+  return w >= SLIM ? 'green' : w >= THIN ? 'yellow' : 'red';
+}
+const THIN = 0.012; // expected profit, as a share of the loan, below which it is not worth making
+const SLIM = 0.03;
 /** Copy a figure from the papers onto your worksheet in place of what the form said. */
 export function copy(d: Desk, what: 'pay' | 'debts'): boolean {
   if (d.phase !== 'meet') return false;
@@ -218,12 +252,12 @@ export function rule(d: Desk, lend: boolean): Ruling | null {
   if (d.phase !== 'meet') return null;
   const b = now(d);
   const s = d.rank.slump * SLUMP;
-  const ideal = best(b, s, fundingOf(d));
+  const ideal = idealOf(d, b);
   const rate = d.sheet.rate;
   const kind: Ruling['kind'] = !lend ? 'declined' : rate > b.limit + 1e-9 ? 'walked' : 'lent';
   const risk = chance(b, rate, { slump: s });
   const worth = kind === 'lent' ? expected(b, rate, risk, fundingOf(d)) : 0;
-  const sound = kind === 'lent' ? worth > 0 && worth > ideal.worth * 0.4 : ideal.worth < b.amount * 0.012;
+  const sound = kind === 'lent' ? worth > 0 && worth > ideal.worth * 0.4 : ideal.worth < b.amount * (d.entry ? SLIM : THIN);
   const out: Ruling = { b, kind, rate, risk, worth, ideal, sound, failed: 0, profit: 0 };
   d.rulings.push(out);
   d.phase = 'reply';
@@ -240,6 +274,7 @@ export function nextPerson(d: Desk) {
   d.sheet = fresh(now(d));
   d.asked = [];
   d.phase = 'meet';
+  autoRate(d);
 }
 function playOut(d: Desk) {
   d.recession = d.rng.chance(d.rank.slump);
@@ -263,7 +298,7 @@ export const profit = (d: Desk) => d.rulings.reduce((a, k) => a + k.profit, 0);
 /** Marked on judgment, not luck: the profit your loans were worth against the best possible. */
 export function deskScore(d: Desk): number {
   if (!d.rulings.length) return 0;
-  const top = d.people.reduce((a, b) => a + best(b, d.rank.slump * SLUMP).worth, 0);
+  const top = d.people.reduce((a, b) => a + idealOf(d, b).worth, 0);
   const got = d.rulings.reduce((a, k) => a + k.worth, 0);
   return Math.round(clamp(10 + (top > 0 ? got / top : 0.5) * 60 + (soundCalls(d) / d.people.length) * 35, 0, 100));
 }

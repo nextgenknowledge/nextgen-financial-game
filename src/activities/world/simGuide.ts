@@ -1,0 +1,78 @@
+/**
+ * The words around a city sim, by difficulty: the goal kept on screen, and on Entry what "What now?"
+ * answers for the screen you are on. First-play coaching is in simTutorials.ts.
+ */
+import type { Difficulty } from '@/game/types';
+import { light, questionsOf } from '@/game/sims/loanDesk';
+import { bookNow, company, leanDir } from '@/game/sims/earningsDesk';
+import { ask, myValue } from '@/game/sims/auctionRoom';
+import { backed, pitchLight, pitching } from '@/game/sims/ventureFund';
+import { bookOf, insured, priceRatio } from '@/game/sims/stormDesk';
+import { loan } from './loanRun';
+import { desk } from './deskRun';
+import { auction, gbp } from './auctionRun';
+import { street } from './streetRun';
+import { storm } from './stormRun';
+
+export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
+  'loan-desk': { entry: 'Goal: lend to people who will pay the bank back. Say no to the risky ones.', advanced: 'Goal: lend where the rate covers the risk, and turn down the rest.' },
+  'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
+  'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
+  'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'storm-desk': { entry: 'Goal: collect more money from ports than storms cost you.', advanced: 'Goal: grow your capital over four seasons without letting one storm sink you.' },
+};
+
+/** Entry: the next useful thing to do on the screen that is up. */
+export const WHAT_NOW: Record<string, () => string> = {
+  'loan-desk': () => {
+    const d = loan.run;
+    if (!d || d.phase === 'years') return 'Watch the five years go by. Loans that stop being paid turn red.';
+    if (d.phase === 'reply') return 'Read how that decision went, then call the next person.';
+    if (!d.sheet.paySeen) return 'Look at the pay record and press the figure on it. That is what this person really earns.';
+    if (!d.sheet.debtsSeen) return 'Look at the credit report and press the debts on it. That is what this person really owes.';
+    if (!d.asked.length && questionsOf(d) > 0) return 'Ask a question. The answer can change the risk light.';
+    return { green: 'The light is green, so this loan should earn the bank money. Lend it.', yellow: 'The light is yellow, so it could go either way. Another question might help you decide.', red: 'The light is red. The bank would probably lose money, so say no.' }[light(d)];
+  },
+  'earnings-desk': () => {
+    const s = desk.run;
+    if (!s) return '';
+    if (s.phase === 'report') return 'The news is out and the stock has moved. Open the market to see the rest of the day.';
+    if (s.phase === 'live') return Math.abs(bookNow(s).shares) > 1 ? 'You can hold until the close, or press Close everything to keep what you have now.' : 'You hold nothing. Skip to the close to move on.';
+    if (s.phase === 'review') return 'See which clues were right, then go on to the next company.';
+    const w = leanDir(company(s));
+    return w ? `Count the arrows. More of them point ${w > 0 ? 'up, so bet that it rises' : 'down, so bet that it falls'}. A bigger bet wins or loses more.` : 'The clues point both ways. Sit out or make a small bet.';
+  },
+  'auction-room': () => {
+    const s = auction.run;
+    if (!s) return '';
+    if (s.phase === 'result') return 'See how the deal turned out five years later, then go to the next lot.';
+    if (s.phase === 'auction') return s.holder === -1 ? 'You have the highest bid. Wait and see if anyone goes higher.' : ask(s) <= myValue(s) ? `The next price is under your ${gbp(myValue(s))} limit, so you can bid.` : `The price has gone past your ${gbp(myValue(s))} limit. Let it go.`;
+    if (s.checked.length < 3) return 'Pay for a check. If it finds a problem, the most you should pay goes down.';
+    return `You know the most you should pay: ${gbp(myValue(s))}. Open the bidding.`;
+  },
+  'seed-street': () => {
+    const s = street.run;
+    if (!s) return '';
+    if (s.queue[0]?.kind === 'raise') return 'If this startup is growing fast, put in more to keep your share. If it is slow, sit out.';
+    if (s.queue[0]) return 'Selling is safe money today. Keep it only if it is still growing fast.';
+    if (s.phase === 'decide') return 'Read how each startup did, then start the next year.';
+    const f = street.pick === null ? null : s.firms[street.pick];
+    if (!pitching(s).length) return 'No more pitches. Close the year and see how your startups grow.';
+    if (!f || f.status !== 'pitch') return 'Pick a startup along the bottom to read its pitch.';
+    const l = pitchLight(f);
+    if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
+    if (f.paid) return 'You backed this one. Look at the others, or close the year.';
+    return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'storm-desk': () => {
+    const d = storm.run;
+    if (!d) return '';
+    if (d.phase === 'report') return 'Compare the money in with the money out, then start the next season.';
+    if (d.phase === 'sea') return d.storm && insured(d) && !d.covered ? 'If the storm is heading for a port you insure, buy last-minute cover before it gets dearer.' : 'Watch the storms cross the map.';
+    if (!bookOf(d).allowed) return 'You have taken on too much risk. Open a port and take back your offer.';
+    const k = storm.pick === null ? null : d.risks.find((r) => r.port.id === storm.pick);
+    if (k?.quote && priceRatio(k) < 1.15) return 'This port pays too little for its risk. Tap your quote again to take it back.';
+    if (k && !k.quote) return priceRatio(k, 'match') > 1.4 ? 'This port pays well for its risk. Offer to insure it.' : 'This port pays too little for its risk. Close it and try another.';
+    return d.risks.some((r) => r.quote) ? 'Look at the other ports, or send your quotes to start the season.' : 'Tap a port. Look for one where the price is green.';
+  },
+};

@@ -13,6 +13,7 @@ import { useScene } from '@/store/scene';
 import { useSettings } from '@/store/settings';
 import { JOB_BY_ID } from '@/game/cityJobs';
 import { makeRng } from '@/game/rng';
+import { SimFx } from './SimFx';
 import { PORTS, drift, gone, spawnStorm, stepStorm, type Storm } from '@/game/sims/stormDesk';
 import { makeLabel, paint, text } from './labels';
 import { Kit, painted, studioLight } from './deskModels';
@@ -452,7 +453,7 @@ export function StormScene() {
     const calm = useSettings.getState().reducedMotion;
     const busy = useUI.getState().loading.active;
     if (!busy) c.t += dt;
-    if (!isPaused() && !busy) onStorm(stepStorm(d, Math.min(raw, 0.25) * (storm.fast ? 3 : 1)));
+    if (!isPaused() && !busy) onStorm(stepStorm(d, Math.min(raw, 0.25) * (storm.fast ? 3 : d.entry ? 0.75 : 1)));
     storm.ready = c.t > (calm ? 0.2 : 2);
     chart.swell.offset.x += dt * 0.006;
     chart.swell.offset.y += dt * 0.004;
@@ -494,6 +495,7 @@ export function StormScene() {
         <Stack key={p.id} id={p.id} />
       ))}
       <Typhoon chart={chart} />
+      <SimFx at={[0, 0.6, 1.5]} scale={2.4} />
       <directionalLight ref={sun} position={[-8, 9, 4]} intensity={2.3} castShadow={fancy} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={1} shadow-camera-far={28} shadow-bias={-0.0008} shadow-normalBias={0.03} />
       <hemisphereLight color="#bcd6e2" groundColor="#3f4a44" intensity={0.55} />
     </group>

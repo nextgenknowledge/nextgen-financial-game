@@ -15,7 +15,7 @@ import { KINDS } from './registry';
 import type { ReviewItem } from './types';
 import { money } from '@/ui/format';
 import { playMusic, playSfx } from '@/engine/audio';
-import { NarwhalPortrait } from '@/ui/hud/HUD';
+import { NarwhalPortrait } from '@/ui/NarwhalPortrait';
 import { randomSeed } from '@/game/rng';
 import { CITIES } from '@/world/cities';
 import { useScene } from '@/store/scene';

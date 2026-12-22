@@ -734,3 +734,47 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
   },
 };
+
+/** Entry: the big sims in three plain steps with a picture each, shown in place of the full guide. */
+export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; text: string }[] }> = {
+  loanDesk: {
+    goal: 'Lend to people who will pay the bank back, and say no to the risky ones.',
+    steps: [
+      { icon: '📄', text: 'Check the papers. Press the real pay and the real debts, because people sometimes write better numbers.' },
+      { icon: '🚦', text: 'Look at the light. Green is safe enough, red would probably lose money, yellow could go either way.' },
+      { icon: '🤝', text: 'Lend the money or say no. At the end five years go by and you see who paid.' },
+    ],
+  },
+  earningsDesk: {
+    goal: 'Guess whether a stock will jump or drop, and grow your $10M fund.',
+    steps: [
+      { icon: '🔎', text: 'Read the clues about the company. An arrow up is a good sign and an arrow down is a warning.' },
+      { icon: '⚖️', text: 'Bet that the stock rises, bet that it falls, or sit out. A bigger bet wins or loses more.' },
+      { icon: '📈', text: 'See the news, watch the market, and find out which clues were right.' },
+    ],
+  },
+  auctionRoom: {
+    goal: 'Buy companies for less than they are worth.',
+    steps: [
+      { icon: '🔎', text: 'Pay for checks. They find problems the seller did not tell you about.' },
+      { icon: '🏷️', text: 'See the most you should pay. It drops when a problem is found.' },
+      { icon: '🔨', text: 'Bid while the price is under your number. When it goes past, let it go.' },
+    ],
+  },
+  seedStreet: {
+    goal: 'Back good startups early and turn $20M into much more.',
+    steps: [
+      { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
+      { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
+      { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  stormDesk: {
+    goal: 'Collect more money from ports than storms cost you.',
+    steps: [
+      { icon: '🗺️', text: 'Tap a port and see what it pays. Green means the price covers the risk.' },
+      { icon: '📨', text: 'Send your quotes. Ports that say yes pay you to protect them.' },
+      { icon: '🌀', text: 'Watch the storms. If one heads for your ports, buy last-minute cover.' },
+    ],
+  },
+};

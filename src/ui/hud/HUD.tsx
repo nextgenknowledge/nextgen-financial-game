@@ -23,7 +23,8 @@ import { forDevice, isTouch } from '../touch';
 import { interact } from '../interact';
 import { money, shortMoney, cls } from '../format';
 import { speak, stopSpeaking } from '../speech';
-import { drawNarwhalPortrait } from '@/world/narwhalFace';
+import { NarwhalPortrait } from '@/ui/NarwhalPortrait';
+import { SimFeedback } from '@/activities/world/SimFeedback';
 import type { Mood } from '@/game/effects';
 import { CITY_META } from '@/world/cities';
 import { useRide, getOff } from '@/world/ParkedVehicles';
@@ -111,6 +112,7 @@ export function HUD() {
       {loan && <LoanHud />}
       {storm && <StormHud />}
       {street && <StreetHud />}
+      {shiftId && <SimFeedback key={`fb-${shiftId}`} />}
       {shiftId && <SimTutorial key={shiftId} id={shiftId} />}
       <QuickApps />
       <NavTips />
@@ -409,17 +411,6 @@ function InteractPrompt() {
       </button>
     </div>
   );
-}
-
-export function NarwhalPortrait({ mood, size = 96 }: { mood: Mood; size?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const g = c.getContext('2d')!;
-    drawNarwhalPortrait(g, c.width, mood);
-  }, [mood]);
-  return <canvas ref={ref} width={size * 2} height={size * 2} style={{ width: size, height: size }} aria-label={`NextGen Narwhal looking ${mood}`} />;
 }
 
 /*

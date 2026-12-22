@@ -9,6 +9,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rt } from '@/engine/runtime';
+import { SimFx } from './SimFx';
 import { useUI } from '@/store/ui';
 import { useScene } from '@/store/scene';
 import { useSettings } from '@/store/settings';
@@ -433,6 +434,7 @@ export function StreetScene() {
         <ringGeometry args={[1.12, 1.24, 4, 1]} />
         <meshBasicMaterial color="#f0bd55" fog={false} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
+      <SimFx at={[0, 1.4, 0]} scale={1.9} />
       <directionalLight position={[-9, 13, 8]} color="#ffe3b8" intensity={2.1} castShadow={fancy} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={1} shadow-camera-far={34} shadow-bias={-0.0006} shadow-normalBias={0.03} />
       <hemisphereLight color="#b9cfe0" groundColor="#6b5a48" intensity={0.5} />
     </group>

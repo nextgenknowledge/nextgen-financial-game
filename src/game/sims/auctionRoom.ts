@@ -10,6 +10,7 @@
  * src/activities/world/AuctionScene.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const FUND = 100;
 export const YEARS = 5;
@@ -39,6 +40,13 @@ export const AUCTION_RANKS: AuctionRank[] = [
   { name: 'Director', news: 'Trade buyers join in. They can pay more because they will cut costs.', at: 8, lots: 4, rivals: 4, trouble: 0.48, debt: true, trade: true, target: 10 },
   { name: 'Partner', news: 'Five lots, a crowded room and messier accounts.', at: 16, lots: 5, rivals: 5, trouble: 0.55, debt: true, trade: true, target: 10 },
 ];
+
+/** A rank as it plays at each difficulty: Entry has no loans, fewer rivals and a slower auctioneer; Advanced hides more problems. */
+export function auctionLevel(rank: AuctionRank, level?: Difficulty): AuctionRank {
+  if (level === 'entry') return { ...rank, lots: 3, rivals: 3, trouble: 0.38, debt: false, trade: false, target: 7 };
+  if (level === 'advanced') return { ...rank, trouble: Math.min(0.6, rank.trouble + 0.08) };
+  return rank;
+}
 
 export type CheckId = 'earnings' | 'customers' | 'liabilities';
 export const CHECKS: Record<CheckId, { name: string; asks: string }> = {
@@ -116,7 +124,7 @@ export function makeLot(t: Trade, rank: AuctionRank, r: Rng): Lot {
   const worth = Math.max(4, real * (multiple - lost * 34) - netDebt - hidden);
   const share = Math.round(r.range(24, 41));
   const findings: Finding[] = [
-    { id: 'earnings', bad: bad.earnings, text: bad.earnings ? `£${oneOff.toFixed(1)}M of last year's EBITDA was a one-time insurance payout. It will not come back.` : 'Profits are clean. Last year looks like a normal year.' },
+    { id: 'earnings', bad: bad.earnings, text: bad.earnings ? `£${oneOff.toFixed(1)}M of last year's profit was a one-time insurance payout. It will not come back.` : 'Profits are clean. Last year looks like a normal year.' },
     { id: 'customers', bad: bad.customers, text: bad.customers ? `One customer is ${share}% of sales and is looking for another supplier. Expect profit to ${growth < 0 ? 'shrink' : 'barely grow'}.` : 'The ten biggest customers all plan to stay.' },
     { id: 'liabilities', bad: bad.liabilities, text: bad.liabilities ? `The pension fund is £${hidden.toFixed(1)}M short, and the buyer has to fill it. Treat it like debt.` : 'No lawsuits, and the pension fund is fully paid up.' },
   ];
@@ -180,6 +188,8 @@ export interface Room {
   spent: number;
   /** Adviser checks asked for, free ones included. */
   looked: number;
+  /** Entry: the valuation fills itself in from what the checks find. */
+  entry: boolean;
   /** Edges from London's building games (src/game/careers.ts). */
   edges: string[];
 }
@@ -193,10 +203,10 @@ export const lotNow = (s: Room) => s.lots[s.at];
 export const avgComp = (l: Lot) => l.comps.reduce((a, b) => a + b, 0) / l.comps.length;
 const firstView = (l: Lot): View => ({ ebitda: l.reported, multiple: r1(avgComp(l)), extra: 0, turns: 0 });
 
-export function startRoom(rankIndex: number, rng: Rng, edges: string[] = []): Room {
-  const rank = AUCTION_RANKS[rankIndex];
+export function startRoom(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Room {
+  const rank = auctionLevel(AUCTION_RANKS[rankIndex], level);
   const lots = rng.shuffle([...TRADES]).slice(0, rank.lots).map((t) => makeLot(t, rank, rng));
-  return { rankIndex, rank, rng, lots, at: 0, phase: 'book', cash: FUND, checked: [], view: firstView(lots[0]), bid: 0, holder: null, out: [], passed: false, quiet: 0, t: 0, deals: [], spent: 0, looked: 0, edges };
+  return { rankIndex, rank, rng, lots, at: 0, phase: 'book', cash: FUND, checked: [], view: firstView(lots[0]), bid: 0, holder: null, out: [], passed: false, quiet: 0, t: 0, deals: [], spent: 0, looked: 0, entry: level === 'entry', edges };
 }
 
 export function check(s: Room, id: CheckId): Finding | null {
@@ -206,8 +216,17 @@ export function check(s: Room, id: CheckId): Finding | null {
   s.spent += cost;
   s.looked++;
   s.checked.push(id);
-  return lotNow(s).findings.find((f) => f.id === id)!;
+  const f = lotNow(s).findings.find((k) => k.id === id)!;
+  if (s.entry && f.bad) {
+    // The valuation takes each problem into account by itself
+    if (id === 'earnings') s.view.ebitda = lotNow(s).real;
+    if (id === 'liabilities') s.view.extra = lotNow(s).hidden;
+    if (id === 'customers') s.view.multiple = r1(s.view.multiple - SHAKY);
+  }
+  return f;
 }
+/** Entry: how far the multiple drops when customers are about to leave. */
+const SHAKY = 2.2;
 /** What you think the shares are worth: the whole business less everything it owes. */
 export const myValue = (s: Room, v: View = s.view) => Math.max(0, v.ebitda * v.multiple - lotNow(s).netDebt - v.extra);
 export const loanOf = (s: Room, v: View = s.view) => (s.rank.debt ? v.turns * v.ebitda : 0);
@@ -274,7 +293,7 @@ export function stepRoom(s: Room, dt: number): AuctionEvent[] {
   if (s.phase !== 'auction') return ev;
   // Once you are out the rest is called quickly
   s.t += dt * (s.passed ? 2.6 : 1);
-  if (s.t < BEAT) return ev;
+  if (s.t < BEAT * (s.entry ? 1.25 : 1)) return ev;
   s.t = 0;
   const l = lotNow(s);
   const next = ask(s);

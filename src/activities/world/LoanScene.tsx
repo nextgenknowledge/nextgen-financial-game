@@ -16,6 +16,7 @@ import { dressLook } from '@/world/InteriorScene';
 import { makeRng } from '@/game/rng';
 import { JOB_BY_ID } from '@/game/cityJobs';
 import { Kit, painted, studioLight, walnut } from './deskModels';
+import { SimFx } from './SimFx';
 import { LOAN, LOAN_SCENE, endLoans, loan, sitDown } from './loanRun';
 
 const CHAIR = -0.55;
@@ -285,6 +286,7 @@ export function LoanScene() {
     <group>
       <primitive object={hall.group} />
       {loan.run && <Visitors seed={seed} />}
+      <SimFx at={[1.35, 1.25, 0.2]} scale={1} />
       <primitive object={aim} />
       <directionalLight target={aim} position={[-8, 9, 1]} color="#ffeccd" intensity={1.7} castShadow={fancy} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={0.5} shadow-camera-far={26} shadow-bias={-0.0006} shadow-normalBias={0.03} />
       <pointLight position={[-1.6, 1.9, 1.1]} color="#ffdca2" intensity={3.2} distance={4.5} decay={1.7} />

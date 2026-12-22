@@ -4,15 +4,16 @@
  * sizes itself to its own box (container units in globals.css). Four screens: research before the
  * report, the report, the live session, and what the day showed.
  */
-import { SimHelp } from './SimTutorial';
+import { SimGoal, SimHelp } from './SimTutorial';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
 import { isPaused } from '@/store/ui';
 import {
-  BOOK, DISCOUNT, OPTION_COST, SESSION_SECONDS, TICKS, bookNow, company, dayPnl, dcf, exposure, flatten, impliedGrowth, openPrice, optionsNow, payoff, premiumLimit, priceNow, setLeg, skipToClose, stockLimit, totalPnl,
+  BOOK, DISCOUNT, OPTION_COST, PICKS, SESSION_SECONDS, TICKS, bookNow, clues, company, dayPnl, dcf, exposure, flatten, impliedGrowth, openPrice, optionsNow, payoff, premiumLimit, priceNow, setLeg, skipToClose, stockLimit, totalPnl,
   type Company, type Desk, type Leg, type Row,
 } from '@/game/sims/earningsDesk';
 import { desk, leaveDesk, money, next, onDesk, release, ring } from './deskRun';
+import { Roll } from './SimFeedback';
 import { EdgeBadge } from './EdgeBadge';
 
 const AMBER = '#eaa53a';
@@ -509,6 +510,47 @@ function Ticket({ s }: { s: Desk }) {
   );
 }
 
+/** Entry: the accounts as plain clues, and five bets to choose from. */
+function EasyResearch({ s }: { s: Desk }) {
+  const c = company(s);
+  const at = bookNow(s).shares / BOOK;
+  const picked = PICKS.reduce((a, p) => (Math.abs(p.at - at) < Math.abs(a.at - at) ? p : a));
+  const swing = Math.abs(payoff(s, c.implied));
+  return (
+    <div className="dk-research easy">
+      <div className="dk-main">
+        <h3>Clues from the company&apos;s accounts</h3>
+        <ul className="dk-clues">
+          {clues(c).map((k, i) => (
+            <li key={i} className={k.dir > 0 ? 'up' : k.dir < 0 ? 'down' : ''}>
+              <i aria-hidden="true">{k.dir > 0 ? '▲' : k.dir < 0 ? '▼' : '='}</i>
+              <span>
+                <small>{k.dir > 0 ? 'Good sign' : k.dir < 0 ? 'Warning' : 'No clue'}</small>
+                {k.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="dk-ticket">
+        <h3>What will the stock do after the news?</h3>
+        <div className="dk-picks" role="group" aria-label="Your bet">
+          {[...PICKS].reverse().map((p) => (
+            <button key={p.at} type="button" aria-pressed={picked === p} className={cls(picked === p && 'on', p.at > 0 ? 'up' : p.at < 0 ? 'down' : '')} onClick={() => setLeg(s, 'shares', p.at * BOOK)}>
+              <b>{p.name}</b>
+              <small>{p.at ? `${money(Math.abs(p.at) * BOOK)} of your fund` : 'No money at risk'}</small>
+            </button>
+          ))}
+        </div>
+        <p className="dk-risk">{swing < 500 ? 'Pick a bet, or sit this one out.' : <>If you are right you make about <b className="up">{money(swing)}</b>. If you are wrong you lose about <b className="down">{money(swing)}</b>.</>}</p>
+        <button type="button" className="dk-go" onClick={release}>
+          See the report
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function HedgeRow({ s, ex, hedge }: { s: Desk; ex: ReturnType<typeof exposure>; hedge: number }) {
   const want = ex.delta * company(s).firm.beta;
   const done = Math.abs(ex.beta) < BOOK * 0.01;
@@ -537,12 +579,12 @@ function ReportView({ s }: { s: Desk }) {
         <table className="dk-table">
           <tbody>
             <tr>
-              <th scope="row">Revenue</th>
+              <th scope="row">{s.entry ? 'Sales' : 'Revenue'}</th>
               <td className={tone(r.revenue * 10)}>{line(r.revenue)}</td>
-              <td>{r.revenue > 0 ? '+' : ''}{r.revenue.toFixed(1)}% vs. <T id="consensus">consensus</T></td>
+              <td>{r.revenue > 0 ? '+' : ''}{r.revenue.toFixed(1)}% vs. {s.entry ? 'what was expected' : <T id="consensus">consensus</T>}</td>
             </tr>
             <tr>
-              <th scope="row">Earnings per share</th>
+              <th scope="row">{s.entry ? 'Profit for each share' : 'Earnings per share'}</th>
               <td className={tone(r.eps * 10)}>{line(r.eps)}</td>
               <td>
                 {usd(eps)} vs. {usd(c.epsExpected)}
@@ -550,7 +592,7 @@ function ReportView({ s }: { s: Desk }) {
             </tr>
             <tr>
               <th scope="row">
-                <T id="guidance">Guidance</T>
+                {s.entry ? 'What comes next' : <T id="guidance">Guidance</T>}
               </th>
               <td className={r.guide === 'raised' ? 'up' : r.guide === 'cut' ? 'down' : ''}>{r.guide}</td>
               <td>{r.guide === 'raised' ? 'Full-year outlook goes up' : r.guide === 'cut' ? 'Full-year outlook comes down' : 'Full-year outlook unchanged'}</td>
@@ -581,9 +623,9 @@ function ReportView({ s }: { s: Desk }) {
         <span className={tone(r.gap * 100)}>
           {pct(r.gap)} from {usd(c.price)}
         </span>
-        <span>Your book</span>
+        <span>{s.entry ? 'Your fund' : 'Your book'}</span>
         <b className={tone(p)}>{money(p, true)}</b>
-        <p>{r.gap < -0.01 && r.revenue > 0.4 ? `Results beat and the stock still fell. The price assumed ${(impliedGrowth(c) * 100).toFixed(0)}% growth.` : r.gap > 0.01 && r.revenue < -0.4 ? 'Results missed and the stock still rose. Expectations were even lower.' : 'Prices often keep drifting the way guidance points, and give back one-time gains.'}</p>
+        <p>{r.gap < -0.01 && r.revenue > 0.4 ? s.entry ? 'The news was good and the stock still fell, because investors expected even better.' : `Results beat and the stock still fell. The price assumed ${(impliedGrowth(c) * 100).toFixed(0)}% growth.` : r.gap > 0.01 && r.revenue < -0.4 ? 'Results missed and the stock still rose. Expectations were even lower.' : s.entry ? 'The market opens next. You can keep your bet or close it early.' : 'Prices often keep drifting the way guidance points, and give back one-time gains.'}</p>
         <button type="button" className="dk-go" onClick={ring}>
           Open the market
         </button>
@@ -609,7 +651,7 @@ function LiveView({ s }: { s: Desk }) {
           <b>
             {hour > 12 ? hour - 12 : hour}:{String(Math.floor(mins % 60)).padStart(2, '0')}
           </b>
-          <span>{said ? said.text : `${c.report.guide === 'held' ? 'Guidance unchanged' : `Guidance ${c.report.guide}`}${c.report.oneOff ? '. Earnings include a one-time gain' : ''}`}</span>
+          <span>{said ? said.text : s.entry ? 'The market is open. The price moves until 4:00.' : `${c.report.guide === 'held' ? 'Guidance unchanged' : `Guidance ${c.report.guide}`}${c.report.oneOff ? '. Earnings include a one-time gain' : ''}`}</span>
         </div>
         <LiveChart s={s} />
       </div>
@@ -620,7 +662,7 @@ function LiveView({ s }: { s: Desk }) {
         </div>
         <div className="dk-legs">
           <span>
-            {b.shares < -1 ? <T id="short">Short</T> : <T id="long">Long</T>} <b>{money(Math.abs(b.shares))}</b>
+            {s.entry ? (Math.abs(b.shares) < 1 ? 'No bet' : b.shares < 0 ? 'Betting it falls' : 'Betting it rises') : b.shares < -1 ? <T id="short">Short</T> : <T id="long">Long</T>} <b>{money(Math.abs(b.shares))}</b>
           </span>
           {b.calls > 1 && (
             <span>
@@ -639,14 +681,16 @@ function LiveView({ s }: { s: Desk }) {
             </span>
           )}
         </div>
-        <div className="dk-sizes" role="group" aria-label="Size of each trade">
-          <span>Each trade</span>
-          {[500_000, 1_000_000, 2_500_000].map((v) => (
-            <button key={v} type="button" aria-pressed={size === v} className={size === v ? 'on' : ''} onClick={() => setSize(v)}>
-              {v < 1e6 ? '$500k' : `$${v / 1e6}M`}
-            </button>
-          ))}
-        </div>
+        {!s.entry && (
+          <div className="dk-sizes" role="group" aria-label="Size of each trade">
+            <span>Each trade</span>
+            {[500_000, 1_000_000, 2_500_000].map((v) => (
+              <button key={v} type="button" aria-pressed={size === v} className={size === v ? 'on' : ''} onClick={() => setSize(v)}>
+                {v < 1e6 ? '$500k' : `$${v / 1e6}M`}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="dk-trade">
           <button type="button" className="sell" disabled={b.shares <= -lim + 1} onClick={() => setLeg(s, 'shares', b.shares - step)}>
             Sell {money(step)}
@@ -659,7 +703,7 @@ function LiveView({ s }: { s: Desk }) {
         <button type="button" className="dk-flat" disabled={Math.abs(b.shares) + b.calls + b.puts + Math.abs(b.hedge) < 1} onClick={() => flatten(s)}>
           Close everything
         </button>
-        <PayoffChart s={s} />
+        {!s.entry && <PayoffChart s={s} />}
         <button type="button" className="dk-skip" onClick={() => onDesk(skipToClose(s))}>
           Skip to the close
         </button>
@@ -689,18 +733,24 @@ function ReviewView({ s }: { s: Desk }) {
       <div className="dk-main">
         <h3>What was in the accounts</h3>
         <ul className="dk-tells">
-          {c.tells.map((t) => (
+          {s.entry && clues(c).map((k, i) => (
+            <li key={i} className={k.dir > 0 ? 'up' : k.dir < 0 ? 'down' : ''}>
+              <i aria-hidden="true">{k.dir > 0 ? '▲' : k.dir < 0 ? '▼' : '='}</i>
+              <span>{k.text}</span>
+            </li>
+          ))}
+          {!s.entry && c.tells.map((t) => (
             <li key={t.kind} className={t.x > 0.25 ? 'up' : t.x < -0.25 ? 'down' : ''}>
               <i aria-hidden="true">{t.x > 0.25 ? '▲' : t.x < -0.25 ? '▼' : '·'}</i>
               <span>{Math.abs(t.x) <= 0.25 ? `${t.kind === 'data' ? 'Outside data was' : t.kind === 'cash' ? 'Cash conversion was' : t.kind === 'dso' ? 'Receivable days were' : t.kind === 'inventory' ? 'Inventory days were' : 'Deferred revenue was'} about normal, so no signal.` : t.x > 0 ? t.good : t.bad}</span>
             </li>
           ))}
-          <li className={over > 0.02 ? 'down' : over < -0.02 ? 'up' : ''}>
+          {!s.entry && <li className={over > 0.02 ? 'down' : over < -0.02 ? 'up' : ''}>
             <i aria-hidden="true">{over > 0.02 ? '▼' : over < -0.02 ? '▲' : '·'}</i>
             <span>
               The price assumed {(implied * 100).toFixed(0)}% growth against {(c.growth * 100).toFixed(0)}% last year: {over > 0.02 ? 'a high bar to clear.' : over < -0.02 ? 'a low bar to clear.' : 'a fair bar.'}
             </span>
-          </li>
+          </li>}
         </ul>
         <p className="dk-risk">
           Results came in {c.q > 0.4 ? 'better than expected' : c.q < -0.4 ? 'worse than expected' : 'close to forecasts'}. The stock ended the day {pct(r.move)} from where you started. Signals like these are right more often than not, never every time.
@@ -738,6 +788,7 @@ function ReviewView({ s }: { s: Desk }) {
 
 /** One line of coaching for the screen you are on. */
 function hint(s: Desk, tab: string): string {
+  if (s.entry) return s.phase === 'live' ? 'Green bars mean the price went up, red bars mean it went down.' : s.phase === 'review' ? 'Even good clues are wrong sometimes. What counts is following them and not betting too much.' : s.phase === 'report' ? 'Stocks move on surprises: good news that everyone expected may not help.' : 'Count the arrows, then pick a bet. A bigger bet wins or loses more.';
   if (s.phase === 'live') return `The session lasts ${SESSION_SECONDS} seconds and anything you still hold is sold at 4:00. Every trade pays the spread: ${OPTION_COST * 100}% on options, far less on shares.`;
   if (s.phase === 'report') return 'Trading has not opened yet. Read the guidance and the note at the bottom before you decide whether to hold, add or get out.';
   if (s.phase === 'review') return 'A good process can lose money on one report. Judge yourself on whether you read the signals and kept the size sensible.';
@@ -780,22 +831,23 @@ export function DeskTerminal() {
             Report {s.day + 1} of {s.rank.days}
           </span>
           <span>
-            Book <b>{money(s.equity)}</b>
+            {s.entry ? 'Your fund' : 'Book'} <Roll purse value={s.equity} show={money} />
           </span>
           <span>
             Season <b className={tone(totalPnl(s))}>{money(totalPnl(s), true)}</b>
           </span>
-          <span className="dk-limit">
-            <T id="drawdown">Risk</T>
+          <span className={cls('dk-limit', s.entry && 'easy')}>
+            {s.entry ? 'Losses' : <T id="drawdown">Risk</T>}
             <i role="meter" aria-label="Loss used of the 10% that closes your book" aria-valuenow={Math.round(loss * 1000) / 10} aria-valuemin={0} aria-valuemax={10}>
               <em className={loss >= 0.05 ? 'down' : loss > 0.03 ? 'warn' : ''} style={{ width: `${Math.min(100, loss * 1000)}%` }} />
             </i>
           </span>
-          <SimHelp />
+          <SimHelp id="earnings-desk" terms={TERMS} />
           <button type="button" onClick={leaveDesk}>
             Leave desk
           </button>
         </header>
+        <SimGoal id="earnings-desk" />
         <div className="dk-name">
           <b>{c.firm.ticker}</b>
           <span>{c.firm.name}</span>
@@ -807,7 +859,8 @@ export function DeskTerminal() {
             </strong>
           )}
         </div>
-        {s.phase === 'research' && (
+        {s.phase === 'research' && s.entry && <EasyResearch s={s} />}
+        {s.phase === 'research' && !s.entry && (
           <div className={cls('dk-research', tab === 'ticket' && 'trading')}>
             <div className="dk-main">
               <nav className="dk-tabs">

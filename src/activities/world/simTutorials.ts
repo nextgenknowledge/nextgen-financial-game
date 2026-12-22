@@ -2,7 +2,11 @@
  * First-play coaching for the six city sims. Each sim is split into stages (the screens you meet in
  * order); the first time a stage comes up in a world, its steps play one at a time, each pointing at
  * the real control it talks about, with the sim paused underneath. "How to play" in a sim's top bar
- * plays the stage you are on again. Shown stages are kept in `progress.tipsShown` as `sim:<id>:<stage>`.
+ * plays the stage you are on again. Shown stages are kept in `progress.tipsShown` as `guide:<id>:<stage>`.
+ *
+ * The first decision of each sim is guided: a step with `do` leaves the screen live and waits for the
+ * player to do it. `entry` is the plain wording, `only` keeps a step to one difficulty, and `say`
+ * writes a line from what is on screen now.
  *
  * Write steps by reading the HUD: `at` is a CSS selector for the control, and a step whose control is
  * not on screen is skipped. Keep each to what the button does and the one idea behind it.
@@ -13,12 +17,22 @@ import { auction } from './auctionRun';
 import { loan } from './loanRun';
 import { street } from './streetRun';
 import { storm } from './stormRun';
+import type { Difficulty } from '@/game/types';
+import { bookNow, leanDir, company } from '@/game/sims/earningsDesk';
+import { WHAT_NOW } from './simGuide';
 
 export interface TutorialStep {
   /** The control to point at; leave out for a step about the whole screen. */
   at?: string;
   title: string;
   text: string;
+  /** Plainer wording for Entry. */
+  entry?: string;
+  only?: Difficulty;
+  /** The player's turn: true once they have done it. */
+  do?: () => boolean;
+  /** Written fresh from the screen, in place of the text. */
+  say?: () => string;
   /** Extra line for keyboard players only. */
   keys?: string;
   /** Pressed first if `at` is hidden, e.g. the tab that holds it on a small screen. */
@@ -40,26 +54,28 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => loan.run?.phase === 'meet' && loan.seated,
       ready: '.ln-asks',
       steps: [
-        { title: 'You are the bank', text: 'People sit down and ask to borrow money. For each one, decide whether to lend and at what interest rate. The goal is loans that are likely to be repaid at a rate that covers the risk.' },
-        { at: '.ln-form', title: 'What they told you', text: 'The application is what the borrower says they earn and owe. Some round their pay up or leave a debt off, so do not take it on trust.' },
-        { at: '.ln-fig', title: 'Check the real papers', text: 'The pay record and credit report show the true numbers. Press a figure marked "Tap to use" to copy it onto your worksheet in place of what the form says.' },
-        { at: '.ln-asks', title: 'Ask a question', text: 'You get only one or two questions per person. Their answer shows above the papers and changes how risky they look.' },
-        { at: '.ln-sheet', title: 'Your worksheet', text: 'Debt-to-income above about 40% means payments are likely to be missed. "Chance they stop paying" is your risk estimate. "Expected profit" is what the loan earns on average after losses.' },
+        { title: 'You are the bank', text: 'People sit down and ask to borrow money. For each one, decide whether to lend and at what interest rate. The goal is loans that are likely to be repaid at a rate that covers the risk.', entry: 'People sit down and ask to borrow money. You decide who gets a loan. Good loans earn the bank money. If someone stops paying, the bank loses. Let us do the first one together.' },
+        { at: '.ln-form', title: 'What they told you', text: 'The application is what the borrower says they earn and owe. Some round their pay up or leave a debt off, so do not take it on trust.', entry: 'This is what the person says they earn and owe. It is not always right, so check it.' },
+        { at: '.ln-stub', do: () => !!loan.run?.sheet.paySeen, title: 'Check the real pay', text: 'The pay record shows what they are really paid. Press the figure on it to copy it onto your worksheet.', entry: 'Press the figure on the pay record. That is what they really earn.' },
+        { at: '.ln-report', do: () => !!loan.run?.sheet.debtsSeen, title: 'Check the real debts', text: 'The credit report shows what they really owe each month. Press that figure too.', entry: 'Now press the debts on the credit report. That is what they really owe.' },
+        { at: '.ln-asks', do: () => !!loan.run?.asked.length, title: 'Ask a question', text: 'You get only a few questions per person. Pick one: the answer changes how risky they look.', entry: 'Pick a question to ask. The answer can make them look safer or riskier.' },
+        { at: '.ln-light', only: 'entry', title: 'The risk light', text: 'Green means the loan should earn money. Red means the bank would probably lose money. Yellow could go either way.' },
+        { at: '.ln-sheet', only: 'advanced', title: 'Your worksheet', text: 'Debt-to-income above about 40% means payments are likely to be missed. "Chance they stop paying" is your risk estimate. "Expected profit" is what the loan earns on average after losses.' },
         { at: '.ln-rate', title: 'Set the rate', text: 'A higher rate earns more but makes the payment bigger, and good borrowers may walk out to another bank. Find a rate where expected profit turns green without being greedy.' },
-        { at: '.ln-do', title: 'Make the call', text: 'Offer the loan at your rate, or turn them down. Turning away a safe borrower is a mistake too. Point at or tap any underlined word to see what it means.' },
+        { at: '.ln-do', do: () => loan.run?.phase !== 'meet', title: 'Make the call', text: 'Offer the loan at your rate, or turn them down. Turning away a safe borrower is a mistake too. Point at or tap any underlined word to see what it means.', say: () => (loan.run?.entry ? WHAT_NOW['loan-desk']() : 'Offer the loan at your rate, or turn them down. Turning away a safe borrower is a mistake too.') },
       ],
     },
     {
       id: 'reply',
       when: () => loan.run?.phase === 'reply',
       ready: '.ln-sheet',
-      steps: [{ at: '.ln-sheet', title: 'How that went', text: 'You see whether it was a sound decision, what the papers really said and the best rate you could have charged. Use it to sharpen the next one.' }],
+      steps: [{ at: '.ln-sheet', title: 'How that went', text: 'You see whether it was a sound decision, what the papers really said and the best rate you could have charged. Use it to sharpen the next one.', entry: 'This tells you if it was a good decision and why. The next people are up to you. Press "What now?" at the top if you get stuck.' }],
     },
     {
       id: 'years',
       when: () => loan.run?.phase === 'years',
       ready: '.ln-ledger',
-      steps: [{ at: '.ln-ledger', title: 'Five years later', text: 'Each year plays out: loans are paid off or go bad, and a recession can hit at higher ranks. You are scored on sound decisions, so a good call that was unlucky still counts.' }],
+      steps: [{ at: '.ln-ledger', title: 'Five years later', text: 'Each year plays out: loans are paid off or go bad, and a recession can hit at higher ranks. You are scored on sound decisions, so a good call that was unlucky still counts.', entry: 'Now five years go by. Some people pay everything back and some stop. You earn stars for good decisions, even if one is unlucky.' }],
     },
   ],
 
@@ -69,15 +85,18 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => desk.run?.phase === 'research' && desk.seated,
       ready: '.dk-tabs',
       steps: [
-        { title: 'You run a $10M fund', text: 'One company reports its results each round. Before the report, decide whether its stock will beat or miss what investors expect, take a position, then trade the live session.' },
+        { title: 'You run a $10M fund', text: 'One company reports its results each round. Before the report, decide whether its stock will beat or miss what investors expect, take a position, then trade the live session.', entry: 'Three companies are about to tell the world how they did. Guess from the clues whether each stock will jump or drop, and bet some of the fund on it.' },
         { at: '.dk-edges', title: 'Your edges', text: 'You earned these in New York\'s buildings: Floor contacts on the Trading Floor halves what every trade costs, and Analyst network from the Investor\'s Chair marks the line in the accounts that matters most. They last this season only.' },
         { at: '.dk-name', title: 'Today\'s company', text: 'This is the stock that reports next, with its price.' },
+        { at: '.dk-clues', only: 'entry', title: 'Read the clues', text: 'An arrow up is a good sign, an arrow down is a warning. The last clue matters too: when investors already expect great news, even good news can disappoint them.' },
+        { at: '.dk-picks', only: 'entry', do: () => !!desk.run && Math.abs(bookNow(desk.run).shares) > 1, title: 'Place your bet', text: '', say: () => { const w = desk.run ? leanDir(company(desk.run)) : 0; return w ? `Most clues point ${w > 0 ? 'up. Pick a bet that it rises' : 'down. Pick a bet that it falls'}. A small bet is a safe way to start.` : 'These clues are mixed, so pick a small bet either way to see how it works.'; } },
         { at: '.dk-tabs', title: 'Do your homework', text: 'Accounts: look for lines that moved differently from revenue. Valuation: how much growth today\'s price already assumes. Price: how far the stock has already run. A great company can still fall if the price expects too much.' },
-        { at: '.dk-ticket', open: '.dk-tabs .narrow', title: 'Take a position', text: 'Long makes money if the stock rises, short if it falls. Bigger means more profit and more loss. Try to keep a bad move under 2% of the book.' },
+        { at: '.dk-ticket', only: 'advanced', open: '.dk-tabs .narrow', title: 'Take a position', text: 'Long makes money if the stock rises, short if it falls. Bigger means more profit and more loss. Try to keep a bad move under 2% of the book.' },
         { at: '.dk-two', open: '.dk-tabs .narrow', title: 'Calls and puts', text: 'Options cap what you can lose. A call pays if the stock jumps, a put if it drops, and if you are wrong you lose only what you paid. They cost more than shares, so use them when the move could be big either way.' },
         { at: '.dk-hedge', open: '.dk-tabs .narrow', title: 'Index hedge', text: 'News about the whole economy moves every stock. Match beta shorts the index against your position so you only win or lose on the company itself.' },
-        { at: '.dk-limit', title: 'Your risk limit', text: 'Lose 5% and your limits are halved. Lose 10% and your book is closed. When you are unsure, go small or sit out.' },
-        { at: '.dk-go', title: 'Lock it in', text: 'When you are ready, lock in your position (or sit this one out) and the report comes out.' },
+        { at: '.dk-limit', only: 'advanced', title: 'Your risk limit', text: 'Lose 5% and your limits are halved. Lose 10% and your book is closed. When you are unsure, go small or sit out.' },
+        { at: '.dk-go', only: 'entry', do: () => desk.run?.phase !== 'research', title: 'See the report', text: 'Press this when you are ready. The company tells everyone how it did, and the stock jumps.' },
+        { at: '.dk-go', only: 'advanced', open: '.dk-tabs .narrow', title: 'Lock it in', text: 'When you are ready, lock in your position (or sit this one out) and the report comes out.' },
       ],
     },
     {
@@ -85,7 +104,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => desk.run?.phase === 'report',
       ready: '.dk-press',
       steps: [
-        { at: '.dk-press', title: 'The report is out', text: 'Compare results with what was expected, and check the guidance: a raised outlook usually matters more than last quarter. Prices react to surprises, not to good or bad news on its own.' },
+        { at: '.dk-press', title: 'The report is out', text: 'Compare results with what was expected, and check the guidance: a raised outlook usually matters more than last quarter. Prices react to surprises, not to good or bad news on its own.', entry: '"Beat" means better than investors expected and "missed" means worse. Stocks move on surprises.' },
         { at: '.dk-go', title: 'Open the market', text: 'You can still change your mind once trading starts. Open the market when you are ready.' },
       ],
     },
@@ -94,7 +113,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => desk.run?.phase === 'live',
       ready: '.dk-trade',
       steps: [
-        { at: '.dk-trade', title: 'Trade the session', text: 'Buy or sell in the size picked above. The session lasts 45 seconds, and anything you still hold is sold at the close. Every trade pays a small cost, so do not churn.' },
+        { at: '.dk-trade', title: 'Trade the session', text: 'Buy or sell in the size picked above. The session lasts 45 seconds, and anything you still hold is sold at the close. Every trade pays a small cost, so do not churn.', entry: 'The market is open for 45 seconds. You can buy more or sell while you watch the price. At the end, everything is sold for you.' },
         { at: '.dk-flat', title: 'Get out fast', text: '"Close everything" takes you flat in one go. "Skip to the close" just holds what you have until 4:00.' },
       ],
     },
@@ -102,7 +121,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       id: 'review',
       when: () => desk.run?.phase === 'review',
       ready: '.dk-go',
-      steps: [{ title: 'Review the day', text: 'See how much you made and why. One report can go against good homework, so judge the process: did you read the signals and keep the size sensible?' }],
+      steps: [{ title: 'Review the day', text: 'See how much you made and why. One report can go against good homework, so judge the process: did you read the signals and keep the size sensible?', entry: 'See which clues were right and how much you made. Clues are right more often than not, but not every time.' }],
     },
   ],
 
@@ -112,11 +131,12 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'book',
       ready: '.au-sheet',
       steps: [
-        { title: 'You run a buyout fund', text: 'Whole companies are sold here at auction. Work out what each is worth to you before the bidding, then try to buy at a price that still earns a good return.' },
-        { at: '.au-comps', title: 'What similar companies sold for', text: 'Prices are quoted as a multiple of yearly profit (EBITDA). These recent sales tell you what a fair multiple looks like for this kind of business.' },
-        { at: '.au-checks', title: 'Pay for checks', text: 'Each adviser costs a little, but can find hidden debts, profits that will not last or a customer about to leave. Skipping them is how buyers get burned.' },
-        { at: '.au-sheet', title: 'Your walk-away price', text: 'Set the profit you believe, the multiple you would pay and any extra debts you found. That gives the most you should bid. The return it would earn is shown underneath.' },
-        { at: '.au-go', title: 'Open the bidding', text: 'When your numbers are set, open the bidding.' },
+        { title: 'You run a buyout fund', text: 'Whole companies are sold here at auction. Work out what each is worth to you before the bidding, then try to buy at a price that still earns a good return.', entry: 'Whole companies are sold here. Find out what each one is really worth, then try to buy it for less.' },
+        { at: '.au-comps', only: 'advanced', title: 'What similar companies sold for', text: 'Prices are quoted as a multiple of yearly profit (EBITDA). These recent sales tell you what a fair multiple looks like for this kind of business.' },
+        { at: '.au-checks', do: () => !!auction.run?.checked.length, title: 'Pay for a check', text: 'Each adviser costs a little, but can find hidden debts, profits that will not last or a customer about to leave. Pick one.', entry: 'The seller only shows the good side. Pick a check to find out what they left out.' },
+        { at: '.au-most', only: 'entry', title: 'The most you should pay', text: 'This is what the company is worth to you. It drops when a check finds a problem. Never bid above it.' },
+        { at: '.au-sheet', only: 'advanced', title: 'Your walk-away price', text: 'Set the profit you believe, the multiple you would pay and any extra debts you found. That gives the most you should bid. The return it would earn is shown underneath.' },
+        { at: '.au-go', do: () => auction.run?.phase !== 'book', title: 'Open the bidding', text: 'When your numbers are set, open the bidding.', entry: 'Do the other checks if you like, then open the bidding.' },
       ],
     },
     {
@@ -125,15 +145,15 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       ready: '.au-bid',
       steps: [
         { at: '.au-track', title: 'Watch your line', text: 'The bar fills as the price rises. The mark is your walk-away price.' },
-        { at: '.au-bid', title: 'Bid', text: 'Raise the bid before the hammer falls. Rivals bid from their own guesses, and the one who guessed highest usually wins and overpays. That is the winner\'s curse.', keys: 'Space bids.' },
-        { at: '.au-pass', title: 'Let it go', text: 'Once the price passes your number, let it go. Losing a lot costs nothing; overpaying costs years of returns.' },
+        { at: '.au-bid', title: 'Bid', text: 'Raise the bid before the hammer falls. Rivals bid from their own guesses, and the one who guessed highest usually wins and overpays. That is the winner\'s curse.', entry: 'Press this to bid the next price. If nobody goes higher before the hammer falls, the company is yours.', keys: 'Space bids.' },
+        { at: '.au-pass', title: 'Let it go', text: 'Once the price passes your number, let it go. Losing a lot costs nothing; overpaying costs years of returns.', entry: 'If the price goes past your number, let it go. Not buying costs you nothing.' },
       ],
     },
     {
       id: 'result',
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
-      steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.' }],
+      steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
     },
   ],
 
@@ -160,12 +180,12 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => street.run?.phase === 'pitch',
       ready: '.ss-go',
       steps: [
-        { title: 'You run a $20M venture fund', text: 'Startups pitch to you in the first three years and the fund runs for eight. Most startups fail. One or two big winners pay for everything, so you are looking for the rare one that can grow huge.' },
+        { title: 'You run a $20M venture fund', text: 'Startups pitch to you in the first three years and the fund runs for eight. Most startups fail. One or two big winners pay for everything, so you are looking for the rare one that can grow huge.', entry: 'New companies ask you for money. Most of them will fail, but one big winner can pay for all of the others.' },
         { at: '.ss-bottom', title: 'Meet the startups', text: 'Each startup is a building on the street. Pick one here, or tap its building, to read its pitch.' },
-        { at: '.ss-card', title: 'The pitch', text: 'The deck shows yearly sales and growth, and the price they are raising at. Founders show their best side.' },
-        { at: '.ss-asks', title: 'Ask the founder', text: 'Your meeting hours are limited each year. Each question shows a number the deck leaves out: what a customer costs and is worth, whether customers stay, and how fast cash is burning.' },
-        { at: '.ss-cheques', title: 'Write a cheque', text: 'A bigger cheque owns more of the company but uses more of the fund. Keep some cash back: winners raise again later.' },
-        { at: '.ss-go', title: 'Close the year', text: 'When you have backed the ones you want (or passed), close the year to see how they grow.' },
+        { at: '.ss-card', title: 'The pitch', text: 'The deck shows yearly sales and growth, and the price they are raising at. Founders show their best side.', entry: 'This is what the founder wants you to see: their sales and how fast they grew.' },
+        { at: '.ss-asks', do: () => !!street.run?.firms.some((f) => f.asked.length && f.status === 'pitch'), title: 'Ask the founder', entry: 'Press a question to see what the pitch leaves out. Green answers are good signs, red ones are warnings.', text: 'Your meeting hours are limited each year. Each question shows a number the deck leaves out: what a customer costs and is worth, whether customers stay, and how fast cash is burning.' },
+        { at: '.ss-cheques', title: 'Write a cheque', text: 'A bigger cheque owns more of the company but uses more of the fund. Keep some cash back: winners raise again later.', entry: 'If the answers are good, choose how much to put in. More money buys a bigger slice of the company.' },
+        { at: '.ss-go', title: 'Close the year', text: 'Meet the others first. When you have backed the ones you want (or passed), close the year to see how they grow.' },
       ],
     },
     {
@@ -173,7 +193,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => street.run?.phase === 'decide' && !!street.run.queue.length,
       ready: '.ss-choice',
       steps: [
-        { at: '.ss-choice', title: 'Decisions come to you', text: 'When a startup raises again, put in more to keep your share or sit out and own less (dilution). When a buyer makes an offer, sell now or hold for more.' },
+        { at: '.ss-choice', title: 'Decisions come to you', text: 'When a startup raises again, put in more to keep your share or sit out and own less (dilution). When a buyer makes an offer, sell now or hold for more.', entry: 'Sometimes a startup asks for more money, or a big company offers to buy it. Fast growers are worth keeping. Slow ones are not.' },
       ],
     },
     {
@@ -190,11 +210,18 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => storm.run?.phase === 'price' && storm.pick === null,
       ready: '.st-list',
       steps: [
-        { title: 'You insure ports against typhoons', text: 'Charge each port a yearly price (the premium). If a storm hits a port you cover, you pay its losses. Run four seasons and finish with more capital than you started.' },
-        { at: '.st-list', title: 'Pick a port', text: 'Choose a port here or on the map to quote it. Taller stacks on the map mean more property at risk.' },
-        { at: '.st-sums', title: 'Your book', text: 'This adds up what you would collect and your 1-in-100 year loss. Ports close together get hit by the same storm, so covering neighbours stacks up the risk. The regulator caps it.' },
+        { title: 'You insure ports against typhoons', text: 'Charge each port a yearly price (the premium). If a storm hits a port you cover, you pay its losses. Run four seasons and finish with more capital than you started.', entry: 'Ports pay you to protect them. If a storm hits a port you insured, you pay for the damage. Take in more than you pay out.' },
+        { at: '.st-list', do: () => storm.pick !== null, title: 'Pick a port', text: 'Choose a port here or on the map to quote it. Taller stacks on the map mean more property at risk.', entry: 'Tap any port to see what it pays and how risky it is.' },
+      ],
+    },
+    {
+      id: 'book',
+      when: () => storm.run?.phase === 'price' && storm.run.risks.some((k) => k.quote),
+      ready: '.st-sums',
+      steps: [
+        { at: '.st-sums', title: 'Your book', text: 'This adds up what you would collect and your 1-in-100 year loss. Ports close together get hit by the same storm, so covering neighbours stacks up the risk. The regulator caps it.', entry: 'This is the money you would collect, and what storms cost in a normal year. You want the first number to be much bigger.' },
         { at: '.st-re', title: 'Reinsurance', text: 'Pay another insurer to take the biggest losses. It costs part of your premium, but it can save a season.' },
-        { at: '.st-go', title: 'Send your quotes', text: 'When you are happy with your quotes, send them and the season starts.' },
+        { at: '.st-go', title: 'Send your quotes', text: 'When you are happy with your quotes, send them and the season starts.', entry: 'Insure a few more ports if they pay well, then send your quotes and the storms begin.' },
       ],
     },
     {
@@ -202,8 +229,8 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => storm.run?.phase === 'price' && storm.pick !== null,
       ready: '.st-quotes',
       steps: [
-        { at: '.st-card', title: 'Expected loss', text: 'Thousands of modelled storms give this port\'s average yearly loss. Price above it to make money on average.' },
-        { at: '.st-quotes', title: 'Choose your quote', text: 'A cheap quote wins the business but may not cover the losses. A dear one is safer, but the port may go to another insurer.' },
+        { at: '.st-card', title: 'Expected loss', text: 'Thousands of modelled storms give this port\'s average yearly loss. Price above it to make money on average.', entry: 'This is what storms cost this port in a normal year. You should charge clearly more than that.' },
+        { at: '.st-quotes', do: () => !!storm.run?.risks.some((k) => k.quote), title: 'Choose your quote', entry: 'Green means the price covers the risk. Offer a price, or press the × to look at another port.', text: 'A cheap quote wins the business but may not cover the losses. A dear one is safer, but the port may go to another insurer.' },
       ],
     },
     {
@@ -211,7 +238,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => storm.run?.phase === 'sea',
       ready: '.st-cover',
       steps: [
-        { at: '.st-cover', title: 'Storm at sea', text: 'Typhoons now cross the map. While one is out there you can still buy last-minute cover, at a price that rises as it heads for your ports.', keys: 'Space buys cover.' },
+        { at: '.st-cover', title: 'Storm at sea', text: 'Typhoons now cross the map. While one is out there you can still buy last-minute cover, at a price that rises as it heads for your ports.', entry: 'Storms now cross the map. If one is heading for your ports, press this to share the damage with someone else.', keys: 'Space buys cover.' },
         { at: '.st-fast', title: 'Speed', text: 'Speed the season up once you are comfortable.' },
       ],
     },
@@ -219,7 +246,7 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       id: 'report',
       when: () => storm.run?.phase === 'report',
       ready: '.st-report',
-      steps: [{ at: '.st-report', title: 'Season report', text: 'Premiums in, claims out. A quiet season is not proof you priced well, and a bad one is not proof you priced badly: check against the expected losses.' }],
+      steps: [{ at: '.st-report', title: 'Season report', text: 'Premiums in, claims out. A quiet season is not proof you priced well, and a bad one is not proof you priced badly: check against the expected losses.', entry: 'Money in, money out, and what is left. Then you go again with the next season.' }],
     },
   ],
 };

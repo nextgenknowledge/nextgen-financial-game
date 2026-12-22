@@ -19,6 +19,7 @@ import { LitePerson } from '@/world/LitePerson';
 import { dressLook } from '@/world/InteriorScene';
 import { makeRng } from '@/game/rng';
 import { JOB_BY_ID } from '@/game/cityJobs';
+import { SimFx } from './SimFx';
 import { lotNow, stepRoom } from '@/game/sims/auctionRoom';
 import { makeLabel, paint, text } from './labels';
 import { Kit, painted, studioLight, walnut } from './deskModels';
@@ -427,6 +428,7 @@ export function AuctionScene() {
         <Paddle room={room} n={9} hold={mineHold} />
       </group>
       <primitive object={aim} />
+      <SimFx at={[0, 1.7, -1.6]} scale={1.2} />
       <directionalLight target={aim} position={[9, 7, 3.5]} color="#ffe6c2" intensity={1.5} castShadow={fancy} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-camera-near={0.5} shadow-camera-far={24} shadow-bias={-0.0006} shadow-normalBias={0.03} />
       <pointLight position={[0, 4.5, -2.2]} color="#ffd9a0" intensity={14} distance={11} decay={1.8} />
       <pointLight position={[0, 4.5, 3]} color="#ffd9a0" intensity={9} distance={10} decay={1.8} />

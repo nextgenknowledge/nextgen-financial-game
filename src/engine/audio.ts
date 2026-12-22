@@ -172,6 +172,10 @@ export function playSfx(name: SfxName) {
     case 'error':
       tone(o, 180, now, 0.15, { type: 'square', vol: 0.08, filter: 900 });
       break;
+    case 'alarm':
+      for (const i of [0, 1, 2]) tone(o, i % 2 ? 330 : 440, now + i * 0.13, 0.11, { type: 'square', vol: 0.07, filter: 1400 });
+      noise(o, now, 0.18, 0.1, 500);
+      break;
     case 'bill':
       tone(o, midiHz(67), now, 0.12, { type: 'sine', vol: 0.18 });
       tone(o, midiHz(63), now + 0.12, 0.2, { type: 'sine', vol: 0.16 });

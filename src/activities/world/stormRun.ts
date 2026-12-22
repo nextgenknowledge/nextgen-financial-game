@@ -3,7 +3,8 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { CAPITAL, bind, buyCover, goodSeasons, nextSeason, quote, roe, setLayer, startStorm, stormScore, stormTakeaway, type Desk, type QuoteId, type StormEvent } from '@/game/sims/stormDesk';
+import { CAPITAL, bind, buyCover, goodSeasons, nextSeason, premiumOf, priceRatio, quote, roe, setLayer, startStorm, stormScore, stormTakeaway, type Desk, type QuoteId, type StormEvent } from '@/game/sims/stormDesk';
+import { clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
@@ -19,15 +20,17 @@ export const storm: {
   /** When each port was last hit, for the flash. */
   hit: Record<number, number>;
   fast: boolean;
-} = { run: null, pick: null, say: '', ready: false, leaving: 0, hit: {}, fast: false };
+  /** What each port and each reinsurance deal made or lost, season by season. */
+  calls: Call[];
+} = { calls: [], run: null, pick: null, say: '', ready: false, leaving: 0, hit: {}, fast: false };
 
 export const mil = (v: number, sign = false) => `${v < -0.04 ? '-' : sign && v > 0.04 ? '+' : ''}$${Math.abs(v).toFixed(1)}M`;
 
 export function startStormRun() {
   const w = getWorld();
   if (!w) return;
-  storm.run = startStorm(career(STORM, servedAt(w, STORM)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STORM));
-  Object.assign(storm, { pick: null, say: '', ready: false, leaving: 0, hit: {}, fast: false });
+  storm.run = startStorm(career(STORM, servedAt(w, STORM)).index, makeRng(Math.floor(Math.random() * 1e9)), spendEdges(STORM), w.difficulty);
+  Object.assign(storm, { calls: [], pick: null, say: '', ready: false, leaving: 0, hit: {}, fast: false });
   enterShiftRoom(STORM, STORM_SCENE);
 }
 export function openPort(id: number | null) {
@@ -47,6 +50,17 @@ export function pickLayer(l: number) {
 }
 export function sendQuotes() {
   const d = storm.run;
+  if (!d) return;
+  const thin = d.risks.find((k) => k.quote && priceRatio(k) < 1.15);
+  guard(
+    !d.risks.some((k) => k.quote)
+      ? { title: 'You have not offered to insure anyone', text: 'With no ports insured, you earn nothing this season. Look for a port with a green price.' }
+      : thin && { title: `${thin.port.name} pays too little`, text: 'Storms are likely to cost you about as much as this port pays. Ask for more, or leave it out.' },
+    bindQuotes,
+  );
+}
+function bindQuotes() {
+  const d = storm.run;
   if (!d || !bind(d)) {
     playSfx('error');
     return;
@@ -56,6 +70,7 @@ export function sendQuotes() {
   storm.pick = null;
   storm.say = !asked ? 'You insured nobody this season.' : got === asked ? `All ${got} ${got === 1 ? 'port' : 'ports'} signed.` : `${got} of ${asked} ports signed. The others found it too dear.`;
   playSfx('star');
+  if (got) money(d.live.premium, mil(d.live.premium, true), { note: 'premiums collected' });
 }
 export function lastMinute() {
   if (storm.run && buyCover(storm.run)) {
@@ -75,19 +90,42 @@ export function onStorm(events: StormEvent[]) {
       const k = d.risks.find((r) => r.port.id === e.id)!;
       storm.hit[e.id] = performance.now();
       storm.say = k.bound ? `${k.port.name} is hit. Claims are coming in.` : `${k.port.name} is hit. You do not insure it.`;
-      playSfx(k.bound ? 'wrong' : 'pop');
+      if (k.bound) {
+        const cost = e.cost;
+        verdict({ tone: 'bad', stamp: `${k.port.name} hit`, why: d.covered ? 'Your last-minute cover pays most of this.' : `You insured it, so you pay for the damage. You charged ${mil(premiumOf(k))} for this risk.` });
+        money(-cost, mil(-cost), { note: 'and rising while the storm is near', at: [k.port.x, 0.9, k.port.z] });
+      } else playSfx('pop');
     }
     if (e.kind === 'gone') storm.say = 'The storm has passed.';
     if (e.kind === 'calm') {
       storm.say = '';
       storm.fast = false;
-      playSfx(d.seasons[d.seasons.length - 1].profit > 0 ? 'cash' : 'wrong');
+      onSeason(d);
     }
   }
+}
+/** The season's accounts: one result, and a note of what each port did for the end. */
+function onSeason(d: Desk) {
+  const s = d.seasons[d.seasons.length - 1];
+  for (const k of d.risks) if (k.bound) {
+    const v = premiumOf(k) - k.lost;
+    storm.calls.push({ label: `${k.port.name}, season ${d.season}`, value: v, text: mil(v, true) });
+  }
+  const re = s.recovered - s.reinsurance;
+  if (s.reinsurance > 0) storm.calls.push({ label: `Reinsurance, season ${d.season}`, value: re, text: mil(re, true) });
+  if (s.premium < 0.1) return;
+  const good = s.profit >= 0;
+  verdict({
+    tone: good ? 'good' : 'bad', stamp: good ? 'Profitable season' : 'Costly season',
+    why: good ? (s.claims < 0.1 ? 'No storm hit your ports, so you keep the premiums.' : 'Your premiums covered the storm damage and left some over.') : s.recovered > 0 ? 'Claims were bigger than your premiums. Reinsurance paid part of them.' : 'Claims were bigger than your premiums, and you paid all of them yourself.',
+    rows: [{ label: 'Your capital', from: mil(d.capital - s.profit), to: mil(d.capital), tone: good ? 'good' : 'bad' }],
+  });
+  money(s.profit, mil(s.profit, true), { big: true });
 }
 export function nextUp() {
   const d = storm.run;
   if (!d) return;
+  clearFeedback();
   nextSeason(d);
   if (d.phase === 'over') storm.leaving = performance.now();
   playSfx('click');
@@ -107,6 +145,7 @@ export function endStorm() {
   const played = d.seasons.length > 0;
   const n = d.seasons.length;
   settleRun(STORM, {
+    calls: storm.calls,
     score: stormScore(d),
     count: goodSeasons(d),
     best: played ? Math.max(0, Math.round(gain * 10) / 10) : 0,

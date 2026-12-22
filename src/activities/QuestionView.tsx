@@ -5,7 +5,7 @@ import type { RuntimeQuestion, Response } from '@/game/questions/engine';
 import { grade, correctAnswerText, shuffleForDisplay } from '@/game/questions/engine';
 import { Button, ReadAloud, revealOnMount } from '@/ui/common';
 import { Calculator } from '@/ui/phone/apps/CalculatorApp';
-import { NarwhalPortrait } from '@/ui/hud/HUD';
+import { NarwhalPortrait } from '@/ui/NarwhalPortrait';
 import { playSfx } from '@/engine/audio';
 import { useActivityPaused } from './paused';
 import { useSettings } from '@/store/settings';

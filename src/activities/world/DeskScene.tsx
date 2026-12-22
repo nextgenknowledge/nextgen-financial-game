@@ -12,6 +12,7 @@ import { rt } from '@/engine/runtime';
 import { isPaused, useUI } from '@/store/ui';
 import { useScene } from '@/store/scene';
 import { useSettings } from '@/store/settings';
+import { SimFx } from './SimFx';
 import { BOOK, TICKS, bookNow, company, priceNow, stepDesk, totalPnl, type Desk } from '@/game/sims/earningsDesk';
 import { JOB_BY_ID } from '@/game/cityJobs';
 import { makeLabel, text } from './labels';
@@ -240,6 +241,7 @@ export function DeskScene() {
       <mesh position={[0.95, 0.83, 0.2]} rotation={[-0.35, -0.12, 0]} material={plate.mat}>
         <boxGeometry args={[0.46, 0.1, 0.02]} />
       </mesh>
+      <SimFx at={[1.25, 0.95, 0.1]} scale={0.5} />
       <primitive object={aim} />
       <directionalLight
         ref={sun}

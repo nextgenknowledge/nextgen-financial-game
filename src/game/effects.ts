@@ -7,6 +7,7 @@ import type { CostSummary } from './finance/costSummary';
 export type Mood = 'confident' | 'talking' | 'skeptical' | 'shocked' | 'hyped' | 'disappointed';
 
 export type SfxName =
+  | 'alarm'
   | 'coin'
   | 'cash'
   | 'click'

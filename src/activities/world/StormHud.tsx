@@ -6,7 +6,8 @@ import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
 import { ATTACH, CAPITAL, COVER_SHARE, FLOOR, LAYERS, LIMIT, QUOTES, SEASONS, bookOf, combined, coverPrice, insured, netNow, outlook, premiumOf, type Desk, type Risk } from '@/game/sims/stormDesk';
 import { lastMinute, leaveStorm, mil, nextUp, openPort, pickLayer, sendQuotes, setQuote, storm } from './stormRun';
-import { SimHelp } from './SimTutorial';
+import { Roll } from './SimFeedback';
+import { SimGoal, SimHelp } from './SimTutorial';
 import { EdgeBadge } from './EdgeBadge';
 
 const TERMS: Record<string, [string, string]> = {
@@ -28,7 +29,7 @@ function T({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-function PortCard({ k }: { k: Risk }) {
+function PortCard({ k, easy }: { k: Risk; easy: boolean }) {
   return (
     <div className="st-card">
       <button type="button" className="st-x" aria-label="Close" onClick={() => openPort(null)}>
@@ -43,7 +44,7 @@ function PortCard({ k }: { k: Risk }) {
         </div>
         <div>
           <dt>
-            <T id="expected">Expected loss</T>
+            {easy ? 'Storms usually cost' : <T id="expected">Expected loss</T>}
           </dt>
           <dd>{mil(k.expected)} a year</dd>
         </div>
@@ -58,22 +59,22 @@ function PortCard({ k }: { k: Risk }) {
       </dl>
       <h3>Your quote</h3>
       <div className="st-quotes">
-        {QUOTES.map((q) => {
+        {QUOTES.filter((q) => !easy || q.id === 'match' || q.id === 'ask').map((q) => {
           const r = (k.market * q.by) / k.expected;
           return (
             <button key={q.id} type="button" aria-pressed={k.quote === q.id} className={cls(k.quote === q.id && 'on')} onClick={() => setQuote(k.port.id, q.id)}>
               <b>
-                {q.name}, {mil(k.market * q.by)}
+                {easy ? (q.id === 'match' ? 'Normal price' : 'Higher price') : q.name}, {mil(k.market * q.by)}
               </b>
               <span>
-                <i className={r >= 1.4 ? 'good' : r < 1.15 ? 'bad' : ''}>{r > 9.9 ? '10x+' : `${r.toFixed(1)}x`} the risk</i>, {Math.round(q.yes * 100)}% say yes
+                <i className={r >= 1.4 ? 'good' : r < 1.15 ? 'bad' : ''}>{easy ? (r >= 1.4 ? 'Pays well for the risk' : r < 1.15 ? 'Pays too little' : 'Only just pays') : `${r > 9.9 ? '10x+' : `${r.toFixed(1)}x`} the risk`}</i>, {easy ? (q.id === 'match' ? 'most ports say yes' : 'half say yes') : `${Math.round(q.yes * 100)}% say yes`}
               </span>
             </button>
           );
         })}
       </div>
       <p className="st-note">
-        See <T id="ratio">price against risk</T>. Tap your quote again to withdraw it.
+        {!easy && <>See <T id="ratio">price against risk</T>. </>}Tap your quote again to withdraw it.
       </p>
     </div>
   );
@@ -94,19 +95,19 @@ function Book({ d }: { d: Desk }) {
           </b>
         </div>
         <div>
-          <span>Premium if all sign</span>
+          <span>{d.entry ? 'Ports pay you' : 'Premium if all sign'}</span>
           <b>{mil(b.premium)}</b>
         </div>
         <div>
           <span>
-            <T id="expected">Expected loss</T>
+            {d.entry ? 'Storms usually cost' : <T id="expected">Expected loss</T>}
           </span>
           <b>{mil(b.expected)}</b>
         </div>
       </div>
       <div className={cls('st-gauge', !b.allowed && 'bad')}>
         <span>
-          <T id="pml">1-in-100 year</T> costs you <b>{mil(b.bad)}</b>
+          {d.entry ? 'A terrible year' : <T id="pml">1-in-100 year</T>} {d.entry ? 'would cost' : 'costs'} you <b>{mil(b.bad)}</b>
           <small>{b.allowed ? `the regulator allows ${mil(cap)}` : `over the ${mil(cap)} the regulator allows`}</small>
         </span>
         <i>
@@ -115,7 +116,7 @@ function Book({ d }: { d: Desk }) {
           <u style={{ left: `${(cap / top) * 100}%` }} />
         </i>
       </div>
-      <div className="st-re">
+      {d.entry ? n > 0 && d.layer > 0 && <p className="st-auto">Backup insurance bought for you, {mil(b.prices[LAYERS.indexOf(d.layer as (typeof LAYERS)[number])])}. It pays the worst of a bad year.</p> : <div className="st-re">
         <span>
           <T id="re">Reinsurance</T> above ${ATTACH}M
         </span>
@@ -127,7 +128,7 @@ function Book({ d }: { d: Desk }) {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <button type="button" className="st-go" disabled={!b.allowed} onClick={sendQuotes}>
         {n ? 'Send quotes' : 'Sit this one out'}
       </button>
@@ -198,7 +199,7 @@ function Report({ d }: { d: Desk }) {
         </tbody>
       </table>
       <p>
-        {s.premium > 0.1 && (
+        {s.premium > 0.1 && !d.entry && (
           <>
             <T id="combined">Combined ratio</T> <b>{(c * 100).toFixed(0)}%</b>.{' '}
           </>
@@ -237,7 +238,7 @@ export function StormHud() {
             Season {d.season} of {SEASONS}
           </b>
           <span>
-            Capital <b className={d.capital >= CAPITAL ? 'good' : 'bad'}>{mil(d.capital)}</b>
+            {d.entry ? 'Money' : 'Capital'} <Roll purse className={d.capital >= CAPITAL ? 'good' : 'bad'} value={d.capital} show={mil} />
           </span>
           {d.rank.heat > 0 && (
             <span>
@@ -245,10 +246,11 @@ export function StormHud() {
             </span>
           )}
           <EdgeBadge edges={d.edges} />
-          <SimHelp />
+          <SimHelp id="storm-desk" terms={TERMS} />
           <button type="button" onClick={leaveStorm}>
             Leave
           </button>
+          <SimGoal id="storm-desk" />
         </div>
         {d.phase === 'price' && !d.risks.some((r) => r.quote) && !k && <p className="st-say">Tap a port to quote it. Taller stacks mean more property.</p>}
         {d.phase === 'sea' && storm.say && (
@@ -256,7 +258,7 @@ export function StormHud() {
             {storm.say}
           </p>
         )}
-        {k && <PortCard key={k.port.id} k={k} />}
+        {k && <PortCard key={k.port.id} k={k} easy={d.entry} />}
         {d.phase === 'price' && <Book d={d} />}
         {d.phase === 'sea' && <AtSea d={d} />}
         {d.phase === 'report' && <Report d={d} />}

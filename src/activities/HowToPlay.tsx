@@ -5,7 +5,7 @@
  * (which pauses the run while it's open and never costs stars). Content: src/game/howto.ts.
  */
 import { useEffect, useMemo } from 'react';
-import { HOW_TO, type HowTo } from '@/game/howto';
+import { EASY_HOW_TO, HOW_TO, type HowTo } from '@/game/howto';
 import { ReadAloud } from '@/ui/common';
 import { playSfx } from '@/engine/audio';
 import { unlocksFor } from '@/game/careers';
@@ -18,6 +18,32 @@ export function HowToPlay({ kind, className, activity }: { kind: string; classNa
   const h = HOW_TO[kind];
   const world = useGame((s) => s.world);
   const twists = useMemo(() => (activity && world ? unlocksFor(world, activity) : []), [activity, world]);
+  const easy = world?.difficulty === 'entry' ? EASY_HOW_TO[kind] : undefined;
+  if (easy)
+    return (
+      <section className={`howto ${className ?? ''}`} aria-label="How to play">
+        <div className="howto-head">
+          <span className="learn-kicker">How to play</span>
+          <ReadAloud text={`Goal: ${easy.goal} ${easy.steps.map((s, i) => `Step ${i + 1}. ${s.text}`).join(' ')}`} />
+        </div>
+        <div className="howto-goal">
+          <span className="howto-tag">Goal</span>
+          <b>{easy.goal}</b>
+        </div>
+        <ol className="howto-easy">
+          {easy.steps.map((s, i) => (
+            <li key={i}>
+              <span className="howto-pic" aria-hidden="true">
+                {s.icon}
+              </span>
+              <span>
+                <b>{i + 1}.</b> {s.text}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
   if (!h) return null;
   return (
     <section className={`howto ${className ?? ''}`} aria-label="How to play">

@@ -9,6 +9,7 @@
  * src/activities/world/StreetScene.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const FUND = 20;
 export const YEARS = 8;
@@ -32,6 +33,13 @@ export const FUND_RANKS: FundRank[] = [
   { name: 'Partner', news: 'Four pitches a year, shinier decks and fewer hours for each.', at: 6, pitches: 4, hours: 7, spin: 0.72, swing: 0.38 },
   { name: 'General Partner', news: 'The whole street, and the widest swings in the money market.', at: 13, pitches: 4, hours: 6, spin: 0.8, swing: 0.5 },
 ];
+
+/** A rank as it plays at each difficulty: Entry has more meeting time and calmer markets, Advanced shinier decks and wider swings. */
+export function fundLevel(rank: FundRank, level?: Difficulty): FundRank {
+  if (level === 'entry') return { ...rank, pitches: 3, hours: 7, spin: 0.4, swing: 0.1 };
+  if (level === 'advanced') return { ...rank, spin: Math.min(0.85, rank.spin + 0.08), swing: Math.min(0.55, rank.swing + 0.08) };
+  return rank;
+}
 
 export type AskId = 'unit' | 'stay' | 'burn';
 export const ASKS: Record<AskId, { name: string; asks: string }> = {
@@ -107,6 +115,7 @@ export interface Street {
   firms: Startup[];
   queue: Decision[];
   news: News[];
+  entry: boolean;
   /** Edges from San Francisco's building games (src/game/careers.ts). */
   edges: string[];
 }
@@ -145,8 +154,8 @@ function pitch(s: Street): Startup {
   return { id: s.firms.length, name, line, q, pace, shown, grew: shown, arr, cash: raise, burn: 1, age: 0, asked: freeAsks(s), raise, post, own: 0, paid: 0, back: 0, value: post, status: 'pitch', history: [arr] };
 }
 
-export function startFund(rankIndex: number, rng: Rng, edges: string[] = []): Street {
-  const s: Street = { rankIndex, rank: FUND_RANKS[rankIndex], rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [], edges };
+export function startFund(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Street {
+  const s: Street = { rankIndex, rank: fundLevel(FUND_RANKS[rankIndex], level), rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [], entry: level === 'entry', edges };
   openYear(s);
   return s;
 }
@@ -161,6 +170,12 @@ export function freeAsks(s: Street): AskId[] {
   if (s.edges.includes('product-eye')) out.push('stay');
   if (s.edges.includes('cash-sense')) out.push('burn');
   return out;
+}
+/** What the answers so far say: more good ones than bad, or the other way round. Null before any question. */
+export function pitchLight(f: Startup): 'green' | 'yellow' | 'red' | null {
+  if (!f.asked.length) return null;
+  const n = f.asked.reduce((a, q) => a + { good: 1, mid: 0, bad: -1 }[answer(f, q).tone], 0);
+  return n > 0 ? 'green' : n < 0 ? 'red' : 'yellow';
 }
 export const pitching = (s: Street) => s.firms.filter((f) => f.status === 'pitch');
 export const held = (s: Street) => s.firms.filter((f) => f.own > 0 && f.status === 'live');

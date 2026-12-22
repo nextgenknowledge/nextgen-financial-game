@@ -2,10 +2,12 @@
 /** The Loan Desk on paper: the borrower's form and documents, your worksheet, and the ledger five years on. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { cls } from '@/ui/format';
+import { isPaused } from '@/store/ui';
 import { EdgeBadge } from './EdgeBadge';
-import { ASKS, ASK_IDS, FUNDING, fundingOf, questionsOf, RATE_MAX, RATE_MIN, dti, estimate, expected, lent, lossShare, now, payment, profit, soundCalls, usd, type Desk } from '@/game/sims/loanDesk';
-import { ask, callNext, closeBank, copyFigure, decideLoan, loan, setRate } from './loanRun';
-import { SimHelp } from './SimTutorial';
+import { ASKS, ASK_IDS, FUNDING, fundingOf, questionsOf, RATE_MAX, RATE_MIN, dti, estimate, expected, lent, light, lossShare, now, payment, profit, soundCalls, usd, type Desk } from '@/game/sims/loanDesk';
+import { Roll } from './SimFeedback';
+import { ask, callNext, closeBank, copyFigure, decideLoan, earned, forecast, loan, passYear, setRate } from './loanRun';
+import { SimGoal, SimHelp } from './SimTutorial';
 
 const TERMS: Record<string, [string, string]> = {
   dti: ['Debt-to-income', 'All monthly debt payments, with this loan, divided by monthly pay. Over about 40%, people start missing payments.'],
@@ -101,6 +103,58 @@ function Papers({ d }: { d: Desk }) {
   );
 }
 
+const LIGHTS = { green: ['Safe enough', 'This loan should earn the bank money.'], yellow: ['Could go either way', 'It might earn a little, or lose a little.'], red: ['Too risky', 'The bank would probably lose money.'] } as const;
+/** Entry: the rate is set, so the sheet is the real figures, one light and yes or no. */
+function EasySheet({ d }: { d: Desk }) {
+  const b = now(d);
+  const s = d.sheet;
+  const l = light(d);
+  const share = dti(s.debts, s.pay, payment(b.amount, s.rate));
+  const risk = estimate(d);
+  return (
+    <div className="ln-sheet easy">
+      <h3>Should the bank lend {usd(b.amount)}?</h3>
+      <dl>
+        <div>
+          <dt>They earn each month</dt>
+          <dd>
+            {usd(s.pay)} <small>{s.paySeen ? 'checked' : 'they say'}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>They already owe each month</dt>
+          <dd>
+            {usd(s.debts)} <small>{s.debtsSeen ? 'checked' : 'they say'}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Pay that would go to debts</dt>
+          <dd className={share > 0.43 ? 'bad' : share < 0.33 ? 'good' : ''}>{pct(share)}</dd>
+        </div>
+        <div>
+          <dt>Chance they stop paying</dt>
+          <dd className={risk > 0.22 ? 'bad' : risk < 0.1 ? 'good' : ''}>{Math.max(1, Math.round(risk * 100))} in 100</dd>
+        </div>
+      </dl>
+      <div className={cls('ln-light', l)}>
+        <i aria-hidden="true" />
+        <span>
+          <b>{LIGHTS[l][0]}</b>
+          {!s.paySeen || !s.debtsSeen ? 'Check the papers: this may change.' : LIGHTS[l][1]}
+        </span>
+      </div>
+      <div className="ln-do">
+        <button type="button" className="go" onClick={() => decideLoan(true)}>
+          Lend the money
+        </button>
+        <button type="button" onClick={() => decideLoan(false)}>
+          Say no
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Worksheet({ d }: { d: Desk }) {
   const b = now(d);
   const s = d.sheet;
@@ -185,7 +239,9 @@ function Reply({ d }: { d: Desk }) {
         </p>
       )}
       <p>
-        {k.ideal.rate === null ? 'No rate they would accept covers the risk.' : (
+        {d.entry ? (
+          k.kind === 'lent' ? null : k.ideal.rate === null ? 'At the bank\'s rate, this loan would have lost money on average.' : <>This loan was worth about {usd(k.ideal.worth)} to the bank on average.</>
+        ) : k.ideal.rate === null ? 'No rate they would accept covers the risk.' : (
           <>
             The best rate was about <b>{pct(k.ideal.rate, 1)}</b>, worth {usd(k.ideal.worth)} to the bank on average.
           </>
@@ -202,11 +258,11 @@ function Reply({ d }: { d: Desk }) {
 
 function Ledger({ d }: { d: Desk }) {
   // One year a second, so you watch the loans pay or stop
-  const [year, setYear] = useState(0);
+  const year = loan.year;
   useEffect(() => {
     if (year >= 5) return;
-    const t = setTimeout(() => setYear(year + 1), 900);
-    return () => clearTimeout(t);
+    const t = setInterval(() => !isPaused() && passYear(), 1300);
+    return () => clearInterval(t);
   }, [year]);
   const p = profit(d);
   const loans = lent(d);
@@ -279,10 +335,14 @@ export function LoanHud() {
           <span>
             Loans made <b>{lent(d).length}</b>
           </span>
-          <SimHelp />
+          <span>
+            {d.phase === 'years' ? 'Profit' : 'Expected profit'} <Roll purse value={d.phase === 'years' ? earned(d, loan.year) : forecast(d)} show={usd} />
+          </span>
+          <SimHelp id="loan-desk" terms={TERMS} />
           <button type="button" onClick={closeBank}>
             Leave
           </button>
+          <SimGoal id="loan-desk" />
         </div>
         {loan.says && d.phase !== 'years' && (
           <p className="ln-says" role="status">
@@ -302,7 +362,7 @@ export function LoanHud() {
               ))}
             </div>
             <Papers key={d.at} d={d} />
-            <Worksheet d={d} />
+            {d.entry ? <EasySheet d={d} /> : <Worksheet d={d} />}
           </>
         )}
         {d.phase === 'reply' && <Reply d={d} />}

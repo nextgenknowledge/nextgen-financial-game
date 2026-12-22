@@ -1,11 +1,12 @@
 /** Earnings Desk, the run: starts one, passes the terminal's buttons to the rules and pays out at the end. Scene: DeskScene.tsx, terminal: DeskTerminal.tsx. */
 import { act, getWorld } from '@/store/game';
 import { EDGE_BY_ID } from '@/game/careers';
+import { clearFeedback, guard, money as showMoney, useFeedback, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { BOOK, deskScore, deskTakeaway, nextDay, releaseReport, returnPct, ringBell, sharpe, startDesk, totalPnl, wins, type Desk, type DeskEvent } from '@/game/sims/earningsDesk';
+import { BOOK, bookNow, company, dayPnl, deskScore, leanDir, deskTakeaway, nextDay, releaseReport, returnPct, ringBell, sharpe, startDesk, totalPnl, wins, type Desk, type DeskEvent } from '@/game/sims/earningsDesk';
 import { enterShiftRoom, settleRun, shift } from './jobRun';
 
 export const DESK = 'earnings-desk';
@@ -32,7 +33,7 @@ export function startDeskRun() {
   if (!w) return;
   shift.lastEnd = null;
   const edges = spendEdges(DESK);
-  desk.run = startDesk(career(DESK, servedAt(w, DESK)).index, makeRng(Math.floor(Math.random() * 1e9)), edges);
+  desk.run = startDesk(career(DESK, servedAt(w, DESK)).index, makeRng(Math.floor(Math.random() * 1e9)), edges, w.difficulty);
   desk.said = null;
   if (edges.length) say(`Edges this season: ${edges.map((e) => EDGE_BY_ID.get(e)!.name).join(' and ')}.`, 'good');
   desk.seated = false;
@@ -48,7 +49,7 @@ export function onDesk(events: DeskEvent[]) {
   const s = desk.run;
   if (!s) return;
   for (const e of events) {
-    if (e === 'gap') playSfx(s.equity >= s.dayStart ? 'coin' : 'wrong');
+    if (e === 'gap') onGap(s);
     if (e === 'bell') playSfx('star');
     if (e === 'headline') {
       say(s.companies[s.day].headline.text, 'info');
@@ -56,18 +57,56 @@ export function onDesk(events: DeskEvent[]) {
     }
     if (e === 'halved') {
       say('Risk desk: you are down 5%. Your limits are cut in half.', 'bad');
+      verdict({ tone: 'bad', stamp: 'Limits cut', why: 'You are down 5%, so the firm halves how much you may hold. Smaller bets next time.' });
       playSfx('error');
     }
     if (e === 'closed') {
       say('Risk desk: you are down 10%. Everything is sold and your book is closed.', 'bad');
+      verdict({ tone: 'bad', stamp: 'Book closed', why: 'You are down 10%. The firm sells everything to stop the losses.' });
       playSfx('error');
     }
-    if (e === 'done') playSfx(s.equity >= s.dayStart ? 'cash' : 'pop');
+    if (e === 'done') onClose(s);
   }
+}
+let atOpen = 0;
+/** The report is out and the stock has jumped: did your side pay? */
+function onGap(s: Desk) {
+  const p = dayPnl(s);
+  const c = company(s);
+  const move = `${c.firm.ticker} opened ${c.report.gap >= 0 ? 'up' : 'down'} ${Math.abs(c.report.gap * 100).toFixed(1)}%`;
+  atOpen = p;
+  if (!s.side && Math.abs(p) < 500) {
+    verdict({ tone: 'warn', stamp: 'You sat out', why: `${move}. No position, so nothing won or lost.` });
+    playSfx('pop');
+    return;
+  }
+  const share = Math.abs(p) / BOOK;
+  verdict({
+    tone: p >= 0 ? 'good' : 'bad', stamp: p >= 0 ? 'You called it' : share > 0.03 ? 'Too big a bet' : 'Wrong way',
+    why: `${move} and you were ${s.side > 0 ? 'betting on a rise' : s.side < 0 ? 'betting on a fall' : 'holding both sides'}. ${p < 0 && share > 0.03 ? 'A smaller position would have hurt less.' : ''}`.trim(),
+    rows: [{ label: 'Your fund', from: money(s.dayStart), to: money(s.equity), tone: p >= 0 ? 'good' : 'bad' }],
+  });
+  showMoney(p, money(p, true), { big: share > 0.015 });
+}
+/** The closing bell: what trading the session added or gave back. */
+function onClose(s: Desk) {
+  const d = dayPnl(s) - atOpen;
+  useFeedback.setState({ verdict: null });
+  if (Math.abs(d) < 500) playSfx('pop');
+  else showMoney(d, money(d, true), { note: 'since the open' });
 }
 
 export function release() {
-  if (desk.run) onDesk(releaseReport(desk.run));
+  const s = desk.run;
+  if (!s || s.phase !== 'research') return;
+  const held = bookNow(s).shares;
+  const way = leanDir(company(s));
+  guard(
+    Math.abs(held) > 1 && way && Math.sign(held) !== way
+      ? { title: 'The clues point the other way', text: `Most of the clues say the stock should ${way > 0 ? 'rise' : 'fall'}, and you are betting it will ${way > 0 ? 'fall' : 'rise'}.` }
+      : !way && Math.abs(held) > BOOK * 0.2 && { title: 'That is a big bet', text: 'The clues are mixed, so this report could go either way. A small bet, or sitting out, is safer.' },
+    () => onDesk(releaseReport(s)),
+  );
 }
 export function ring() {
   if (desk.run) onDesk(ringBell(desk.run));
@@ -75,6 +114,7 @@ export function ring() {
 export function next() {
   const s = desk.run;
   if (!s) return;
+  clearFeedback();
   nextDay(s);
   desk.said = null;
   if (s.phase === 'over') desk.leaving = performance.now();
@@ -102,6 +142,7 @@ export function endDesk() {
     });
   const ratio = n > 2 ? `, Sharpe ratio ${sharpe(s).toFixed(1)}` : '';
   settleRun(DESK, {
+    calls: s.results.map((d) => ({ label: `${d.side > 0 ? 'Bet on' : d.side < 0 ? 'Bet against' : 'Traded'} ${d.ticker}`, value: d.pnl, text: money(d.pnl, true) })),
     score: n ? deskScore(s) : 0,
     count: wins(s),
     best: Math.max(0, Math.round(totalPnl(s) / 1000)),
