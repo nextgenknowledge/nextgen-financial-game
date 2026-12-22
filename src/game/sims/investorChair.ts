@@ -1,5 +1,5 @@
 /**
- * The Investor's Chair (Startup Pitch Theater): ten founders pitch with three quick stats. Offer
+ * The Investor's Chair (Startup Pitch Theater): eight founders pitch with three quick stats. Offer
  * money for a slice of their company on the equity slider and haggle: lowball too hard and they
  * walk off; a rival investor may outbid you. Then five years fast-forward: most startups fail, a
  * few return a little, and one might become huge (venture's power law). From Portfolio Manager on
@@ -8,10 +8,15 @@
  * (tests/sims/investorChair.test.ts); the screen is src/activities/kinds/games/InvestorChair.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const PITCHES = 8;
 export const PITCH_SECONDS = 12;
 export const FUND = 100_000;
+/** Entry: fewer founders, no rival investors. */
+export const EASY_PITCHES = 6;
+/** Advanced: a company that takes off sells new shares to grow, and every old slice shrinks to this share of itself. */
+export const DILUTION = { seed: 0.75, growth: 0.9 } as const;
 
 export type Market = 'small' | 'medium' | 'huge';
 export interface Startup {
@@ -44,9 +49,12 @@ export interface Deal {
   multiple?: number;
   outcome?: string;
   value?: number;
+  /** Your slice after the company sold new shares (Advanced). */
+  dilutedTo?: number;
 }
 
 export interface ChairState {
+  level?: Difficulty;
   i: number;
   startups: Startup[];
   cash: number;
@@ -75,8 +83,9 @@ const IDEAS: [string, string, string][] = [
   ['Lingo', '💬', 'Learn a language by texting a friendly bot'],
 ];
 
-export function newChair(rng: Rng, opts: { growth?: boolean } = {}): ChairState {
-  const startups = rng.shuffle([...IDEAS]).slice(0, PITCHES).map(([name, icon, idea], id) => {
+export function newChair(rng: Rng, opts: { growth?: boolean; level?: Difficulty } = {}): ChairState {
+  const easy = opts.level === 'entry';
+  const startups = rng.shuffle([...IDEAS]).slice(0, easy ? EASY_PITCHES : PITCHES).map(([name, icon, idea], id) => {
     const growth = Math.round(rng.range(2, 28));
     const team = rng.int(1, 5);
     const market = rng.pick(['small', 'medium', 'huge'] as Market[]);
@@ -90,7 +99,7 @@ export function newChair(rng: Rng, opts: { growth?: boolean } = {}): ChairState 
     return { id, name, icon, idea, growth, team, market, ask, askPct, q, fair, walkAway: fair * 0.75, rival, stage: 'seed' as Startup['stage'] };
   });
   if (opts.growth)
-    for (const k of startups.slice(-GROWTH_ROUNDS)) {
+    for (const k of startups.slice(easy ? -2 : -GROWTH_ROUNDS)) {
       // Already selling and growing more slowly, run by people who have done it before
       k.stage = 'growth';
       k.growth = rng.int(3, 9);
@@ -103,8 +112,15 @@ export function newChair(rng: Rng, opts: { growth?: boolean } = {}): ChairState 
       k.walkAway = k.fair * 0.82;
       k.rival = rng.chance(0.45) ? { pct: Math.max(1, Math.round((k.ask / (k.fair * rng.range(1, 1.15))) * 100)) } : null;
     }
-  return { i: 0, startups, cash: FUND, deals: [], tries: 0, counter: null, walked: 0, outbid: 0, passed: 0, revealed: 0 };
+  if (easy) for (const k of startups) k.rival = null;
+  return { level: opts.level, i: 0, startups, cash: FUND, deals: [], tries: 0, counter: null, walked: 0, outbid: 0, passed: 0, revealed: 0 };
 }
+
+/** How strong a company looks from what the founder shows you, 0 to about 1. */
+export const strength = (p: Startup) => (p.stage === 'growth' ? 0.35 + (p.team - 3) * 0.1 + (p.market === 'huge' ? 0.15 : 0) : 0.45 * (p.growth / 28) + 0.3 * ((p.team - 1) / 4) + (p.market === 'huge' ? 0.2 : p.market === 'medium' ? 0.1 : 0));
+export const strengthLight = (p: Startup): 'good' | 'warn' | 'bad' => (strength(p) >= 0.48 ? 'good' : strength(p) >= 0.3 ? 'warn' : 'bad');
+/** Entry's three offers: take the founder's price, ask for more, or push hard. */
+export const easyOffers = (p: Startup) => [p.askPct, Math.max(p.askPct + 1, Math.round(p.askPct * 1.45)), Math.max(p.askPct + 2, Math.round(p.askPct * 2.3))];
 
 export const pitch = (s: ChairState): Startup | null => s.startups[s.i] ?? null;
 export const valuation = (amount: number, pct: number) => amount / (pct / 100);
@@ -193,6 +209,11 @@ export function fastForward(s: ChairState, rng: Rng) {
     const paidVal = valuation(d.amount, d.pct);
     d.multiple = (m * d.startup.fair) / paidVal;
     d.outcome = outcome;
+    if (s.level === 'advanced' && m >= 3) {
+      const keep = DILUTION[d.startup.stage];
+      d.multiple *= keep;
+      d.dilutedTo = Math.round(d.pct * keep * 10) / 10;
+    }
     d.value = d.amount * d.multiple;
   }
 }

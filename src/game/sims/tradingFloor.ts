@@ -7,6 +7,7 @@
  * screen is src/activities/kinds/games/TradingFloor.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const DAYS = 3;
 export const DAY_SECONDS = 45;
@@ -16,6 +17,10 @@ export const START_MONEY = 10_000;
 export const FEE = 6;
 /** Half the bid-ask spread, paid on each buy and each sell. */
 export const HALF_SPREAD = 0.0008;
+/** Entry trades two days, or three once earnings day is open. */
+export const EASY_DAYS = 2;
+/** Advanced: borrow as much again as you put in. Interest per trade, and the broker sells you out below this share of your own money. */
+export const MARGIN = { interest: 9, floor: 0.4 } as const;
 
 export interface Stock {
   ticker: string;
@@ -33,7 +38,7 @@ export interface Stock {
   driftTicks: number;
 }
 
-export type Holding = { kind: 'cash' } | { kind: 'stock'; i: number; shares: number; paid: number } | { kind: 'index'; units: number; paid: number };
+export type Holding = { kind: 'cash' } | { kind: 'stock'; i: number; shares: number; paid: number; loan?: number } | { kind: 'index'; units: number; paid: number };
 
 export interface NewsFlash {
   i: number;
@@ -43,6 +48,8 @@ export interface NewsFlash {
 }
 
 export interface FloorState {
+  days: number;
+  marginCalls: number;
   day: number;
   tick: number;
   stocks: Stock[];
@@ -80,12 +87,12 @@ const COMPANIES: [string, string, string, number][] = [
   ['PIPP', 'Pip Pets', '🐾', 0.006],
 ];
 
-export function newFloor(rng: Rng, opts: { earnings?: boolean } = {}): FloorState {
+export function newFloor(rng: Rng, opts: { earnings?: boolean; level?: Difficulty } = {}): FloorState {
   const stocks = COMPANIES.map(([ticker, name, icon, vol]) => {
     const p = Math.round(rng.range(30, 160) * 100) / 100;
     return { ticker, name, icon, price: p, open: p, start: p, hist: [p], vol, beta: rng.range(0.7, 1.3), drift: 0, driftTicks: 0 };
   });
-  const s: FloorState = { day: 0, tick: 0, stocks, cash: START_MONEY, hold: { kind: 'cash' }, trades: 0, fees: 0, ghostUnits: 0, news: [], hypeStock: rng.int(0, 2), cashTicks: 0, marketTicks: 0, bestTrade: 0, worstTrade: 0, earnings: null };
+  const s: FloorState = { days: opts.level === 'entry' && !opts.earnings ? EASY_DAYS : DAYS, marginCalls: 0, day: 0, tick: 0, stocks, cash: START_MONEY, hold: { kind: 'cash' }, trades: 0, fees: 0, ghostUnits: 0, news: [], hypeStock: rng.int(0, 2), cashTicks: 0, marketTicks: 0, bestTrade: 0, worstTrade: 0, earnings: null };
   s.ghostUnits = START_MONEY / indexLevel(s);
   if (opts.earnings) {
     // Not the hype stock, so the two days stay different; the surprise is a coin flip you cannot see
@@ -103,7 +110,7 @@ export function indexLevel(s: FloorState): number {
 export function worth(s: FloorState): number {
   const h = s.hold;
   if (h.kind === 'cash') return s.cash;
-  if (h.kind === 'stock') return s.cash + h.shares * s.stocks[h.i].price * (1 - HALF_SPREAD);
+  if (h.kind === 'stock') return s.cash + h.shares * s.stocks[h.i].price * (1 - HALF_SPREAD) - (h.loan ?? 0);
   return s.cash + h.units * indexLevel(s);
 }
 
@@ -115,7 +122,7 @@ export function sellAll(s: FloorState): number {
   if (h.kind === 'cash') return 0;
   let got: number;
   if (h.kind === 'stock') {
-    got = h.shares * s.stocks[h.i].price * (1 - HALF_SPREAD);
+    got = h.shares * s.stocks[h.i].price * (1 - HALF_SPREAD) - (h.loan ?? 0);
     s.fees += h.shares * s.stocks[h.i].price * HALF_SPREAD;
   } else got = h.units * indexLevel(s);
   got -= FEE;
@@ -129,17 +136,18 @@ export function sellAll(s: FloorState): number {
   return pnl;
 }
 
-/** Put all your cash into stock `i` (selling what you held first). */
-export function buyStock(s: FloorState, i: number) {
+/** Put all your cash into stock `i` (selling what you held first). With `borrow`, as much again on loan. */
+export function buyStock(s: FloorState, i: number, borrow = false) {
   if (s.hold.kind === 'stock' && s.hold.i === i) return;
   sellAll(s);
-  const spend = s.cash - FEE;
+  const loan = borrow ? Math.round(s.cash) : 0;
+  const spend = s.cash + loan - FEE - (borrow ? MARGIN.interest : 0);
   if (spend <= 0) return;
   const px = s.stocks[i].price * (1 + HALF_SPREAD);
   const shares = spend / px;
-  s.fees += FEE + shares * s.stocks[i].price * HALF_SPREAD;
+  s.fees += FEE + (borrow ? MARGIN.interest : 0) + shares * s.stocks[i].price * HALF_SPREAD;
   s.trades++;
-  s.hold = { kind: 'stock', i, shares, paid: s.cash };
+  s.hold = { kind: 'stock', i, shares, paid: s.cash, loan };
   s.cash = 0;
 }
 
@@ -194,6 +202,15 @@ export function tick(s: FloorState, rng: Rng) {
   });
   const e = s.earnings;
   if (e && !e.done && s.day === EARNINGS_DAY && s.tick === e.at) report(s);
+  // The broker protects its loan: too little of your own money left and it sells you out at once
+  const h = s.hold;
+  if (h.kind === 'stock' && h.loan) {
+    const pos = h.shares * s.stocks[h.i].price;
+    if ((pos - h.loan) / pos < MARGIN.floor) {
+      s.marginCalls++;
+      sellAll(s);
+    }
+  }
   if (s.hold.kind === 'cash') s.cashTicks++;
   else s.marketTicks++;
   s.tick++;
@@ -247,9 +264,10 @@ export function floorScore(s: FloorState): number {
 export function lossCause(s: FloorState): string | undefined {
   const gap = ghostWorth(s) - worth(s);
   if (gap <= 0 || floorScore(s) >= 45) return undefined;
-  if (s.fees > gap * 0.5) return `Trading costs sank you: ${s.trades} trades paid $${Math.round(s.fees)} in fees and spreads, and the ghost who never traded finished $${Math.round(gap)} ahead.`;
-  if (s.cashTicks > s.marketTicks) return `You sat in cash for most of the session while the market moved without you. The ghost stayed invested and finished $${Math.round(gap)} ahead.`;
-  return `Chasing the news cost you: by the time a headline hit, most of the move had already happened. The ghost finished $${Math.round(gap)} ahead.`;
+  if (s.marginCalls) return `Borrowing doubled your losses until the broker sold you out with a margin call. The ghost never borrowed and finished $${Math.round(gap).toLocaleString('en-US')} ahead.`;
+  if (s.fees > gap * 0.5) return `Trading costs sank you: ${s.trades} trades paid $${Math.round(s.fees).toLocaleString('en-US')} in fees and spreads, and the ghost who never traded finished $${Math.round(gap).toLocaleString('en-US')} ahead.`;
+  if (s.cashTicks > s.marketTicks) return `You sat in cash for most of the session while the market moved without you. The ghost stayed invested and finished $${Math.round(gap).toLocaleString('en-US')} ahead.`;
+  return `Chasing the news cost you: by the time a headline hit, most of the move had already happened. The ghost finished $${Math.round(gap).toLocaleString('en-US')} ahead.`;
 }
 
 export function takeaway(s: FloorState): string {

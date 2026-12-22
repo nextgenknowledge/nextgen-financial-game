@@ -13,6 +13,10 @@ export const START_YEAR = 1928;
 export const END_YEAR = 2024;
 export const YEAR_SECONDS = 1;
 export const START_MONEY = 1000;
+/** Entry rides from 1970, so there are half as many years and fewer panics. */
+export const EASY_START = 1970;
+/** Advanced: selling at a profit is taxed. */
+export const GAINS_TAX = 0.15;
 
 /** Stock total return by year, percent. */
 const STOCKS: number[] = [
@@ -80,6 +84,11 @@ export interface Mix {
 }
 
 export interface MachineState {
+  start: number;
+  taxed: boolean;
+  /** What your holdings cost you, for tax. */
+  basis: number;
+  taxPaid: number;
   year: number;
   value: number;
   /** Prices since 1928 (for real, inflation-adjusted value). */
@@ -98,9 +107,10 @@ export interface MachineState {
   path: { year: number; value: number }[];
 }
 
-export function newMachine(mix: Mix): MachineState {
+export function newMachine(mix: Mix, opts: { easy?: boolean; taxed?: boolean } = {}): MachineState {
   const m = norm(mix);
-  return { year: START_YEAR, value: START_MONEY, prices: 1, mix: m, saved: m, inCash: false, outYears: 0, sold: [], held: [], ghost: START_MONEY, path: [{ year: START_YEAR, value: START_MONEY }] };
+  const start = opts.easy ? EASY_START : START_YEAR;
+  return { start, taxed: !!opts.taxed, basis: START_MONEY, taxPaid: 0, year: start, value: START_MONEY, prices: 1, mix: m, saved: m, inCash: false, outYears: 0, sold: [], held: [], ghost: START_MONEY, path: [{ year: start, value: START_MONEY }] };
 }
 
 export function norm(m: Mix): Mix {
@@ -111,9 +121,20 @@ export function norm(m: Mix): Mix {
 /** Panic for this year, if any (asked before the year's return lands). */
 export const panicFor = (y: number) => PANICS.find((p) => p.year === y) ?? null;
 
+/** The tax bill for selling this share of everything you own. */
+export const taxOn = (s: MachineState, share: number) => (s.taxed ? Math.max(0, s.value - s.basis) * Math.max(0, share) * GAINS_TAX : 0);
+function sellShare(s: MachineState, share: number) {
+  const tax = taxOn(s, share);
+  // The part you sold has had its gain taxed, so it starts afresh
+  if (s.taxed) s.basis += Math.max(0, s.value - s.basis) * share - tax;
+  s.value -= tax;
+  s.taxPaid += tax;
+}
+
 export function decide(s: MachineState, hold: boolean) {
   if (hold) s.held.push(s.year);
   else if (!s.inCash) {
+    sellShare(s, 1);
     s.saved = s.mix;
     s.mix = { stocks: 0, bonds: 0, cash: 1 };
     s.inCash = true;
@@ -130,7 +151,9 @@ export function getBackIn(s: MachineState) {
 }
 
 export function setMix(s: MachineState, m: Mix) {
-  s.mix = norm(m);
+  const to = norm(m);
+  sellShare(s, Math.max(0, s.mix.stocks - to.stocks));
+  s.mix = to;
   s.inCash = false;
   s.saved = s.mix;
 }
@@ -149,7 +172,7 @@ export function liveYear(s: MachineState) {
 export const done = (s: MachineState) => s.year > END_YEAR;
 export const floorOf = (y: number) => Math.min(11, Math.floor((y - 1920) / 10) + 1);
 export const realValue = (s: MachineState) => s.value / s.prices;
-export const realCagr = (s: MachineState) => Math.pow(Math.max(1e-6, realValue(s) / START_MONEY), 1 / Math.max(1, s.year - START_YEAR)) - 1;
+export const realCagr = (s: MachineState) => Math.pow(Math.max(1e-6, realValue(s) / START_MONEY), 1 / Math.max(1, s.year - s.start)) - 1;
 
 /** 0..100 by real (after-inflation) growth: about 6.5% a year, what US stocks managed, is a top score. */
 export function machineScore(s: MachineState): number {
@@ -159,23 +182,26 @@ export function machineScore(s: MachineState): number {
 /** Decades you got through without panic selling: each earns its front page. */
 export function frontPages(s: MachineState): number[] {
   const decades: number[] = [];
-  for (let d = 1920; d <= 2020; d += 10) {
+  for (let d = Math.floor(s.start / 10) * 10; d <= 2020; d += 10) {
     if (s.year <= d) break;
     if (!s.sold.some((x) => x.year >= d && x.year < d + 10)) decades.push(d);
   }
   return decades;
 }
 
+export const pageCount = (s: MachineState) => 12 - floorOf(s.start);
+
 export function lossCause(s: MachineState): string | undefined {
   if (machineScore(s) >= 45) return undefined;
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
   const first = s.sold[0];
-  if (first) return `You sold in the ${first.year} panic${first.back ? ` and didn't get back in until ${first.back}` : ' and never got back in'}, missing the recovery. ${s.outYears} years out of the market cost you most of a century of growth.`;
-  if (s.mix.cash + s.mix.bonds > 0.7) return `A mostly cash-and-bond mix barely beat inflation: prices rose about ${Math.round(s.prices)} times since 1928, and your ${usd(s.value)} is worth only ${usd(realValue(s))} in 1928 dollars.`;
+  if (first) return `You sold in the ${first.year} panic${first.back ? ` and didn't get back in until ${first.back}` : ' and never got back in'}, missing the recovery. ${s.outYears} years out of the market cost you years of growth.`;
+  if (s.mix.cash + s.mix.bonds > 0.7) return `A mostly cash-and-bond mix barely beat inflation: prices rose about ${Math.round(s.prices)} times since ${s.start}, and your ${usd(s.value)} is worth only ${usd(realValue(s))} in ${s.start} dollars.`;
   return `Your money grew about ${(realCagr(s) * 100).toFixed(1)}% a year after inflation; stocks managed about 6.5%.`;
 }
 
 export function takeaway(s: MachineState): string {
   const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
-  return `$1,000 in stocks in 1928, held through every crash, grew to about ${usd(s.ghost)} by the end of ${s.year - 1} (prices rose about ${Math.round(s.prices)} times, so roughly ${usd(s.ghost / s.prices)} in 1928 money). Your $1,000 became ${usd(s.value)}. Every crash in this tower was followed by a recovery.`;
+  if (s.taxPaid > 50) return `Selling cost you ${usd(s.taxPaid)} in capital gains tax, money that never got to grow again. $1,000 of stocks held from ${s.start} without selling reached ${usd(s.ghost)}; yours reached ${usd(s.value)}. Tax you put off keeps compounding for you.`;
+  return `$1,000 in stocks in ${s.start}, held through every crash, grew to about ${usd(s.ghost)} by the end of ${s.year - 1} (prices rose about ${Math.round(s.prices)} times, so roughly ${usd(s.ghost / s.prices)} in ${s.start} money). Your $1,000 became ${usd(s.value)}. Every crash in this tower was followed by a recovery.`;
 }

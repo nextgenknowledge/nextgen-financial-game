@@ -70,6 +70,7 @@ export default function Startups({ params, onFinish, addReview, seed }: KindProp
           return (
             <div key={p.id} className={`card ${r.mult === 0 ? 'tint-red' : r.mult >= 3 ? 'tint-green' : 'flat'}`}>
               {p.icon} <b>{p.name}</b>: {r.mult === 0 ? 'closed down 😢' : r.mult >= 3 ? `huge success! ${r.mult.toFixed(1)}× 🚀` : `did okay (${r.mult.toFixed(1)}×)`} {v > 0 && <span className="small">(your {v} → {(v * r.mult).toFixed(0)})</span>}
+              <div className="small">{p.quality < 0.1 ? 'Warning signs were there from the start: ' : p.quality < 0.5 ? 'It was a long shot: ' : 'It had real strengths: '}{p.facts[0]}</div>
             </div>
           );
         })}

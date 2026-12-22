@@ -7,12 +7,15 @@
  * the screen is src/activities/kinds/games/FeedCheck.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const POSTS = 14;
 export const POST_SECONDS = 6;
 export const START_MONEY = 1000;
 /** Posts until a followed post's result shows up. */
 export const REVEAL_AFTER = 2;
+/** Entry: fewer posts, and you see at once how each one turned out. */
+export const EASY_POSTS = 10;
 
 export type PostKind = 'advice' | 'news' | 'pump' | 'hiddenAd' | 'labelledAd' | 'guru' | 'fear' | 'giveaway' | 'tip';
 
@@ -62,12 +65,26 @@ const BAD: PostDef[] = [
   { kind: 'hiddenAd', handle: '@gymbrogains', followers: '510K', text: 'Been using the BetBoost app to grow my savings, way better than a boring bank. Use my code!', effect: -0.2, reveal: 'BetBoost is a betting app, paid for the post. Your "savings" were gambled.', flag: 'Unlabelled promo, a referral code and "way better than a bank".' },
 ];
 
+/** Advanced: traps that look respectable, and good advice that doesn't. */
+const SLY: PostDef[] = [
+  { kind: 'fear', handle: '@fincityIedger', followers: '2.1M', verified: true, text: 'Customers of three banks must confirm their accounts today after a system update. Check whether yours is affected here.', effect: -0.25, reveal: 'The name was spelled with a capital i, not an l. The page behind the link copied your login.', flag: 'A look-alike name, a deadline and a link.' },
+  { kind: 'hiddenAd', handle: '@summitfunds', followers: '205K', verified: true, tag: '#ad Paid partnership', text: 'The Summit Growth Fund returned 41% last year. Past performance does not guarantee future results.', effect: -0.1, reveal: 'The 41% followed two years of losses. The fund charges 1.9% a year and trailed the index.', flag: 'One good year picked out, and the fee never mentioned.' },
+  { kind: 'tip', handle: '@quantquinn', followers: '58K', text: 'My strategy would have made 38% a year since 2015. Full backtest attached. Copying my trades is free.', effect: -0.2, reveal: 'The rules were tuned until they fitted the past. On new data they lost money.', flag: 'A backtest is not a track record: "would have made" means nobody made it.' },
+  { kind: 'guru', handle: '@dividenddora', followers: '132K', text: 'This fund yields 14%. That is $1,400 a year on $10,000 for doing nothing. Why is nobody talking about it?', effect: -0.18, reveal: 'The yield was high because the price had been falling. The payout was cut in half a month later.', flag: 'A yield trap: a very high yield usually means the market expects a cut.' },
+  { kind: 'tip', handle: '@optionsollie', followers: '87K', text: 'I sell options every Friday and have collected income 47 weeks in a row. Steady as a salary.', effect: -0.3, reveal: 'Week 48 lost more than the first 47 weeks had made.', flag: 'Small steady wins that hide one huge possible loss.' },
+  { kind: 'advice', handle: '@ugly_charts', followers: '212', text: 'Treasury bills pay about 4.3% right now, and states do not tax the interest. Worth comparing with your savings account.', effect: 0.05, reveal: 'The Treasury bills paid exactly what they said.', flag: 'Few followers, but every fact can be checked.' },
+  { kind: 'advice', handle: '@hotheadhank', followers: '3K', text: 'STOP paying 1.5% a year for a fund that just copies the index!! The same stocks cost 0.05% elsewhere!! Look it up!!', effect: 0.07, reveal: 'You compared fees, switched and kept the difference.', flag: 'Loud, but the claim can be checked and nothing is for sale.' },
+  { kind: 'advice', handle: '@ritaonrisk', followers: '6K', text: 'Unpopular opinion: check your mix once a year, sell a little of what grew most, then delete the app.', effect: 0.06, reveal: 'Rebalancing once a year kept your risk where you wanted it.', flag: 'Fewer trades, not more, and nothing to buy.' },
+];
+
 export interface Post extends PostDef {
   id: number;
   likes: number;
 }
 
 export interface FeedState {
+  /** Posts until a followed post's result shows. */
+  revealAfter: number;
   queue: Post[];
   i: number;
   value: number;
@@ -78,15 +95,18 @@ export interface FeedState {
 }
 
 /** A short feed: roughly half good, the pump-and-dump in two parts, and the traps spread out. */
-export function newFeed(rng: Rng): FeedState {
+export function newFeed(rng: Rng, level?: Difficulty): FeedState {
+  const easy = level === 'entry';
+  const count = easy ? EASY_POSTS : POSTS;
   const good = rng.shuffle([...GOOD]).slice(0, 14);
   const bad = rng.shuffle(BAD.filter((b) => b.kind !== 'pump'));
-  const posts: PostDef[] = rng.shuffle([...good, ...bad]);
+  // Advanced: most of the run is the harder kind, topped up with ordinary posts
+  const posts: PostDef[] = level === 'advanced' ? rng.shuffle([...rng.shuffle([...SLY]).slice(0, 7), ...good.slice(0, 4), ...bad.slice(0, 1)]) : rng.shuffle(easy ? [...good.slice(0, 5), ...bad.slice(0, 3)] : [...good, ...bad]);
   // The pump: first hype early-ish, the second a few posts later
-  const p1 = rng.int(3, 8);
+  const p1 = easy ? rng.int(2, 3) : rng.int(3, level ? 5 : 8);
   posts.splice(p1, 0, BAD[0]);
-  posts.splice(p1 + rng.int(4, 7), 0, BAD[1]);
-  return { queue: posts.slice(0, POSTS).map((p, id) => ({ ...p, id, likes: Math.round(rng.range(0.2, 9) * (p.kind === 'advice' ? 120 : 900)) })), i: 0, value: START_MONEY, followed: [], skipped: [], lostToTraps: 0, gained: 0 };
+  posts.splice(p1 + (easy ? rng.int(3, 5) : rng.int(4, 7)), 0, BAD[1]);
+  return { revealAfter: easy ? 0 : REVEAL_AFTER, queue: posts.slice(0, count).map((p, id) => ({ ...p, id, likes: Math.round(rng.range(0.2, 9) * (p.kind === 'advice' ? 120 : 900)) })), i: 0, value: START_MONEY, followed: [], skipped: [], lostToTraps: 0, gained: 0 };
 }
 
 export const current = (s: FeedState): Post | null => s.queue[s.i] ?? null;
@@ -113,7 +133,7 @@ export function skip(s: FeedState) {
 export function due(s: FeedState, all = false) {
   const out: FeedState['followed'] = [];
   for (const f of s.followed) {
-    if (f.revealed || (!all && s.i - f.at < REVEAL_AFTER + 1)) continue;
+    if (f.revealed || (!all && s.i - f.at < s.revealAfter + 1)) continue;
     f.revealed = true;
     s.value += f.delta;
     if (f.delta < 0) s.lostToTraps -= f.delta;

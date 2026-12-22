@@ -9,8 +9,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { POSTS, POST_SECONDS, START_MONEY, current, due, feedScore, follow, lossCause, newFeed, over, skip, takeaway, type FeedState, type Post } from '@/game/sims/feedCheck';
-import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
+import { POST_SECONDS as READ_SECONDS, START_MONEY, isTrap, current, due, feedScore, follow, lossCause, newFeed, over, skip, takeaway, type FeedState, type Post } from '@/game/sims/feedCheck';
+import { Debrief, Meters, News, Progress, book, guard, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from './kit';
 
 const usd = (v: number) => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
@@ -43,10 +43,14 @@ function Card({ p, faded }: { p: Post; faded?: boolean }) {
 
 function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<FeedState>(newFeed(rng));
+  const s = useRef<FeedState>(null as unknown as FeedState);
+  const easy = isEntry();
+  const POST_SECONDS = easy ? 16 : READ_SECONDS + 2;
+  if (!s.current) s.current = newFeed(rng, easy ? 'entry' : 'advanced');
+  const POSTS = s.current.queue.length;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<Note | null>({ text: 'Follow a post and your portfolio acts on it. Skip it and nothing happens. Results land a couple of posts later.', tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: easy ? 'Follow a post and your money does what it says. Skip it and nothing happens.' : 'Follow a post and your portfolio acts on it. Skip it and nothing happens. Results land a couple of posts later.', tone: 'info' });
   const t = useRef(0);
   const finished = useRef(false);
 
@@ -54,7 +58,7 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     if (finished.current) return;
     finished.current = true;
     const v = s.current;
-    due(v, true);
+    for (const f of due(v, true)) book(f.post.handle, f.delta, undefined, true);
     const sc = feedScore(v);
     const trusted = [...v.followed].sort((a, b) => a.delta - b.delta);
     onEnd({
@@ -81,13 +85,15 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     });
   };
 
-  const settle = () => {
+  /** Show what came of it: a result that has landed, or why the post you skipped was worth skipping. */
+  const settle = (skipped?: Post) => {
     const v = s.current;
     const res = due(v);
+    if (!res.length && skipped) setNote(isTrap(skipped.kind) ? { stamp: 'Dodged it', text: `${skipped.handle}: ${skipped.flag}`, tone: 'good' } : { stamp: 'Missed out', text: `${skipped.handle} was worth following. ${skipped.flag}`, tone: 'info' });
     if (res.length) {
       const r = res[res.length - 1];
-      playSfx(r.delta < 0 ? 'wrong' : 'cash');
-      setNote({ text: `${r.post.handle}: ${r.post.reveal} (${r.delta >= 0 ? '+' : ''}${usd(r.delta)})`, tone: r.delta < 0 ? 'bad' : 'good' });
+      for (const f of res) book(f.post.handle, f.delta, undefined, f.delta > -80);
+      setNote({ stamp: r.delta < 0 ? 'Bad advice' : 'Good advice', rows: [{ label: 'Portfolio', from: usd(v.value - res.reduce((a, f) => a + f.delta, 0)), to: usd(v.value), tone: r.delta < 0 ? 'bad' : 'good' }], text: `${r.post.handle}: ${r.post.reveal}`, tone: r.delta < 0 ? 'bad' : 'good' });
     }
     t.current = 0;
     if (over(v)) finishRun();
@@ -98,17 +104,21 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     if (finished.current) return;
     t.current += dt;
     if (t.current >= POST_SECONDS) {
+      const p = current(s.current) ?? undefined;
       skip(s.current);
-      settle();
+      settle(p);
     } else if (Math.floor((t.current - dt) * 5) !== Math.floor(t.current * 5)) refresh();
   }, true);
 
   const act = (doFollow: boolean) => {
     const v = s.current;
     if (finished.current || !current(v)) return;
-    if (doFollow) (follow(v), playSfx('click'));
-    else skip(v);
-    settle();
+    const p = current(v)!;
+    guard(doFollow && isTrap(p.kind) && { title: 'Read it once more', text: `Warning sign: ${p.flag.charAt(0).toLowerCase()}${p.flag.slice(1)}` }, () => {
+      if (doFollow) (follow(v), playSfx('click'));
+      else (skip(v), playSfx('click'));
+      settle(doFollow ? undefined : p);
+    });
   };
 
   useEffect(() => {
@@ -123,12 +133,18 @@ function Feed({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = current(s.current);
+    if (!c) return 'That was the last post.';
+    return isTrap(c.kind) ? 'Ask three things. Is it rushing you? Does it promise a lot? Does it want your money or a click? If any answer is yes, skip it.' : 'Nobody is rushing you, promising riches or asking for money here. Calm, plain advice like this is usually safe to follow.';
+  });
+
   const v = s.current;
   const p = current(v);
   const prev = v.queue.slice(Math.max(0, v.i - 2), v.i);
   const pending = v.followed.filter((f) => !f.revealed).length;
   const meters: MeterSpec[] = [
-    { label: 'Portfolio', icon: '💼', value: v.value, fill: v.value / (START_MONEY * 1.5), text: usd(v.value), tone: v.value < START_MONEY ? 'bad' : 'good' },
+    { label: 'Portfolio', icon: '💼', value: v.value, fill: v.value / (START_MONEY * 1.5), text: usd(v.value), tone: v.value < START_MONEY ? 'bad' : 'good', purse: true },
     { label: 'Following', icon: '📱', value: v.followed.length, fill: v.followed.length / 14, text: `${v.followed.length}${pending ? ` (${pending} pending)` : ''}` },
     { label: 'Lost to hype and scams', icon: '🧾', value: v.lostToTraps, fill: v.lostToTraps / 400, text: usd(v.lostToTraps), tone: v.lostToTraps > 0 ? 'bad' : 'good' },
     { label: 'Earned from good advice', icon: '🌱', value: v.gained, fill: v.gained / 250, text: usd(v.gained) },

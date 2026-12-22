@@ -7,6 +7,7 @@
  * src/activities/kinds/games/FundManager.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const QUARTERS = 40;
 export const QUARTER_SECONDS = 2.2;
@@ -14,7 +15,12 @@ export const CALL_SECONDS = 6;
 export const FEES = { index: 0.001, active: 0.01 } as const;
 export type FundKind = keyof typeof FEES;
 
-export type ClientId = 'ava' | 'okafor' | 'sam';
+/** Entry: clients wait on the line for longer. */
+export const EASY_CALL_SECONDS = 15;
+/** Advanced: the charity's yearly payout. */
+export const PAYOUT = 0.04;
+
+export type ClientId = 'ava' | 'okafor' | 'sam' | 'arts';
 export interface ClientDef {
   id: ClientId;
   name: string;
@@ -38,6 +44,17 @@ export const CLIENTS: ClientDef[] = [
   { id: 'sam', name: 'Sam', icon: '🧑', who: '30, buying a home', goal: 'Have $43,000 ready for a down payment in year 4.', start: 40_000, nerve: 0.18, nerveText: 'A bit jumpy', comfort: 0.4, need: [16, 43_000] },
 ];
 
+/** Advanced: an endowment has to pay out every year and still keep up with prices, for ever. */
+export const ENDOWMENT: ClientDef = { id: 'arts', name: 'Arts Trust', icon: '🎭', who: 'a charity that plans to last for ever', goal: `Pay out ${PAYOUT * 100}% every year and still keep up with inflation.`, start: 150_000, nerve: 0.2, nerveText: 'Steady', comfort: 0.8 };
+
+/** How well a stock share suits a client. */
+const FIT: Record<ClientId, [number, number]> = { ava: [0.8, 1], okafor: [0.4, 0.6], sam: [0, 0.3], arts: [0.6, 0.8] };
+export function fitLight(id: ClientId, stocks: number): 'good' | 'warn' | 'bad' {
+  const [lo, hi] = FIT[id];
+  const off = Math.max(lo - stocks, stocks - hi, 0);
+  return off < 0.01 ? 'good' : off <= 0.21 ? 'warn' : 'bad';
+}
+
 export interface ClientState {
   def: ClientDef;
   value: number;
@@ -57,6 +74,8 @@ export interface ClientState {
   gotNeed: boolean;
   /** Value of $1 invested at the start (for return math). */
   units: number;
+  /** Paid out so far (the endowment). */
+  paidOut: number;
 }
 
 export interface Call {
@@ -66,6 +85,7 @@ export interface Call {
 }
 
 export interface FundState {
+  callSeconds: number;
   q: number;
   funds: FundKind;
   clients: ClientState[];
@@ -78,11 +98,13 @@ export interface FundState {
   log: string[];
 }
 
-export function newFunds(rng: Rng): FundState {
-  return {
+export function newFunds(rng: Rng, level?: Difficulty): FundState {
+  const easy = level === 'entry';
+  const s: FundState = {
+    callSeconds: easy ? EASY_CALL_SECONDS : CALL_SECONDS,
     q: 0,
     funds: 'index',
-    clients: CLIENTS.map((def) => ({ def, value: def.start, peak: def.start, stocks: 0.6, inCash: false, trust: 3, left: false, lastCall: -9, calls: 0, panicSold: 0, feesPaid: 0, shortBy: 0, gotNeed: false, units: 1 })),
+    clients: (level === 'advanced' ? [...CLIENTS, ENDOWMENT] : CLIENTS).map((def) => ({ def, value: def.start, peak: def.start, stocks: 0.6, inCash: false, trust: 3, left: false, lastCall: -9, calls: 0, panicSold: 0, feesPaid: 0, shortBy: 0, gotNeed: false, units: 1, paidOut: 0 })),
     crashAt: rng.int(8, 14),
     inflationAt: rng.int(22, 28),
     surprise: { q: rng.int(18, 34), client: rng.pick(['ava', 'okafor'] as ClientId[]), amount: 0, done: false },
@@ -91,6 +113,9 @@ export function newFunds(rng: Rng): FundState {
     stockIndex: 1,
     log: [],
   };
+  // Entry: one big lesson (the crash) without the inflation spike or the surprise bill
+  if (easy) (s.inflationAt = 999), (s.surprise.done = true);
+  return s;
 }
 
 /** Stock and bond returns for a quarter, with the crash and the inflation spike baked in. */
@@ -137,6 +162,12 @@ export function quarter(s: FundState, rng: Rng): { news?: string; caller?: Clien
       c.value = Math.max(0, c.value - want);
       c.peak = c.value;
     }
+    if (c.def.id === 'arts' && (s.q + 1) % 4 === 0) {
+      const pay = c.value * PAYOUT;
+      c.value -= pay;
+      c.paidOut += pay;
+      c.peak = Math.max(c.value, c.peak - pay);
+    }
     // A surprise cash need, sold at whatever prices are today
     if (s.surprise.client === c.def.id && s.q + 1 === s.surprise.q && !s.surprise.done) {
       const amt = Math.round((c.value * 0.15) / 100) * 100;
@@ -154,7 +185,7 @@ export function quarter(s: FundState, rng: Rng): { news?: string; caller?: Clien
     const c = client(s, caller);
     c.lastCall = s.q;
     c.calls++;
-    s.call = { client: caller, drop: 1 - c.value / c.peak, left: CALL_SECONDS };
+    s.call = { client: caller, drop: 1 - c.value / c.peak, left: s.callSeconds };
   }
   return { news: m.news, caller, withdrawals };
 }
@@ -216,6 +247,7 @@ export function clientScore(s: FundState, c: ClientState): number {
     if (s.q < (c.def.need?.[0] ?? 0)) return 50;
     return c.gotNeed ? 100 : Math.round(Math.max(0, 100 - c.shortBy / 150));
   }
+  if (c.def.id === 'arts') return Math.round(Math.max(0, Math.min(100, ((c.value / (c.def.start * s.inflation) - 0.4) / 0.6) * 100)));
   const t = c.def.target!;
   const surprise = s.surprise.client === c.def.id ? s.surprise.amount : 0;
   return Math.round(Math.max(0, Math.min(100, ((c.value + surprise) / t) * 100 - c.panicSold * 15)));
@@ -234,6 +266,7 @@ export function worstClient(s: FundState): { c: ClientState; why: string } | nul
   if (c.def.id === 'sam' && !c.gotNeed) return { c, why: `Sam's home money was ${Math.round(c.stocks * 100)}% in stocks with only four years to go, and came up ${usd(c.shortBy)} short. Money you need soon shouldn't ride the stock market.` };
   if (c.panicSold) return { c, why: `${c.def.name} sold at the bottom${c.panicSold > 1 ? ` ${c.panicSold} times` : ''} and missed the recovery.` };
   if (c.def.id === 'ava') return { c, why: `Ava's money grew too slowly: with 40 years to go, a mostly-bond mix left a lot of growth on the table.` };
+  if (c.def.id === 'arts') return { c, why: `The Arts Trust paid out ${usd(c.paidOut)} but ended with ${usd(c.value)}. Prices rose ${Math.round((s.inflation - 1) * 100)}%, so it needed ${usd(c.def.start * s.inflation)} just to stand still.` };
   return { c, why: `${c.def.name} finished at ${usd(c.value)}, short of the ${usd(c.def.target ?? 0)} goal.` };
 }
 

@@ -317,10 +317,10 @@ export const HOW_TO: Record<string, HowTo> = {
   investorChair: {
     goal: 'Back the startups that will succeed, at a fair price.',
     steps: [
-      'Ten founders pitch. Each asks for money.',
+      'Eight founders pitch. Each asks for money.',
       'Choose how much of the company (equity) you want in return, then make your offer.',
       'They may counter. Accept, haggle or pass. A rival might snap the deal up.',
-      'Then five years fly by and you see how each company did.',
+      'Then five years fly by and you see how each company did. Winners sell new shares to grow, which dilutes your slice by 10 to 25%.',
     ],
     controls: [
       { label: 'Equity slider', key: '↑ ↓', does: 'Ask for more or less of the company.' },
@@ -335,6 +335,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Posts appear in a phone feed every few seconds.',
       'Follow a post and your portfolio acts on it. Skip it and nothing happens.',
       'Results land a couple of posts later. At the end you see who was worth trusting.',
+      'Some traps look respectable: near-identical names, one good year picked out, backtests and very high yields. Some good advice comes from nobodies.',
     ],
     controls: [
       { label: 'Follow (act on it) →', key: '→ or F', does: 'Act on this post\'s advice.' },
@@ -347,6 +348,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Set your mix of stocks, bonds and cash, then press Go.',
       'A year passes every second or so.',
       'At each real panic, the front page asks: hold on, or sell everything?',
+      'Selling at a profit costs 15% capital gains tax, so every sale has to be worth the bill.',
       'If you sold, you can get back in later.',
     ],
     controls: [
@@ -360,6 +362,7 @@ export const HOW_TO: Record<string, HowTo> = {
     goal: 'Draft a team of companies and finish the season ahead of the other two managers.',
     steps: [
       'Take turns picking companies with two computer managers.',
+      'Before the season, you can name a captain: it holds 40% of your money, for better or worse.',
       'A twelve-week season plays out with slumps, scandals and booms.',
       'Swap a player for a free agent if you want (it costs a fee).',
       'At the trade deadline, hold or swap your worst performer.',
@@ -372,9 +375,9 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
   },
   fundManager: {
-    goal: 'Manage money for three clients for ten years and keep them on track to their goals.',
+    goal: 'Manage money for four clients for ten years and keep them on track to their goals.',
     steps: [
-      'Set each client\'s mix: how much goes into stocks.',
+      'Set each client\'s mix: how much goes into stocks. The Arts Trust pays out 4% every year and still has to keep up with inflation.',
       'Choose your fund family: low-cost index funds or star-manager active funds.',
       'Ten years run by, a quarter every few seconds.',
       'When a client phones in a panic, calm them or sell for them. Rebalance whenever you like.',
@@ -393,10 +396,12 @@ export const HOW_TO: Record<string, HowTo> = {
       'Hold a stock\'s button down to own it. Let go to sell.',
       'News flashes on the big board and moves the prices.',
       'Or park everything in the index fund and ride the whole market.',
+      'You can borrow to double a trade. Losses double too, and if your own share drops below 40% the broker sells you out.',
     ],
     controls: [
       { label: 'Stock buttons (hold)', key: '1 2 3 (hold)', does: 'Own that stock while held. Release to sell.' },
       { label: 'Index fund', key: 'I', does: 'Put everything in the index fund.' },
+      { label: 'Borrow to double up', does: 'Buy your next stock with as much again on loan.' },
     ],
   },
   startups: {
@@ -856,6 +861,55 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '📱', text: 'Read the card. Under each choice you can see what it will do.' },
       { icon: '🤝', text: 'Pick left or right. Take your time, the clock waits for you.' },
       { icon: '🏆', text: 'Every year ends in a different way. Try to find them all.' },
+    ],
+  },
+  // ── New York buildings ──
+  investorChair: {
+    goal: 'Back startups that look strong, and end with more money than you started with.',
+    steps: [
+      { icon: '🎯', text: 'A founder asks for money and offers you a slice of the company. The light shows how strong it looks.' },
+      { icon: '🤝', text: 'Choose how big a slice to ask for, or pass. Ask for too much and they walk away.' },
+      { icon: '🚀', text: 'Back several, not just one. Most fail, but one big winner can pay for them all.' },
+    ],
+  },
+  feedCheck: {
+    goal: 'Follow the good money advice and skip the traps.',
+    steps: [
+      { icon: '📱', text: 'Read each post. Following it means your money does what it says.' },
+      { icon: '🛡️', text: 'Skip posts that rush you, promise a lot, or want your money.' },
+      { icon: '🌱', text: 'Good advice is often boring. Follow the calm ones.' },
+    ],
+  },
+  timeMachine: {
+    goal: 'Grow $1,000 from 1970 to today by staying calm in every crash.',
+    steps: [
+      { icon: '📈', text: 'Pick a mix. More stocks means more growth and bigger drops.' },
+      { icon: '🗼', text: 'Years fly by. When the tower shakes, choose to hold on or sell.' },
+      { icon: '🐢', text: 'If you sell, get back in quickly. Recoveries come when the news is still bad.' },
+    ],
+  },
+  fantasyLeague: {
+    goal: 'Pick five companies and beat the team that owns them all.',
+    steps: [
+      { icon: '🏅', text: 'Take turns picking. Choose different types, so one bad week cannot hurt them all.' },
+      { icon: '📅', text: 'Eight weeks go by. Some companies have good news, some have scandals.' },
+      { icon: '🔁', text: 'You can swap a company, but each swap costs $25. Often it is better to wait.' },
+    ],
+  },
+  fundManager: {
+    goal: 'Help three people reach their money goals in ten years.',
+    steps: [
+      { icon: '🎯', text: 'Read what each person needs. Choose Safe, Middle or Bold until the light turns green.' },
+      { icon: '📱', text: 'When prices fall, they will phone you. Help them stay calm.' },
+      { icon: '🌱', text: 'If their money is sitting in cash, pick a mix to invest it again.' },
+    ],
+  },
+  tradingFloor: {
+    goal: 'Finish with more money than the ghost, who buys once and waits.',
+    steps: [
+      { icon: '📈', text: 'Tap a stock to buy it. Tap it again to sell.' },
+      { icon: '🧾', text: 'Every trade costs a fee, so trading a lot eats your money.' },
+      { icon: '🐢', text: 'Or buy the index fund. It owns all three stocks, and you can just wait.' },
     ],
   },
   // ── City sims ──

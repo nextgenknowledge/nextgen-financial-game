@@ -28,7 +28,7 @@
       "id": "time-machine", "name": "Market Time Machine", "kind": "timeMachine", "icon": "🗼", "building": "ny-quiz-tower", "city": "new-york",
       "topics": ["investing", "economics"],
       "blurb": "Ride an elevator through 100 years of real market history with $1,000: 1929, the 1970s inflation, Black Monday, the dot-com bust, 2008, 2020. At every panic, the front page asks: hold or sell?",
-      "entryBlurb": "Take a ride through 100 years of the stock market. When the tower shakes, will you hold on?",
+      "entryBlurb": "Take a ride through 50 years of the stock market. When the tower shakes, will you hold on?",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
     },
@@ -43,7 +43,7 @@
     {
       "id": "fund-manager", "name": "Fund Manager", "kind": "fundManager", "icon": "💼", "building": "ny-brokerage", "city": "new-york",
       "topics": ["investing", "risk"],
-      "blurb": "Manage money for three clients for ten years: a young saver, someone near retirement and a first-time home buyer. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
+      "blurb": "Manage money for four clients for ten years: a young saver, someone near retirement, a first-time home buyer and a charity that must last for ever. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
       "entryBlurb": "Look after three people's savings for ten years. When the market drops, help them stay calm!",
       "entry": {}, "advanced": {},
       "stars": [45, 65, 82], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }

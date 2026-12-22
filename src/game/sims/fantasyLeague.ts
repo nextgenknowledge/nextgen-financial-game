@@ -6,6 +6,7 @@
  * screen is src/activities/kinds/games/FantasyLeague.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const PICKS = 5;
 export const WEEKS = 12;
@@ -13,6 +14,11 @@ export const WEEK_SECONDS = 9;
 export const PICK_SECONDS = 6;
 export const DEADLINE_WEEK = 7;
 export const SWAP_FEE = 25;
+/** Entry plays a shorter season. */
+export const EASY_WEEKS = 8;
+export const EASY_DEADLINE = 5;
+/** Advanced: name a captain and this share of your money rides on that one company. */
+export const CAPTAIN_SHARE = 0.4;
 export const START_MONEY = 10_000;
 export const INDEX_FEE_WEEK = 0.0005 / 52;
 
@@ -54,6 +60,9 @@ export interface Team {
 }
 
 export interface LeagueState {
+  weeks: number;
+  deadline: number;
+  captain: number | null;
   companies: Company[];
   teams: Team[];
   /** Draft order of remaining picks. */
@@ -64,7 +73,7 @@ export interface LeagueState {
   log: string[];
 }
 
-export function newLeague(rng: Rng): LeagueState {
+export function newLeague(rng: Rng, level?: Difficulty): LeagueState {
   const companies = NAMES.map(([name, sector], id) => ({ id, name, sector, lastYear: Math.round((rng.normal() * 0.28 + 0.08) * 100) / 100, price: 100, week: 0, injured: 0 }));
   const teams: Team[] = [
     { id: 'you', name: 'Your team', holdings: {}, cash: START_MONEY, fees: 0, swaps: 0 },
@@ -75,7 +84,8 @@ export function newLeague(rng: Rng): LeagueState {
   for (const c of companies) teams[3].holdings[c.id] = START_MONEY / companies.length / c.price;
   const order: TeamId[] = [];
   for (let r = 0; r < PICKS; r++) order.push(...((r % 2 ? ['tech', 'hype', 'you'] : ['you', 'hype', 'tech']) as TeamId[]));
-  return { companies, teams, order, week: 0, slumps: [], scandals: [], log: [] };
+  const easy = level === 'entry';
+  return { weeks: easy ? EASY_WEEKS : WEEKS, deadline: easy ? EASY_DEADLINE : DEADLINE_WEEK, captain: null, companies, teams, order, week: 0, slumps: [], scandals: [], log: [] };
 }
 
 export const team = (s: LeagueState, id: TeamId) => s.teams.find((t) => t.id === id)!;
@@ -92,6 +102,16 @@ export function draft(s: LeagueState, id: TeamId, cid: number): boolean {
   t.cash -= spend;
   s.order.shift();
   return true;
+}
+
+/** Before the season: put 40% of the team's money in one company and split the rest. */
+export function nameCaptain(s: LeagueState, cid: number) {
+  const t = team(s, 'you');
+  if (t.holdings[cid] === undefined || s.week > 0) return;
+  const total = value(s, 'you') - t.cash;
+  const ids = Object.keys(t.holdings).map(Number);
+  for (const id of ids) t.holdings[id] = (total * (id === cid ? CAPTAIN_SHARE : (1 - CAPTAIN_SHARE) / (ids.length - 1))) / s.companies[id].price;
+  s.captain = cid;
 }
 
 /** What a computer manager drafts: the hype team chases last year's winners, the tech team loves tech. */
@@ -150,7 +170,7 @@ export function playWeek(s: LeagueState, rng: Rng): WeekNews[] {
   }
   for (const c of s.companies) {
     // Last year's hot stocks cool off a little on average, and swing more
-    const idio = 0.002 - c.lastYear * 0.012 + 0.03 * (1 + Math.abs(c.lastYear)) * rng.normal();
+    const idio = 0.002 - c.lastYear * 0.02 + 0.03 * (1 + Math.abs(c.lastYear)) * rng.normal();
     let r = mkt + sec[c.sector] + idio;
     if (c.id === scandal) (r -= 0.25), (c.injured = 3);
     else if (c.injured > 0) c.injured--;
@@ -181,11 +201,12 @@ export function sectorsHeld(s: LeagueState, id: TeamId): Record<Sector, number> 
   return out;
 }
 
-/** 0..100: matching the Index Club is about 60; first place and beating it score more. */
+/** 0..100: matching the Index Club is about 60; beating it, finishing first and spreading across sectors score more. */
 export function leagueScore(s: LeagueState): number {
   const diff = ret(s, 'you') - ret(s, 'index');
   const place = standings(s).findIndex((t) => t.id === 'you');
-  return Math.round(Math.max(0, Math.min(100, 55 + diff * 300 + (3 - place) * 5)));
+  const sectors = Object.values(sectorsHeld(s, 'you')).filter(Boolean).length;
+  return Math.round(Math.max(0, Math.min(100, 55 + diff * 300 + (3 - place) * 5 + (sectors - 3) * 5)));
 }
 
 export function lossCause(s: LeagueState): string | undefined {
@@ -194,8 +215,9 @@ export function lossCause(s: LeagueState): string | undefined {
   const top = (Object.keys(held) as Sector[]).sort((a, b) => held[b] - held[a])[0];
   const slumped = s.slumps.filter((x) => x.sector === top).length;
   if (held[top] >= 3 && slumped) return `${held[top]} of your 5 companies were in ${SECTORS[top].name}, and ${SECTORS[top].name} slumped ${slumped > 1 ? `${slumped} times` : 'mid-season'}. One sector's bad news hit most of your team at once.`;
+  if (s.captain !== null && s.companies[s.captain].price < 90) return `Your captain, ${s.companies[s.captain].name}, held ${CAPTAIN_SHARE * 100}% of your money and fell ${Math.round(100 - s.companies[s.captain].price)}%. The bigger one position is, the more its bad news becomes yours.`;
   const t = team(s, 'you');
-  if (t.swaps >= 4) return `${t.swaps} swaps cost $${t.fees} in fees, and chasing last week's winners sold low and bought high.`;
+  if (t.swaps >= 4) return `${t.swaps} swaps cost $${t.fees.toLocaleString('en-US')} in fees, and chasing last week's winners sold low and bought high.`;
   return `Your five picks trailed the Index Club by ${Math.round((ret(s, 'index') - ret(s, 'you')) * 100)} points. Picking winners is hard; owning everything isn't.`;
 }
 

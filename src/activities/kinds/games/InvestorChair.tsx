@@ -1,6 +1,6 @@
 'use client';
 /**
- * The Investor's Chair (Startup Pitch Theater): ten quick pitches. Slide the equity you want for
+ * The Investor's Chair (Startup Pitch Theater): eight quick pitches. Slide the equity you want for
  * the founder's ask, haggle, pass, or lose the deal to a rival. Then five years fly by and the
  * outcomes land one at a time. Model: src/game/sims/investorChair.ts.
  */
@@ -9,9 +9,9 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { FUND, PITCHES, PITCH_SECONDS, acceptCounter, chairScore, endValue, fastForward, fundMultiple, lossCause, newChair, offer, pass, pitch, pitchesOver, takeaway, valuation, type ChairState } from '@/game/sims/investorChair';
+import { FUND, PITCH_SECONDS as DECIDE, easyOffers, strengthLight, acceptCounter, chairScore, endValue, fastForward, fundMultiple, lossCause, newChair, offer, pass, pitch, pitchesOver, takeaway, valuation, type ChairState } from '@/game/sims/investorChair';
 import { activeUnlocks } from './career';
-import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
+import { Debrief, Light, Meters, News, Progress, book, flash, guard, isEntry, useGameClock, useNow, useRuns, type MeterSpec, type Note } from './kit';
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 const big = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000)}K`);
@@ -24,11 +24,15 @@ export default function InvestorChair(props: KindProps) {
 
 function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<ChairState>(newChair(rng, { growth: activeUnlocks('investor-chair').some((u) => u.name === 'Growth rounds') }));
+  const s = useRef<ChairState>(null as unknown as ChairState);
+  const easy = isEntry();
+  const PITCH_SECONDS = easy ? 25 : DECIDE + 3;
+  if (!s.current) s.current = newChair(rng, { level: easy ? 'entry' : 'advanced', growth: activeUnlocks('investor-chair').some((u) => u.name === 'Growth rounds') });
+  const PITCHES = s.current.startups.length;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   const [pct, setPct] = useState(() => pitch(s.current)!.askPct);
-  const [note, setNote] = useState<Note | null>({ text: `You have ${usd(FUND)} to invest. Each founder asks for money in exchange for a slice of their company.`, tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: `You have ${usd(FUND)} to invest. Each founder asks for money in exchange for a slice of their company.${easy ? '' : ' Companies that take off sell new shares later, which shrinks every early slice.'}`, tone: 'info' });
   const [phase, setPhase] = useState<'pitch' | 'future'>('pitch');
   const t = useRef(0);
   const over = useRef(false);
@@ -70,29 +74,47 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
       if (t.current >= PITCH_SECONDS) {
         const p = pitch(v)!;
         pass(v);
-        setNote({ text: `Too slow: ${p.name} took another investor's money.`, tone: 'bad' });
+        setNote({ stamp: 'Too slow', text: `${p.name} took another investor's money.`, tone: 'bad' });
         nextPitch();
       } else if (Math.floor((t.current - dt) * 4) !== Math.floor(t.current * 4)) refresh();
     } else if (t.current >= 2.2) {
       t.current = 0;
       if (v.revealed < v.deals.length) {
         const d = v.deals[v.revealed++];
-        playSfx((d.multiple ?? 0) >= 3 ? 'cash' : (d.multiple ?? 0) < 0.5 ? 'wrong' : 'coin');
+        const made = (d.value ?? 0) - d.amount;
+        const m = d.multiple ?? 0;
+        book(d.startup.name, made, d.outcome);
+        if (Math.abs(made) < 0.5) playSfx('coin');
+        setNote({ stamp: m >= 3 ? 'Big winner' : m < 0.5 ? 'Failed' : 'So-so', tone: m >= 3 ? 'good' : m < 0.5 ? 'bad' : 'info', text: `${d.startup.name}: ${d.outcome?.toLowerCase()}.${d.dilutedTo ? ` New investors bought in, so your ${d.pct}% became ${d.dilutedTo}%.` : m < 0.5 ? ' Most startups end this way.' : ''}`, rows: [{ label: 'Your money', from: usd(d.amount), to: usd(d.value ?? 0), tone: made >= 0 ? 'good' : 'bad' }] });
         refresh();
       } else finishRun();
     }
   }, true);
 
-  const makeOffer = () => {
+  const makeOffer = (want = pct) => {
     const v = s.current;
     const p = pitch(v);
     if (!p || phase !== 'pitch') return;
-    const r = offer(v, pct);
-    if (r.kind === 'accepted') (playSfx('cash'), setNote({ text: `Deal! ${usd(p.ask)} for ${r.pct}% of ${p.name} (valuing it at ${big(valuation(p.ask, r.pct))}).`, tone: 'good' }), nextPitch());
-    else if (r.kind === 'counter') (playSfx('pop'), setNote({ text: `${p.name}'s founder counters: ${usd(p.ask)} for ${r.pct}%. Accept, or try once more?`, tone: 'info' }), refresh());
-    else if (r.kind === 'walked') (playSfx('wrong'), setNote({ text: `The founder of ${p.name} walked off. That offer valued the company far below what they think it's worth.`, tone: 'bad' }), nextPitch());
-    else if (r.kind === 'outbid') (playSfx('wrong'), setNote({ text: `A rival investor offered ${usd(p.ask)} for just ${r.pct}%, and the founder took it.`, tone: 'bad' }), nextPitch());
-    else setNote({ text: 'Not enough money left in the fund for this one.', tone: 'bad' });
+    guard(
+      strengthLight(p) === 'bad'
+        ? { title: 'This one looks weak', text: `${p.name} has ${p.growth < 10 ? 'slow sales' : p.team < 3 ? 'a team with little experience' : 'a small market'}. Weak startups fail most of the time, and you need money left for better ones.` }
+        : want >= easyOffers(p)[2] && v.counter === null && { title: 'That is a big ask', text: `The founder wants to give ${p.askPct}%. Asking for ${want}% may offend them, and they could walk away.` },
+      () => send(want),
+    );
+  };
+  const send = (want: number) => {
+    const v = s.current;
+    const p = pitch(v);
+    if (!p) return;
+    const r = offer(v, want);
+    if (r.kind === 'accepted') {
+      flash(-p.ask, `Into ${p.name}`, true);
+      setNote({ stamp: r.pct > p.askPct ? 'Good deal' : 'Deal', text: `${usd(p.ask)} for ${r.pct}% of ${p.name}${easy ? '' : ` (valuing it at ${big(valuation(p.ask, r.pct))})`}.`, tone: 'good', rows: r.pct !== p.askPct ? [{ label: 'Your slice', from: `${p.askPct}%`, to: `${r.pct}%`, tone: r.pct > p.askPct ? 'good' : 'bad' }] : undefined });
+      nextPitch();
+    } else if (r.kind === 'counter') (playSfx('pop'), setNote({ stamp: 'Counter', text: `${p.name}'s founder counters: ${usd(p.ask)} for ${r.pct}%. Accept, or try once more?`, tone: 'info' }), refresh());
+    else if (r.kind === 'walked') (playSfx('wrong'), setNote({ stamp: 'Walked off', text: `The founder of ${p.name} left. You asked for too much of the company for that money.`, tone: 'bad' }), nextPitch());
+    else if (r.kind === 'outbid') (playSfx('wrong'), setNote({ stamp: 'Outbid', text: `A rival investor offered ${usd(p.ask)} for just ${r.pct}%, and the founder took it.`, tone: 'bad' }), nextPitch());
+    else setNote({ stamp: 'Out of money', text: 'Not enough money left in the fund for this one.', tone: 'bad' });
   };
   const takeCounter = () => {
     const v = s.current;
@@ -100,8 +122,8 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     if (!p || v.counter === null) return;
     const c = v.counter;
     acceptCounter(v);
-    playSfx('cash');
-    setNote({ text: `Deal at the founder's counter: ${usd(p.ask)} for ${c}%.`, tone: 'good' });
+    flash(-p.ask, `Into ${p.name}`, true);
+    setNote({ stamp: 'Deal', text: `You took the founder's counter: ${usd(p.ask)} for ${c}%.`, tone: 'good' });
     nextPitch();
   };
   const skip = () => {
@@ -116,6 +138,8 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
       if (phase !== 'pitch') return;
+      if (easy && e.key.startsWith('Arrow') && e.key !== 'ArrowLeft') return;
+      if (easy && (e.key === 'Enter' || e.key === ' ')) return;
       if (e.key === 'ArrowUp') setPct((x) => Math.min(60, x + 1));
       else if (e.key === 'ArrowDown') setPct((x) => Math.max(1, x - 1));
       else if (e.key === 'Enter' || e.key === ' ') makeOffer();
@@ -129,9 +153,20 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = s.current;
+    const q = pitch(c);
+    if (phase !== 'pitch' || !q) return 'Watch how each company did. One big winner can pay for several failures.';
+    if (c.counter !== null) return `Accept ${c.counter}%. It is still more than the ${q.askPct}% they first offered.`;
+    if (c.cash < q.ask) return 'You do not have enough left for this one. Pass.';
+    const l = strengthLight(q);
+    if (l === 'bad') return 'The light is red: slow sales, a new team or a small market. Pass and save your money.';
+    return l === 'good' ? `${q.name} looks strong. Ask for ${easyOffers(q)[1]}%: founders usually start a little low.` : `${q.name} is average. Back it if you have money to spare. Several bets are safer than one.`;
+  });
+
   const v = s.current;
   const meters: MeterSpec[] = [
-    { label: 'Fund left', icon: '💼', value: v.cash, fill: v.cash / FUND, text: usd(v.cash) },
+    { label: 'Fund left', icon: '💼', value: v.cash, fill: v.cash / FUND, text: usd(v.cash), purse: true },
     { label: 'Startups backed', icon: '🚀', value: v.deals.length, fill: v.deals.length / 6, text: `${v.deals.length}` },
     { label: 'Walked off', icon: '🚪', value: v.walked, fill: v.walked / 4, text: `${v.walked}`, tone: v.walked ? 'bad' : undefined },
     { label: 'Lost to rivals', icon: '🤝', value: v.outbid, fill: v.outbid / 4, text: `${v.outbid}`, tone: v.outbid ? 'warn' : undefined },
@@ -149,7 +184,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
                 <span aria-hidden="true">{d.startup.icon}</span> {d.startup.name}
               </b>
               <span className="tiny">
-                {usd(d.amount)} for {d.pct}%
+                {usd(d.amount)} for {d.pct}%{k < v.revealed && d.dilutedTo ? `, now ${d.dilutedTo}%` : ''}
               </span>
               {k < v.revealed ? (
                 <>
@@ -179,6 +214,7 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
           </b>
           {p.stage === 'growth' && <span className="ic-round">Growth round: a bigger company, safer but with less upside</span>}
           <span>{p.idea}</span>
+          {easy && <Light tone={strengthLight(p)} text={{ good: 'Looks strong', warn: 'Could go either way', bad: 'Looks weak' }[strengthLight(p)]} />}
           <div className="ic-stats">
             <span>
               <b>{p.growth}%</b>
@@ -194,11 +230,21 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
             </span>
           </div>
           <span className="small">
-            The founder asks for <b>{usd(p.ask)}</b> for <b>{p.askPct}%</b> of the company (valuing it at {big(valuation(p.ask, p.askPct))}).
+            The founder asks for <b>{usd(p.ask)}</b> for <b>{p.askPct}%</b> of the company{easy ? '' : ` (valuing it at ${big(valuation(p.ask, p.askPct))})`}.
           </span>
           {p.rival && <span className="small ic-rival">A rival investor is in the room too.</span>}
         </div>
         <div className="bk-app ic-offer">
+          {easy ? (
+            <div className="lf-choices ic-asks">
+              {v.counter === null &&
+                easyOffers(p).map((x, i) => (
+                  <button key={i} type="button" className="lf-choice right" disabled={v.cash < p.ask} onClick={() => makeOffer(x)}>
+                    {['Take their offer', 'Ask for more', 'Push hard'][i]}: {x}%
+                  </button>
+                ))}
+            </div>
+          ) : (
           <label className="bk-rate">
             <span className="row between">
               <b className="small">You offer {usd(p.ask)} for</b>
@@ -207,13 +253,16 @@ function Chair({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns
             <input type="range" min={1} max={60} step={1} value={pct} onChange={(e) => setPct(Number(e.target.value))} />
             <span className="tiny muted">That values {p.name} at {big(val)}. More equity for the same money means a lower valuation.</span>
           </label>
+          )}
           <div className="lf-choices">
-            <button type="button" className="lf-choice right" onClick={makeOffer} disabled={v.cash < p.ask}>
-              Make the offer
-            </button>
+            {!easy && (
+              <button type="button" className="lf-choice right" onClick={() => makeOffer()} disabled={v.cash < p.ask}>
+                Make the offer
+              </button>
+            )}
             {v.counter !== null && (
               <button type="button" className="lf-choice right" onClick={takeCounter}>
-                Accept {v.counter}% (A)
+                Accept {v.counter}%{easy ? '' : ' (A)'}
               </button>
             )}
             <button type="button" className="lf-choice left" onClick={skip}>
