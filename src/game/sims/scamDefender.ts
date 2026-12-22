@@ -4,11 +4,14 @@
  * trick: a two-factor lock beats fake login links, checking the sender beats lookalike senders,
  * "never pay first" beats pay-up-front tricks, and hanging up to call back on a known number beats
  * impostor calls. Read each message for its red flags and swap a lane's defence in time (a swap
- * takes a moment to build). Five waves, with boss scams (a voice clone of a parent, a fake bank
+ * takes a moment to build). Entry is three slow waves with two defences a lane and the red flags
+ * showing. Advanced is four fast waves, where a quick report can win back card payments but not wires
+ * or gift cards. The original is five waves, with boss scams (a voice clone of a parent, a fake bank
  * alert). Pure model (tests/sims/scamDefender.test.ts); the screen is
  * src/activities/kinds/games/ScamDefender.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const START_MONEY = 1000;
 export const WAVES = 5;
@@ -29,6 +32,14 @@ export const LANES = [
   { name: 'Email', icon: '✉', kinds: ['login', 'sender', 'upfront'] as Kind[] },
   { name: 'Calls', icon: '📱', kinds: ['impostor', 'upfront'] as Kind[] },
 ];
+
+/** Entry: two tricks a lane, so two buttons a lane. */
+const EASY_KINDS: Kind[][] = [['login', 'upfront'], ['sender', 'upfront'], ['impostor', 'upfront']];
+export const kindsFor = (s: DefenderState, lane: number): Kind[] => (s.level === 'entry' ? EASY_KINDS[lane] : LANES[lane].kinds);
+export const defensesFor = (s: DefenderState, lane: number) => (s.level === 'entry' ? DEFENSES.filter((d) => EASY_KINDS[lane].includes(d.id)) : DEFENSES);
+/** Advanced: seconds to report a loss, and the share a card company gives back. Wires and gift cards are gone. */
+export const REPORT_TIME = 6;
+export const REFUND: Record<Kind, number> = { login: 0.8, sender: 0.8, upfront: 0, impostor: 0 };
 
 interface Msg {
   from: string;
@@ -103,15 +114,25 @@ export interface DefenderState {
   inspected: number;
   bossesBlocked: number;
   done: boolean;
+  level: Difficulty | null;
+  waves: number;
+  bosses: number;
+  /** Advanced: the last loss, while there is still time to report it. */
+  claim: { kind: Kind; amount: number; from: string; left: number } | null;
+  recovered: number;
 }
 
-const waveSize = (w: number) => 5 + 2 * w;
-const interval = (w: number) => 3.2 - 0.32 * w;
-const travel = (w: number) => 10 - 0.7 * w;
+type L = Difficulty | null;
+const waveSize = (w: number, l: L) => (l === 'entry' ? 4 + w : 5 + 2 * w);
+const interval = (w: number, l: L) => (l === 'entry' ? 4 - 0.3 * w : l ? 2.9 - 0.32 * w : 3.2 - 0.32 * w);
+const travel = (w: number, l: L) => (l === 'entry' ? 15 - w : l ? 9.4 - 0.7 * w : 10 - 0.7 * w);
+/** Which boss, if any, ends this wave. */
+const bossOf = (s: DefenderState) => (s.level === 'entry' ? (s.wave === 3 ? 0 : -1) : s.level ? (s.wave === 2 ? 0 : s.wave === 4 ? 1 : -1) : s.wave === 3 ? 0 : s.wave === 5 ? 1 : -1);
 
-export function newDefender(): DefenderState {
+export function newDefender(level: L = null): DefenderState {
   return {
-    t: 0, wave: 1, toSpawn: waveSize(1), spawnIn: 1.5, gap: 0, bossDue: false,
+    level, waves: level === 'entry' ? 3 : level ? 4 : WAVES, bosses: level === 'entry' ? 1 : BOSSES.length, claim: null, recovered: 0,
+    t: 0, wave: 1, toSpawn: waveSize(1, level), spawnIn: 1.5, gap: 0, bossDue: false,
     lanes: LANES.map(() => ({ tower: null, building: 0 })),
     scams: [], nextId: 1, money: START_MONEY, blocked: 0, stolen: 0, stolenCount: 0,
     stolenBy: { login: 0, sender: 0, upfront: 0, impostor: 0 }, blockedBy: { login: 0, sender: 0, upfront: 0, impostor: 0 },
@@ -128,6 +149,18 @@ export function place(s: DefenderState, lane: number, d: Defense) {
   s.swaps++;
   return true;
 }
+/** Report the last loss: a card company can take the payment back, a wire or gift card is gone. */
+export function report(s: DefenderState): number | null {
+  const c = s.claim;
+  if (!c) return null;
+  s.claim = null;
+  const back = Math.round(c.amount * REFUND[c.kind]);
+  s.money += back;
+  s.recovered += back;
+  s.stolenBy[c.kind] -= back;
+  s.stolen -= back;
+  return back;
+}
 export const active = (l: Lane) => l.tower !== null && l.building <= 0;
 
 export function inspect(s: DefenderState, id: number) {
@@ -140,14 +173,15 @@ export function inspect(s: DefenderState, id: number) {
 
 function spawn(s: DefenderState, rng: Rng) {
   const lane = rng.int(0, LANES.length - 1);
-  const kind = rng.pick(LANES[lane].kinds);
-  s.scams.push({ id: s.nextId++, lane, kind, pos: 0, speed: 1 / (travel(s.wave) * rng.range(0.9, 1.15)), amount: rng.pick([30, 50, 80, 100, 120]), msg: rng.pick(MSGS[kind]), boss: false, seen: false });
+  const kind = rng.pick(kindsFor(s, lane));
+  s.scams.push({ id: s.nextId++, lane, kind, pos: 0, speed: 1 / (travel(s.wave, s.level) * rng.range(0.9, 1.15)), amount: rng.pick([30, 50, 80, 100, 120]), msg: rng.pick(MSGS[kind]), boss: false, seen: s.level === 'entry' });
 }
 
 export function tick(s: DefenderState, dt: number, rng: Rng): DefEvent[] {
   const ev: DefEvent[] = [];
   if (s.done) return ev;
   s.t += dt;
+  if (s.claim && (s.claim.left -= dt) <= 0) s.claim = null;
   for (const l of s.lanes) l.building = Math.max(0, l.building - dt);
   // Spawning
   if (s.gap > 0) {
@@ -158,23 +192,23 @@ export function tick(s: DefenderState, dt: number, rng: Rng): DefEvent[] {
     if (s.spawnIn <= 0) {
       spawn(s, rng);
       s.toSpawn--;
-      s.spawnIn = interval(s.wave) * rng.range(0.75, 1.25);
-      if (s.toSpawn === 0 && (s.wave === 3 || s.wave === 5)) s.bossDue = true;
+      s.spawnIn = interval(s.wave, s.level) * rng.range(0.75, 1.25);
+      if (s.toSpawn === 0 && bossOf(s) >= 0) s.bossDue = true;
     }
   } else if (s.bossDue) {
     s.spawnIn -= dt;
     if (s.spawnIn <= 0) {
-      const b = BOSSES[s.wave === 3 ? 0 : 1];
-      const boss: Scam = { id: s.nextId++, lane: b.lane, kind: b.kind, pos: 0, speed: 1 / (travel(s.wave) * 1.25), amount: b.amount, msg: b.msg, boss: true, seen: false };
+      const b = BOSSES[bossOf(s)];
+      const boss: Scam = { id: s.nextId++, lane: b.lane, kind: b.kind, pos: 0, speed: 1 / (travel(s.wave, s.level) * 1.25), amount: b.amount, msg: b.msg, boss: true, seen: s.level === 'entry' };
       s.scams.push(boss);
       s.bossDue = false;
       ev.push({ kind: 'boss', scam: boss });
     }
   } else if (s.scams.length === 0) {
-    if (s.wave >= WAVES) s.done = true;
+    if (s.wave >= s.waves) s.done = true;
     else {
       s.wave++;
-      s.toSpawn = waveSize(s.wave);
+      s.toSpawn = waveSize(s.wave, s.level);
       s.spawnIn = 0.5;
       s.gap = WAVE_GAP;
     }
@@ -199,6 +233,7 @@ export function tick(s: DefenderState, dt: number, rng: Rng): DefEvent[] {
       s.stolen += c.amount;
       s.stolenCount++;
       s.stolenBy[c.kind] += c.amount;
+      if (s.level === 'advanced') s.claim = { kind: c.kind, amount: c.amount, from: c.msg.from, left: REPORT_TIME };
       ev.push({ kind: 'stolen', scam: c });
     }
   }
@@ -208,7 +243,10 @@ export function tick(s: DefenderState, dt: number, rng: Rng): DefEvent[] {
 }
 
 export const finished = (s: DefenderState) => s.done;
-export const totalScams = () => Array.from({ length: WAVES }, (_, i) => waveSize(i + 1)).reduce((a, b) => a + b, 0) + BOSSES.length;
+export const totalScams = (l: L = null) => {
+  const s = newDefender(l);
+  return Array.from({ length: s.waves }, (_, i) => waveSize(i + 1, l)).reduce((a, b) => a + b, 0) + s.bosses;
+};
 
 export function defenderScore(s: DefenderState): number {
   const kept = s.money / START_MONEY;
@@ -235,5 +273,6 @@ export function lossCause(s: DefenderState): string | undefined {
 
 export function takeaway(s: DefenderState): string {
   const k = worstKind(s);
+  if (s.recovered) return `You reported card losses fast enough to get ${usd(s.recovered)} back, and kept ${usd(s.money)} of ${usd(START_MONEY)}. Card payments can be disputed. Wires, gift cards and crypto cannot, which is why scammers ask for them.`;
   return `You stopped ${s.blocked} scams and kept ${usd(s.money)} of ${usd(START_MONEY)}${k ? `; ${NAMES[k]} cost you the most (${usd(s.stolenBy[k])})` : ''}. In real life, Americans reported losing over $10 billion to fraud in 2023 (FTC). Slow down, check the sender and never share a code.`;
 }

@@ -8,8 +8,8 @@ import type { KindProps } from '../../types';
 import { makeRng } from '@/game/rng';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
-import { BOXES, CUSTOMERS, DAY_SECONDS, LOAN_FEE, STD_DEDUCTION, customer, decideLoan, decideMissing, drop, finished, leftOutBill, lossCause, newTax, paper, taxScore, takeaway, tick, totals, type Box, type TaxState } from '@/game/sims/taxDayRush';
-import { Debrief, Meters, Progress, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
+import { LOAN_FEE, boxesFor, refund, STD_DEDUCTION, customer, decideLoan, decideMissing, drop, finished, leftOutBill, lossCause, newTax, paper, taxScore, takeaway, tick, totals, type Box, type TaxState } from '@/game/sims/taxDayRush';
+import { Debrief, Meters, Progress, book, call, flash, guard, isEntry, useNow, useGameClock, useRuns, News, type Note, type MeterSpec } from './kit';
 
 export default function TaxDayRush(props: KindProps) {
   const { run, ended, finish, again, done } = useRuns(props);
@@ -17,19 +17,22 @@ export default function TaxDayRush(props: KindProps) {
 }
 
 const usd = (v: number) => `$${Math.round(Math.abs(v)).toLocaleString('en-US')}`;
-const money = (v: number) => (v >= 0 ? `refund ${usd(v)}` : `owes ${usd(v)}`);
-const clock = (t: number) => {
-  const mins = Math.floor((t / DAY_SECONDS) * 8 * 60);
+const money = (v: number) => (v >= 0 ? `a refund of ${usd(v)}` : `${usd(v)} owed`);
+const clock = (t: number, day: number) => {
+  const mins = Math.floor((t / day) * 8 * 60);
   const h = 9 + Math.floor(mins / 60);
   return `${h > 12 ? h - 12 : h}:${String(mins % 60).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`;
 };
 
 function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>['finish'] }) {
   const rng = useMemo(() => makeRng(seed), [seed]);
-  const s = useRef<TaxState>(newTax(rng));
+  const easy = isEntry();
+  const s = useRef<TaxState>(null as unknown as TaxState);
+  if (!s.current) s.current = newTax(rng, easy ? 'entry' : 'advanced');
+  const BOXES = boxesFor(s.current.level), CUSTOMERS = s.current.customers.length, DAY_SECONDS = s.current.daySeconds;
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
-  const [note, setNote] = useState<Note | null>({ text: "It's the last day of tax season. Drop each paper into the right box on the return (keys 1 to 5). Get every return right before the office closes at 5pm.", tone: 'info' });
+  const [note, setNote] = useState<Note | null>({ text: easy ? 'Each person brings a box of papers. Put each one where it belongs, and the government works out if they get money back.' : "It's the last day of tax season. Drop each paper into the right box on the return (keys 1 to 6). Get every return right before the office closes at 5pm.", tone: 'info' });
   const over = useRef(false);
 
   const finishRun = () => {
@@ -84,6 +87,10 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   }, true);
 
   const put = (box: Box) => {
+    const p = paper(s.current);
+    guard(box === 'shred' && p && p.box !== 'shred' && { title: 'Are you sure it is not needed?', text: `This is a ${p.title}. The government gets a copy of it too, so leaving it out means a bill later.` }, () => file(box));
+  };
+  const file = (box: Box) => {
     const v = s.current;
     const k = v.k;
     const p = paper(v);
@@ -92,27 +99,36 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     playSfx(ok ? 'coin' : 'wrong');
     const f = v.filed[v.filed.length - 1];
     if (v.k !== k || v.pending === 'loan') {
+      if (f.bill) book('Bills from the IRS', -f.bill, `${f.name}'s IRS bill`);
+      else if (f.filedRefund < f.trueRefund) book('Money left behind', f.filedRefund - f.trueRefund, 'Money left behind');
+      else if (f.trueRefund > 0) (flash(f.trueRefund, `${f.name}'s refund`), call('Refunds you won back', f.trueRefund));
+    }
+    if (v.k !== k || v.pending === 'loan') {
       // That was the last paper: the return is filed
-      setNote(f.wrong ? { text: `${f.name}'s return is filed with ${f.wrong} mistake${f.wrong > 1 ? 's' : ''}${f.filedRefund !== f.trueRefund ? `: it shows ${money(f.filedRefund)}, but the right answer is ${money(f.trueRefund)}.` : '.'}${f.bill ? ` The IRS will send a bill for ${usd(f.bill)} with a penalty.` : ''}`, tone: 'bad' } : { text: `${f.name}'s return is filed: ${money(f.trueRefund)}. All correct!`, tone: 'good' });
+      setNote(f.wrong ? { stamp: 'Mistakes', text: `${f.name}'s return is filed with ${f.wrong} mistake${f.wrong > 1 ? 's' : ''}${f.filedRefund !== f.trueRefund ? `: it shows ${money(f.filedRefund)}, but the right answer is ${money(f.trueRefund)}.` : '.'}${f.bill ? ` The IRS will send a bill for ${usd(f.bill)} with a penalty.` : ''}`, tone: 'bad' } : { stamp: 'Filed', text: f.trueRefund >= 0 ? `${f.name} gets ${usd(f.trueRefund)} back. All correct!` : `${f.name} owes ${usd(f.trueRefund)}, and there will be no surprise bill later. All correct!`, tone: 'good' });
       if (v.pending === 'loan') setNote({ text: `${f.name} is getting a ${usd(Math.max(0, f.trueRefund))} refund. A man at the door says: "Why wait? Get it today with our Instant Refund Loan, just a ${usd(LOAN_FEE)} fee!"`, tone: 'info' });
-    } else if (!ok) setNote({ text: `"${p.title}" should go in ${BOXES.find((b) => b.id === p.box)!.name}. ${p.why}`, tone: 'bad' });
-    else setNote(null);
+    } else if (!ok) setNote({ stamp: 'Wrong box', text: `"${p.title}" should go in ${BOXES.find((b) => b.id === p.box)!.name}. ${p.why}`, tone: 'bad' });
+    else setNote(easy ? { stamp: 'Right', text: p.why, tone: 'good' } : null);
     if (finished(v)) return finishRun();
     refresh();
   };
 
-  const missing = (wait: boolean) => {
+  const missing = (wait: boolean) => guard(!wait && { title: 'The government already knows', text: 'Every 1099 is sent to the tax office too. If it is left out, a bill comes later, with extra to pay.' }, () => fetchIt(wait));
+  const fetchIt = (wait: boolean) => {
     const v = s.current;
     decideMissing(v, wait);
-    playSfx(wait ? 'click' : 'wrong');
-    setNote(wait ? { text: `${customer(v)!.name} runs home for the form and is back soon. Better a short wait than a bill from the IRS.`, tone: 'good' } : { text: "Filed without it. The IRS gets its own copy of every 1099, so a bill with a penalty will follow.", tone: 'bad' });
+    if (wait) playSfx('click');
+    else book('Bills from the IRS', -leftOutBill(v), 'IRS bill later');
+    setNote(wait ? { stamp: 'Worth the wait', text: `${customer(v)!.name} runs home for the form and is back soon. Better a short wait than a bill from the IRS.`, tone: 'good' } : { stamp: 'Left out', text: "Filed without it. The IRS gets its own copy of every 1099, so a bill with a penalty will follow.", tone: 'bad' });
     refresh();
   };
-  const loan = (take: boolean) => {
+  const loan = (take: boolean) => guard(take && { title: `That costs ${usd(LOAN_FEE)}`, text: 'It is their own money, and it arrives free in about three weeks.' }, () => advise(take));
+  const advise = (take: boolean) => {
     const v = s.current;
     decideLoan(v, take);
-    playSfx(take ? 'wrong' : 'coin');
-    setNote(take ? { text: `The loan fee eats ${usd(LOAN_FEE)} of the refund. Filing online, the free refund usually arrives in about three weeks.`, tone: 'bad' } : { text: 'Good advice: a refund filed online usually arrives in about three weeks, for free.', tone: 'good' });
+    if (take) book('Refund loan fee', -LOAN_FEE, 'Loan fee');
+    else (playSfx('coin'), call('Loan fee avoided', LOAN_FEE));
+    setNote(take ? { stamp: 'Costly loan', text: `The loan fee eats ${usd(LOAN_FEE)} of the refund. Filing online, the free refund usually arrives in about three weeks.`, tone: 'bad' } : { stamp: 'Good advice', text: 'Worth waiting: a refund filed online usually arrives in about three weeks, for free.', tone: 'good' });
     if (finished(v)) return finishRun();
     refresh();
   };
@@ -133,6 +149,14 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
     return () => window.removeEventListener('keydown', kd, true);
   });
 
+  useNow(() => {
+    const c = s.current;
+    if (c.pending === 'missing') return 'Send them home for the form. It is worth the short wait.';
+    if (c.pending === 'loan') return 'Tell them to wait. The refund is free.';
+    const q = paper(c);
+    return q ? `Put it in ${BOXES.find((b) => b.id === q.box)!.name}. ${q.why}` : 'Wait for the next person to sit down.';
+  });
+
   const v = s.current;
   const c = customer(v);
   const p = paper(v);
@@ -147,7 +171,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
   return (
     <>
       <Meters items={meters} />
-      <Progress value={v.t / DAY_SECONDS} label={`${clock(v.t)} · closes at 5:00 pm`} />
+      <Progress value={v.t / DAY_SECONDS} label={`${clock(v.t, DAY_SECONDS)} · closes at 5:00 pm`} />
       <News note={note} />
       {v.pending === 'missing' && c && (
         <div className="bk-app cc-offer">
@@ -190,7 +214,7 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
           ) : (
             <div className="tx-paper muted">{v.pending ? 'Waiting for your advice…' : v.k < CUSTOMERS ? 'Next customer walking up…' : 'No one left in the queue.'}</div>
           )}
-          <div className="tx-boxes">
+          <div className="tx-boxes six">
             {BOXES.map((b, i) => (
               <button key={b.id} type="button" className="btn tx-box" onClick={() => put(b.id)} disabled={!p}>
                 <span aria-hidden="true">{b.icon}</span> {b.name} ({i + 1})
@@ -199,24 +223,32 @@ function Desk({ seed, onEnd }: { seed: number; onEnd: ReturnType<typeof useRuns>
           </div>
         </div>
         <div className="tx-return">
-          <b className="small">Form 1040 (simplified){c ? `: ${c.name}` : ''}</b>
+          <b className="small">{easy ? 'Tax return' : 'Form 1040 (simplified)'}{c ? `: ${c.name}` : ''}</b>
           {sofar && (
             <div className="le-stats">
-              <span>Wages</span>
+              <span>{easy ? 'Pay from jobs' : 'Wages'}</span>
               <b>{usd(sofar.wages)}</b>
-              <span>Side-hustle income</span>
+              <span>{easy ? 'Side-job money' : 'Side-hustle income'}</span>
               <b>{usd(sofar.side)}</b>
-              <span>Minus side-hustle costs</span>
-              <b>{usd(sofar.expense)}</b>
+              {!easy && (
+                <>
+                  <span>Minus side-hustle costs</span>
+                  <b>{usd(sofar.expense)}</b>
+                  <span>Minus student loan interest</span>
+                  <b>{usd(sofar.student ?? 0)}</b>
+                </>
+              )}
               <span>Bank interest</span>
               <b>{usd(sofar.interest)}</b>
-              <span>Standard deduction</span>
+              <span>{easy ? 'Tax-free amount' : 'Standard deduction'}</span>
               <b>{usd(STD_DEDUCTION)}</b>
-              <span>Tax already withheld</span>
+              <span>{easy ? 'Tax already paid' : 'Tax already withheld'}</span>
               <b>{usd(sofar.withheld)}</b>
+              <span>{refund(sofar) >= 0 ? 'Refund so far' : 'Owed so far'}</span>
+              <b className={refund(sofar) < 0 ? 'bad' : undefined}>{usd(refund(sofar))}</b>
             </div>
           )}
-          <span className="tiny muted">The return works out the tax: 10% then 12% on income above the standard deduction, plus about 15% self-employment tax on side-hustle profit.</span>
+          <span className="tiny muted">{easy ? 'If too much tax was taken from their pay, they get it back.' : 'The return works out the tax: 10% then 12% on income above the standard deduction, plus about 15% self-employment tax on side-hustle profit.'}</span>
         </div>
       </div>
     </>

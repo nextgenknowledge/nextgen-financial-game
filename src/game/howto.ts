@@ -606,12 +606,14 @@ export const HOW_TO: Record<string, HowTo> = {
   shiftGames: {
     goal: 'Work a week of shifts, earn a promotion and see what tax takes from your paycheck.',
     steps: [
+      'On your first day, choose how much goes into your 401(k). Your employer matches up to 5% of your pay, but bills are due on Friday.',
       'Pick a job each day from the board.',
       'Play its quick game to do the shift well.',
       'Pass the promotion test, and decide whether to take a double shift.',
       'On Friday, knock the taxes off your gross pay to see your take-home.',
     ],
     controls: [
+      { label: '401(k) choices', key: '1 to 4', does: 'Pick the share of your pay to save.' },
       { label: 'Job cards', key: '1 2 3', does: 'Choose today\'s job.' },
       { label: 'Answer buttons', key: '1 2 3', does: 'Your move in the shift game.' },
       { label: 'Take the double shift / Go home', key: '1 / 2', does: 'Work extra hours, or rest.' },
@@ -623,11 +625,13 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Pick what to build next and size your team.',
       'Squash bugs as they appear.',
-      'Decide whether to launch with bugs, and which investors to take money from.',
+      'Decide whether to launch with bugs, and which investors to take money from. A buggy launch keeps breeding bugs.',
+      'Adverts buy users, and each campaign costs more per user than the last. Without group chat most of them leave.',
     ],
     controls: [
       { label: 'Feature buttons', key: '1 to 6', does: 'Set what the team works on.' },
       { label: 'Hire', key: 'H', does: 'Recruit another developer.' },
+      { label: 'Adverts', key: 'M', does: 'Spend $20,000 on winning users.' },
       { label: 'Let one go', key: 'L', does: 'Reduce the team to save money.' },
       { label: 'Bug', key: 'Space', does: 'Squash a bug.' },
       { label: 'Investor choices', key: '1 2 3', does: 'Take an offer, or say no.' },
@@ -639,6 +643,8 @@ export const HOW_TO: Record<string, HowTo> = {
       'Each Monday set your hourly rate and how much to put in the tax pot.',
       'During the week, accept or decline client offers.',
       'Solve each job\'s tile puzzle to deliver it and get paid.',
+      'Some clients pay late and some never pay. Half up front limits the damage, but puts a few clients off.',
+      'A retainer books 15 hours a week at a lower rate, which lets you charge more for the rest.',
     ],
     controls: [
       { label: 'Rate − / +', key: '← →', does: 'Lower or raise your rate.' },
@@ -653,6 +659,7 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Read the shopper\'s card: what they need and what they can afford.',
       'Items roll down the belt. Sort the front one (or tap another to pick it).',
+      'Watch the price tags. Four small payments still add up to the full price.',
     ],
     controls: [
       { label: 'Belt items', does: 'Pick an item to sort.' },
@@ -666,10 +673,11 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: [
       'Each customer brings a pile of papers.',
       'Put each paper in the right box on their tax return.',
+      'Some papers look taxable but are not: gifts, commuting miles and loan repayments all go in Not needed.',
       'Some papers go missing, and some customers are offered an instant loan. Decide what to do.',
     ],
     controls: [
-      { label: 'Return boxes', key: '1 to 5', does: 'Wages, side-hustle income, bank interest, side-hustle expense, or not needed.' },
+      { label: 'Return boxes', key: '1 to 6', does: 'Wages, side-hustle income, bank interest, side-hustle expense, student loan interest, or not needed.' },
       { label: 'Go and get it / File without it', key: '1 / 2', does: 'When a paper is missing.' },
       { label: 'Instant loan / Wait', key: '1 / 2', does: 'Take a paid loan now, or wait for the free refund.' },
     ],
@@ -680,12 +688,14 @@ export const HOW_TO: Record<string, HowTo> = {
       'Scams fall down three lanes toward your money.',
       'Set the right defence on each lane before a scam reaches the line.',
       'Tap a scam to see its red flag. Scams change, so switch defences to match.',
+      'If one gets through, report it fast. Card payments can be won back. Wires and gift cards cannot.',
     ],
     controls: [
       { label: 'Two-factor lock', does: 'Stops fake login links.' },
       { label: 'Check the sender', does: 'Stops lookalike senders and fake prizes.' },
       { label: 'Never pay first', does: 'Stops pay-up-front tricks.' },
       { label: 'Hang up, call back', does: 'Stops impostor calls.' },
+      { label: 'Report', key: 'Space', does: 'Tell the bank about the last loss.' },
       { label: 'Lane keys', key: '1-4 / Q-R / A-F', does: 'Set the four defences on lane one, two or three.' },
     ],
   },
@@ -976,6 +986,55 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '🛒', text: 'Tap something at a stall to walk there. Tap it again to buy it.' },
       { icon: '🔍', text: 'Compare the yellow price on each tag. The lowest one is the best value.' },
       { icon: '🏪', text: 'Be quick. Anything you miss costs more at the express shop.' },
+    ],
+  },
+  // ── San Francisco buildings ──
+  shiftGames: {
+    goal: 'Work four days and see how much of your pay you keep.',
+    steps: [
+      { icon: '💼', text: 'Pick a job each day. The amount you earn per hour is on the card.' },
+      { icon: '⭐', text: 'Do the quick tasks. Get most of them right on day three and you get a raise.' },
+      { icon: '🎉', text: 'On payday, tap the pinata. Each tap takes off a tax. What is left is yours.' },
+    ],
+  },
+  shipIt: {
+    goal: 'Build an app, get users and do not run out of money.',
+    steps: [
+      { icon: '📱', text: 'Finish the core app first. Then add Group chat and Payments.' },
+      { icon: '💵', text: 'Your team is paid every month. Keep the money light green.' },
+      { icon: '🐞', text: 'Tap bugs quickly, or users will leave.' },
+    ],
+  },
+  freelancePuzzles: {
+    goal: 'Work for yourself for four weeks and keep as much as you can.',
+    steps: [
+      { icon: '💵', text: 'Set your price until the light is green.' },
+      { icon: '🐷', text: 'Save 25% of your pay for tax. Nobody takes it out for you.' },
+      { icon: '💻', text: 'Accept jobs, then tap the tiles in order to finish each one and get paid.' },
+    ],
+  },
+  conveyorChaos: {
+    goal: 'Help three people buy what they need and save the rest.',
+    steps: [
+      { icon: '👋', text: 'Read who is shopping. What do they really need this month?' },
+      { icon: '🏠', text: 'Tap Need for things they must have. Tap Want for treats, while the fun money lasts.' },
+      { icon: '🐷', text: 'Tap Save to skip it. Anything that falls off the belt is bought by accident.' },
+    ],
+  },
+  taxDayRush: {
+    goal: 'Help four people with their taxes before the office closes.',
+    steps: [
+      { icon: '📄', text: 'Read the paper. Is it pay from a job, side-job money or bank interest?' },
+      { icon: '🗑', text: 'Shopping receipts and adverts go in Not needed.' },
+      { icon: '💰', text: 'If too much tax was taken from their pay, they get money back.' },
+    ],
+  },
+  scamDefender: {
+    goal: 'Stop the scams before they reach your savings.',
+    steps: [
+      { icon: '💬', text: 'Read each message. The red words show you the trick.' },
+      { icon: '🛡', text: 'Tap the defence under it that beats that trick, before it reaches the line.' },
+      { icon: '💰', text: 'Watch all three lanes. The light turns red when a defence is wrong.' },
     ],
   },
   // ── Hong Kong buildings ──

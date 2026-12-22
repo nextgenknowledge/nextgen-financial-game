@@ -4,10 +4,13 @@
  * hire or let people go, launch, and squash bugs as they pop up. Investors offer cash for a slice
  * of the company, which shrinks your share. A critical bug turns up just before launch, a
  * competitor ships group chat first, and an investor offers a big cheque with tough terms (a 2x
- * liquidation preference: they get twice their money back before you see anything). Pure model
+ * liquidation preference: they get twice their money back before you see anything). Entry is nine
+ * months with four features, one fair investor and slower bugs. Advanced adds paid adverts, where each
+ * new user costs more than the last, and a buggy launch that keeps breeding bugs. Pure model
  * (tests/sims/shipIt.test.ts); the screen is src/activities/kinds/games/ShipIt.tsx.
  */
 import type { Rng } from '../rng';
+import type { Difficulty } from '../types';
 
 export const MONTHS = 12;
 export const MONTH_SECONDS = 8;
@@ -31,6 +34,16 @@ export const FEATURES: { id: FeatureId; name: string; icon: string; size: number
   { id: 'video', name: 'Video calls', icon: '🎬', size: 30, what: 'A big project: +5% growth a month.' },
   { id: 'desktop', name: 'Desktop app', icon: '💻', size: 20, what: 'Reach people at work: +3% growth a month.' },
 ];
+
+/** Entry builds four of them. */
+export const EASY_FEATURES = FEATURES.filter((f) => ['core', 'chat', 'pay', 'dark'].includes(f.id));
+export const featuresFor = (s: ShipState) => (s.level === 'entry' ? EASY_FEATURES : FEATURES);
+/** Advanced: one advert campaign, and what the first new user costs. Each campaign makes the next user dearer. */
+export const AD_SPEND = 20_000;
+export const AD_COST = 80;
+export const AD_RISE = 1.4;
+/** Until group chat gives people a reason to stay, most users won by adverts leave straight away. */
+export const AD_LEAK = 0.3;
 
 export interface Offer {
   id: 'angel' | 'tough' | 'clean';
@@ -73,10 +86,16 @@ export interface ShipState {
   log: { month: number; cash: number; users: number; revenue: number }[];
   /** Funding winter: Series A investors pay much less for the same company. */
   winter: boolean;
+  level: Difficulty | null;
+  months: number;
+  /** What the next user would cost to win with adverts. */
+  adCost: number;
+  adSpent: number;
+  adUsers: number;
 }
 
-export function newShip(opts: { winter?: boolean } = {}): ShipState {
-  return { winter: !!opts.winter, month: 1, t: 0, cash: START_CASH, engineers: 2, progress: { core: 0, chat: 0, pay: 0, dark: 0, video: 0, desktop: 0 }, shipped: [], focus: 'core', launched: false, users: 0, own: 100, investors: [], pending: null, bugs: [], nextBug: 1, bugIn: 2, squashed: 0, missedBugs: 0, delayedLaunch: false, buggyLaunch: false, competitorHit: false, revenue: 0, bust: false, done: false, log: [] };
+export function newShip(opts: { winter?: boolean; level?: Difficulty } = {}): ShipState {
+  return { winter: !!opts.winter, level: opts.level ?? null, months: opts.level === 'entry' ? 9 : MONTHS, adCost: AD_COST, adSpent: 0, adUsers: 0, month: 1, t: 0, cash: START_CASH, engineers: 2, progress: { core: 0, chat: 0, pay: 0, dark: 0, video: 0, desktop: 0 }, shipped: [], focus: 'core', launched: false, users: 0, own: 100, investors: [], pending: null, bugs: [], nextBug: 1, bugIn: 2, squashed: 0, missedBugs: 0, delayedLaunch: false, buggyLaunch: false, competitorHit: false, revenue: 0, bust: false, done: false, log: [] };
 }
 
 export const burn = (s: ShipState) => s.engineers * SALARY + BASE_BURN;
@@ -99,6 +118,20 @@ export function letGo(s: ShipState): boolean {
   s.engineers--;
   return true;
 }
+/** Advanced: buy users with adverts. */
+export function advertise(s: ShipState): number {
+  if (s.level !== 'advanced' || s.pending || !s.launched || s.cash < AD_SPEND) return 0;
+  const won = Math.round((AD_SPEND / s.adCost) * (s.shipped.includes('chat') ? 1 : AD_LEAK));
+  s.cash -= AD_SPEND;
+  s.adSpent += AD_SPEND;
+  s.users += won;
+  s.adUsers += won;
+  s.adCost = Math.round(s.adCost * AD_RISE);
+  return won;
+}
+/** Months until a user bought at today's price has paid for themselves. */
+export const payback = (s: ShipState) => s.adCost / (s.shipped.includes('pay') ? 3 : 0.5);
+export const bugLife = (s: ShipState) => (s.level === 'entry' ? 5 : BUG_LIFE);
 export function setFocus(s: ShipState, f: FeatureId) {
   if (!s.shipped.includes(f)) s.focus = f;
 }
@@ -121,7 +154,7 @@ function launch(s: ShipState, keep = 1) {
   nextFocus(s);
 }
 function nextFocus(s: ShipState) {
-  const left = FEATURES.find((f) => !s.shipped.includes(f.id));
+  const left = featuresFor(s).find((f) => !s.shipped.includes(f.id));
   if (left && s.shipped.includes(s.focus)) s.focus = left.id;
 }
 
@@ -175,15 +208,15 @@ export function tick(s: ShipState, dt: number, rng: Rng): ShipEvent[] {
     s.bugIn -= dt;
     if (s.bugIn <= 0) {
       s.bugs.push({ id: s.nextBug++, age: 0, x: rng.range(5, 85) });
-      s.bugIn = rng.range(2.2, 3.6);
+      s.bugIn = rng.range(2.2, 3.6) * (s.level === 'entry' ? 1.6 : s.level && s.buggyLaunch ? 0.6 : 1);
     }
     for (const b of s.bugs) b.age += dt;
-    for (const b of s.bugs.filter((x) => x.age >= BUG_LIFE)) {
+    for (const b of s.bugs.filter((x) => x.age >= bugLife(s))) {
       s.missedBugs++;
       s.users = Math.round(s.users * (1 - BUG_HIT));
       ev.push({ kind: 'bugmissed' });
     }
-    s.bugs = s.bugs.filter((x) => x.age < BUG_LIFE);
+    s.bugs = s.bugs.filter((x) => x.age < bugLife(s));
   }
   if (s.t >= MONTH_SECONDS) endMonth(s, ev, rng);
   return ev;
@@ -205,18 +238,23 @@ function endMonth(s: ShipState, ev: ShipEvent[], rng: Rng) {
     return;
   }
   s.month++;
-  if (s.month > MONTHS) {
+  if (s.month > s.months) {
     s.done = true;
     return;
   }
   ev.push({ kind: 'month', month: s.month });
-  if (s.month === COMPETITOR_MONTH && !s.shipped.includes('chat')) {
+  if (s.month === COMPETITOR_MONTH && s.level !== 'entry' && !s.shipped.includes('chat')) {
     const lost = Math.round(s.users * 0.3);
     s.users -= lost;
     s.competitorHit = true;
     ev.push({ kind: 'competitor', lost });
   }
-  if (s.month === 4) {
+  if (s.level === 'entry') {
+    if (s.month === 5) {
+      s.pending = 'series';
+      ev.push({ kind: 'series' });
+    }
+  } else if (s.month === 4) {
     s.pending = 'angel';
     ev.push({ kind: 'angel' });
   } else if (s.month === 8) {
@@ -235,10 +273,11 @@ export function yourStake(s: ShipState): number {
   return Math.round((left * s.own) / 100);
 }
 export const TARGET = 4_300_000;
+export const TARGETS = { entry: 2_200_000, advanced: 5_000_000 };
 
 export function shipScore(s: ShipState): number {
   if (s.bust) return 5;
-  return Math.round(Math.max(0, Math.min(100, (yourStake(s) / TARGET) * 100)));
+  return Math.round(Math.max(0, Math.min(100, (yourStake(s) / (s.level ? TARGETS[s.level] : TARGET)) * 100)));
 }
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
@@ -254,6 +293,7 @@ export function lossCause(s: ShipState): string | undefined {
 }
 
 export function takeaway(s: ShipState): string {
+  if (s.adSpent > 60_000 || (s.adSpent && !s.shipped.includes('pay'))) return `Adverts brought in ${s.adUsers.toLocaleString('en-US')} users for ${usd(s.adSpent)}, and the price per user climbed from ${usd(AD_COST)} to ${usd(s.adCost)}. The easy customers come first, so each campaign buys fewer. Compare what a user costs to win with what they pay you.`;
   if (s.winter && s.investors.some((o) => o === WINTER || o === TOUGH)) return `Money got scarce before your Series A, so investors paid less for the same company: the clean offer valued it at ${usd(WINTER.cash / (WINTER.pct / 100))}, not ${usd(CLEAN.cash / (CLEAN.pct / 100))}. Founders who raise while money is easy, or need less of it, keep more of their company.`;
   if (s.investors.length) return `You raised ${usd(s.investors.reduce((a, o) => a + o.cash, 0))} and kept ${s.own}% of the company, worth ${usd(yourStake(s))} at the end. Every round of funding buys runway with a slice of what you own.`;
   return `With no investors you kept 100% of a company worth ${usd(companyValue(s))}. Funding could have bought runway, at the price of a slice of the company.`;
