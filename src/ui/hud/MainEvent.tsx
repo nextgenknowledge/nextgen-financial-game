@@ -191,7 +191,7 @@ export function MapMainEvent({ city }: { city: LocationId }) {
 export function NextMainEvent({ id, onGo }: { id: string; onGo: () => void }) {
   const w = useGame((s) => s.world!);
   const at = CITY_JOBS.findIndex((j) => j.id === id);
-  const others = CITY_JOBS.map((_, i) => CITY_JOBS[(at + 1 + i) % CITY_JOBS.length]).filter((j) => j.id !== id && w.progress.unlocked.includes(j.city));
+  const others = CITY_JOBS.map((_, i) => CITY_JOBS[(at + 1 + i) % CITY_JOBS.length]).filter((j) => j.id !== id && j.city !== JOB_BY_ID.get(id)?.city && w.progress.unlocked.includes(j.city));
   const played = (j: { id: string }) => (w.progress.activities[j.id]?.plays ?? 0) > 0;
   const next = others.find((j) => !played(j)) ?? others[0];
   if (!next) return null;

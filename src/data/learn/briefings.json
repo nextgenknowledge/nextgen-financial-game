@@ -690,6 +690,20 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "corner-cafe-cash": {
+      "ideas": [
+        "Profit and cash are different. A job counts as profit the day you do it, but the money may arrive weeks later.",
+        "Working capital is the cash that covers that wait. A business that grows quickly needs more of it, which is why busy companies can go broke.",
+        "Close the gap by being paid sooner, paying later or borrowing. Each one has a price, so compare them."
+      ],
+      "concepts": [
+        "accounts-receivable"
+      ],
+      "entry": [
+        "You can make a profit and still run out of money.",
+        "Before you spend, check which bills are coming and when you will be paid."
+      ]
+    },
     "trade-docks": {
       "ideas": [
         "Sellers want paying when goods leave, and buyers want to pay when they arrive. Trade finance is a bank covering the gap.",

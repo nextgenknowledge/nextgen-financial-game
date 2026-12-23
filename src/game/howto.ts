@@ -255,6 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  cafeCash: {
+    goal: 'Grow the café over twelve weeks without the cash tank running dry.',
+    steps: [
+      'The tank is all the cash you have. Sales drop in all week. Bills roll in from the left, and money clients owe you from the right. The closer a capsule is, the sooner it is due.',
+      'The chart shows your cash for the next six weeks if nothing changes. Below zero means a bill you cannot pay.',
+      'Offers come to the counter. Ask two things: does it make money, and can the tank carry the costs until the client pays? Check who the client is too. Some pay late, and some pay half.',
+      'Ask for half up front when a job is worth doing but too big to carry. Clients who can choose may walk away.',
+      'Tap a capsule to deal with it. A supplier waits two more weeks for 5% extra, and a good client pays now for 4% less. Wages, rent and tax never wait.',
+      'The credit line covers a gap and charges interest every week. Miss two bills and the café closes, however much profit it makes.',
+    ],
+    controls: [
+      { label: 'Answer an offer', key: '1 to 3', does: 'Take it, ask for half up front, or say no.' },
+      { label: 'Tap a capsule', does: 'Pay a bill later, or get paid sooner.' },
+      { label: 'Borrow and pay back', key: 'B and R', does: 'Draw on the credit line $1,000 at a time.' },
+    ],
+  },
   tradeDocks: {
     goal: 'Pay sellers for cargo on its way abroad, and get paid back with a profit.',
     steps: [
@@ -1200,6 +1216,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  cafeCash: {
+    goal: 'Run a café and always have enough money to pay the bills.',
+    steps: [
+      { icon: '☕', text: 'The tank is your money. Customers fill it up. Bills from the left empty it.' },
+      { icon: '📉', text: 'Look at the chart before you say yes. If the line drops into the red, you will run out of money.' },
+      { icon: '🏦', text: 'Need help for a week or two? Borrow from the bank, or ask a supplier to wait.' },
     ],
   },
   tradeDocks: {

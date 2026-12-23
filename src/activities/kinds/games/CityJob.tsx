@@ -17,6 +17,7 @@ const INTRO: Record<string, string> = {
   'loan-desk': 'The doors are open and people are waiting. Some will pay back every cent. Some have left something out.',
   'auction-room': 'Investors trust you with £100 million. Today, companies go under the hammer.',
   'earnings-desk': 'The fund gives you $10 million, a desk and a calendar full of earnings reports.',
+  'corner-cafe-cash': 'You just bought the busiest café in the park. It makes a profit. Now see if you can keep money in the till.',
   'trade-docks': 'The bank gives you $30 million and a dock full of ships. Sellers want paying today. Buyers pay when the cargo lands, if they pay at all.',
 };
 
@@ -26,6 +27,7 @@ export const EASY_JOB: Record<string, string> = {
   'earnings-desk': 'Three companies share their news. Guess which way each stock goes.',
   'auction-room': 'Three companies for sale. Find out what they are worth, then bid.',
   'seed-street': 'New startups pitch each year. Back the good ones.',
+  'corner-cafe-cash': 'Run the café for ten weeks. Keep enough money in the tank to pay every bill.',
   'trade-docks': 'Eight ships need money. Pick who you trust to pay you back.',
   'storm-desk': 'Five ports need protecting. Pick the ones that pay well.',
 };

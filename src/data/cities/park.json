@@ -327,6 +327,7 @@
         }
       ]
     },
+    {"id": "corner-cafe", "name": "Corner Café", "icon": "☕", "pos": [22, -43], "size": [11, 12, 7], "door": "south", "style": "cafe", "colors": {"wall": "#9a5a40", "roof": "#3d4a52", "trim": "#efe9dc", "accent": "#2f4f43"}, "blurb": "Run a busy café and keep its cash flowing.", "entryBlurb": "Run your own café and pay every bill on time!", "interior": {"floor": "#c9a57c", "wall": "#f4ead6", "theme": "shop"}, "interiorKind": "cafe", "stations": [{"activity": "corner-cafe-cash", "label": "Corner Café Cash Flow", "icon": "☕", "npc": "chef"}], "entryStations": [{"activity": "corner-cafe-cash", "label": "Corner Café Cash Flow", "icon": "☕", "npc": "chef"}]},
     {
       "id": "credit-bureau",
       "name": "Credit Bureau",

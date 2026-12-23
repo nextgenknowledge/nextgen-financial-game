@@ -97,6 +97,7 @@
       "entry": {}, "advanced": {},
       "stars": [40, 65, 85], "rewards": { "cash": [25, 50, 80], "xp": [40, 70, 110] }
     },
+    {"id": "corner-cafe-cash", "name": "Corner Café Cash Flow", "kind": "cafeCash", "icon": "☕", "building": "corner-cafe", "city": "park", "topics": ["business", "budgeting"], "blurb": "Run a busy café for twelve weeks. It makes a profit, but costs come first and clients pay weeks later. Read your cash forecast, choose which catering jobs the tank can carry, ask for deposits, stretch a supplier and use a credit line, all without missing a bill.", "entryBlurb": "Run your own café! Say yes to the right jobs and keep enough money in the tank to pay every bill.", "entry": {}, "advanced": {}, "stars": [40, 65, 85], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "loan-desk", "name": "The Loan Desk", "kind": "loanDesk", "icon": "🏦", "building": "bank", "city": "park",
       "topics": ["banking", "credit"],

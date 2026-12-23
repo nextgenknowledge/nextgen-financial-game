@@ -14,6 +14,8 @@ import { auction, gbp } from './auctionRun';
 import { street } from './streetRun';
 import { storm } from './stormRun';
 import { METHODS, METHOD_IDS, foreign, swinging } from '@/game/sims/tradeDocks';
+import { bestChoice, canDelay, forecast, openOffer, pending, plan } from '@/game/sims/cafeCash';
+import { cafe, cash } from './cafeRun';
 import { atSea, docks, picked, trust } from './docksRun';
 
 export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
@@ -21,6 +23,7 @@ export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
   'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
   'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
   'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'corner-cafe-cash': { entry: 'Goal: make money, and never let the tank run dry.', advanced: 'Goal: take on profitable work without missing a bill. Two misses and you close.' },
   'trade-docks': { entry: 'Goal: lend money for each ship to someone who will pay it back.', advanced: 'Goal: earn fees on every sound deal without holding a debt nobody will pay.' },
   'storm-desk': { entry: 'Goal: collect more money from ports than storms cost you.', advanced: 'Goal: grow your capital over four seasons without letting one storm sink you.' },
 };
@@ -66,6 +69,23 @@ export const WHAT_NOW: Record<string, () => string> = {
     if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
     if (f.paid) return 'You backed this one. Look at the others, or close the year.';
     return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'corner-cafe-cash': () => {
+    const d = cafe.run;
+    if (!d) return '';
+    const o = openOffer(d);
+    if (o) {
+      const c = bestChoice(d, o);
+      const low = Math.min(...forecast(d, plan(d, o, 'take')));
+      if (o.kind === 'machine') return c === 'take' ? 'You can pay for the machine and still cover your bills. Buy it, and save the extra 20%.' : `Buying it now drops the tank to about ${cash(low)}. Pay in parts instead.`;
+      if (c === 'take') return low < 0 ? `This makes money and is worth doing. The line dips to about ${cash(low)}, so borrow from the bank to get through it.` : 'This makes money, and the dashed line stays out of the red. Say yes.';
+      if (o.kind === 'job' && o.grade === 'shaky') return 'The light is red. This client may only pay half, so say no.';
+      return `The dashed line drops to about ${cash(low)}. That is too low to be safe, so say no.`;
+    }
+    const low = Math.min(...forecast(d).slice(0, 30));
+    if (low < 0) return pending(d).some((f) => canDelay(f) && f.at < d.t + 2) ? 'The line goes into the red soon. Borrow from the bank, or tap a red capsule and ask to pay later.' : 'The line goes into the red soon. Borrow from the bank before the bill arrives.';
+    if (d.loan > 0 && low > 2000) return 'You have plenty in the tank. Pay back some of the loan so it stops costing you.';
+    return 'Your bills are covered for now. Watch the chart and wait for the next offer.';
   },
   'trade-docks': () => {
     const d = docks.run;

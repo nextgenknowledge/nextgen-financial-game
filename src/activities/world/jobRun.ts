@@ -20,6 +20,7 @@ import { clearFeedback, isEntry, type Call, easeScore } from './feedback';
 import { Fragment, createElement } from 'react';
 import { unlocksAt } from '@/game/careers';
 
+import { CAFE, startCafeRun } from './cafeRun';
 import { DOCKS, startDocksRun } from './docksRun';
 import { DESK, startDeskRun } from './deskRun';
 import { AUCTION, startAuctionRun } from './auctionRun';
@@ -27,7 +28,7 @@ import { LOAN, startLoanRun } from './loanRun';
 import { STORM, startStormRun } from './stormRun';
 import { STREET, startStreetRun } from './streetRun';
 
-const STARTS: Record<string, () => void> = { [DESK]: startDeskRun, [DOCKS]: startDocksRun, [AUCTION]: startAuctionRun, [LOAN]: startLoanRun, [STORM]: startStormRun, [STREET]: startStreetRun };
+const STARTS: Record<string, () => void> = { [DESK]: startDeskRun, [DOCKS]: startDocksRun, [CAFE]: startCafeRun, [AUCTION]: startAuctionRun, [LOAN]: startLoanRun, [STORM]: startStormRun, [STREET]: startStreetRun };
 
 export const shift: { lastEnd: null | { id: string; end: RunEnd; out: RewardOutcome; after: number } } = { lastEnd: null };
 

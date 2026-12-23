@@ -12,6 +12,8 @@
  * not on screen is skipped. Keep each to what the button does and the one idea behind it.
  */
 import { docks, picked } from './docksRun';
+import { cafe } from './cafeRun';
+import { answered, openOffer } from '@/game/sims/cafeCash';
 import { desk } from './deskRun';
 import { auction } from './auctionRun';
 import { loan } from './loanRun';
@@ -154,6 +156,38 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'corner-cafe-cash': [
+    {
+      id: 'tank',
+      when: () => cafe.run?.phase === 'open' && cafe.run.t < 0.5 && !openOffer(cafe.run),
+      ready: '.cf-chart',
+      steps: [
+        { title: 'This tank is your cash', text: 'Sales from the till drop in all week. Bills roll in along the left pipe and are paid when they reach the tank. Money that clients owe you comes along the right one.', entry: 'This tank is all your money. Customers fill it up. The red capsules on the left are bills, and they empty it.' },
+        { at: '.cf-chart', title: 'See trouble coming', text: 'This is your cash for the next six weeks if nothing changes. The red part is below zero: a bill you cannot pay.', entry: 'This line shows your money for the next six weeks. If it drops into the red, you will not be able to pay a bill.' },
+      ],
+    },
+    {
+      id: 'offer',
+      when: () => !!cafe.run && !!openOffer(cafe.run),
+      ready: '.cf-offer',
+      steps: [
+        { at: '.cf-sums', title: 'Costs first, money later', text: 'You pay for the food and staff next week, and the client pays weeks later. The profit is real, but your tank has to carry the job until then.', entry: 'You pay for the food first. The client pays you later. Your tank has to last until then.' },
+        { at: '.cf-client', title: 'Who is asking?', text: 'Some clients always pay on the day, some are often three weeks late, and some may only pay half.', entry: 'Green pays on time. Red might only pay half.' },
+        { at: '.cf-chart', only: 'entry', title: 'Check the dashed line', text: 'The dashed line is your money if you say yes. If it stays out of the red, you can afford it.' },
+        { at: '.cf-do', do: () => !!cafe.run && answered(cafe.run) > 0, title: 'Give them an answer', text: 'This one pays well and your tank can carry it. Asking for half up front makes a job easier to carry, but the client may say no.', entry: 'This client is green, and the dashed line stays out of the red. Say yes!' },
+      ],
+    },
+    {
+      id: 'tools',
+      when: () => !!cafe.run && answered(cafe.run) > 0 && !openOffer(cafe.run),
+      ready: '.cf-bank',
+      steps: [
+        { at: '.cf-next', title: 'Deal with a bill', text: 'Tap a bill here or in the pipe. Suppliers wait two more weeks for 5% extra, and good clients pay now for 4% less. Wages, rent and tax never wait.', entry: 'Tap a bill to see it. Some can be paid later for a little extra. Wages, rent and tax cannot wait.' },
+        { at: '.cf-bank', title: 'Borrow for a gap', text: 'The credit line fills the tank now and charges interest every week until you pay it back. Use it to get past a dip, not to hold.', entry: 'If the line is heading for the red, borrow from the bank. Pay it back when you can, because it costs a little every week.' },
+      ],
     },
   ],
 
