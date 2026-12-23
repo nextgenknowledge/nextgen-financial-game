@@ -165,8 +165,17 @@ export function PlayerController() {
     };
     /** Panels, the phone and menus keep their own scrolling. */
     const overUI = (t: EventTarget | null) => t instanceof Element && t !== el && !!t.closest('.modal-backdrop, .modal, .hud-panel, [data-scroll], input, textarea, select');
+    /** Over anything that scrolls (a sim's side panel, a game screen, a list): the wheel scrolls it. */
+    const overScroller = (t: EventTarget | null) => {
+      for (let n = t instanceof Element ? t : null; n && n !== el && n !== document.body; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) return true;
+        if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1) return true;
+      }
+      return false;
+    };
     const onWheel = (e: WheelEvent) => {
-      if (overUI(e.target)) return;
+      if (overUI(e.target) || overScroller(e.target)) return;
       e.preventDefault(); // stop the page itself zooming/scrolling
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
       const dy = e.deltaY * unit;
