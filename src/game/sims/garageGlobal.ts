@@ -1,5 +1,5 @@
 /**
- * Garage to Global (Business Registry Tower): grow a bike-repair business from a garage over twelve
+ * Garage to Global (Garage Works): grow a bike-repair business from a garage over twelve
  * quarters. Hire, open branches, spend on marketing, and choose a structure: a sole trader's
  * business debts are their own, while a limited company (LLC) keeps your savings safe when a
  * lawsuit lands. A co-founder splits the company with you at the start (all at once or vesting

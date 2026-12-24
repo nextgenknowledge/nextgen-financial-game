@@ -1,6 +1,6 @@
 'use client';
 /**
- * Ship It (Tech Campus): run a startup for twelve months. Pick what to build, size the team,
+ * Ship It (Launch Lab): run a startup for twelve months. Pick what to build, size the team,
  * launch, squash bugs and decide which investors to take. Model: src/game/sims/shipIt.ts.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';

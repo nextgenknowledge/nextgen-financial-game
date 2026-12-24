@@ -5,7 +5,7 @@
 import type { WorldState } from '../types';
 import type { Fx } from '../effects';
 import { addStat } from './xp';
-import { questsOnEvent } from './quests';
+import { openCities, questsOnEvent } from './quests';
 import { challengesOnEvent } from './challenges';
 import { checkAchievements } from './achievements';
 import { seasonalOnEvent } from './seasonal';
@@ -46,6 +46,7 @@ export function recordEvent(w: WorldState, fx: Fx, ev: GameEvent) {
       if (ev.city) addStat(w, `city:${ev.city}`);
       break;
   }
+  if (ev.type === 'activityComplete') openCities(w, fx);
   milestonesOnEvent(w, fx, ev);
   questsOnEvent(w, fx, ev);
   challengesOnEvent(w, fx, ev);

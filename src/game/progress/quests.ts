@@ -2,6 +2,7 @@ import questsData from '@/data/quests.json';
 import type { QuestDef, QuestStep } from '../content';
 import { PRO_TWIN, sameActivity } from '../activities';
 import { RETIRED } from '../rework';
+import { CITY_NAMES, CITY_ORDER, citiesEarned } from '../cityJobs';
 import type { LocationId, WorldState } from '../types';
 import type { Fx } from '../effects';
 import { grantXp } from './xp';
@@ -128,6 +129,9 @@ export const STORY: string[] = (() => {
 /** Still in the tutorial (the four quests before the story moves from city to city). */
 export const inTutorial = (w: WorldState) => w.progress.quests.active.some((a) => a.id.startsWith('start-'));
 
+/** The city each story quest used to open, before playing both of a city's sims did it. */
+const OPENED: Record<string, LocationId> = { 'start-ride': 'new-york', 'start-portal': 'san-francisco', 'q4-sf': 'london', 'q9-london': 'hong-kong', 'q10-hk': 'singapore' };
+
 /**
  * Saves from before version 4 had a 13-quest opening. Whatever they had finished counts, and they
  * carry on at the first story quest they have not done.
@@ -150,8 +154,9 @@ export function migrateStory(w: WorldState) {
   q.completed = [...done];
   q.active = q.active.filter((a) => QUEST_BY_ID.has(a.id) && !STORY.includes(a.id));
   if (now) q.active.unshift(was ?? { id: now, step, progress: 0 });
+  for (const s of now ? QUEST_BY_ID.get(now)!.steps : []) if (s.goal.type === 'travel' && !w.progress.unlocked.includes(s.goal.target as LocationId)) w.progress.unlocked.push(s.goal.target as LocationId);
   // The cities now open in a different place in the story
-  for (const id of done) for (const loc of STORY.includes(id) ? (QUEST_BY_ID.get(id)?.reward.unlock ?? []) : []) if (!w.progress.unlocked.includes(loc)) w.progress.unlocked.push(loc);
+  for (const id of done) if (OPENED[id] && !w.progress.unlocked.includes(OPENED[id])) w.progress.unlocked.push(OPENED[id]);
 }
 
 export function startQuest(w: WorldState, fx: Fx, id: string, silent = false) {
@@ -164,6 +169,8 @@ export function startQuest(w: WorldState, fx: Fx, id: string, silent = false) {
   }
   if (w.progress.quests.active.some((a) => a.id === id)) return;
   w.progress.quests.active.push({ id, step: 0, progress: 0 });
+  // The story never sends anyone to a closed city, whatever an older save had or hadn't played
+  if (q.onboarding) for (const s of q.steps) if (s.goal.type === 'travel') unlockLocation(w, fx, s.goal.target as LocationId);
   // Skip straight past anything the player already did; otherwise introduce step 1.
   if (stateComplete(w, q.steps[0])) questsOnEvent(w, fx, { type: '__none' });
   else if (!silent && !q.epic) sayStep(w, fx, q.steps[0]);
@@ -178,7 +185,7 @@ export function unlockLocation(w: WorldState, fx: Fx, loc: LocationId) {
   if (w.progress.unlocked.includes(loc)) return;
   w.progress.unlocked.push(loc);
   fx.push({ type: 'unlock', location: loc });
-  fx.push({ type: 'toast', text: `New portal unlocked!`, icon: '🌀', tone: 'gold' });
+  fx.push({ type: 'toast', text: `${CITY_NAMES[loc]} is open! Its portal is in the park.`, icon: '🌀', tone: 'gold' });
 }
 
 /** Admin: finish the tutorial chain (or every story and side quest), with their rewards. */
@@ -191,6 +198,12 @@ export function finishQuestsForAdmin(w: WorldState, fx: Fx, all: boolean) {
     if (!a) break;
     completeQuest(w, fx, QUEST_BY_ID.get(a.id)!);
   }
+  for (const loc of CITY_ORDER) unlockLocation(w, fx, loc);
+}
+
+/** Playing both of a city's sims opens the next city. */
+export function openCities(w: WorldState, fx: Fx) {
+  for (const loc of citiesEarned(w)) unlockLocation(w, fx, loc);
 }
 
 function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
@@ -206,7 +219,6 @@ function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
     fx.push({ type: 'sfx', name: 'cash' });
   }
   if (r.xp) grantXp(w, fx, r.xp);
-  for (const loc of r.unlock ?? []) unlockLocation(w, fx, loc);
   if (r.title && !w.progress.titles.includes(r.title)) {
     w.progress.titles.push(r.title);
     w.progress.activeTitle = r.title;

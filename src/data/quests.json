@@ -187,10 +187,7 @@
       ],
       "reward": {
         "cash": 20,
-        "xp": 80,
-        "unlock": [
-          "new-york"
-        ]
+        "xp": 80
       },
       "next": [
         "start-portal"
@@ -241,10 +238,7 @@
       ],
       "reward": {
         "cash": 30,
-        "xp": 100,
-        "unlock": [
-          "san-francisco"
-        ]
+        "xp": 100
       },
       "next": [
         "q5-invest",
@@ -291,6 +285,21 @@
           ],
           "entrySay": [
             "Now buy a tiny piece of a company with your own money! That's called a stock. Go to the Brokerage. FCX is a basket with a little of every company!"
+          ],
+          "mustDo": true
+        },
+        {
+          "id": "ny-sim2",
+          "text": "Play the IPO Bell, New York’s other sim",
+          "goal": {
+            "type": "activity",
+            "target": "ipo-bell"
+          },
+          "say": [
+            "New York has a second sim: the IPO Bell, where you price a company on its first day on the market. Play both sims in a city and I can open the next one."
+          ],
+          "entrySay": [
+            "Now play the IPO Bell and help a company sell its first shares! Play both sims in a city and a new city opens!"
           ]
         }
       ],
@@ -342,14 +351,25 @@
           "entrySay": [
             "This is San Francisco! At Seed Street you pick which new companies to help. Head for the big bright sign!"
           ]
+        },
+        {
+          "id": "sf-sim2",
+          "text": "Play Your Startup Offer, San Francisco’s other sim",
+          "goal": {
+            "type": "activity",
+            "target": "startup-offer"
+          },
+          "say": [
+            "Next, sit on the other side of the table. In Your Startup Offer you choose jobs that pay partly in shares. Finish it and London opens."
+          ],
+          "entrySay": [
+            "Now play Your Startup Offer! Pick a job and earn a slice of the company. Then London opens!"
+          ]
         }
       ],
       "reward": {
         "cash": 30,
-        "xp": 100,
-        "unlock": [
-          "london"
-        ]
+        "xp": 100
       },
       "next": [
         "q6-goal"
@@ -435,13 +455,24 @@
           "entrySay": [
             "In London’s Auction Room you bid on whole companies. Try not to pay too much! Look for the big bright sign."
           ]
+        },
+        {
+          "id": "london-sim2",
+          "text": "Play the Gilt Desk, London’s other sim",
+          "goal": {
+            "type": "activity",
+            "target": "gilt-desk"
+          },
+          "say": [
+            "One more here: the Gilt Desk. When interest rates move, bond prices move the other way. Finish it and Hong Kong opens."
+          ],
+          "entrySay": [
+            "Now play the Gilt Desk and keep the big beam level! Then Hong Kong opens!"
+          ]
         }
       ],
       "reward": {
-        "xp": 100,
-        "unlock": [
-          "hong-kong"
-        ]
+        "xp": 100
       },
       "next": [
         "q8-networth"
@@ -510,13 +541,24 @@
           "entrySay": [
             "In Hong Kong you lend money for ships full of cargo! Pick who you trust to pay you back. Look for the big bright sign."
           ]
+        },
+        {
+          "id": "hk-sim2",
+          "text": "Play Tap & Pay, Hong Kong’s other sim",
+          "goal": {
+            "type": "activity",
+            "target": "tap-pay"
+          },
+          "say": [
+            "Now see where card fees go. Tap & Pay puts you in charge of a busy station's gates. Finish it and Singapore opens."
+          ],
+          "entrySay": [
+            "Now play Tap & Pay and run the card gates! Then Singapore opens!"
+          ]
         }
       ],
       "reward": {
-        "xp": 120,
-        "unlock": [
-          "singapore"
-        ]
+        "xp": 120
       },
       "next": [
         "q11-sg"
@@ -554,6 +596,20 @@
           ],
           "entrySay": [
             "At the Storm Desk you protect island towns from big storms. Look for the big bright sign!"
+          ]
+        },
+        {
+          "id": "sg-sim2",
+          "text": "Play Policy Band, Singapore’s other sim",
+          "goal": {
+            "type": "activity",
+            "target": "policy-band"
+          },
+          "say": [
+            "The last sim: Policy Band. You run the central bank and keep the dollar steady. Finish it and you have played all twelve."
+          ],
+          "entrySay": [
+            "The last one! Play Policy Band and keep the dollar flying between the lines!"
           ]
         }
       ],

@@ -15,7 +15,7 @@ import { isTyping } from '@/engine/input';
 import { playSfx } from '@/engine/audio';
 import { CITY_META } from '@/world/cities';
 import { EDGES, edgesFor } from '@/game/careers';
-import { ALL_JOBS, JOB_BY_ID, bestText, career, isMain, jobName, leadJob, partner, playedJob, servedAt, simPicture } from '@/game/cityJobs';
+import { ALL_JOBS, JOB_BY_ID, bestText, career, howToOpen, isMain, jobName, jobsIn, opensNext, leadJob, partner, playedJob, servedAt, simPicture } from '@/game/cityJobs';
 import type { LocationId } from '@/game/types';
 import { startShift } from '@/activities/world/jobRun';
 import { useRide } from '@/world/ParkedVehicles';
@@ -116,6 +116,7 @@ export function MainEvent() {
         </button>
       </MainEventBody>
       {other && <OtherSim id={other.id} onGo={() => play(other.id)} />}
+      <OpensNext city={city} />
     </section>,
     hud,
   );
@@ -209,11 +210,35 @@ export function MapMainEvent({ city }: { city: LocationId }) {
             {here ? 'Play now' : `Travel to ${CITY_META[city].name}`}
           </button>
         ) : (
-          <span className="me-locked">Opens with {CITY_META[city].name}. Keep following your quests.</span>
+          <HowToOpen city={city} />
         )}
       </MainEventBody>
       {other && <OtherSim id={other.id} onGo={here && unlocked ? () => play(other.id) : undefined} />}
+      {unlocked && <OpensNext city={city} />}
     </section>
+  );
+}
+
+function HowToOpen({ city }: { city: LocationId }) {
+  const text = useGame((s) => howToOpen(s.world!, city));
+  return <span className="me-locked">{text}</span>;
+}
+
+/** Playing both sims opens the next city: how far along you are here. */
+function OpensNext({ city }: { city: LocationId }) {
+  const w = useGame((s) => s.world!);
+  const next = opensNext(w, city);
+  if (!next || !next.left.length) return null;
+  const done = jobsIn(city).length - next.left.length;
+  return (
+    <p className="me-opens">
+      <span className="me-ticks" aria-hidden>
+        {jobsIn(city).map((j, i) => (
+          <i key={j.id} className={i < done ? 'on' : ''} />
+        ))}
+      </span>
+      {done ? `Play ${jobName(next.left[0].id)} too and ${CITY_META[next.city].name} opens` : `Play both sims to open ${CITY_META[next.city].name}`}
+    </p>
   );
 }
 
@@ -226,6 +251,7 @@ export function NextMainEvent({ id, onGo }: { id: string; onGo: () => void }) {
   const next = (mate && !playedJob(w, mate.id) ? mate : undefined) ?? others.find((j) => !playedJob(w, j.id)) ?? others[0];
   if (!next) return null;
   const here = next.city === mate?.city;
+  const opens = here ? opensNext(w, next.city) : null;
   const done = ALL_JOBS.filter((j) => playedJob(w, j.id)).length;
   return (
     <button
@@ -240,7 +266,7 @@ export function NextMainEvent({ id, onGo }: { id: string; onGo: () => void }) {
     >
       <img src={simPicture(next.id)} alt="" draggable={false} />
       <span>
-        <small>{done < ALL_JOBS.length ? `You've played ${done} of ${ALL_JOBS.length} sims. Next:` : 'Play another sim:'}</small>
+        <small>{opens?.left.some((j) => j.id === next.id) ? `Play this too and ${CITY_META[opens.city].name} opens:` : done < ALL_JOBS.length ? `You've played ${done} of ${ALL_JOBS.length} sims. Next:` : 'Play another sim:'}</small>
         <b>
           {jobName(next.id)}, {here ? 'right here' : CITY_META[next.city].name}
         </b>

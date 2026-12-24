@@ -14,7 +14,7 @@ import { saveNow } from './startWorld';
 import { speak } from './speech';
 import { useSettings } from '@/store/settings';
 import { currentStep } from '@/game/progress/quests';
-import { JOB_BY_ID } from '@/game/cityJobs';
+import { JOB_BY_ID, howToOpen } from '@/game/cityJobs';
 import { startShift } from '@/activities/world/jobRun';
 
 export function travelTo(to: LocationId, spawn?: { x: number; z: number; rot: number } | null) {
@@ -22,7 +22,7 @@ export function travelTo(to: LocationId, spawn?: { x: number; z: number; rot: nu
   if (!w) return;
   if (!w.progress.unlocked.includes(to)) {
     playSfx('error');
-    useUI.getState().sayNarwhal(lockedMessage(to), 'skeptical');
+    useUI.getState().sayNarwhal(howToOpen(w, to), 'skeptical');
     return;
   }
   if (rt.vehicle) getOff();
@@ -44,11 +44,6 @@ export function travelTo(to: LocationId, spawn?: { x: number; z: number; rot: nu
     });
     saveNow(false);
   }, 350);
-}
-
-function lockedMessage(to: LocationId) {
-  const name = CITY_META[to].name;
-  return `${name} is still locked. Keep following my quests and I'll open that portal for you soon!`;
 }
 
 export function enterBuilding(id: string) {

@@ -1,6 +1,6 @@
 'use client';
 /**
- * Trading Floor Frenzy (Fin City Stock Exchange): hold a stock to own it, let go to sell, or park
+ * Trading Floor Frenzy (The Trading Pit): hold a stock to own it, let go to sell, or park
  * everything in the index fund. News flashes on the big board; the ghost index investor sits on
  * the scoreboard beside you. Model: src/game/sims/tradingFloor.ts.
  */

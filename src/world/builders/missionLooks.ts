@@ -39,13 +39,13 @@ const LOOKS: Record<string, MissionLook> = {
   'real-estate': { ground: 'arcade', upper: 'balconies', emblem: 'house', emblemBg: '#2f7a4a', emblemFg: '#f4efe2', displays: ['listings', 'listings'] },
   'accounting-office': { ground: 'rusticated', upper: 'fins', emblem: 'abacus', emblemBg: '#7a1f1f', displays: ['ledgers', 'desks'] },
   'rent-buy-office': { ground: 'shopfront', upper: 'bays', emblem: 'key', emblemBg: '#1e3a5a', displays: ['listings', 'charts'] },
-  'ny-newsroom': { ground: 'shopfront', upper: 'pilasters', emblem: 'globe', emblemBg: '#1e2840', displays: ['news', 'desks'], roof: 'mast' },
+  'ny-trading-pit': { ground: 'shopfront', upper: 'pilasters', emblem: 'globe', emblemBg: '#1e2840', displays: ['news', 'desks'], roof: 'mast' },
   'insurance-office': { ground: 'arcade', upper: 'fins', emblem: 'umbrella', emblemBg: '#f4efe2', emblemFg: '#2f6bdb', displays: ['desks', 'charts'] },
   // ── The five civic halls
   'town-hall': { emblem: 'seal', emblemBg: '#2f6a3f', emblemFg: '#e0b83a', displays: ['notices', 'forms'], top: 'clock', extra: 'noticeboard' },
   'tax-office': { emblem: 'seal', emblemBg: '#1e2840', emblemFg: '#e0b83a', displays: ['forms', 'forms'], top: 'dome', extra: 'dropbox' },
   'budget-hall': { emblem: 'scales', emblemBg: '#5a1f2a', emblemFg: '#e0b83a', displays: ['ledgers', 'charts'], top: 'cupola' },
-  'emergency-center': { emblem: 'safe', emblemBg: '#c8322c', displays: ['safes', 'jars'], top: 'beacon' },
+  'storm-center': { emblem: 'umbrella', emblemBg: '#2f4a5a', emblemFg: '#f4efe2', displays: ['charts', 'news'], top: 'beacon' },
   'giving-center': { emblem: 'heart', emblemBg: '#f4efe2', emblemFg: '#e0475b', displays: ['jars', 'charts'], top: 'lantern', extra: 'donations' },
   // ── Others with one signature touch
   bank: { extra: 'vault' },

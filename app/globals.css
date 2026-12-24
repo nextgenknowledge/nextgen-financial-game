@@ -5484,3 +5484,7 @@ html body .hud.on-desk .r-tl .cb-label, html body .hud.on-desk button:has(> .cb-
 @media (max-height: 500px) { .lc-sim .lc-sim-pic { height: 64px; } .loading-day .lc-bubble.lc-sim { margin-bottom: 4vh; } }
 .st-go small { display: block; font-size: 0.72em; font-weight: 700; line-height: 1.2; white-space: normal; } .st-go:disabled:has(small) { opacity: 1; background: #6d2a22; color: #ffe9df; }
 .bank-task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 12px; } .bank-task > .small { flex: 1 1 240px; } .bank-task > b { flex-basis: 100%; }
+
+/* Both sims here open the next city */
+.me-opens { grid-column: 1 / -1; margin: 0; padding: 6px 12px; display: flex; align-items: center; gap: 10px; background: #10151d; border-top: 2px solid #f4ecd8; color: #ffd36a; font-size: 0.86rem; font-weight: 800; } .me-ticks { display: inline-flex; gap: 4px; } .me-ticks i { width: 14px; height: 14px; border: 2px solid #ffd36a; } .me-ticks i.on { background: #ffd36a; }
+@media (max-height: 500px) { .me-opens { padding: 3px 10px; font-size: 0.76rem; } .me-ticks i { width: 11px; height: 11px; } }

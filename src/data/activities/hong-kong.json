@@ -2,7 +2,7 @@
   "activities": [
     {"id": "tap-pay", "name": "Tap & Pay", "kind": "tapPay", "icon": "💳", "building": "harbour-station", "city": "hong-kong", "topics": ["safety", "business"], "blurb": "Run the payment gates in a packed station. Every tap earns a small fee, and every fake card costs you the whole amount. Decide live which gates tap and go, which ask for a PIN and which check ID, while a card gang hunts for your weakest one.", "entryBlurb": "Run the card gates in a busy station! Catch the stolen red cards, but keep the queues short.", "entry": {}, "advanced": {}, "stars": [40, 65, 85], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
-      "id": "trade-docks", "name": "Trade Finance Docks", "kind": "tradeDocks", "icon": "🚢", "building": "business-registry", "city": "hong-kong",
+      "id": "trade-docks", "name": "Trade Finance Docks", "kind": "tradeDocks", "icon": "🚢", "building": "harbor-trading", "city": "hong-kong",
       "topics": ["credit", "business"],
       "blurb": "Run a bank's trade finance desk on the harbour. Pay exporters before their buyers do, by letter of credit, by buying the invoice or with an unsecured loan. Read who can really pay, check papers for mistakes and made-up cargo, price your fee, hedge currencies and sell debts that turn bad at sea.",
       "entryBlurb": "Ships are leaving Hong Kong! Lend the sellers money, pick who you trust to pay you back, and watch your money sail home.",
@@ -34,7 +34,7 @@
       "stars": [45, 65, 85], "rewards": { "cash": [30, 60, 90], "xp": [40, 70, 110] }
     },
     {
-      "id": "garage-global", "name": "Garage to Global", "kind": "garageGlobal", "icon": "🔧", "building": "business-registry", "city": "hong-kong",
+      "id": "garage-global", "name": "Garage to Global", "kind": "garageGlobal", "icon": "🔧", "building": "garage-works", "city": "hong-kong",
       "topics": ["business"],
       "blurb": "Grow a bike-repair business from a garage over twelve quarters: hire, open branches, borrow, market and choose a structure. A co-founder quits, a lawsuit lands, an investor wants a slice and a huge order arrives. An LLC keeps your savings safe; vesting keeps the company with the people who stay.",
       "entryBlurb": "Start a business in a garage and grow it into a chain! Hire people, open shops and protect your savings.",

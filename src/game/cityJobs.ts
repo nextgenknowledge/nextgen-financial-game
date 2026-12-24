@@ -34,10 +34,10 @@ export interface CityJob {
 export const CITY_JOBS: CityJob[] = [
   { id: 'loan-desk', city: 'park', building: 'bank', pitch: 'Meet borrowers, check their story, set the rate.', unit: 'loans', length: 'Papers, risk, rates', board: { x: -2.9, z: 28.5, rot: 0.2 } },
   { id: 'earnings-desk', city: 'new-york', building: 'ny-exchange', pitch: 'Run a $10M book through earnings season.', unit: 'wins', length: 'Long, short, options', board: { x: -3.6, z: -5.4, rot: 0.35 } },
-  { id: 'auction-room', city: 'london', building: 'currency-exchange', pitch: 'Value companies and buy them at auction.', unit: 'calls', length: 'Checks, bids, buyouts', board: { x: -3.6, z: 5.4, rot: 0.35 } },
-  { id: 'trade-docks', city: 'hong-kong', building: 'business-registry', pitch: 'Pay for ships full of cargo, and pick who pays you back.', unit: 'deals', length: 'Credit, cargo, currencies', board: { x: -3.6, z: 2.4, rot: 0.35 } },
+  { id: 'auction-room', city: 'london', building: 'auction-house', pitch: 'Value companies and buy them at auction.', unit: 'calls', length: 'Checks, bids, buyouts', board: { x: -3.6, z: 5.4, rot: 0.35 } },
+  { id: 'trade-docks', city: 'hong-kong', building: 'harbor-trading', pitch: 'Pay for ships full of cargo, and pick who pays you back.', unit: 'deals', length: 'Credit, cargo, currencies', board: { x: -3.6, z: 2.4, rot: 0.35 } },
   { id: 'seed-street', city: 'san-francisco', building: 'tech-campus', pitch: 'Back startups before anyone knows who wins.', unit: 'winners', length: 'Pitches, rounds, exits', board: { x: 3.6, z: 4.4, rot: -0.35 } },
-  { id: 'storm-desk', city: 'singapore', building: 'savings-garden', pitch: 'Insure island ports, then watch the typhoons come.', unit: 'seasons', length: 'Quotes, cover, storms', board: { x: -3.8, z: 4.4, rot: 0.4 } },
+  { id: 'storm-desk', city: 'singapore', building: 'storm-center', pitch: 'Insure island ports, then watch the typhoons come.', unit: 'seasons', length: 'Quotes, cover, storms', board: { x: -3.8, z: 4.4, rot: 0.4 } },
 ];
 /** Each city's other sim, in a building of its own. It has a career too. The big street sign leads with the main event; everything else shows both. */
 export const SECOND_JOBS: CityJob[] = [
@@ -54,6 +54,28 @@ export const jobIn = (city: LocationId) => CITY_JOBS.find((j) => j.city === city
 export const jobsIn = (city: LocationId) => [...CITY_JOBS, ...SECOND_JOBS].filter((j) => j.city === city);
 export const ALL_JOBS: CityJob[] = CITY_JOBS.flatMap((j) => jobsIn(j.city));
 export const isMain = (id: string) => CITY_JOBS.some((j) => j.id === id);
+/** The cities in the order they open: playing both sims in one opens the next. */
+export const CITY_ORDER: LocationId[] = ['park', 'new-york', 'san-francisco', 'london', 'hong-kong', 'singapore'];
+const cityOpen = (w: WorldState, city: LocationId) => city === 'park' || w.progress.unlocked.includes(city);
+/** Cities that should be open by now but are not yet, in order. */
+export function citiesEarned(w: WorldState): LocationId[] {
+  return CITY_ORDER.filter((c, i) => i > 0 && !cityOpen(w, c) && jobsIn(CITY_ORDER[i - 1]).every((j) => playedJob(w, j.id)));
+}
+/** The city after this one, if it is still closed, and the sims left to play here to open it. */
+export function opensNext(w: WorldState, city: LocationId): { city: LocationId; left: CityJob[] } | null {
+  const next = CITY_ORDER[CITY_ORDER.indexOf(city) + 1];
+  return next && !cityOpen(w, next) ? { city: next, left: jobsIn(city).filter((j) => !playedJob(w, j.id)) } : null;
+}
+export const CITY_NAMES: Record<LocationId, string> = { park: 'Fin-City Park', 'new-york': 'New York', 'san-francisco': 'San Francisco', london: 'London', 'hong-kong': 'Hong Kong', singapore: 'Singapore' };
+/** How to open a closed city, as a sentence. */
+export function howToOpen(w: WorldState, city: LocationId): string {
+  const before = openedBy(city);
+  if (!cityOpen(w, before)) return `Cities open one at a time. ${CITY_NAMES[city]} comes after ${CITY_NAMES[before]}.`;
+  const left = jobsIn(before).filter((j) => !playedJob(w, j.id)).map((j) => jobName(j.id));
+  return `Play ${left.join(' and ')} in ${before === 'park' ? 'the park' : CITY_NAMES[before]} to open ${CITY_NAMES[city]}.`;
+}
+/** Which city's sims open this one. */
+export const openedBy = (city: LocationId) => CITY_ORDER[Math.max(0, CITY_ORDER.indexOf(city) - 1)];
 /** The other sim in the same city. */
 export const partner = (id: string) => ALL_JOBS.find((j) => j.id !== id && j.city === JOB_BY_ID.get(id)?.city);
 export const playedJob = (w: WorldState | null | undefined, id: string) => (w?.progress.activities[id]?.plays ?? 0) > 0;

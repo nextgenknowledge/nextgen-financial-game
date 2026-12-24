@@ -260,7 +260,7 @@ export function MapPanel() {
           )}
           {view !== location && (
             <Button variant="gold" size="big" disabled={!unlocked.includes(view)} onClick={() => travelTo(view)}>
-              {unlocked.includes(view) ? `🌀 Travel to ${CITY_META[view].name}` : '🔒 Locked, follow Narwhal’s quests'}
+              {unlocked.includes(view) ? `🌀 Travel to ${CITY_META[view].name}` : '🔒 Not open yet'}
             </Button>
           )}
         </div>

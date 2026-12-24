@@ -1,5 +1,5 @@
 /**
- * Ship It (Tech Campus): twelve months running a startup. Cash burns on salaries every month, and
+ * Ship It (Launch Lab): twelve months running a startup. Cash burns on salaries every month, and
  * the runway counter shows how many months are left. Choose which feature your engineers build,
  * hire or let people go, launch, and squash bugs as they pop up. Investors offer cash for a slice
  * of the company, which shrinks your share. A critical bug turns up just before launch, a

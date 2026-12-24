@@ -191,7 +191,7 @@ export interface QuestDef {
   title: string;
   icon: string;
   steps: QuestStep[];
-  reward: { cash?: number; xp?: number; unlock?: LocationId[]; title?: string; item?: string };
+  reward: { cash?: number; xp?: number; title?: string; item?: string };
   next?: string[];
   onboarding?: boolean;
   requires?: { quest?: string; level?: number };

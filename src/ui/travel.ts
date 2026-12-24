@@ -5,6 +5,7 @@
  * gate you head out onto the open sea or sky, and at the far end you come in through the next
  * city's gate and follow the route to its dock or runway.
  */
+import { howToOpen } from '@/game/cityJobs';
 import { rt } from '@/engine/runtime';
 import { flies, mountVehicle, vehicleDef } from '@/engine/vehicles';
 import { getRoute, liftOver, onLegDone, setLeg, setRoute, type Route } from '@/engine/route';
@@ -41,7 +42,7 @@ export function startTrip(to: LocationId) {
   const ui = useUI.getState();
   if (!w.progress.unlocked.includes(to)) {
     playSfx('error');
-    ui.sayNarwhal(`${CITY_META[to].name} is still locked. Keep following my quests and I'll open the way there soon!`, 'skeptical');
+    ui.sayNarwhal(howToOpen(w, to), 'skeptical');
     return;
   }
   if (COASTAL.has(v.itemId)) {

@@ -2,7 +2,7 @@
   "activities": [
     {"id": "policy-band", "name": "Policy Band", "kind": "policyBand", "icon": "🎈", "building": "currency-house", "city": "singapore", "topics": ["economics"], "blurb": "Run a central bank that steers prices with its exchange rate. Fly your dollar through three years of headlines: spend reserves on the pushes that will pass, bend the band for the ones that will not, and hold your nerve when speculators bet you will run out.", "entryBlurb": "Your country's dollar is a balloon! Keep it between the lanterns, keep prices calm, and stop the speculators pulling it down.", "entry": {}, "advanced": {}, "stars": [50, 72, 88], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
-      "id": "storm-desk", "name": "Storm Desk", "kind": "stormDesk", "icon": "🌀", "building": "savings-garden", "city": "singapore",
+      "id": "storm-desk", "name": "Storm Desk", "kind": "stormDesk", "icon": "🌀", "building": "storm-center", "city": "singapore",
       "topics": ["insurance", "investing"],
       "blurb": "Run a storm insurer from Singapore. Price each port against its expected loss, keep a 1-in-100 year inside what your capital can survive, buy reinsurance, then watch real storms cross the map and decide whether last-minute cover is worth the price.",
       "entryBlurb": "Help islands stay safe from storms! Pick who to insure, save enough for a bad year, and watch the storms spin by.",

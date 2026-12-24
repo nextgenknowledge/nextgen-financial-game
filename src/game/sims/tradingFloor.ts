@@ -1,5 +1,5 @@
 /**
- * Trading Floor Frenzy (Fin City Stock Exchange): three trading days on the floor. Hold a stock's
+ * Trading Floor Frenzy (The Trading Pit): three trading days on the floor. Hold a stock's
  * button to own it and let go to sell; every trade pays a fee and the spread. A ghost investor
  * bought the index at the opening bell and never traded, and most days it wins. Day two is a
  * hype day: one stock gets pumped, then dumped. Once you are an Associate on the Earnings Desk,

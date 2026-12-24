@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ACTIVITIES, ACTIVITY_BY_ID } from '@/game/activities';
-import { CITIES } from '@/world/cities';
+import { CITIES, isOpen } from '@/world/cities';
+import { jobsIn } from '@/game/cityJobs';
+import { EDGES } from '@/game/careers';
 import quests from '@/data/quests.json';
 import { buildTeacherReport, topicBand } from '@/game/progress/report';
 import { createWorld } from '@/game/world';
@@ -38,7 +40,7 @@ describe('content references', () => {
     for (const a of ACTIVITIES) {
       expect(KIND_IDS.has(a.kind), `${a.id}: kind ${a.kind}`).toBe(true);
       expect(cityIds, `${a.id}: city`).toContain(a.city);
-      if (!OUTDOOR.has(a.id)) expect(CITIES[a.city].buildings.some((b) => b.id === a.building), `${a.id}: building ${a.building} in ${a.city}`).toBe(true);
+      if (!OUTDOOR.has(a.id) && !RETIRED.has(a.id)) expect(CITIES[a.city].buildings.some((b) => b.id === a.building), `${a.id}: building ${a.building} in ${a.city}`).toBe(true);
       expect(a.entry || a.advanced, `${a.id}: needs at least one difficulty`).toBeTruthy();
     }
   });
@@ -56,6 +58,21 @@ describe('content references', () => {
   it('every activity is reachable from some station', () => {
     const used = new Set([...OUTDOOR, ...Object.values(CITIES).flatMap((c) => c.buildings.flatMap((b) => [...b.stations, ...(b.entryStations ?? [])].map((s) => s.activity)))]);
     for (const a of ACTIVITIES) if (!RETIRED.has(a.id)) expect(used.has(a.id), `${a.id} has no station`).toBe(true);
+  });
+
+  it('every world city follows one plan: a sim ahead and behind the square, its edge games left and right', () => {
+    for (const c of Object.values(CITIES).filter((x) => x.id !== 'park')) {
+      const at = (x: number, z: number) => c.buildings.find((b) => b.pos[0] === x && b.pos[1] === z)?.stations.map((s) => s.activity) ?? [];
+      const [main, second] = jobsIn(c.id);
+      expect(at(0, -44), c.id).toEqual([main.id]);
+      expect(at(0, 44), c.id).toEqual([second.id]);
+      const sides = [...at(-44, 0), ...at(44, 0)].filter(Boolean).sort();
+      expect(sides, c.id).toEqual(EDGES.filter((e) => e.sim === main.id && !jobsIn(c.id).some((j) => j.id === e.from)).map((e) => e.from).sort());
+      expect(main.building).toBe(c.buildings.find((b) => b.pos[0] === 0 && b.pos[1] === -44)!.id);
+      // Nothing closed, no two in one place
+      expect(c.buildings.every(isOpen), c.id).toBe(true);
+      expect(new Set(c.buildings.map((b) => b.pos.join())).size).toBe(c.buildings.length);
+    }
   });
 
   it('Advanced replacements stand in for real activities and are reachable in Advanced', () => {

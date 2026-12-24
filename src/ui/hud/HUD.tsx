@@ -304,7 +304,7 @@ function NavTips() {
       else if (!on('q3b-starter') && w.assets.properties.some((pr) => (pr.houseId || condoDef(pr.itemId)) && !pr.rented))
         tip('tipHome', 'You own a home now! To get there, open My Stuff in your FinPhone, go to Property, and tap Show the way. Its front door says Go home.');
       else if (!on('start-portal') && scene.location !== 'park' && !scene.interior)
-        tip('tipCity', 'New city! It has two big sims: the main event at the lit sign, and another behind the door with the red diamond. Follow the gold line to your next step. Click the minimap for the Map and the portal home.');
+        tip('tipCity', 'New city! Every city is laid out the same way: one big sim straight ahead, the other right behind you, and smaller games to the left and right that give you an edge. Shops are on the corners. Follow the gold line to your next step. Click the minimap for the Map and the portal home.');
     }, 1000);
     return () => clearInterval(id);
   }, []);

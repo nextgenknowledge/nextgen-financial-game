@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, migrateWorld } from '@/game/world';
 import { recordEvent } from '@/game/progress/events';
-import { QUEST_BY_ID, STORY, currentStep, inTutorial } from '@/game/progress/quests';
+import { QUEST_BY_ID, STORY, currentStep, inTutorial, openCities } from '@/game/progress/quests';
+import { ALL_JOBS, howToOpen } from '@/game/cityJobs';
 import { STARTER } from '@/game/starter';
 import { sameActivity } from '@/game/activities';
 import { CITIES } from '@/world/cities';
@@ -45,7 +46,19 @@ describe('the opening', () => {
     // Out of the tutorial, with the first lesson in the city it belongs to
     expect(inTutorial(w)).toBe(false);
     expect(cur(w)).toBe('buy-share');
+    // Playing both of a city's sims opens the next one, not the first alone
+    expect(w.progress.unlocked).not.toContain('san-francisco');
+    played(w, fx, 'ipo-bell', 0);
     expect(w.progress.unlocked).toContain('san-francisco');
+    expect(cur(w)).toBe('buy-share'); // the lesson is still to do
+  });
+
+  it('says how to open a closed city', () => {
+    const w = fresh();
+    expect(howToOpen(w, 'new-york')).toBe('Play The Loan Desk and Corner Café Cash Flow in the park to open New York.');
+    expect(howToOpen(w, 'london')).toMatch(/one at a time/);
+    played(w, [], 'loan-desk', 0);
+    expect(howToOpen(w, 'new-york')).toBe('Play Corner Café Cash Flow in the park to open New York.');
   });
 
   it('leaves enough money for the scooter even after a poor first run', () => {
@@ -78,13 +91,20 @@ describe('the opening', () => {
   it('runs through every city once, with a lesson after each of the first three', () => {
     expect(STORY).toEqual(['start-cafe', 'start-bank', 'start-ride', 'start-portal', 'q5-invest', 'q4-sf', 'q6-goal', 'q9-london', 'q8-networth', 'q10-hk', 'q11-sg']);
     // A city is always open before the story sends you there
-    const open = new Set(['park']);
-    for (const id of STORY) {
-      const q = QUEST_BY_ID.get(id)!;
-      for (const s of q.steps) if (s.goal.type === 'travel') expect(open.has(s.goal.target!), `${id} needs ${s.goal.target}`).toBe(true);
-      for (const l of q.reward.unlock ?? []) open.add(l);
-    }
-    expect(open.size).toBe(6);
+    const w = fresh();
+    const sims: string[] = [];
+    for (const id of STORY)
+      for (const s of QUEST_BY_ID.get(id)!.steps) {
+        if (s.goal.type === 'travel') expect(w.progress.unlocked, `${id} needs ${s.goal.target}`).toContain(s.goal.target);
+        if (s.goal.type === 'activity') {
+          sims.push(s.goal.target!);
+          w.progress.activities[s.goal.target!] = { best: 0, stars: 0, plays: 1, last: 0 };
+          openCities(w, []);
+        }
+      }
+    expect(w.progress.unlocked).toHaveLength(6);
+    // Both sims of every city are in the story
+    expect(sims.sort()).toEqual(ALL_JOBS.map((j) => j.id).sort());
   });
 
   it('keeps the shopping trip as a side quest', () => {

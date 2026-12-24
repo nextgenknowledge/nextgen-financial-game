@@ -1,6 +1,6 @@
 'use client';
 /**
- * Garage to Global (Business Registry Tower): agree the co-founder split, then run twelve quarters.
+ * Garage to Global (Garage Works): agree the co-founder split, then run twelve quarters.
  * Each quarter ticks by on its own while you hire, open branches, set marketing and choose the
  * company's structure; events pause it until you decide. Model: src/game/sims/garageGlobal.ts.
  */
