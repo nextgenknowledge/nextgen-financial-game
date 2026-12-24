@@ -690,6 +690,20 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "tap-pay": {
+      "ideas": [
+        "Card companies earn a small fee on each payment, but lose the full amount when a stolen card gets through.",
+        "Expected loss is the chance of fraud times the amount. Small payments skip the PIN because checking them costs more than it saves.",
+        "Fraud is rare, so most alarms are honest customers. Turning them away costs money too."
+      ],
+      "concepts": [
+        "expected-value"
+      ],
+      "entry": [
+        "A stolen card can cost a lot more than one sale earns.",
+        "Checks keep money safe, but they make people wait."
+      ]
+    },
     "gilt-desk": {
       "ideas": [
         "A gilt is a loan to the British government. When interest rates rise, older bonds pay less than new ones, so their price falls.",

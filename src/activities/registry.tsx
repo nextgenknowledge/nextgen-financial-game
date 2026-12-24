@@ -55,6 +55,7 @@ export const KINDS: Record<string, K> = {
   loanDesk: L(() => import('./kinds/games/CityJob')),
   auctionRoom: L(() => import('./kinds/games/CityJob')),
   earningsDesk: L(() => import('./kinds/games/CityJob')),
+  tapPay: L(() => import('./kinds/games/CityJob')),
   giltDesk: L(() => import('./kinds/games/CityJob')),
   ipoBell: L(() => import('./kinds/games/CityJob')),
   cafeCash: L(() => import('./kinds/games/CityJob')),

@@ -60,6 +60,7 @@
   ],
   "plazas": [],
   "buildings": [
+    {"id": "harbour-station", "name": "Harbour Station", "icon": "💳", "pos": [44, 44], "size": [22, 16, 11], "door": "north", "style": "office", "colors": {"wall": "#cfd6d2", "roof": "#2c4a4c", "trim": "#f2efe4", "accent": "#17696b"}, "blurb": "Trains, food and shops, all paid for with a tap of a card.", "entryBlurb": "A busy station where everyone pays by card!", "interior": {"floor": "#d8d0bf", "wall": "#e6e2d4", "theme": "bank"}, "interiorKind": "bank-hall", "stations": [{"activity": "tap-pay", "label": "Tap & Pay", "icon": "💳", "npc": "agent"}], "entryStations": [{"activity": "tap-pay", "label": "Tap & Pay", "icon": "💳", "npc": "agent"}]},
     {
       "id": "night-market",
       "name": "Temple Street Night Market",

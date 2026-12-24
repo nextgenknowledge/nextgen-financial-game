@@ -20,6 +20,8 @@ import { ROWS, allIn, deal, fairRow, landed, outlook, priceOf } from '@/game/sim
 import { ipo, usd } from './ipoRun';
 import { LIMIT as FLOOR, LOT, DUR, after, allServed, client, lean, worth } from '@/game/sims/giltDesk';
 import { gbp as sterling, gilt } from './giltRun';
+import { GATES } from '@/game/sims/tapPay';
+import { tap } from './tapRun';
 import { atSea, docks, picked, trust } from './docksRun';
 
 export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
@@ -27,6 +29,7 @@ export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
   'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
   'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
   'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'tap-pay': { entry: 'Goal: catch the red cards, but keep the queues moving.', advanced: 'Goal: check only where the likely loss beats the cost of the queue.' },
   'gilt-desk': { entry: 'Goal: trade with everyone, then make the beam level.', advanced: 'Goal: earn from clients and be level when the Bank changes rates.' },
   'ipo-bell': { entry: 'Goal: find the highest price where green buyers want all the shares.', advanced: 'Goal: price each company so it closes day one up 5 to 18%.' },
   'corner-cafe-cash': { entry: 'Goal: make money, and never let the tank run dry.', advanced: 'Goal: take on profitable work without missing a bill. Two misses and you close.' },
@@ -75,6 +78,20 @@ export const WHAT_NOW: Record<string, () => string> = {
     if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
     if (f.paid) return 'You backed this one. Look at the others, or close the year.';
     return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'tap-pay': () => {
+    const d = tap.run;
+    if (!d) return '';
+    if (d.phase === 'done') return 'See what you earned and what you lost, then start the next shift.';
+    const name = (i: number) => GATES[d.gates[i].id].name;
+    if (d.phase === 'ready') return 'Set the Phones gate to ID check, because a thief takes the most there. Leave the others on Tap, then open the gates.';
+    // The biggest danger first, then the longest needless queue
+    const order = d.gates.map((_, i) => i).sort((a, b) => GATES[d.gates[b].id].loss - GATES[d.gates[a].id].loss);
+    const risk = order.find((i) => d.gates[i].mode === 0 && d.gates[i].id !== 'train' && d.gates[i].queue.some((p) => p.flag));
+    if (risk !== undefined) return `There is a red card at the ${name(risk)} gate. Switch it to ID check!`;
+    const slow = order.find((i) => d.gates[i].mode === 2 && d.gates[i].queue.length >= 4 && !d.gates[i].queue.some((p) => p.flag));
+    if (slow !== undefined) return `The ${name(slow)} queue is long and has no red cards. Switch it to Tap.`;
+    return 'All good. Keep looking for red cards in the queues.';
   },
   'gilt-desk': () => {
     const d = gilt.run;

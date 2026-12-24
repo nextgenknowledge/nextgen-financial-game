@@ -1,5 +1,6 @@
 {
   "activities": [
+    {"id": "tap-pay", "name": "Tap & Pay", "kind": "tapPay", "icon": "💳", "building": "harbour-station", "city": "hong-kong", "topics": ["safety", "business"], "blurb": "Run the payment gates in a packed station. Every tap earns a small fee, and every fake card costs you the whole amount. Decide live which gates tap and go, which ask for a PIN and which check ID, while a card gang hunts for your weakest one.", "entryBlurb": "Run the card gates in a busy station! Catch the stolen red cards, but keep the queues short.", "entry": {}, "advanced": {}, "stars": [40, 65, 85], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "trade-docks", "name": "Trade Finance Docks", "kind": "tradeDocks", "icon": "🚢", "building": "business-registry", "city": "hong-kong",
       "topics": ["credit", "business"],

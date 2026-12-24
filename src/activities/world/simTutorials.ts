@@ -15,6 +15,7 @@ import { docks, picked } from './docksRun';
 import { cafe } from './cafeRun';
 import { ipo } from './ipoRun';
 import { gilt } from './giltRun';
+import { tap } from './tapRun';
 import { LIMIT as FLOOR, allServed, lean } from '@/game/sims/giltDesk';
 import { allIn, deal, fairRow, landed, priceOf } from '@/game/sims/ipoBell';
 import { answered, openOffer } from '@/game/sims/cafeCash';
@@ -160,6 +161,28 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'tap-pay': [
+    {
+      id: 'gates',
+      when: () => tap.run?.phase === 'ready',
+      ready: '.tp-lanes',
+      steps: [
+        { title: 'You run the card gates', text: 'Every person who pays earns you a fee. But some cards are fake, and then you lose the whole amount.', entry: 'Everyone here pays with a card, and you earn money each time. But some people have a stolen card!' },
+        { at: '.tp-lane[data-gate=phone]', title: 'Every gate is different', text: 'Here a thief takes $4,000, five times what an honest customer earns you. At the trains the loss is small, but the queue is long.', entry: 'This shows what you earn, and what a thief takes. A thief at the Phones gate takes the most.' },
+        { at: '.tp-lane[data-gate=phone] .tp-rules', title: 'Set the rule', text: 'Tap is instant, a PIN is slower, and an ID check is slowest but stops every fake. Pick something stricter for this gate.', entry: 'Tap is fast. An ID check is slow, but it catches every thief. Choose ID check here.', do: () => !tap.run || tap.run.phase !== 'ready' || tap.run.gates.some((g) => g.id === 'phone' && g.mode > 0) },
+        { at: '.tp-open', title: 'Open up', text: 'You can change every gate while the crowd moves. Watch the dots: each one is somebody waiting, and six is full.', entry: 'You can change the gates at any time. Press here when you are ready!', do: () => tap.run?.phase !== 'ready' },
+      ],
+    },
+    {
+      id: 'alarm',
+      when: () => tap.run?.phase === 'open' && tap.run.gates.some((g) => g.queue.slice(1).some((p) => p.flag)),
+      ready: '.tp-lanes',
+      steps: [
+        { at: '.tp-lanes', title: 'Someone set off the alarm', text: 'A yellow sign means the card looks odd. Most are honest people, so weigh it: a check is worth it if a thief here would take a lot, and not if the queue is long and the loss is small.', entry: 'See the red sign over somebody\u2019s head? That card is stolen. Switch that gate to ID check to catch them, then switch back so nobody waits too long.' },
+      ],
     },
   ],
 

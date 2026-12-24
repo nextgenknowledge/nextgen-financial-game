@@ -255,6 +255,21 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  tapPay: {
+    goal: 'Make the most profit each shift by checking only the payments that are worth checking.',
+    steps: [
+      'You earn a fee each time someone pays. If the card is fake, you lose the whole amount, which is many times the fee.',
+      'Each gate has three settings. Tap is fast and checks nothing. PIN takes twice as long and stops 6 in 10 fakes. ID check stops them all, but takes five times as long as a tap.',
+      'A queue holds six people. After that new customers give up, and their fees go with them. So a check costs you most where the crowd is thickest.',
+      'Compare the likely loss with the cost of waiting. A thief takes $250 at the trains but $4,000 at the phones, so the same alarm calls for a different answer.',
+      'An alarm is only a hint. Most of them are honest people, and when the ferry docks even more are. Do not stop a whole queue for one alarm at a cheap gate.',
+      'The card gang always goes for the gate where it can take the most. Close one door and it tries the next.',
+    ],
+    controls: [
+      { label: 'Tap, PIN or ID check', key: '1 to 4', does: 'Sets how strict a gate is. You can tap the gate itself too.' },
+      { label: 'Open the gates', key: 'Space', does: 'Starts the shift.' },
+    ],
+  },
   giltDesk: {
     goal: 'Earn from your clients, and have the beam level each time the Bank changes interest rates.',
     steps: [
@@ -1248,6 +1263,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  tapPay: {
+    goal: 'Stop the thieves without making everyone wait.',
+    steps: [
+      { icon: '💳', text: 'You earn money each time somebody pays at a gate.' },
+      { icon: '🪪', text: 'A red card is stolen. Switch that gate to ID check to catch the thief.' },
+      { icon: '⏳', text: 'ID checks are slow. Switch back to Tap, or people get tired of waiting and leave.' },
     ],
   },
   giltDesk: {
