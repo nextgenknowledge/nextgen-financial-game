@@ -47,7 +47,7 @@ export function seasonalOnEvent(w: WorldState, fx: Fx, ev: GameEvent, now = new 
   const before = w.progress.stats[k] ?? 0;
   if (before >= c.count) return;
   w.progress.stats[k] = Math.min(c.count, before + (c.useValue ? ev.value ?? 0 : 1));
-  if (w.progress.stats[k] >= c.count) fx.push({ type: 'toast', text: `${s.icon} ${s.name} challenge complete, claim it in FinPhone → Quests!`, icon: '🎉', tone: 'gold' });
+  if (w.progress.stats[k] >= c.count) fx.push({ type: 'toast', text: `${s.icon} ${s.name} challenge complete, claim it in FinPhone → Career!`, icon: '🎉', tone: 'gold' });
 }
 
 export function claimSeasonal(w: WorldState, fx: Fx, now = new Date()) {

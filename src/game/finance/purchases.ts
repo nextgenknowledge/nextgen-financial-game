@@ -11,6 +11,7 @@ import { recordEvent } from '../progress/events';
 import { uid } from '../world';
 import { vehicleDef } from '../sim/vehicleCatalog';
 import { storeFurniture, clearHome } from '../home';
+import { titleNeeded } from '../progress/title';
 import { outfitDef, furnitureDef, collectibleDef, petDef, plotDef, houseDef, condoDef, businessType, insurancePlan, subscriptionDef, itemDef } from '../sim/catalog';
 import { businessValue } from './netWorth';
 import { STARTER, starterPrice, useStarter } from '../starter';
@@ -48,6 +49,12 @@ function levelLocked(w: WorldState, fx: Fx, lvl?: number) {
     return true;
   }
   return false;
+}
+
+function titleLocked(w: WorldState, fx: Fx, item: { unlockTitle?: number; unlockLevel?: number }) {
+  const need = titleNeeded(w, item);
+  if (need) fx.push({ type: 'toast', text: `Opens when your career title is ${need}`, icon: '🔒', tone: 'info' });
+  return !!need;
 }
 
 /* ───────── Outfits, furniture, collectibles ───────── */
@@ -183,7 +190,7 @@ function whereRide(d: { name: string; type: string }) {
 export function buyVehicle(w: WorldState, fx: Fx, id: string, method: PayMethod) {
   const d = vehicleDef(id);
   if (!d || d.limited) return false;
-  if (levelLocked(w, fx, d.unlockLevel)) return false;
+  if (titleLocked(w, fx, d)) return false;
   const o = vehicleOffer(w, id);
   const ownedUid = uid('veh');
   const deal = method === 'cash' || method === 'card' ? starterPrice(w, 'ride', id) : null;
@@ -304,7 +311,7 @@ export function buildHouse(w: WorldState, fx: Fx, plotId: string, houseId: strin
   const prop = w.assets.properties.find((x) => x.plotId === plotId);
   const h = houseDef(houseId);
   if (!prop || !h || prop.houseId) return false;
-  if (levelLocked(w, fx, (h as { unlockLevel?: number }).unlockLevel)) return false;
+  if (titleLocked(w, fx, h)) return false;
   const cost = currentPrice(w, h.buildCost);
   if (downPct === null) {
     if (!spend(w, fx, cost, `Build ${h.name}`)) return false;
@@ -332,6 +339,7 @@ export function buildHouse(w: WorldState, fx: Fx, plotId: string, houseId: strin
 
 export function buyCondo(w: WorldState, fx: Fx, condoId: string, downPct: number | null) {
   const c = condoDef(condoId);
+  if (c && titleLocked(w, fx, c)) return false;
   if (!c) return false;
   const price = currentPrice(w, c.price);
   const propUid = uid('prop');

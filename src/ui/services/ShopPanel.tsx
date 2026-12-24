@@ -1,4 +1,5 @@
 'use client';
+import { titleNeeded } from '@/game/progress/title';
 import { currentStep } from '@/game/progress/quests';
 import { useState } from 'react';
 import { useUI } from '@/store/ui';
@@ -184,7 +185,7 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
   const v = list.find((x) => x.id === sel) ?? list[0];
   const o = vehicleOffer(w, v.id);
   const deal = starterPrice(w, 'ride', v.id);
-  const lock = v.unlockLevel && w.progress.level < v.unlockLevel;
+  const lock = titleNeeded(w, v);
   const buyNow = () => {
     const first = currentStep(w)?.step.id === 'ride-buy';
     act((d, fx) => void buyVehicle(d, fx, v.id, card ? 'card' : 'cash'));
@@ -209,6 +210,7 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
             <span className="trade-icon">{x.icon}</span>
             <b className="small">{x.name}</b>
             <span className="small mono" style={{ marginLeft: 'auto' }}>
+              {titleNeeded(w, x) && !owns(x.id) ? '🔒 ' : ''}
               {x.limited ? (
                 <span className="limited-mini">{owns(x.id) ? 'YOURS' : 'FREE'}</span>
               ) : starterPrice(w, 'ride', x.id) !== null ? (
@@ -239,7 +241,7 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
           <Stat label="Top speed" value={`${Math.round(v.topSpeed * 2.237)} mph`} />
         </StatGrid>
         {lock ? (
-          <div className="card tint-gold">🔒 Unlocks at level {v.unlockLevel}.</div>
+          <div className="card tint-gold">🔒 Opens when you are {/^[AEIOU]/.test(lock) ? 'an' : 'a'} <b>{lock}</b>. Play city sims to earn your next title: see Career on your FinPhone.</div>
         ) : (
           <div className="col" style={{ gap: 8 }}>
             {deal === null && payNow}
@@ -378,7 +380,7 @@ function RealEstate({ focusPlot }: { focusPlot?: string }) {
                     {property.houses.map((h) => {
                       const cost = currentPrice(w, h.buildCost);
                       const m = propertyOffer(w, cost, down, 30);
-                      const lock = (h as { unlockLevel?: number }).unlockLevel;
+                      const lock = titleNeeded(w, h);
                       return (
                         <div key={h.id} className="card flat">
                           <div className="row between wrap">
@@ -390,8 +392,8 @@ function RealEstate({ focusPlot }: { focusPlot?: string }) {
                           <div className="small muted">
                             {h.blurb} Upkeep {money(h.upkeep)}/mo · rents for ~{money(h.rent, { cents: false })}/mo
                           </div>
-                          {lock && w.progress.level < lock ? (
-                            <span className="small">🔒 Level {lock}</span>
+                          {lock ? (
+                            <span className="small">🔒 Opens at the title {lock}</span>
                           ) : (
                             <div className="row wrap" style={{ gap: 6 }}>
                               <Button size="small" variant="green" onClick={() => act((d, fx) => void buildHouse(d, fx, p.id, h.id, null))}>
@@ -423,6 +425,7 @@ function RealEstate({ focusPlot }: { focusPlot?: string }) {
             const price = currentPrice(w, c.price);
             const m = propertyOffer(w, price, down, 30);
             const cashflow = c.rent - c.upkeep - m.payment;
+            const lock = titleNeeded(w, c);
             return (
               <div key={c.id} className="card flat">
                 <div className="row between wrap">
@@ -439,14 +442,14 @@ function RealEstate({ focusPlot }: { focusPlot?: string }) {
                     With a mortgage ({money(m.payment)}/mo) monthly cash flow ≈ <b className={cashflow >= 0 ? 'good' : 'bad'}>{money(cashflow, { sign: true })}</b>
                   </div>
                 )}
-                <div className="row wrap" style={{ gap: 6 }}>
+                {lock ? <span className="small">🔒 Opens at the title {lock}</span> : <div className="row wrap" style={{ gap: 6 }}>
                   <Button size="small" variant="green" onClick={() => act((d, fx) => void buyCondo(d, fx, c.id, null))}>
                     Pay cash
                   </Button>
                   <Button size="small" variant="blue" onClick={() => act((d, fx) => void buyCondo(d, fx, c.id, down))}>
                     {money(m.down, { cents: false })} down + mortgage
                   </Button>
-                </div>
+                </div>}
               </div>
             );
           })}

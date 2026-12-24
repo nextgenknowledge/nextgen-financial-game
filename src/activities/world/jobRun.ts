@@ -12,10 +12,11 @@ import { getOff } from '@/world/ParkedVehicles';
 import { ACTIVITY_BY_ID } from '@/game/activities';
 import { CITIES } from '@/world/cities';
 import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
+import { titleOf } from '@/game/progress/title';
 import { recordEvent } from '@/game/progress/events';
 import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
 import type { RunEnd } from '../kinds/games/kit';
-import { CareerNote, UnlockNews, settleEdge } from '../kinds/games/career';
+import { CareerNote, TitleNews, UnlockNews, settleEdge } from '../kinds/games/career';
 import { BiggestCalls } from './SimFeedback';
 import { clearFeedback, isEntry, type Call, easeScore } from './feedback';
 import { Fragment, createElement } from 'react';
@@ -122,12 +123,15 @@ export function settleRun(id: string, run: Settled) {
     stats: { [servedKey(id)]: r.count, shiftsWorked: 1 },
   };
   let out: RewardOutcome | null = null;
+  const titleBefore = titleOf(getWorld()!).index;
   act((w, fx) => {
     w.progress.stats[bestKey] = Math.max(best, mine);
     out = finishActivity(w, fx, def, { score: r.score, summary: end.summary, stats: end.stats });
     recordEvent(w, fx, { type: 'shift', target: id, value: r.count });
+    if (titleOf(w).index > titleBefore) fx.push({ type: 'confetti' });
   });
   const edge = out ? settleEdge(id, (out as RewardOutcome).stars >= 2) : null;
+  if (titleOf(getWorld()!).index > titleBefore) end.extra = createElement(Fragment, null, createElement(TitleNews), end.extra);
   if (edge) end.extra = createElement(Fragment, null, end.extra, createElement(CareerNote, { result: edge }));
   shift.lastEnd = out ? { id, end, out, after } : null;
   playSfx(up || r.score >= 65 ? 'levelup' : 'star');

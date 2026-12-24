@@ -49,6 +49,9 @@ export function challengePlayable(c: ChallengeDef): boolean {
   return true;
 }
 
+/** Finished challenges whose reward is still to collect. */
+export const toClaim = (w: WorldState) => [...w.progress.daily.list, ...w.progress.weekly.list].filter((c) => !c.claimed && c.progress >= (challengeDef(c.id)?.count ?? Infinity)).length;
+
 function pick(pool: ChallengeDef[], w: WorldState, seedKey: string, n: number) {
   const eligible = pool.filter((c) => (!c.requires?.unlocked || w.progress.unlocked.includes(c.requires.unlocked as LocationId)) && challengePlayable(c));
   const rng = makeRng(hashString(seedKey + w.id));

@@ -7,7 +7,11 @@ import { adoptPet, buyVehicle, vehicleOffer } from '@/game/finance/purchases';
 import { financedSummary } from '@/game/finance/costSummary';
 import vehicles from '@/data/shop/vehicles.json';
 
-const world = (difficulty: 'entry' | 'advanced' = 'entry') => createWorld({ name: 'Secret World', nickname: 'Secret Nick', difficulty, seed: 4 });
+const world = (difficulty: 'entry' | 'advanced' = 'entry') => {
+  const w = createWorld({ name: 'Secret World', nickname: 'Secret Nick', difficulty, seed: 4 });
+  w.progress.flags.earlyShopper = true; // cars open by career title now; these tests are about paying for them
+  return w;
+};
 const tracked = (fx: Fx) => fx.flatMap((e) => (e.type === 'track' ? [e.name] : []));
 
 describe('analytics milestones', () => {

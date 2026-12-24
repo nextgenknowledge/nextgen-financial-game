@@ -10,6 +10,7 @@ function rich() {
   const w = createWorld({ name: 'Home', nickname: 'Fin', difficulty: 'entry', seed: 7 });
   w.finance.cash = 2_000_000;
   w.progress.level = 20;
+  w.progress.flags.earlyShopper = true; // homes open by career title now; this test is about furniture
   return w;
 }
 

@@ -3,7 +3,7 @@ import type { AvatarConfig, Difficulty, WorldState } from './types';
 import { randomSeed } from './rng';
 import { migrateStory, openCities } from './progress/quests';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export const DEFAULT_AVATAR: AvatarConfig = {
   skin: '#e8b48f',
@@ -168,6 +168,8 @@ export function migrateWorld(raw: unknown): WorldState {
   // v4 replaced the long tutorial with four short quests that start at the café.
   if ((w.version ?? 1) < 4) migrateStory(w);
   dockRanks(w);
+  // v5 moved homes and rides from levels to career titles: earlier players keep what their level had opened.
+  if ((w.version ?? 1) < 5 && w.progress?.flags) w.progress.flags.earlyShopper = true;
   if (w.progress?.unlocked && w.progress.activities) openCities(w, []);
   // Fill in any fields added after a save was made (defensive merge).
   const fresh = createWorld({ name: w.name, nickname: w.nickname, difficulty: w.difficulty, seed: w.seed });

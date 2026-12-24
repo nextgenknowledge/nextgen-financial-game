@@ -1,5 +1,5 @@
 {
-  "$comment": "Real Estate Office. Plots are land in the park neighborhood (pos is relative to the neighborhood landmark). Houses are built on plots you own. Condos are city apartments (no plot needed). appreciation = yearly value growth. upkeep = monthly maintenance; property tax (Advanced) is 1.1%/yr of value. rent = monthly rent if you rent it out. happiness applies while you live there.",
+  "$comment": "Real Estate Office. Plots are land in the park neighborhood (pos is relative to the neighborhood landmark). Houses are built on plots you own. Condos are city apartments (no plot needed). appreciation = yearly value growth. upkeep = monthly maintenance; property tax (Advanced) is 1.1%/yr of value. rent = monthly rent if you rent it out. happiness applies while you live there. unlockTitle = the career title that opens it (src/game/progress/title.ts); unlockLevel only matters to saves from before titles.",
   "plots": [
     { "id": "plot-a1", "name": "Maple Lane · Lot 1", "price": 6000, "pos": [-12, -30] },
     { "id": "plot-a2", "name": "Maple Lane · Lot 2", "price": 6200, "pos": [-12, -10] },
@@ -12,16 +12,16 @@
   ],
   "houses": [
     { "id": "tiny-house", "name": "Tiny House", "icon": "🛖", "buildCost": 18000, "upkeep": 60, "rent": 650, "happiness": 10, "appreciation": 0.03, "blurb": "Small, cozy and cheap to keep." },
-    { "id": "cottage", "name": "Cozy Cottage", "icon": "🏠", "buildCost": 42000, "upkeep": 120, "rent": 1350, "happiness": 18, "appreciation": 0.035, "blurb": "Two bedrooms and a garden." },
-    { "id": "family-home", "name": "Family Home", "icon": "🏡", "buildCost": 95000, "upkeep": 240, "rent": 2400, "happiness": 26, "appreciation": 0.04, "blurb": "Room for everyone, plus a garage." },
-    { "id": "modern-villa", "name": "Modern Villa", "icon": "🏘️", "buildCost": 220000, "upkeep": 520, "rent": 4800, "happiness": 36, "appreciation": 0.04, "unlockLevel": 12, "blurb": "Glass walls, rooftop deck, big upkeep." }
+    { "id": "cottage", "name": "Cozy Cottage", "icon": "🏠", "buildCost": 42000, "upkeep": 120, "rent": 1350, "happiness": 18, "appreciation": 0.035, "blurb": "Two bedrooms and a garden.", "unlockTitle": 1 },
+    { "id": "family-home", "name": "Family Home", "icon": "🏡", "buildCost": 95000, "upkeep": 240, "rent": 2400, "happiness": 26, "appreciation": 0.04, "blurb": "Room for everyone, plus a garage.", "unlockTitle": 3 },
+    { "id": "modern-villa", "name": "Modern Villa", "icon": "🏘️", "buildCost": 220000, "upkeep": 520, "rent": 4800, "happiness": 36, "appreciation": 0.04, "unlockLevel": 12, "blurb": "Glass walls, rooftop deck, big upkeep.", "unlockTitle": 4 }
   ],
   "condos": [
-    { "id": "sf-studio", "name": "San Francisco Studio", "icon": "🌉", "city": "san-francisco", "price": 85000, "upkeep": 260, "rent": 1900, "appreciation": 0.045, "happiness": 12, "blurb": "Tiny apartment, big rent." },
-    { "id": "london-flat", "name": "London Flat", "icon": "🎡", "city": "london", "price": 120000, "upkeep": 300, "rent": 2300, "appreciation": 0.035, "happiness": 14, "blurb": "Two-bed flat near the river." },
-    { "id": "ny-loft", "name": "New York Loft", "icon": "🗽", "city": "new-york", "price": 160000, "upkeep": 420, "rent": 3100, "appreciation": 0.04, "happiness": 16, "blurb": "Brick loft with tall windows." },
-    { "id": "hk-apartment", "name": "Hong Kong Harbor Apartment", "icon": "🌃", "city": "hong-kong", "price": 140000, "upkeep": 380, "rent": 2700, "appreciation": 0.03, "happiness": 14, "blurb": "Harbor views from the 30th floor." },
-    { "id": "sg-condo", "name": "Singapore Garden Condo", "icon": "🌴", "city": "singapore", "price": 130000, "upkeep": 340, "rent": 2500, "appreciation": 0.035, "happiness": 15, "blurb": "Pool, gardens, and a long-term investment." }
+    { "id": "sf-studio", "name": "San Francisco Studio", "icon": "🌉", "city": "san-francisco", "price": 85000, "upkeep": 260, "rent": 1900, "appreciation": 0.045, "happiness": 12, "blurb": "Tiny apartment, big rent.", "unlockTitle": 2 },
+    { "id": "london-flat", "name": "London Flat", "icon": "🎡", "city": "london", "price": 120000, "upkeep": 300, "rent": 2300, "appreciation": 0.035, "happiness": 14, "blurb": "Two-bed flat near the river.", "unlockTitle": 2 },
+    { "id": "ny-loft", "name": "New York Loft", "icon": "🗽", "city": "new-york", "price": 160000, "upkeep": 420, "rent": 3100, "appreciation": 0.04, "happiness": 16, "blurb": "Brick loft with tall windows.", "unlockTitle": 2 },
+    { "id": "hk-apartment", "name": "Hong Kong Harbor Apartment", "icon": "🌃", "city": "hong-kong", "price": 140000, "upkeep": 380, "rent": 2700, "appreciation": 0.03, "happiness": 14, "blurb": "Harbor views from the 30th floor.", "unlockTitle": 2 },
+    { "id": "sg-condo", "name": "Singapore Garden Condo", "icon": "🌴", "city": "singapore", "price": 130000, "upkeep": 340, "rent": 2500, "appreciation": 0.035, "happiness": 15, "blurb": "Pool, gardens, and a long-term investment.", "unlockTitle": 2 }
   ],
   "upgrades": [
     { "id": "solar", "name": "Solar Panels", "icon": "☀️", "cost": 9000, "upkeepChange": -40, "valueAdd": 7000 },

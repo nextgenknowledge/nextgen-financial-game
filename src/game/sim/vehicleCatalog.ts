@@ -26,6 +26,9 @@ export interface VehicleDef {
   happiness: number;
   blurb: string;
   leaseable?: boolean;
+  /** Career title that opens it (src/game/progress/title.ts). */
+  unlockTitle?: number;
+  /** Only for saves from before titles. */
   unlockLevel?: number;
   repairRisk?: number;
   bizBoost?: number;

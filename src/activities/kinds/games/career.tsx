@@ -6,6 +6,7 @@
 import { act, getWorld } from '@/store/game';
 import { career, jobName } from '@/game/cityJobs';
 import { UNLOCKS, bankEdge, inWords, edgeFrom, hasEdge, takeEdges, unlocksAt, unlocksFor, type Edge, type EdgeId } from '@/game/careers';
+import { opensAt, titleOf } from '@/game/progress/title';
 import { ACTIVITY_BY_ID } from '@/game/activities';
 
 /** A sim's name without a leading "The", for use after "the" or "your". */
@@ -48,6 +49,22 @@ export function CareerNote({ result }: { result: EdgeResult }) {
           <b>{state === 'new' ? `Edge earned: ${edge.name}.` : `You still hold ${edge.name}.`}</b> {edge.does} It lasts for your next {sim} season.
         </p>
       )}
+    </div>
+  );
+}
+
+/** A new overall title, and what it opens in the shops. */
+export function TitleNews() {
+  const w = getWorld();
+  if (!w) return null;
+  const t = titleOf(w);
+  const opens = opensAt(t.index);
+  return (
+    <div className="gk-career new title-news">
+      <small>New title</small>
+      <p>
+        <b>You are now {/^[AEIOU]/.test(t.name) ? 'an' : 'a'} {t.name}!</b> {opens.length ? `Now open in the shops: ${opens.join(', ')}.` : 'That is the top of the ladder.'}
+      </p>
     </div>
   );
 }

@@ -69,7 +69,7 @@ describe('FinPhone apps appear as needed', () => {
 
   it('a new player sees the basics only', () => {
     const w = world();
-    for (const id of ['bank', 'quests', 'map', 'learn', 'settings']) expect(appShown(w, id), id).toBe(true);
+    for (const id of ['bank', 'career', 'map', 'learn', 'settings']) expect(appShown(w, id), id).toBe(true);
     for (const id of ['goals', 'portfolio', 'bills', 'news', 'credit']) expect(appShown(w, id), id).toBe(false);
   });
 
@@ -80,6 +80,6 @@ describe('FinPhone apps appear as needed', () => {
     expect(appShown(w, 'goals')).toBe(true);
     const v = world();
     v.progress.level = 5;
-    for (const id of ['goals', 'portfolio', 'bills', 'news', 'credit', 'badges']) expect(appShown(v, id), id).toBe(true);
+    for (const id of ['goals', 'portfolio', 'bills', 'news', 'credit']) expect(appShown(v, id), id).toBe(true);
   });
 });

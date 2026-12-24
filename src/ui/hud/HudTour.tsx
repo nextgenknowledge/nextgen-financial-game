@@ -76,15 +76,15 @@ const STEPS = (k: Keys, touch: boolean): TourStep[] => [
   {
     target: '.quick-apps',
     title: 'Shortcuts',
-    entry: 'These buttons open your quests, your stuff, the map and the leaderboard, and let you tell us what you think.',
-    pro: 'Shortcuts to your quests (the number is rewards to collect), My Stuff, the map, the leaderboard and Leave a Review.',
+    entry: 'These buttons open your career, your stuff, the map and the leaderboard, and let you tell us what you think.',
+    pro: 'Shortcuts to your Career: your title, every sim and your challenges (a number means rewards to collect), My Stuff, the map, the leaderboard and Leave a Review.',
     mood: 'talking',
   },
   {
     target: '.mini-phone',
     title: 'Your FinPhone',
-    entry: 'Everything else lives in your FinPhone: your bank, net worth, quests and more. New apps pop up on it as you need them. Press ' + keyLabel(k.phone) + '.',
-    pro: 'Everything else is in your FinPhone: bank, net worth, quests, streak and more. Apps appear as you need them. Shortcut: ' + keyLabel(k.phone) + '.',
+    entry: 'Everything else lives in your FinPhone: your bank, net worth, career and more. New apps pop up on it as you need them. Press ' + keyLabel(k.phone) + '.',
+    pro: 'Everything else is in your FinPhone: bank, net worth, career, streak and more. Apps appear as you need them. Shortcut: ' + keyLabel(k.phone) + '.',
     mood: 'talking',
   },
   {

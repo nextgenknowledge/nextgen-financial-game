@@ -57,6 +57,8 @@ export function setInfiniteMoney(w: WorldState, on: boolean) {
 
 export function setLevel(w: WorldState, fx: Fx, level: number) {
   markAdmin(w);
+  // Homes and rides open by career title now; a level set here still opens them, as it used to
+  w.progress.flags.earlyShopper = true;
   const need = xpForLevel(level) - w.progress.xp;
   if (need > 0) grantXp(w, fx, need, { raw: true });
 }

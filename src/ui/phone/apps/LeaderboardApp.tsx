@@ -11,45 +11,13 @@ import { money } from '../../format';
 import { BOARD_SIZE, nicknameProblem, scoreEntry, type BoardRow } from '@/game/leaderboard';
 import { fetchBoard, LEADERBOARD_URL, sendScore, setScoreShared } from '../../leaderboard';
 import type { Difficulty } from '@/game/types';
-import { ALL_JOBS, bestText, career, jobName, playedJob, servedAt, simPicture } from '@/game/cityJobs';
-import { CITY_META } from '@/world/cities';
 
 type Load = { state: 'loading' } | { state: 'ok'; rows: BoardRow[] } | { state: 'error' };
 
-/** Your own record in every sim. Stays on this device. */
-function MySims() {
-  const w = useGame((s) => s.world!);
-  const done = ALL_JOBS.filter((j) => playedJob(w, j.id)).length;
-  return (
-    <Section title={`Your sims: ${done} of ${ALL_JOBS.length} played`}>
-      <ul className="ms-list">
-        {ALL_JOBS.map((j) => {
-          const a = w.progress.activities[j.id];
-          const best = w.progress.stats[`bestShift:${j.id}`] ?? 0;
-          const open = j.city === 'park' || w.progress.unlocked.includes(j.city);
-          return (
-            <li key={j.id} className={a?.plays ? undefined : 'new'}>
-              <img src={simPicture(j.id)} alt="" draggable={false} />
-              <span>
-                <b>{jobName(j.id)}</b>
-                <small>{CITY_META[j.city].name}</small>
-              </span>
-              <span className="ms-got">
-                <b>{a?.plays ? career(j.id, servedAt(w, j.id)).rank.name : open ? 'Not played yet' : 'City not open yet'}</b>
-                <small>{a?.plays ? [`${a.stars ?? 0} of 3 stars`, best > 0 ? `best ${bestText(j.id, best)}` : ''].filter(Boolean).join(', ') : ''}</small>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
 export function LeaderboardApp() {
   const w = useGame((s) => s.world!);
-  const [view, setView] = useState<Difficulty | 'sims'>(LEADERBOARD_URL ? w.difficulty : 'sims');
-  const tab: Difficulty = view === 'sims' ? w.difficulty : view;
+  const [view, setView] = useState<Difficulty>(w.difficulty);
+  const tab = view;
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const mine = useMemo(() => scoreEntry(w), [w]);
   // Checks the name as posted: scoreEntry shortens long nicknames (the game allows 20) to fit the board
@@ -78,7 +46,6 @@ export function LeaderboardApp() {
         <Section title="Leaderboard">
           <Empty icon="🏆">The Fin City leaderboard is coming soon. Keep growing your net worth!</Empty>
         </Section>
-        <MySims />
       </div>
     );
 
@@ -96,11 +63,9 @@ export function LeaderboardApp() {
         tabs={[
           { id: 'entry', label: '🌱 Entry' },
           { id: 'advanced', label: '🚀 Advanced' },
-          { id: 'sims', label: '⭐ My sims' },
         ]}
       />
-      {view === 'sims' && <MySims />}
-      {view !== 'sims' && <Section title={`Top ${BOARD_SIZE} players by net worth`} right={<Button size="small" onClick={refresh}>Refresh</Button>}>
+      <Section title={`Top ${BOARD_SIZE} players by net worth`} right={<Button size="small" onClick={refresh}>Refresh</Button>}>
         <p className="small muted" style={{ marginTop: 0 }}>The leaderboard only shows the top {BOARD_SIZE} players for Entry and for Advanced.</p>
         {load.state === 'loading' && <p className="small muted">Loading the leaderboard...</p>}
         {load.state === 'error' && (
@@ -119,7 +84,7 @@ export function LeaderboardApp() {
             ))}
           </ol>
         )}
-      </Section>}
+      </Section>
       {view === w.difficulty && (
         <Section title="Your spot">
           <p className="small" style={{ marginTop: 0 }}>

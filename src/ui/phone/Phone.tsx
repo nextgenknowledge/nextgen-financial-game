@@ -11,8 +11,7 @@ import { NetWorthApp } from './apps/NetWorthApp';
 import { PortfolioApp } from './apps/PortfolioApp';
 import { BillsApp } from './apps/BillsApp';
 import { BagApp } from './apps/BagApp';
-import { QuestsApp } from './apps/QuestsApp';
-import { BadgesApp } from './apps/BadgesApp';
+import { CareerApp } from './apps/CareerApp';
 import { CreditApp } from './apps/CreditApp';
 import { TaxesApp } from './apps/TaxesApp';
 import { NewsApp } from './apps/NewsApp';
@@ -21,6 +20,8 @@ import { LeaderboardApp } from './apps/LeaderboardApp';
 import { AdminApp } from './apps/AdminApp';
 import { LEADERBOARD_URL } from '../leaderboard';
 import { xpForLevel } from '@/game/progress/xp';
+import { titleOf } from '@/game/progress/title';
+import { toClaim } from '@/game/progress/challenges';
 import { netWorth } from '@/game/finance/netWorth';
 import { monthLabel } from '@/game/world';
 import { shortMoney } from '../format';
@@ -45,8 +46,7 @@ export const APPS: AppDef[] = [
   { id: 'portfolio', name: 'Investing', icon: '💹', color: '#2f6bdb' },
   { id: 'bills', name: 'Bills', icon: '🧾', color: '#e1553f' },
   { id: 'bag', name: 'My Stuff', icon: '🎒', color: '#8a5cf6' },
-  { id: 'quests', name: 'Quests', icon: '📜', color: '#ff8a3d' },
-  { id: 'badges', name: 'Badges', icon: '🏅', color: '#f06aa8' },
+  { id: 'career', name: 'Career', icon: '💼', color: '#ff8a3d' },
   // Hidden until the team's sheet is connected (docs/LEADERBOARD.md)
   ...(LEADERBOARD_URL ? [{ id: 'leaderboard', name: 'Leaderboard', icon: '🏆', color: '#c9952a' }] : []),
   { id: 'news', name: 'News', icon: '📰', color: '#4a5672' },
@@ -67,7 +67,7 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
   const difficulty = useGame((s) => s.world!.difficulty);
   // Apps appear as the player first needs them (./reveal.ts)
   const shown = useGame((s) => shownApps(s.world!, APPS.map((a) => a.id)).join(','));
-  const claimable = useGame((s) => [...s.world!.progress.daily.list, ...s.world!.progress.weekly.list].filter((c) => !c.claimed).length);
+  const claimable = useGame((s) => toClaim(s.world!));
 
   useEffect(() => {
     if (app)
@@ -136,7 +136,7 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
               <button key={a.id} className="app-icon" data-app={a.id} onClick={() => go(a.id)}>
                 <span className="app-tile" style={{ background: a.color }}>
                   {a.icon}
-                  {a.id === 'quests' && claimable > 0 && <span className="app-badge">{claimable}</span>}
+                  {a.id === 'career' && claimable > 0 && <span className="app-badge">{claimable}</span>}
                   {isNew.split(',').includes(`appNew:${a.id}`) && <span className="app-new">New</span>}
                 </span>
                 <span className="app-name">{a.name}</span>
@@ -150,8 +150,7 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
         {app === 'portfolio' && <PortfolioApp />}
         {app === 'bills' && <BillsApp />}
         {app === 'bag' && <BagApp tab={arg} />}
-        {app === 'quests' && <QuestsApp />}
-        {app === 'badges' && <BadgesApp />}
+        {app === 'career' && <CareerApp tab={arg} />}
         {app === 'credit' && <CreditApp />}
         {app === 'taxes' && <TaxesApp />}
         {app === 'news' && <NewsApp />}
@@ -184,7 +183,9 @@ function PhoneProfile() {
           <button type="button" className="fp-name" title="Change your nickname" onClick={() => open({ type: 'settings' })}>
             <b>{w.nickname}</b> <span aria-hidden="true">✏️</span>
           </button>
-          <span>{monthLabel(w.time.month)}</span>
+          <span>
+            {titleOf(w).name}, {monthLabel(w.time.month)}
+          </span>
         </div>
       </div>
       <div className="fp-stat">

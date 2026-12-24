@@ -20,6 +20,7 @@ import { useUI } from '@/store/ui';
 import { useSettings, keyLabel } from '@/store/settings';
 import { useScene } from '@/store/scene';
 import { nextStep } from '@/game/progress/next';
+import { toClaim } from '@/game/progress/challenges';
 import { recordEvent } from '@/game/progress/events';
 import { hourOf } from '@/engine/Sky';
 import { rt } from '@/engine/runtime';
@@ -320,7 +321,7 @@ function QuickApps() {
   const open = useUI((s) => s.open);
   const panel = useUI((s) => s.panel);
   const decor = useUI((s) => s.decor);
-  const claimable = useGame((s) => [...s.world!.progress.daily.list, ...s.world!.progress.weekly.list].filter((c) => !c.claimed).length);
+  const claimable = useGame((s) => toClaim(s.world!));
   const keys = useSettings((s) => s.keys);
   if (panel || decor) return null;
   const item = (id: string, name: string, icon: string, color: string, go: () => void, badge = 0, key?: string) => (
@@ -350,7 +351,7 @@ function QuickApps() {
   return (
     <nav className="quick-apps" aria-label="Shortcuts">
       <span className="qa-head">Shortcuts</span>
-      {item('quests', 'Quests', '📜', '#ff8a3d', phone('quests'), claimable)}
+      {item('career', 'Career', '💼', '#ff8a3d', () => (open({ type: 'phone', app: 'career', arg: claimable ? 'challenges' : undefined }), act((d, fx) => recordEvent(d, fx, { type: 'menu', target: 'phone' }))), claimable)}
       {item('bag', 'My Stuff', '🎒', '#8a5cf6', phone('bag'))}
       {item('map', 'Map', '🗺️', '#2f9a6a', () => open({ type: 'map' }), 0, keyLabel(keys.map))}
       <span className="qa-sep" aria-hidden="true" />

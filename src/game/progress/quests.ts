@@ -222,7 +222,7 @@ function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
   if (r.title && !w.progress.titles.includes(r.title)) {
     w.progress.titles.push(r.title);
     w.progress.activeTitle = r.title;
-    fx.push({ type: 'toast', text: `New title: ${r.title}`, icon: '🏅', tone: 'gold' });
+    fx.push({ type: 'toast', text: `New honor: ${r.title}`, icon: '🏅', tone: 'gold' });
   }
   if (r.item) {
     const it = outfits.items.find((i) => i.id === r.item);
@@ -232,9 +232,9 @@ function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
     }
   }
   for (const n of q.next ?? []) {
-    // Side quests join the Quests app quietly; only the story speaks up
+    // Side quests join the Career app quietly; only the story speaks up
     const side = q.onboarding && !QUEST_BY_ID.get(n)?.onboarding;
-    if (side && !w.progress.quests.completed.includes(n)) fx.push({ type: 'toast', text: `New side quest: ${QUEST_BY_ID.get(n)?.title}. It is in your Quests app.`, icon: QUEST_BY_ID.get(n)?.icon ?? '📜', tone: 'gold' });
+    if (side && !w.progress.quests.completed.includes(n)) fx.push({ type: 'toast', text: `New side quest: ${QUEST_BY_ID.get(n)?.title}. It is in Career on your FinPhone.`, icon: QUEST_BY_ID.get(n)?.icon ?? '📜', tone: 'gold' });
     startQuest(w, fx, n, side);
   }
 }

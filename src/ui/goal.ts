@@ -86,7 +86,7 @@ export const cityName = (c: LocationId) => CITY_META[c]?.name ?? c;
 
 /**
  * Whether the compass, gold trail, beacon and Narwhal lead to the next step (the Next card, see
- * src/game/progress/next.ts). On unless the player turned it off (Next card, Quests app, compass),
+ * src/game/progress/next.ts). On unless the player turned it off (Next card, Career app, compass),
  * so there is always a line to follow.
  */
 export function questWayOn(w: { progress: { flags: Record<string, unknown> } }): boolean {

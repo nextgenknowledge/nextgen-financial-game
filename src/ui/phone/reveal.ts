@@ -18,7 +18,6 @@ const RULES: Record<string, (w: WorldState) => boolean> = {
   networth: (w) => startedOrDone(w, 'q8-networth') || w.progress.level >= 3,
   portfolio: (w) => Object.values(w.finance.holdings).some((h) => h.shares > 0) || startedOrDone(w, 'q5-invest'),
   bills: (w) => w.finance.loans.length > 0 || w.finance.subscriptions.length > 0 || w.finance.summaries.length > 1,
-  badges: (w) => Object.keys(w.progress.achievements).length > 0,
   news: (w) => w.progress.level >= 3,
   calc: (w) => w.progress.level >= 3,
   leaderboard: (w) => ALL_JOBS.some((j) => playedJob(w, j.id)),
