@@ -59,6 +59,7 @@
   ],
   "plazas": [],
   "buildings": [
+    {"id": "gilt-house", "name": "Gilt House", "icon": "⚖️", "pos": [44, 44], "size": [20, 16, 15], "door": "north", "style": "civic", "colors": {"wall": "#cfc6b4", "roof": "#39423f", "trim": "#efe9da", "accent": "#2c5a49"}, "blurb": "Dealers trade government bonds here, and listen out for the Bank.", "entryBlurb": "Trade bonds and keep the big beam level!", "interior": {"floor": "#8a6a4c", "wall": "#3f5a50", "theme": "bank"}, "interiorKind": "bank-hall", "stations": [{"activity": "gilt-desk", "label": "Gilt Desk", "icon": "⚖️", "npc": "banker"}], "entryStations": [{"activity": "gilt-desk", "label": "Gilt Desk", "icon": "⚖️", "npc": "banker"}]},
     {
       "id": "london-market",
       "name": "Covered Market",

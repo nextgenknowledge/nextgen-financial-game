@@ -18,6 +18,8 @@ import { bestChoice, canDelay, forecast, openOffer, pending, plan } from '@/game
 import { cafe, cash } from './cafeRun';
 import { ROWS, allIn, deal, fairRow, landed, outlook, priceOf } from '@/game/sims/ipoBell';
 import { ipo, usd } from './ipoRun';
+import { LIMIT as FLOOR, LOT, DUR, after, allServed, client, lean, worth } from '@/game/sims/giltDesk';
+import { gbp as sterling, gilt } from './giltRun';
 import { atSea, docks, picked, trust } from './docksRun';
 
 export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
@@ -25,6 +27,7 @@ export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
   'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
   'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
   'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'gilt-desk': { entry: 'Goal: trade with everyone, then make the beam level.', advanced: 'Goal: earn from clients and be level when the Bank changes rates.' },
   'ipo-bell': { entry: 'Goal: find the highest price where green buyers want all the shares.', advanced: 'Goal: price each company so it closes day one up 5 to 18%.' },
   'corner-cafe-cash': { entry: 'Goal: make money, and never let the tank run dry.', advanced: 'Goal: take on profitable work without missing a bill. Two misses and you close.' },
   'trade-docks': { entry: 'Goal: lend money for each ship to someone who will pay it back.', advanced: 'Goal: earn fees on every sound deal without holding a debt nobody will pay.' },
@@ -72,6 +75,23 @@ export const WHAT_NOW: Record<string, () => string> = {
     if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
     if (f.paid) return 'You backed this one. Look at the others, or close the year.';
     return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'gilt-desk': () => {
+    const d = gilt.run;
+    if (!d) return '';
+    if (d.phase === 'done') return 'See what the change in rates did, then go to the next meeting.';
+    if (d.phase !== 'desk') return 'The Bank is speaking. If your beam is level, you are safe.';
+    const m = lean(d);
+    const times = Math.round(Math.abs(m) / (LOT[10] * DUR[10]));
+    const fix = `Press ${m > 0 ? 'Sell' : 'Buy'} ${times === 1 ? 'once' : `${times} times`} to make the beam level.`;
+    const c = client(d);
+    if (c) {
+      if (Math.abs(after(d, c)) > FLOOR) return `This trade would tip the beam over. ${fix} Then take it.`;
+      if (worth(d, c) <= 0) return 'This client offers a bad price, so you would lose money. Say no thanks.';
+      return `Take this deal. You earn ${sterling(c.earn)}, and you can level the beam afterwards.`;
+    }
+    if (!allServed(d)) return 'The next client is on the way.';
+    return times ? fix : 'The beam is level. You are ready for the Bank!';
   },
   'ipo-bell': () => {
     const d = ipo.run;

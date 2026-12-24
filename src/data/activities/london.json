@@ -1,5 +1,6 @@
 {
   "activities": [
+    {"id": "gilt-desk", "name": "Gilt Desk", "kind": "giltDesk", "icon": "⚖️", "building": "gilt-house", "city": "london", "topics": ["investing", "interest"], "blurb": "Deal in British government bonds on a giant balance beam. Every client earns you a little and tips it further. Long bonds pull hardest, so match what you own with what you owe before the Bank changes interest rates.", "entryBlurb": "Trade bonds on a giant balance beam! Help your clients, then make it level before the Bank changes interest rates.", "entry": {}, "advanced": {}, "stars": [40, 65, 85], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "auction-room", "name": "The Auction Room", "kind": "auctionRoom", "icon": "🔨", "building": "currency-exchange", "city": "london",
       "topics": ["investing", "business"],

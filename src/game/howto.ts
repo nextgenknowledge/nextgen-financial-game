@@ -255,6 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  giltDesk: {
+    goal: 'Earn from your clients, and have the beam level each time the Bank changes interest rates.',
+    steps: [
+      'Clients sell you bonds or buy them from you, and you earn a little on each trade. Bonds you own go on the right of the beam. Bonds you owe go on the left.',
+      'When rates rise, bonds lose value: you lose on what you own and gain on what you owe. When rates fall, it is the other way round. On a level beam the two cancel out.',
+      'A bond sits as far out as its duration, 2, 8 or 16 years. So £5M of 30-year bonds pulls as hard as £40M of 2-year bonds.',
+      'Trading with other dealers costs a little each time, so let one client balance another when you can. Some clients offer you a bad price. Turn them down.',
+      'The headline hints which way rates will go, and it is right about three times in four. A small lean that way is fine. A big one is a gamble.',
+      'If the beam stays on the floor for more than three seconds, the risk desk sells everything at a poor price. At higher ranks long and short rates move apart, so balance long bonds with long bonds.',
+    ],
+    controls: [
+      { label: 'Deal or No thanks', key: 'Y and N', does: 'Answer the client at your counter before they walk out.' },
+      { label: 'Buy and Sell', key: 'Left and Right', does: 'Add weight to a side with the bond you picked (1, 2 or 3). You can tap the beam too.' },
+      { label: 'Ready for the Bank', key: 'Space', does: 'Once everyone is served, hear the decision early.' },
+    ],
+  },
   ipoBell: {
     goal: 'Open each company at a price buyers will still be happy with at the end of the day.',
     steps: [
@@ -1232,6 +1248,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  giltDesk: {
+    goal: 'Trade with your clients, then level the beam before the Bank speaks.',
+    steps: [
+      { icon: '🤝', text: 'Clients sell you bonds or buy them from you. You earn a little each time.' },
+      { icon: '⚖️', text: 'Every trade tips the beam. Buy or sell 10-year bonds to make it level again.' },
+      { icon: '🏛️', text: 'Then the Bank changes interest rates. A level beam keeps your money safe either way.' },
     ],
   },
   ipoBell: {

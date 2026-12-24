@@ -4,7 +4,7 @@ import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { FIRSTS, SHOE, allIn, check, deal, demand, goodOpenings, ipoScore, ipoTakeaway, landed, missed, nextDeal, openIpo, outlook, priceOf, putFirst, raisedAll, ring, setRow, settleShoe, shoeRight, stepIpo, finished, type Deal, type Ipo, type IpoEvent, type Order } from '@/game/sims/ipoBell';
-import { calm, celebrate, clearFeedback, easeScore, guard, money, verdict, type Call } from './feedback';
+import { calm, celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const IPO = 'ipo-bell';
@@ -194,7 +194,7 @@ export function endIpo() {
   const lined = d.entry || d.deals.every((k) => !k.out || k.out.keepers > k.out.bestKeepers - 0.05);
   settleRun(IPO, {
     calls: ipo.calls,
-    score: easeScore(ipoScore(d), d.entry),
+    score: ipoScore(d),
     count: good,
     best: Math.max(0, Math.round(d.fees)),
     icon: '📣',

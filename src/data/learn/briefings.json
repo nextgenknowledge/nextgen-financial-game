@@ -690,6 +690,21 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "gilt-desk": {
+      "ideas": [
+        "A gilt is a loan to the British government. When interest rates rise, older bonds pay less than new ones, so their price falls.",
+        "Duration is how much a price moves for each 1% change in rates. Long bonds move much more than short ones.",
+        "A dealer does not guess where rates are going. Matching what you own with what you owe lets the two cancel out."
+      ],
+      "concepts": [
+        "bond",
+        "duration"
+      ],
+      "entry": [
+        "A bond is a loan. It pays you interest, then gives your money back.",
+        "When interest rates go up, older bonds are worth less."
+      ]
+    },
     "ipo-bell": {
       "ideas": [
         "In an IPO a company sells shares to the public for the first time. A bank collects orders and sets one price for everyone.",

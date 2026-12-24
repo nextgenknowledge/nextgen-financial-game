@@ -14,6 +14,8 @@
 import { docks, picked } from './docksRun';
 import { cafe } from './cafeRun';
 import { ipo } from './ipoRun';
+import { gilt } from './giltRun';
+import { LIMIT as FLOOR, allServed, lean } from '@/game/sims/giltDesk';
 import { allIn, deal, fairRow, landed, priceOf } from '@/game/sims/ipoBell';
 import { answered, openOffer } from '@/game/sims/cafeCash';
 import { desk } from './deskRun';
@@ -158,6 +160,29 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'gilt-desk': [
+    {
+      id: 'beam',
+      when: () => gilt.run?.phase === 'desk' && !!document.querySelector('.gd-client'),
+      ready: '.gd-client',
+      steps: [
+        { title: 'Your balance beam', text: 'Bonds you own stand on the right, bonds you owe on the left. The longer a bond lasts, the further out it sits and the harder it pulls.', entry: 'A bond is a loan that pays you back later. Bonds you own go on the right side. Bonds you owe to someone go on the left.' },
+        { at: '.gd-client', title: 'Your clients', text: 'You earn a little on every trade, but each one adds weight. The gold ghost on the beam shows where it would land. Take this one, or turn it down if the price is bad.', entry: 'This client wants to trade. You earn a little, and the glowing block shows where the bonds would go. Press Deal!', do: () => !gilt.run || gilt.run.phase !== 'desk' || gilt.run.meetings[gilt.run.i].clients.some((c) => c.state === 'yes' || c.state === 'no' || c.state === 'left') },
+        { at: '.gd-lean', title: 'What the lean means', text: 'This is what you win or lose if rates move a quarter point. Level means close to zero both ways, whatever the Bank does.', entry: 'The beam is leaning, so a change in interest rates could cost you money. These numbers show how much.' },
+        { at: '.gd-hedge', title: 'Balance it', text: 'Pick a bond, then sell to add weight on the left or buy to add it on the right. Long bonds move the beam most. Each trade costs a little, so see if the next client does it for you.', entry: 'These buttons add weight to one side. You can use them any time to make the beam level.' },
+      ],
+    },
+    {
+      id: 'level',
+      when: () => gilt.run?.phase === 'desk' && allServed(gilt.run),
+      ready: '.gd-ready',
+      steps: [
+        { at: '.gd-hedge', only: 'entry', title: 'Make it level', text: '', say: () => (gilt.run && Math.abs(lean(gilt.run)) > FLOOR * 0.09 ? `The beam leans ${lean(gilt.run) > 0 ? 'right. Press Sell' : 'left. Press Buy'} until it is level.` : 'The beam is level. Well done!'), do: () => !gilt.run || gilt.run.phase !== 'desk' || Math.abs(lean(gilt.run)) <= FLOOR * 0.09 },
+        { at: '.gd-ready', title: 'Now the Bank', text: 'Nobody knows for sure which way rates will go. With a level beam you do not need to.', do: () => gilt.run?.phase !== 'desk' },
+      ],
     },
   ],
 
