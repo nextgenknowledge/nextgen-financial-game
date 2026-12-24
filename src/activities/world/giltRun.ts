@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { DUR, LIMIT, LOT, STEADY, after, allServed, client, giltScore, giltTakeaway, hedge, isLevel, lean, levelMeetings, levelOf, met, meeting, nextMeeting, openGilt, ready, serve, stepGilt, worth, type Gilt, type GiltEvent, type Meeting, type Term } from '@/game/sims/giltDesk';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const GILT = 'gilt-desk';
@@ -36,7 +37,7 @@ const tell = (say: string, bad = false) => Object.assign(gilt, { say, bad, sayAt
 export function startGiltRun() {
   const w = getWorld();
   if (!w) return;
-  gilt.run = openGilt(career(GILT, servedAt(w, GILT)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  gilt.run = openGilt(career(GILT, servedAt(w, GILT)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(GILT));
   Object.assign(gilt, { term: 10, say: '', bad: false, sayAt: 0, ready: false, leaving: 0, calls: [] });
   enterShiftRoom(GILT, GILT_SCENE);
 }

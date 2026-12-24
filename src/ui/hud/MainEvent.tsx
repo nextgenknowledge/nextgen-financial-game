@@ -1,7 +1,8 @@
 'use client';
 /**
- * A city's main event, its finance sim, kept in front of the player. Arriving brings up a big
- * picture card; walking off tucks it into a small Play button at the top that stays while you're there.
+ * A city's two finance sims, kept in front of the player. Arriving brings up a big picture card with
+ * both, the one you have not played first; walking off tucks it into a small button at the top that
+ * brings the card back.
  */
 import { useEffect, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,7 +14,7 @@ import { isTyping } from '@/engine/input';
 import { playSfx } from '@/engine/audio';
 import { CITY_META } from '@/world/cities';
 import { EDGES, edgesFor } from '@/game/careers';
-import { CITY_JOBS, JOB_BY_ID, bestText, career, jobIn, jobName, servedAt, simPicture } from '@/game/cityJobs';
+import { ALL_JOBS, JOB_BY_ID, bestText, career, isMain, jobName, leadJob, partner, playedJob, servedAt, simPicture } from '@/game/cityJobs';
 import type { LocationId } from '@/game/types';
 import { startShift } from '@/activities/world/jobRun';
 import { useRide } from '@/world/ParkedVehicles';
@@ -42,7 +43,9 @@ export function MainEvent() {
   // Brand new players learn to walk first
   const learning = useGame((s) => s.world!.progress.quests.active.some((a) => a.id === 'q1-welcome'));
   const [big, setBig] = useState<LocationId | null>(null);
-  const job = jobIn(city);
+  const lead = useGame((s) => leadJob(s.world, city).id);
+  const job = JOB_BY_ID.get(lead)!;
+  const other = partner(lead);
   const free = !inside && !busy && !riding;
 
   // Once per arrival, when the opening sweep over the city is done
@@ -87,11 +90,11 @@ export function MainEvent() {
   if (!open) {
     // Brand new players finish learning to walk first; the Next card says when it is time
     const pill = run || learning ? null : (
-      <button type="button" className={`me-pill${low ? ' low' : ''}`} onClick={() => play(job.id)} title={`Play ${jobName(job.id)}`}>
+      <button type="button" className={`me-pill${low ? ' low' : ''}`} onClick={() => (playSfx('pop'), setBig(city))} title={`${jobName(job.id)}${other ? ` and ${jobName(other.id)}` : ''}`}>
         <img src={simPicture(job.id)} alt="" draggable={false} />
         <span>
-          <small>{CITY_META[city].name}&apos;s main event</small>
-          <b>{jobName(job.id)}</b>
+          <small>{CITY_META[city].name}&apos;s two sims</small>
+          <b>{jobName(job.id)}{other && <i> + 1 more</i>}</b>
         </span>
         <em>Play</em>
       </button>
@@ -102,7 +105,7 @@ export function MainEvent() {
   // The small button lives in the top-middle stack; the card gets the whole screen to sit in
   if (!hud) return null;
   return createPortal(
-    <section className="me-card" aria-label={`${CITY_META[city].name}'s main event`}>
+    <section className="me-card" aria-label={`${CITY_META[city].name}'s two sims`}>
       <MainEventBody id={job.id}>
         <button type="button" className="me-play" onClick={() => play(job.id)}>
           Play now{!isTouch() && <kbd>Enter</kbd>}
@@ -111,6 +114,7 @@ export function MainEvent() {
           Look around first
         </button>
       </MainEventBody>
+      {other && <OtherSim id={other.id} onGo={() => play(other.id)} />}
     </section>,
     hud,
   );
@@ -141,7 +145,7 @@ export function MainEventBody({ id, children }: { id: string; children?: ReactNo
     <>
       <div className="me-pic">
         <img src={simPicture(id)} alt={`${jobName(id)} being played`} draggable={false} />
-        <span>{CITY_META[job.city].name}&apos;s main event</span>
+        <span>{isMain(id) ? `${CITY_META[job.city].name}'s main event` : `Also in ${CITY_META[job.city].name}`}</span>
       </div>
       <div className="me-text">
         <b>{jobName(id)}</b>
@@ -154,10 +158,33 @@ export function MainEventBody({ id, children }: { id: string; children?: ReactNo
   );
 }
 
-/** Edges from the city's building games: the ones you hold, or how to get one. */
+/** The city's other sim, one line under the big one. */
+function OtherSim({ id, onGo }: { id: string; onGo?: () => void }) {
+  const w = useGame((s) => s.world!);
+  const job = JOB_BY_ID.get(id)!;
+  const body = (
+    <>
+      <img src={simPicture(id)} alt="" draggable={false} />
+      <span>
+        <small>{playedJob(w, id) ? `Your rank: ${career(id, servedAt(w, id)).rank.name}` : isMain(id) ? 'Main event' : 'New for you'}</small>
+        <b>{jobName(id)}</b>
+        <q>{job.pitch}</q>
+      </span>
+    </>
+  );
+  if (!onGo) return <div className="me-other">{body}</div>;
+  return (
+    <button type="button" className="me-other" onClick={onGo}>
+      {body}
+      <em>Play</em>
+    </button>
+  );
+}
+
+/** Edges for this sim: the ones you hold, or how to get one. */
 function EdgeLine({ id }: { id: string }) {
   const w = useGame((s) => s.world!);
-  const all = EDGES.filter((e) => e.sim === id);
+  const all = EDGES.filter((e) => e.sim === id).slice(0, 2);
   if (!all.length) return null;
   const held = edgesFor(w, id);
   return (
@@ -167,11 +194,12 @@ function EdgeLine({ id }: { id: string }) {
   );
 }
 
-/** The sim on the map of any city: play it here, or travel there for it. */
+/** The sims on the map of any city: play them here, or travel there. */
 export function MapMainEvent({ city }: { city: LocationId }) {
   const here = useScene((s) => s.location) === city;
   const unlocked = useGame((s) => s.world!.progress.unlocked.includes(city));
-  const id = jobIn(city).id;
+  const id = useGame((s) => leadJob(s.world, city).id);
+  const other = partner(id);
   return (
     <section className="me-card me-map">
       <MainEventBody id={id}>
@@ -183,19 +211,21 @@ export function MapMainEvent({ city }: { city: LocationId }) {
           <span className="me-locked">Opens with {CITY_META[city].name}. Keep following your quests.</span>
         )}
       </MainEventBody>
+      {other && <OtherSim id={other.id} onGo={here && unlocked ? () => play(other.id) : undefined} />}
     </section>
   );
 }
 
-/** After a run: the next city's sim, newest to the player first. */
+/** After a run: the sim to try next. This city's other one if it is new to you, then new ones elsewhere. */
 export function NextMainEvent({ id, onGo }: { id: string; onGo: () => void }) {
   const w = useGame((s) => s.world!);
-  const at = CITY_JOBS.findIndex((j) => j.id === id);
-  const others = CITY_JOBS.map((_, i) => CITY_JOBS[(at + 1 + i) % CITY_JOBS.length]).filter((j) => j.id !== id && j.city !== JOB_BY_ID.get(id)?.city && w.progress.unlocked.includes(j.city));
-  const played = (j: { id: string }) => (w.progress.activities[j.id]?.plays ?? 0) > 0;
-  const next = others.find((j) => !played(j)) ?? others[0];
+  const mate = partner(id);
+  const at = ALL_JOBS.findIndex((j) => j.id === id);
+  const others = ALL_JOBS.map((_, i) => ALL_JOBS[(at + 1 + i) % ALL_JOBS.length]).filter((j) => j.id !== id && (j.city === 'park' || w.progress.unlocked.includes(j.city)));
+  const next = (mate && !playedJob(w, mate.id) ? mate : undefined) ?? others.find((j) => !playedJob(w, j.id)) ?? others[0];
   if (!next) return null;
-  const done = CITY_JOBS.filter(played).length;
+  const here = next.city === mate?.city;
+  const done = ALL_JOBS.filter((j) => playedJob(w, j.id)).length;
   return (
     <button
       type="button"
@@ -203,17 +233,18 @@ export function NextMainEvent({ id, onGo }: { id: string; onGo: () => void }) {
       onClick={() => {
         playSfx('pop');
         onGo();
-        travelTo(next.city);
+        if (here) startShift(next.id);
+        else travelTo(next.city);
       }}
     >
       <img src={simPicture(next.id)} alt="" draggable={false} />
       <span>
-        <small>{done < CITY_JOBS.length ? `You've played ${done} of ${CITY_JOBS.length} main events. Next:` : 'Next main event:'}</small>
+        <small>{done < ALL_JOBS.length ? `You've played ${done} of ${ALL_JOBS.length} sims. Next:` : 'Play another sim:'}</small>
         <b>
-          {jobName(next.id)}, {CITY_META[next.city].name}
+          {jobName(next.id)}, {here ? 'right here' : CITY_META[next.city].name}
         </b>
       </span>
-      <em>Travel there</em>
+      <em>{here ? 'Play it' : 'Travel there'}</em>
     </button>
   );
 }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '@/game/rng';
 import { EDGES, UNLOCKS } from '@/game/careers';
-import { CITY_JOBS } from '@/game/cityJobs';
+import { ALL_JOBS, CITY_JOBS, JOB_BY_ID, jobsIn, partner } from '@/game/cityJobs';
 import { askThem, expected, fundingOf, openDesk, questionsOf, now } from '@/game/sims/loanDesk';
 import { feeOf, openDock } from '@/game/sims/tradeDocks';
 import { pitching, startFund } from '@/game/sims/ventureFund';
@@ -18,11 +18,18 @@ import { RERATE, newDisaster, premium, roll, setPick, startSeason } from '@/game
 import { INDEX_FEE, decide, newFuture, tick as fyTick, WORK_AGE } from '@/game/sims/futureYou';
 import { INFLATION_DAY, costOf, newShop, product, refPrice } from '@/game/sims/shopkeeper';
 import { WAR_AT, accepts, newRush } from '@/game/sims/exchangeRush';
+import { openCafe, room } from '@/game/sims/cafeCash';
+import { openIpo, ring, stepIpo } from '@/game/sims/ipoBell';
+import { COST, costOf as hedgeCost, openGilt } from '@/game/sims/giltDesk';
+import { openTap, serveTime } from '@/game/sims/tapPay';
+import { openCareer } from '@/game/sims/startupOffer';
+import { openBand } from '@/game/sims/policyBand';
+import { costScale, startDesk } from '@/game/sims/earningsDesk';
 
 describe('every city is a career', () => {
   it('each city sim has two edges and two unlocks, from different building games', () => {
     for (const job of CITY_JOBS) {
-      const edges = EDGES.filter((e) => e.sim === job.id);
+      const edges = EDGES.filter((e) => e.sim === job.id && !JOB_BY_ID.has(e.from));
       const unlocks = UNLOCKS.filter((u) => u.sim === job.id);
       expect(edges, job.id).toHaveLength(2);
       expect(unlocks.map((u) => u.rank).sort(), job.id).toEqual([1, 2]);
@@ -30,6 +37,49 @@ describe('every city is a career', () => {
       expect(new Set(unlocks.map((u) => u.activity))).toEqual(new Set(edges.map((e) => e.from)));
     }
   });
+});
+
+describe('two sims in every city', () => {
+  it('each city has two, and each earns an edge for the other', () => {
+    expect(ALL_JOBS).toHaveLength(12);
+    for (const job of ALL_JOBS) {
+      expect(jobsIn(job.city)).toHaveLength(2);
+      const mate = partner(job.id)!;
+      expect(mate.city).toBe(job.city);
+      expect(partner(mate.id)!.id).toBe(job.id);
+      const made = EDGES.filter((e) => e.from === job.id);
+      expect(made.map((e) => e.sim), job.id).toEqual([mate.id]);
+    }
+    expect(new Set(EDGES.map((e) => e.from)).size).toBe(EDGES.length);
+  });
+
+  for (const level of ['entry', 'advanced'] as const)
+    it(`every edge between sims changes its sim (${level})`, () => {
+      const r = () => makeRng(21);
+      expect(room(openCafe(0, r(), level, ['bankers-word']))).toBe(room(openCafe(0, r(), level)) + 2000);
+      const fee = (edges: string[]) => {
+        const d = openIpo(0, r(), level, edges);
+        for (let i = 0; i < 400 && d.phase === 'book' && !d.deals[0].out; i++) {
+          stepIpo(d, 0.1);
+          ring(d);
+        }
+        return d.deals[0].out!.fee;
+      };
+      expect(fee(['star-analyst'])).toBeCloseTo(fee([]) * 1.2, 6);
+      expect(hedgeCost(openGilt(0, r(), level, ['dealer-lines']))).toBeCloseTo(COST / 2, 9);
+      const [tap, plain] = [openTap(0, r(), level, ['port-scanners']), openTap(0, r(), level)];
+      expect(serveTime(tap, 2)).toBeLessThan(serveTime(plain, 2));
+      expect(serveTime(tap, 0)).toBe(serveTime(plain, 0));
+      expect(openCareer(0, r(), level, ['founder-friends']).chapters.every((c) => c.gap === 3)).toBe(true);
+      expect(openCareer(0, r(), level).chapters.every((c) => c.gap === 8)).toBe(true);
+      expect(openBand(0, r(), level, ['rainy-day-fund']).reserves).toBe(openBand(0, r(), level).reserves + 15);
+      expect(fundingOf(openDesk(0, r(), ['cafe-regulars'], level))).toBeCloseTo(0.027, 9);
+      expect(costScale(startDesk(0, r(), ['first-call'], level))).toBeCloseTo(0.8, 9);
+      expect(feeOf(openDock(0, r(), ['card-network'], level), 'loan')).toBeCloseTo(feeOf(openDock(0, r(), [], level), 'loan') * 1.05, 9);
+      expect(startFund(0, r(), ['old-colleagues'], level).hours).toBe(startFund(0, r(), [], level).hours + 1);
+      expect(expensesOf(startStorm(0, r(), ['steady-prices'], level))).toBeCloseTo(0.12, 9);
+      expect(startRoom(0, r(), ['bond-friends'], level).edges).toContain('bond-friends');
+    });
 });
 
 describe('edges change the sims', () => {

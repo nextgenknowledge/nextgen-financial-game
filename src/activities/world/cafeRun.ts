@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { EARLY, LATER, RESCUE, STEP, answer, answered, bestChoice, borrow, cafeScore, cafeTakeaway, carries, collectNow, forecast, openCafe, openOffer, payLater, pending, plan, repay, room, soundCalls, stepCafe, type Cafe, type CafeEvent, type Choice, type Flow, type Offer } from '@/game/sims/cafeCash';
 import { clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const CAFE = 'corner-cafe-cash';
@@ -33,7 +34,7 @@ const tell = (say: string, bad = false) => Object.assign(cafe, { say, bad, sayAt
 export function startCafeRun() {
   const w = getWorld();
   if (!w) return;
-  cafe.run = openCafe(career(CAFE, servedAt(w, CAFE)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  cafe.run = openCafe(career(CAFE, servedAt(w, CAFE)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(CAFE));
   Object.assign(cafe, { pick: null, view: 'take', say: '', bad: false, sayAt: 0, ready: false, leaving: 0, calls: [] });
   enterShiftRoom(CAFE, CAFE_SCENE);
 }

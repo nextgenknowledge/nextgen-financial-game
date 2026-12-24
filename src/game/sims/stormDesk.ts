@@ -180,7 +180,7 @@ export interface Desk {
   edges: string[];
 }
 /** Claims know-how (Disaster Year): a leaner office, so running costs take less of each premium. */
-export const expensesOf = (d: { edges: string[] }) => (d.edges.includes('claims-knowhow') ? 0.1 : EXPENSES);
+export const expensesOf = (d: { edges: string[] }) => (d.edges.includes('claims-knowhow') ? 0.1 : EXPENSES) - (d.edges.includes('steady-prices') ? 0.03 : 0);
 /** Pension money (Future You): pension funds buy catastrophe bonds, so the reinsurer's markup is smaller. */
 export const markupOf = (d: { edges: string[] }) => (d.edges.includes('pension-money') ? 1.06 : 1.18);
 

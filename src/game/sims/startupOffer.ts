@@ -87,6 +87,8 @@ export interface Ask {
 }
 export type Ending = 'big' | 'meh' | 'shut';
 export interface Chapter {
+  /** Months without pay if the company shuts under you. */
+  gap: number;
   offers: Offer[];
   pick: number | null;
   /** Doing well once the news is out. */
@@ -116,6 +118,7 @@ export interface Career {
   rank: OfferRank;
   entry: boolean;
   chapters: Chapter[];
+  edges: string[];
   i: number;
   phase: 'choose' | 'years' | 'ask' | 'buy' | 'exit' | 'done' | 'over';
   t: number;
@@ -185,7 +188,7 @@ export function pathEv(o: Offer, c: Chapter, from: number, at: number | null, kn
   if (c.strong) return month(from, MONTHS, pay) + slice(odds, MONTHS);
   // Weak: most shut when the cash is gone
   const live = odds + mehOdds(odds);
-  return slice(odds, MONTHS) + live * month(from, MONTHS, pay) + (1 - live) * (month(from, c.end, pay) + month(c.end + GAP, MONTHS, MARKET));
+  return slice(odds, MONTHS) + live * month(from, MONTHS, pay) + (1 - live) * (month(from, c.end, pay) + month(c.end + c.gap, MONTHS, MARKET));
 }
 
 function makeOffer(id: number, stage: Stage, pair: [string, string], r: Rng): Offer {
@@ -216,7 +219,7 @@ function makeChapter(rank: OfferRank, entry: boolean, names: [string, string][],
     break;
   }
   const news = r.int(9, 25);
-  return { offers, pick: null, strong: false, news, end: news + r.int(8, 11), ask: { kind: 'swap', at: 0, cost: 0, extra: 0, ev: 0, answer: null }, ending: 'shut', out: null };
+  return { gap: GAP, offers, pick: null, strong: false, news, end: news + r.int(8, 11), ask: { kind: 'swap', at: 0, cost: 0, extra: 0, ev: 0, answer: null }, ending: 'shut', out: null };
 }
 /** Settled once you have chosen, so that the numbers fit the company. */
 function plan(c: Chapter, o: Offer, r: Rng) {
@@ -237,12 +240,13 @@ function plan(c: Chapter, o: Offer, r: Rng) {
 }
 
 export interface CareerWithRng extends Career { r: Rng }
-export function openCareer(rankIndex: number, r: Rng, level: Level): CareerWithRng {
+export function openCareer(rankIndex: number, r: Rng, level: Level, edges: string[] = []): CareerWithRng {
   const entry = level === 'entry';
   const rank = offerLevel(OFFER_RANKS[Math.max(0, Math.min(OFFER_RANKS.length - 1, rankIndex))], level);
   const names = r.shuffle([...NAMES]);
   const chapters = [0, 1, 2].map((n) => makeChapter(rank, entry, names.slice(n * 3, n * 3 + 3), r, n));
-  return { r, rank, entry, chapters, i: 0, phase: 'choose', ...fresh(rank), money: 0 };
+  if (edges.includes('founder-friends')) for (const c of chapters) c.gap = 3;
+  return { r, rank, entry, chapters, edges, i: 0, phase: 'choose', ...fresh(rank), money: 0 };
 }
 const fresh = (rank: OfferRank) => ({ t: 0, month: 0, left: null, bought: false, shut: false, pay: 0, payCut: 0, more: 0, sold: 0, soldFor: 0, asks: rank.asks, known: false, exit: 0 });
 export const chapter = (d: Career) => d.chapters[d.i];
@@ -389,7 +393,7 @@ export function stepCareer(d: Career, dt: number): CareerEvent[] {
       out.push({ kind: 'ask' });
     } else if (!c.strong && passed(c.end) && c.ending === 'shut') {
       d.shut = true;
-      d.pay += (Math.max(0, MONTHS - d.month - GAP) * MARKET) / 12;
+      d.pay += (Math.max(0, MONTHS - d.month - chapter(d).gap) * MARKET) / 12;
       out.push({ kind: 'shut' });
       d.phase = 'exit';
       d.exit = 0;

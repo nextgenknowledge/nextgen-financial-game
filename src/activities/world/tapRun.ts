@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { GATES, isSharp, nextShift, openGates, openTap, plan, setMode, sharpShifts, tapScore, tapTakeaway, worked, type Mode, type ShiftPlan, type Tap, type TapEvent } from '@/game/sims/tapPay';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const TAP = 'tap-pay';
@@ -33,7 +34,7 @@ const tell = (say: string, bad = false) => Object.assign(tap, { say, bad, sayAt:
 export function startTapRun() {
   const w = getWorld();
   if (!w) return;
-  tap.run = openTap(career(TAP, servedAt(w, TAP)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  tap.run = openTap(career(TAP, servedAt(w, TAP)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(TAP));
   Object.assign(tap, { say: '', bad: false, sayAt: 0, ready: false, leaving: 0, calls: [], pops: [] });
   enterShiftRoom(TAP, TAP_SCENE);
 }

@@ -7,6 +7,7 @@ import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
 import { GATES, ROOM, plan, type Mode, type ShiftPlan, type Tap } from '@/game/sims/tapPay';
 import { RULE, TAP, carryOn, cycle, hkd, leaveTap, onwards, openUp, rule, tap } from './tapRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -161,6 +162,7 @@ export function TapHud() {
             Profit <Roll purse className={d.profit < 0 ? 'bad' : 'good'} value={d.profit} show={(v) => hkd(v)} />
           </span>
           {d.phase === 'open' && <span className="tp-clock">{left > 0 ? <b className={left <= 8 ? 'bad' : undefined}>{left}s</b> : 'Last ones'}</span>}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={TAP} terms={TERMS} />
           <button type="button" onClick={leaveTap}>
             Leave

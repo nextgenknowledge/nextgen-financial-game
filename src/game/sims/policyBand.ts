@@ -122,6 +122,7 @@ export interface Year {
 export interface Band {
   rank: BandRank;
   entry: boolean;
+  edges: string[];
   years: Year[];
   i: number;
   t: number;
@@ -181,7 +182,7 @@ function makeYear(rank: BandRank, entry: boolean, r: Rng, n: number, need: Path)
   });
   return { news, need, gusts: Array.from({ length: 12 }, () => r.range(-1, 1)), par: 0, out: null };
 }
-export function openBand(rankIndex: number, r: Rng, level: Level): Band {
+export function openBand(rankIndex: number, r: Rng, level: Level, edges: string[] = []): Band {
   const entry = level === 'entry';
   const rank = bandLevel(BAND_RANKS[Math.max(0, Math.min(BAND_RANKS.length - 1, rankIndex))], level);
   const years: Year[] = [];
@@ -191,7 +192,8 @@ export function openBand(rankIndex: number, r: Rng, level: Level): Band {
     years.push(y);
     for (const q of y.news) if (q.kind === 'last') need = (need + q.way) as Path;
   }
-  const d: Band = { rank, entry, years, i: 0, t: 0, phase: 'ready', x: 0, v: 0, path: 1, need: 1, wait: 0, reserves: START, startRes: START, price: GOAL, push: 0, loose: 0, out: false, recentred: false, outside: 0, breaks: 0, gapSum: 0, beaten: 0, trail: [0], rise: 0 };
+  const start = START + (edges.includes('rainy-day-fund') ? 15 : 0);
+  const d: Band = { rank, entry, edges, years, i: 0, t: 0, phase: 'ready', x: 0, v: 0, path: 1, need: 1, wait: 0, reserves: start, startRes: start, price: GOAL, push: 0, loose: 0, out: false, recentred: false, outside: 0, breaks: 0, gapSum: 0, beaten: 0, trail: [0], rise: 0 };
   // What a careful player keeps in reserve each year
   const p: Band = { ...d, years: years.map((y) => ({ ...y, news: y.news.map((q) => ({ ...q })) })), trail: [0] };
   for (let i = 0; p.phase !== 'over' && i < 5000; i++) {

@@ -7,6 +7,7 @@ import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
 import { FIRSTS, RANGE, ROWS, SHOE, allIn, dayPrice, deal, demand, inAt, landed, priceOf, type Deal, type Ipo, type Order } from '@/game/sims/ipoBell';
 import { IPO, answerShoe, cents, favour, ipo, leaveIpo, lookUp, mil, nextCompany, nudge, pct, pickOrder, pickedOrder, ringBell, ringing, sh, usd } from './ipoRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -264,6 +265,7 @@ export function IpoHud() {
               Bell in <b className={left <= 10 ? 'bad' : undefined}>{left}s</b>
             </span>
           )}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={IPO} terms={TERMS} />
           <button type="button" onClick={leaveIpo}>
             Leave

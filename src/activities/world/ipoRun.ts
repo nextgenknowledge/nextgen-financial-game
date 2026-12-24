@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { FIRSTS, SHOE, allIn, check, deal, demand, goodOpenings, ipoScore, ipoTakeaway, landed, missed, nextDeal, openIpo, outlook, priceOf, putFirst, raisedAll, ring, setRow, settleShoe, shoeRight, stepIpo, finished, type Deal, type Ipo, type IpoEvent, type Order } from '@/game/sims/ipoBell';
 import { calm, celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const IPO = 'ipo-bell';
@@ -40,7 +41,7 @@ export const ringing = () => (ipo.rungAt ? Math.min(1, (performance.now() - ipo.
 export function startIpoRun() {
   const w = getWorld();
   if (!w) return;
-  ipo.run = openIpo(career(IPO, servedAt(w, IPO)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  ipo.run = openIpo(career(IPO, servedAt(w, IPO)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(IPO));
   Object.assign(ipo, { pick: null, say: '', bad: false, sayAt: 0, ready: false, rungAt: 0, leaving: 0, calls: [] });
   enterShiftRoom(IPO, IPO_SCENE);
 }

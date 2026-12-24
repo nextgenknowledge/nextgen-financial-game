@@ -6,7 +6,7 @@
  */
 import type { WorldState } from '@/game/types';
 import { QUEST_BY_ID } from '@/game/progress/quests';
-import { CITY_JOBS } from '@/game/cityJobs';
+import { ALL_JOBS, playedJob } from '@/game/cityJobs';
 
 const startedOrDone = (w: WorldState, id: string) => w.progress.quests.completed.includes(id) || w.progress.quests.active.some((a) => a.id === id);
 const owns = (w: WorldState) => w.assets.items.length + w.assets.pets.length + w.assets.vehicles.length + w.assets.properties.length + w.assets.businesses.length > 0;
@@ -21,7 +21,7 @@ const RULES: Record<string, (w: WorldState) => boolean> = {
   badges: (w) => Object.keys(w.progress.achievements).length > 0,
   news: (w) => w.progress.level >= 3,
   calc: (w) => w.progress.level >= 3,
-  leaderboard: (w) => CITY_JOBS.some((j) => (w.progress.activities[j.id]?.plays ?? 0) > 0),
+  leaderboard: (w) => ALL_JOBS.some((j) => playedJob(w, j.id)),
   credit: (w) => w.progress.level >= 4,
   taxes: (w) => w.progress.level >= 4,
 };

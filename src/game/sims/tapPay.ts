@@ -26,6 +26,8 @@ export const GATES: Record<GateId, { name: string; fee: number; loss: number; ra
 };
 export const SERVE: Record<Mode, number> = { 0: 0.5, 1: 1.1, 2: 2.6 };
 export const CATCH: Record<Mode, number> = { 0: 0, 1: 0.6, 2: 1 };
+/** How long a check takes at your gates. */
+export const serveTime = (d: { edges: string[] }, mode: Mode) => SERVE[mode] * (mode === 2 && d.edges.includes('port-scanners') ? 0.75 : 1);
 /** Seconds a gate is shut while its rule changes. */
 export const SWITCH = 0.5;
 /** People who will stand in one queue. */
@@ -116,6 +118,7 @@ export interface ShiftPlan {
 export interface Tap {
   rank: TapRank;
   entry: boolean;
+  edges: string[];
   shifts: ShiftPlan[];
   i: number;
   t: number;
@@ -167,9 +170,9 @@ function makeShift(rank: TapRank, entry: boolean, r: Rng, n: number): ShiftPlan 
   return { id: p.id, name: p.name, note: entry ? p.entry : p.note, arrivals, gangs, par: 0, lazy: 0, out: null };
 }
 const freshGates = (rank: TapRank): GateState[] => rank.gates.map((id) => ({ id, mode: 0, shut: 0, busy: 0, queue: [], paid: 0, fakesIn: 0, caught: 0, walked: 0, flags: 0, looked: 0, real: 0 }));
-const blank = (rank: TapRank, entry: boolean, shifts: ShiftPlan[]): Tap => ({ rank, entry, shifts, i: 0, t: 0, phase: 'ready', next: 0, gates: freshGates(rank), gone: [], profit: 0, fees: 0, stolen: 0, missed: 0, ids: 0 });
+const blank = (rank: TapRank, entry: boolean, shifts: ShiftPlan[]): Tap => ({ rank, entry, shifts, i: 0, t: 0, phase: 'ready', next: 0, edges: [], gates: freshGates(rank), gone: [], profit: 0, fees: 0, stolen: 0, missed: 0, ids: 0 });
 
-export function openTap(rankIndex: number, r: Rng, level: Level): Tap {
+export function openTap(rankIndex: number, r: Rng, level: Level, edges: string[] = []): Tap {
   const entry = level === 'entry';
   const rank = tapLevel(TAP_RANKS[Math.max(0, Math.min(TAP_RANKS.length - 1, rankIndex))], level);
   const shifts = [0, 1, 2].map((n) => makeShift(rank, entry, r, n));
@@ -177,7 +180,7 @@ export function openTap(rankIndex: number, r: Rng, level: Level): Tap {
     s.par = playOut(rank, entry, s, careful);
     s.lazy = Math.max(...([0, 1, 2] as Mode[]).map((m) => playOut(rank, entry, s, (d) => d.gates.forEach((_, g) => setMode(d, g, m)))));
   }
-  return blank(rank, entry, shifts);
+  return { ...blank(rank, entry, shifts), edges };
 }
 function playOut(rank: TapRank, entry: boolean, s: ShiftPlan, policy: (d: Tap) => void) {
   const d = blank(rank, entry, [{ ...s, out: null }]);
@@ -220,7 +223,7 @@ export function costOf(d: Tap, gate: number, mode: Mode) {
   const info = GATES[g.id];
   const p = g.queue[0];
   const full = Math.max(0, g.queue.length - 2) / (ROOM - 2);
-  const wait = (SERVE[mode] - SERVE[0]) * info.rate * d.rank.crowd * info.fee * Math.min(1, full * 1.5);
+  const wait = (serveTime(d, mode) - SERVE[0]) * info.rate * d.rank.crowd * info.fee * Math.min(1, full * 1.5);
   return (p ? suspicion(d, p) * (1 - CATCH[mode]) * info.loss : 0) + wait;
 }
 /** Weighs each gate afresh, the way the score's yardstick does. */
@@ -282,7 +285,7 @@ export function stepTap(d: Tap, dt: number): TapEvent[] {
     // They have to walk up first
     if (!p || d.t - p.at < 1.1) return;
     g.busy += dt;
-    if (g.busy < SERVE[g.mode]) return;
+    if (g.busy < serveTime(d, g.mode)) return;
     g.busy = 0;
     g.queue.shift();
     p.at = d.t;

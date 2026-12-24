@@ -191,7 +191,7 @@ export interface Desk {
   edges: string[];
 }
 /** Cheap deposits (Run the Bank): your savers are paid less, so every loan earns more. */
-export const fundingOf = (d: Desk) => (d.edges.includes('cheap-deposits') ? 0.025 : FUNDING);
+export const fundingOf = (d: Desk) => (d.edges.includes('cheap-deposits') ? 0.025 : FUNDING) - (d.edges.includes('cafe-regulars') ? 0.003 : 0);
 /** Bureau access (Score Climber): one more question for each borrower. */
 export const questionsOf = (d: Desk) => d.rank.questions + (d.edges.includes('bureau-access') ? 1 : 0);
 export const now = (d: Desk) => d.people[d.at];

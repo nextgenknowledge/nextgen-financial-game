@@ -161,7 +161,7 @@ export function startFund(rankIndex: number, rng: Rng, edges: string[] = [], lev
 }
 function openYear(s: Street) {
   s.phase = 'pitch';
-  s.hours = s.rank.hours;
+  s.hours = s.rank.hours + (s.edges.includes('old-colleagues') ? 1 : 0);
   if (s.year <= PITCH_YEARS) for (let i = 0; i < s.rank.pitches; i++) s.firms.push(pitch(s));
 }
 /** Product eye (Ship It) and Cash sense (Freelance Puzzles): papers you get without spending a meeting hour. */

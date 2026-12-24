@@ -54,9 +54,9 @@ const STEPS = (k: Keys, touch: boolean): TourStep[] => [
   },
   {
     target: '.me-pill',
-    title: 'The main event',
-    entry: 'Every city has one big game, its main event. Tap here to play it. Buildings with a gold diamond over the door give you edges for it.',
-    pro: "Each city's main event is its finance sim, and this button starts it. The two buildings with gold diamonds over their doors earn edges that make it easier.",
+    title: 'Two big sims',
+    entry: 'Every city has two big games. Tap here to pick one! In the street, look for the big lit sign and the red diamond. Gold diamonds give you edges.',
+    pro: "Each city has two finance sims, and this button shows both. In the street, the lit sign is the main event and a red diamond marks the other. Gold diamonds mark games that earn edges, and two stars in one sim earns an edge for the other.",
     mood: 'talking',
   },
   {

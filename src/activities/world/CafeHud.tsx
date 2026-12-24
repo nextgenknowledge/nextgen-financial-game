@@ -7,6 +7,7 @@ import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
 import { EARLY, GRADES, LATER, STEP, canCollect, canDelay, choicesOf, forecast, openOffer, pending, plan, room, type Cafe, type Choice, type Flow, type Grade, type Offer } from '@/game/sims/cafeCash';
 import { CAFE, cafe, cash, choose, collect, delay, leaveCafe, payLoan, pickFlow, pickedFlow, takeLoan, viewChoice } from './cafeRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -249,6 +250,7 @@ export function CafeHud() {
               Ran dry <b className="bad">{d.strikes} of {d.maxStrikes}</b>
             </span>
           )}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={CAFE} terms={TERMS} />
           <button type="button" onClick={leaveCafe}>
             Leave

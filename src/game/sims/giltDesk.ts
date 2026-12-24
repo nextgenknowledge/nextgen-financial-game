@@ -79,6 +79,7 @@ export interface Meeting {
 export interface Gilt {
   rank: GiltRank;
   entry: boolean;
+  edges: string[];
   meetings: Meeting[];
   i: number;
   t: number;
@@ -143,10 +144,10 @@ function makeMeeting(rank: GiltRank, entry: boolean, r: Rng, n: number): Meeting
   return m;
 }
 const flat = (): Record<Term, number> => ({ 2: 0, 10: 0, 30: 0 });
-export function openGilt(rankIndex: number, r: Rng, level: Level): Gilt {
+export function openGilt(rankIndex: number, r: Rng, level: Level, edges: string[] = []): Gilt {
   const entry = level === 'entry';
   const rank = giltLevel(GILT_RANKS[Math.max(0, Math.min(GILT_RANKS.length - 1, rankIndex))], level);
-  return { rank, entry, meetings: Array.from({ length: rank.meetings }, (_, i) => makeMeeting(rank, entry, r, i)), i: 0, t: 0, phase: 'desk', held: flat(), rate: 4.25, profit: 0, earned: 0, hedges: 0, over: 0, tripped: false, bank: 0 };
+  return { rank, entry, edges, meetings: Array.from({ length: rank.meetings }, (_, i) => makeMeeting(rank, entry, r, i)), i: 0, t: 0, phase: 'desk', held: flat(), rate: 4.25, profit: 0, earned: 0, hedges: 0, over: 0, tripped: false, bank: 0 };
 }
 export const meeting = (d: Gilt) => d.meetings[d.i];
 export const client = (d: Gilt): Client | null => (d.phase === 'desk' ? (meeting(d).clients.find((c) => c.state === 'here') ?? null) : null);
@@ -155,7 +156,7 @@ export const allServed = (d: Gilt) => meeting(d).clients.every((c) => c.state !=
 export const lean = (d: Gilt) => total(d.held);
 export const after = (d: Gilt, c: Client) => lean(d) + momentOf(c);
 /** What a trade is really worth to you now: what it earns, and what it saves or costs in hedging. */
-export const worth = (d: Gilt, c: Client) => c.earn + COST * d.rank.size * (Math.abs(lean(d)) - Math.abs(after(d, c)));
+export const worth = (d: Gilt, c: Client) => c.earn + costOf(d) * d.rank.size * (Math.abs(lean(d)) - Math.abs(after(d, c)));
 
 /** 1 when level, 0 when badly tilted. A small lean the way the headline points is allowed. */
 export function levelOf(d: Gilt, h: Record<Term, number> = d.held) {
@@ -179,10 +180,12 @@ export function serve(d: Gilt, yes: boolean) {
   return true;
 }
 /** Trade with another dealer: +1 buys a lot, -1 sells one. */
+/** What it costs to trade with other dealers, per unit of risk. */
+export const costOf = (d: Gilt) => COST * (d.edges.includes('dealer-lines') ? 0.5 : 1);
 export function hedge(d: Gilt, term: Term, side: 1 | -1) {
   if (d.phase !== 'desk') return false;
   if (d.entry && term !== 10) return false;
-  const cost = Math.round(LOT[term] * DUR[term] * COST * d.rank.size * 10) / 10;
+  const cost = Math.round(LOT[term] * DUR[term] * costOf(d) * d.rank.size * 10) / 10;
   d.held[term] += side * LOT[term];
   d.profit -= cost;
   d.hedges += cost;

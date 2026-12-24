@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { PATHS, bandScore, bandTakeaway, flown, isSteady, latest, nextYear, openBand, recentre, setPath, steadyYears, takeOff, year, type Band, type BandEvent, type Path, type Year } from '@/game/sims/policyBand';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const BAND = 'policy-band';
@@ -29,7 +30,7 @@ const tell = (say: string, tone: 'good' | 'bad' | 'plain' = 'plain') => Object.a
 export function startBandRun() {
   const w = getWorld();
   if (!w) return;
-  band.run = openBand(career(BAND, servedAt(w, BAND)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  band.run = openBand(career(BAND, servedAt(w, BAND)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(BAND));
   Object.assign(band, { say: '', tone: 'plain', sayAt: 0, ready: false, leaving: 0, calls: [], hinted: '' });
   enterShiftRoom(BAND, BAND_SCENE);
 }

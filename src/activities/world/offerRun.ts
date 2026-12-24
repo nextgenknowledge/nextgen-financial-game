@@ -5,6 +5,7 @@ import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
 import { MARKET, accept, answer, askFact, buyShares, calls, chapter, goodCalls, ifBig, leave, mine, nextChapter, odds, offerEv, offerScore, offerTakeaway, openCareer, played, sliceEv, vested, type CareerEvent, type CareerWithRng, type Chapter, type Fact } from '@/game/sims/startupOffer';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
+import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
 
 export const OFFER = 'startup-offer';
@@ -35,7 +36,7 @@ const tell = (say: string, tone: 'good' | 'bad' | 'plain' = 'plain') => Object.a
 export function startOfferRun() {
   const w = getWorld();
   if (!w) return;
-  offer.run = openCareer(career(OFFER, servedAt(w, OFFER)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty);
+  offer.run = openCareer(career(OFFER, servedAt(w, OFFER)).index, makeRng(Math.floor(Math.random() * 1e9)), w.difficulty, spendEdges(OFFER));
   Object.assign(offer, { say: '', tone: 'plain', sayAt: 0, ready: false, leaving: 0, calls: [], over: null });
   enterShiftRoom(OFFER, OFFER_SCENE);
 }

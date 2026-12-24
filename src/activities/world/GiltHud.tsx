@@ -5,8 +5,9 @@ import { cls } from '@/ui/format';
 import { onAction } from '@/engine/input';
 import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
-import { COST, DUR, LIMIT, LOT, PATIENCE, STEADY, TERMS_, after, allServed, client, lean, levelOf, meeting, nextUp, riskOf, type Client, type Gilt, type Meeting, type Term } from '@/game/sims/giltDesk';
+import { costOf, DUR, LIMIT, LOT, PATIENCE, STEADY, TERMS_, after, allServed, client, lean, levelOf, meeting, nextUp, riskOf, type Client, type Gilt, type Meeting, type Term } from '@/game/sims/giltDesk';
 import { GILT, YEARS, answerClient, balance, callBank, carryOn, gbp, gilt, leaveGilt, lots, moved, onwards, pickTerm, quarter } from './giltRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -66,7 +67,7 @@ function Balance({ d }: { d: Gilt }) {
   return (
     <div className="gd-hedge">
       {d.entry ? (
-        <p>Add 10-year bonds, {gbp(LOT[10] * DUR[10] * COST * d.rank.size)} each time</p>
+        <p>Add 10-year bonds, {gbp(LOT[10] * DUR[10] * costOf(d) * d.rank.size)} each time</p>
       ) : (
         <div className="gd-terms" role="radiogroup" aria-label="Bond to trade">
           {TERMS_.map((k, i) => (
@@ -229,6 +230,7 @@ export function GiltHud() {
               Bank in <b className={left <= 10 ? 'bad' : undefined}>{left}s</b>
             </span>
           )}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={GILT} terms={TERMS} />
           <button type="button" onClick={leaveGilt}>
             Leave

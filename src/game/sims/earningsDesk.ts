@@ -333,8 +333,8 @@ export interface Desk {
   edges: string[];
 }
 
-/** Floor contacts: every trade costs half. */
-export const costScale = (s: Desk) => (s.edges.includes('floor-contacts') ? 0.5 : 1);
+/** Floor contacts: every trade costs half. First call takes a fifth off what is left. */
+export const costScale = (s: Desk) => (s.edges.includes('floor-contacts') ? 0.5 : 1) * (s.edges.includes('first-call') ? 0.8 : 1);
 
 const flat = () => ({ shares: 0, calls: 0, puts: 0, hedge: 0 });
 const noBy = (): Attribution => ({ stock: 0, market: 0, options: 0, hedge: 0, costs: 0 });

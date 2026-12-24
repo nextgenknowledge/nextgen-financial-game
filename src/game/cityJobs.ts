@@ -39,7 +39,7 @@ export const CITY_JOBS: CityJob[] = [
   { id: 'seed-street', city: 'san-francisco', building: 'tech-campus', pitch: 'Back startups before anyone knows who wins.', unit: 'winners', length: 'Pitches, rounds, exits', board: { x: 3.6, z: 4.4, rot: -0.35 } },
   { id: 'storm-desk', city: 'singapore', building: 'savings-garden', pitch: 'Insure island ports, then watch the typhoons come.', unit: 'seasons', length: 'Quotes, cover, storms', board: { x: -3.8, z: 4.4, rot: 0.4 } },
 ];
-/** Each city's other sim, in a building of its own. It has a career too, but the marquee and the guides lead with the main event. */
+/** Each city's other sim, in a building of its own. It has a career too. The big street sign leads with the main event; everything else shows both. */
 export const SECOND_JOBS: CityJob[] = [
   { id: 'corner-cafe-cash', city: 'park', building: 'corner-cafe', pitch: 'Keep a busy café from running out of cash.', unit: 'choices', length: 'Bills, loans, late payers', board: { x: -2.9, z: 28.5, rot: 0.2 } },
   { id: 'policy-band', city: 'singapore', building: 'currency-house', pitch: 'Fly the dollar between the lines and beat the speculators.', unit: 'steady', length: 'Three years at the central bank', board: { x: -3.6, z: -5.4, rot: 0.35 } },
@@ -50,6 +50,15 @@ export const SECOND_JOBS: CityJob[] = [
 ];
 export const JOB_BY_ID = new Map([...CITY_JOBS, ...SECOND_JOBS].map((j) => [j.id, j]));
 export const jobIn = (city: LocationId) => CITY_JOBS.find((j) => j.city === city)!;
+/** A city's two sims, main event first. */
+export const jobsIn = (city: LocationId) => [...CITY_JOBS, ...SECOND_JOBS].filter((j) => j.city === city);
+export const ALL_JOBS: CityJob[] = CITY_JOBS.flatMap((j) => jobsIn(j.city));
+export const isMain = (id: string) => CITY_JOBS.some((j) => j.id === id);
+/** The other sim in the same city. */
+export const partner = (id: string) => ALL_JOBS.find((j) => j.id !== id && j.city === JOB_BY_ID.get(id)?.city);
+export const playedJob = (w: WorldState | null | undefined, id: string) => (w?.progress.activities[id]?.plays ?? 0) > 0;
+/** The sim to put first in a city: the one not played yet, or the main event. */
+export const leadJob = (w: WorldState | null | undefined, city: LocationId) => jobsIn(city).find((j) => !playedJob(w, j.id)) ?? jobIn(city);
 /** A real picture of the sim being played (public/sims). */
 export const simPicture = (id: string) => `/sims/${id}.webp`;
 export const jobName = (id: string) => ACTIVITY_BY_ID.get(id)?.name ?? id;

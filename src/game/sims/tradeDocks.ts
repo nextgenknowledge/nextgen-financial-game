@@ -234,7 +234,7 @@ export function openDock(rankIndex: number, r: Rng, edges: readonly string[] = [
 
 /* ───────── What a deal is worth ───────── */
 
-export const feeOf = (d: Dock, m: Method, f: FeeId = 'normal') => METHODS[m].fee * FEES[f].by * (d.edges.includes('audited-books') ? 1.1 : 1);
+export const feeOf = (d: Dock, m: Method, f: FeeId = 'normal') => METHODS[m].fee * FEES[f].by * (d.edges.includes('audited-books') ? 1.1 : 1) * (d.edges.includes('card-network') ? 1.05 : 1);
 export const advanceOf = (s: Ship, m: Method) => s.value * METHODS[m].advance;
 export const foreign = (s: Ship) => s.cur !== 'usd';
 export const hedgePrice = (d: Dock, s: Ship) => (foreign(s) ? s.value * FX[d.fx[s.cur].mode].price : 0);

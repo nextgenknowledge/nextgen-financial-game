@@ -6,7 +6,9 @@
  *   the sim uses up every edge you hold, one of each at most, so you go back for another.
  * - **Unlocks:** ranks in the sim open harder versions of the building games.
  *
- * Every city has two edges and two unlocks. The New York pair have their own goals; the rest are
+ * - **Between sims:** two stars in one of a city's sims earns an edge for the other, both ways.
+ *
+ * Every city has two building-game edges and two unlocks. The New York pair have their own goals; the rest are
  * earned with two stars.
  */
 import type { WorldState as World } from './types';
@@ -18,7 +20,13 @@ export type EdgeId =
   | 'audited-books' | 'tenant-list'
   | 'product-eye' | 'cash-sense'
   | 'claims-knowhow' | 'pension-money'
-  | 'shop-floor' | 'fx-desk';
+  | 'shop-floor' | 'fx-desk'
+  | 'cafe-regulars' | 'bankers-word'
+  | 'first-call' | 'star-analyst'
+  | 'bond-friends' | 'dealer-lines'
+  | 'card-network' | 'port-scanners'
+  | 'old-colleagues' | 'founder-friends'
+  | 'steady-prices' | 'rainy-day-fund';
 
 export interface Edge {
   id: EdgeId;
@@ -142,6 +150,115 @@ export const EDGES: Edge[] = [
     earn: 'Get two stars in Exchange Booth Rush',
     does: 'Your contacts on the currency desk find cheaper debt: buyout loans cost 8% instead of 9%.',
     sim: 'auction-room',
+  },
+  // A city's two sims help each other
+  {
+    id: 'cafe-regulars',
+    name: 'Café regulars',
+    from: 'corner-cafe-cash',
+    fromName: 'Corner Café Cash Flow',
+    earn: 'Get two stars in Corner Café Cash Flow',
+    does: 'Your customers save with your bank, so the money you lend costs you 0.3% less.',
+    sim: 'loan-desk',
+  },
+  {
+    id: 'bankers-word',
+    name: "Banker's word",
+    from: 'loan-desk',
+    fromName: 'The Loan Desk',
+    earn: 'Get two stars in the Loan Desk',
+    does: 'The bank trusts you with $2,000 more on the café credit line.',
+    sim: 'corner-cafe-cash',
+  },
+  {
+    id: 'first-call',
+    name: 'First call',
+    from: 'ipo-bell',
+    fromName: 'IPO Bell',
+    earn: 'Get two stars in IPO Bell',
+    does: 'Brokers owe you a favour: every trade on the Earnings Desk costs a fifth less.',
+    sim: 'earnings-desk',
+  },
+  {
+    id: 'star-analyst',
+    name: 'Star analyst',
+    from: 'earnings-desk',
+    fromName: 'The Earnings Desk',
+    earn: 'Get two stars in the Earnings Desk',
+    does: 'Companies want your name on their deal, so every opening pays you a fifth more in fees.',
+    sim: 'ipo-bell',
+  },
+  {
+    id: 'bond-friends',
+    name: 'Bond friends',
+    from: 'gilt-desk',
+    fromName: 'Gilt Desk',
+    earn: 'Get two stars in Gilt Desk',
+    does: 'Bond dealers fund your bids: buyout loans cost half a point less.',
+    sim: 'auction-room',
+  },
+  {
+    id: 'dealer-lines',
+    name: 'Dealer lines',
+    from: 'auction-room',
+    fromName: 'The Auction Room',
+    earn: 'Get two stars in the Auction Room',
+    does: 'Other dealers know you now, so levelling the beam costs half as much.',
+    sim: 'gilt-desk',
+  },
+  {
+    id: 'card-network',
+    name: 'Card network',
+    from: 'tap-pay',
+    fromName: 'Tap & Pay',
+    earn: 'Get two stars in Tap & Pay',
+    does: 'Buyers can pay by card at the docks, so every fee pays 5% more.',
+    sim: 'trade-docks',
+  },
+  {
+    id: 'port-scanners',
+    name: 'Port scanners',
+    from: 'trade-docks',
+    fromName: 'Trade Finance Docks',
+    earn: 'Get two stars in Trade Finance Docks',
+    does: 'You borrow the scanners from the port, so ID checks are a quarter faster.',
+    sim: 'tap-pay',
+  },
+  {
+    id: 'old-colleagues',
+    name: 'Old colleagues',
+    from: 'startup-offer',
+    fromName: 'Your Startup Offer',
+    earn: 'Get two stars in Your Startup Offer',
+    does: 'People you worked with open doors: one more meeting hour every year.',
+    sim: 'seed-street',
+  },
+  {
+    id: 'founder-friends',
+    name: 'Founder friends',
+    from: 'seed-street',
+    fromName: 'Seed Street',
+    earn: 'Get two stars in Seed Street',
+    does: 'If your startup shuts down, friends find you a new job in three months, not eight.',
+    sim: 'startup-offer',
+  },
+  {
+    id: 'steady-prices',
+    name: 'Steady prices',
+    from: 'policy-band',
+    fromName: 'Policy Band',
+    earn: 'Get two stars in Policy Band',
+    does: 'Calm prices keep your office cheap: running costs take 3% less of each premium.',
+    sim: 'storm-desk',
+  },
+  {
+    id: 'rainy-day-fund',
+    name: 'Rainy day fund',
+    from: 'storm-desk',
+    fromName: 'The Storm Desk',
+    earn: 'Get two stars in the Storm Desk',
+    does: 'The insurers back you: you start with $15B more in reserves.',
+    sim: 'policy-band',
   },
 ];
 export const EDGE_BY_ID = new Map(EDGES.map((e) => [e.id, e]));

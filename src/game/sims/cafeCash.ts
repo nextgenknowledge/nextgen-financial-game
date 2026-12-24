@@ -99,6 +99,7 @@ export interface Cafe {
   cash: number;
   loan: number;
   limit: number;
+  edges: string[];
   flows: Flow[];
   offers: Offer[];
   shocks: Shock[];
@@ -143,12 +144,12 @@ const SHAKY: [string, string][] = [
 ];
 const round = (n: number, to = 100) => Math.round(n / to) * to;
 
-export function openCafe(rankIndex: number, r: Rng, level: Level): Cafe {
+export function openCafe(rankIndex: number, r: Rng, level: Level, edges: string[] = []): Cafe {
   const rank = cafeLevel(CAFE_RANKS[rankIndex], level);
   const entry = level === 'entry';
   const weeks = entry ? 10 : 12;
   const d: Cafe = {
-    entry, rank, weeks, pace: entry ? 8 : 7, t: 0, cash: START, loan: 0, limit: 5000, flows: [], offers: [], shocks: [], swings: [],
+    entry, rank, weeks, pace: entry ? 8 : 7, t: 0, cash: START, loan: 0, limit: edges.includes('bankers-word') ? 7000 : 5000, edges, flows: [], offers: [], shocks: [], swings: [],
     profit: 0, asset: 0, weekly: 0, ev: 0, par: 0, strikes: 0, maxStrikes: entry ? 3 : 2, phase: 'open', closed: false, rng: r,
   };
   const bill = (kind: Kind, label: string, amount: number, at: number) => add(d, { dir: 'out', kind, label, amount, at, base: true });

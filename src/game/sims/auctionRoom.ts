@@ -195,7 +195,7 @@ export interface Room {
 }
 
 /** FX desk (Exchange Booth Rush): the deal's loan comes a point cheaper. */
-export const loanRateOf = (s: { edges: string[] }) => LOAN_RATE - (s.edges.includes('fx-desk') ? 0.01 : 0);
+export const loanRateOf = (s: { edges: string[] }) => LOAN_RATE - (s.edges.includes('fx-desk') ? 0.01 : 0) - (s.edges.includes('bond-friends') ? 0.005 : 0);
 /** Shop floor (Shopkeeper): the first check on each company is free, because you know what to ask. */
 export const checkCost = (s: Room) => (s.edges.includes('shop-floor') && !s.checked.length ? 0 : CHECK_COST);
 

@@ -1,7 +1,7 @@
 /** The Next card's one step, and FinPhone apps appearing as they're needed. */
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '@/game/world';
-import { servedKey } from '@/game/cityJobs';
+import { leadJob, servedKey } from '@/game/cityJobs';
 import { careerStep, nextStep } from '@/game/progress/next';
 import { QUEST_BY_ID } from '@/game/progress/quests';
 import { appShown } from '@/ui/phone/reveal';
@@ -21,11 +21,22 @@ describe('Next card', () => {
     expect(n?.kind).toBe('quest');
   });
 
-  it('then the city career: play the sim, earn an edge, take it back, then a new city', () => {
+  it('then the city career: play both sims, earn an edge, take it back, then a new city', () => {
     const w = world();
     noQuests(w);
     expect(careerStep(w, 'park', name)).toMatchObject({ activity: 'loan-desk' });
+    expect(leadJob(w, 'park').id).toBe('loan-desk');
     play(w, 'loan-desk');
+    // The other sim comes before anything else, even an edge you hold
+    w.progress.stats['edge:bureau-access'] = 1;
+    expect(careerStep(w, 'park', name)).toMatchObject({ activity: 'corner-cafe-cash', city: 'park' });
+    expect(leadJob(w, 'park').id).toBe('corner-cafe-cash');
+    w.progress.stats['edge:bureau-access'] = 0;
+    play(w, 'corner-cafe-cash');
+    expect(leadJob(w, 'park').id).toBe('loan-desk');
+    w.progress.stats['edge:bankers-word'] = 1;
+    expect(careerStep(w, 'park', name)).toMatchObject({ activity: 'corner-cafe-cash', text: expect.stringMatching(/^Back to Corner Café Cash Flow/) });
+    w.progress.stats['edge:bankers-word'] = 0;
     const earn = careerStep(w, 'park', name)!;
     expect(['score-climber', 'run-the-bank']).toContain(earn.activity);
     expect(earn.text).toMatch(/^Earn an edge: get two stars in /);
@@ -35,6 +46,8 @@ describe('Next card', () => {
     w.progress.stats[servedKey('loan-desk')] = 50;
     w.progress.unlocked.push('new-york');
     expect(careerStep(w, 'park', name)).toMatchObject({ activity: 'earnings-desk', city: 'new-york' });
+    play(w, 'earnings-desk');
+    expect(careerStep(w, 'park', name)).toMatchObject({ activity: 'ipo-bell', city: 'new-york', title: 'A new sim' });
   });
 
   it('a career step has an activity goal the gold line can follow', () => {
@@ -47,6 +60,13 @@ describe('Next card', () => {
 });
 
 describe('FinPhone apps appear as needed', () => {
+  it('either kind of sim brings out the leaderboard', () => {
+    const w = world();
+    expect(appShown(w, 'leaderboard')).toBe(false);
+    play(w, 'corner-cafe-cash');
+    expect(appShown(w, 'leaderboard')).toBe(true);
+  });
+
   it('a new player sees the basics only', () => {
     const w = world();
     for (const id of ['bank', 'quests', 'map', 'learn', 'settings']) expect(appShown(w, id), id).toBe(true);

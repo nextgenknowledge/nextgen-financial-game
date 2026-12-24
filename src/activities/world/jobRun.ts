@@ -14,7 +14,7 @@ import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
 import { recordEvent } from '@/game/progress/events';
 import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
 import type { RunEnd } from '../kinds/games/kit';
-import { UnlockNews } from '../kinds/games/career';
+import { CareerNote, UnlockNews, settleEdge } from '../kinds/games/career';
 import { BiggestCalls } from './SimFeedback';
 import { clearFeedback, isEntry, type Call, easeScore } from './feedback';
 import { Fragment, createElement } from 'react';
@@ -120,6 +120,8 @@ export function settleRun(id: string, run: Settled) {
     out = finishActivity(w, fx, def, { score: r.score, summary: end.summary, stats: end.stats });
     recordEvent(w, fx, { type: 'shift', target: id, value: r.count });
   });
+  const edge = out ? settleEdge(id, (out as RewardOutcome).stars >= 2) : null;
+  if (edge) end.extra = createElement(Fragment, null, end.extra, createElement(CareerNote, { result: edge }));
   shift.lastEnd = out ? { id, end, out, after } : null;
   playSfx(up || r.score >= 65 ? 'levelup' : 'star');
   const scene = useScene.getState();

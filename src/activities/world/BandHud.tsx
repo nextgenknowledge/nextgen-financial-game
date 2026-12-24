@@ -7,6 +7,7 @@ import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
 import { PATHS, SAFE, WAIT, flown, latest, priceGoal, type Band, type Path, type Year } from '@/game/sims/policyBand';
 import { BAND, band, bn, carryOn, hold, launch, leaveBand, onwards, rate, shift, steer } from './bandRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -211,6 +212,7 @@ export function BandHud() {
               <b>{left}s</b>
             </span>
           )}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={BAND} terms={TERMS} />
           <button type="button" onClick={leaveBand}>
             Leave

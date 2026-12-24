@@ -7,6 +7,7 @@ import { isPaused } from '@/store/ui';
 import { useFeedback } from './feedback';
 import { MARKET, MONTHS, STAGE, buyCost, chapter, ifBig, knows, mine, odds, offerEv, runway, sliceNow, vested, vestedAt, type Career, type Chapter, type Offer } from '@/game/sims/startupOffer';
 import { OFFER, cash, leaveOffer, mil, offer, onwards, pct, question, quit, reply, take, thin } from './offerRun';
+import { EdgeBadge } from './EdgeBadge';
 import { Roll } from './SimFeedback';
 import { SimGoal, SimHelp } from './SimTutorial';
 
@@ -234,6 +235,7 @@ export function OfferHud() {
               Year <b>{Math.min(4, Math.floor(d.month / 12) + 1)}</b> of {MONTHS / 12}
             </span>
           )}
+          <EdgeBadge edges={d.edges} />
           <SimHelp id={OFFER} terms={TERMS} />
           <button type="button" onClick={leaveOffer}>
             Quit

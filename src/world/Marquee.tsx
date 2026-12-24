@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { rt } from '@/engine/runtime';
 import { VoxelBuilder } from '@/engine/voxel';
-import { bestText, career, jobIn, jobName, servedAt, simPicture } from '@/game/cityJobs';
+import { bestText, career, jobIn, jobName, partner, servedAt, simPicture } from '@/game/cityJobs';
 import { useGame } from '@/store/game';
 import { useSettings } from '@/store/settings';
 import type { LocationId } from '@/game/types';
@@ -14,6 +14,7 @@ import type { SceneBuild } from './builders/sceneBuilder';
 import { M } from './materials';
 import { ContactShadow } from './ContactShadow';
 import { marqueeSpot } from './mainEvent';
+import { CITIES } from './cities';
 
 const W = 3.9;
 const H = 3.1;
@@ -64,12 +65,17 @@ function buildBeam() {
 }
 
 /** The face: the sim's own picture under a title strip, its name and what you do. */
-function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: HTMLImageElement | null, record: string | null) {
+function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: HTMLImageElement | null, record: string | null, also: string | null) {
   c.fillStyle = '#f4ecd8';
   c.fillRect(0, 0, 780, 620);
   c.fillStyle = '#14181f';
   c.fillRect(0, 74, 780, 356);
   if (img) c.drawImage(img, 0, 8, 640, 304, 0, 74, 780, 356);
+  if (also) {
+    c.fillStyle = 'rgba(140, 47, 39, 0.94)';
+    c.fillRect(0, 386, 780, 44);
+    text(c, also, 390, 409, 28, '#ffffff', 'center', 900, 750);
+  }
   text(c, 'MAIN EVENT', 390, 40, 50, '#8c2f27', 'center', 900, 700);
   text(c, jobName(id), 390, 480, 74, '#14181f', 'center', 900, 740);
   text(c, pitch, 390, 538, 29, '#3d434c', 'center', 700, 740);
@@ -81,6 +87,11 @@ function paintFace(c: CanvasRenderingContext2D, id: string, pitch: string, img: 
 
 export function Marquee({ city, build }: { city: LocationId; build: SceneBuild }) {
   const job = jobIn(city);
+  const also = useMemo(() => {
+    const p = partner(job.id);
+    const at = p && CITIES[city].buildings.find((b) => b.id === p.building)?.name;
+    return p && at ? `ALSO HERE: ${jobName(p.id).toUpperCase()}, AT ${at.toUpperCase()}` : null;
+  }, [city, job]);
   const holiday = useSettings((s) => s.holiday);
   const spot = useMemo(() => marqueeSpot(build, city, holiday) ?? job.board, [build, city, holiday, job]);
   const { x, z, rot } = spot;
@@ -103,16 +114,16 @@ export function Marquee({ city, build }: { city: LocationId; build: SceneBuild }
   const face = useMemo(() => makeLabel(780, 620), []);
   const pic = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
-    paintFace(face.ctx, job.id, job.pitch, pic.current, record);
+    paintFace(face.ctx, job.id, job.pitch, pic.current, record, also);
     face.tex.needsUpdate = true;
-  }, [face, job, record]);
+  }, [face, job, record, also]);
   const recordRef = useRef(record);
   recordRef.current = record;
   useEffect(() => {
     const img = new Image();
     img.onload = () => {
       pic.current = img;
-      paintFace(face.ctx, job.id, job.pitch, img, recordRef.current);
+      paintFace(face.ctx, job.id, job.pitch, img, recordRef.current, also);
       face.tex.needsUpdate = true;
     };
     img.src = simPicture(job.id);
@@ -120,7 +131,7 @@ export function Marquee({ city, build }: { city: LocationId; build: SceneBuild }
       img.onload = null;
       face.tex.dispose();
     };
-  }, [face, job]);
+  }, [face, job, also]);
   useEffect(
     () => () => {
       for (const g of Object.values(parts)) g.dispose();

@@ -97,6 +97,7 @@ export interface Ipo {
   /** 0 to 1 through day one. */
   day: number;
   fees: number;
+  edges: string[];
 }
 export type IpoEvent = { kind: 'order'; order: Order } | { kind: 'wobble' } | { kind: 'late' } | { kind: 'open' } | { kind: 'shoe' } | { kind: 'close'; deal: Deal } | { kind: 'over' };
 
@@ -169,7 +170,7 @@ function makeDeal(rank: IpoRank, entry: boolean, r: Rng, co: Company, fair: numb
   return { co, shares, low, step, fair: top, hope, orders, wobble: wobble ? rank.clock * r.range(0.52, 0.64) : null, hit: false, luck: r.range(-0.02, 0.02), row: 4, checks: rank.checks, out: null };
 }
 
-export function openIpo(rankIndex: number, r: Rng, level: Level): Ipo {
+export function openIpo(rankIndex: number, r: Rng, level: Level, edges: string[] = []): Ipo {
   const entry = level === 'entry';
   const rank = ipoLevel(IPO_RANKS[Math.max(0, Math.min(IPO_RANKS.length - 1, rankIndex))], level);
   // One the range is right for, one worth more, one worth less: never where the bar starts
@@ -178,7 +179,7 @@ export function openIpo(rankIndex: number, r: Rng, level: Level): Ipo {
   const wob = r.shuffle(kinds.map((_, i) => i).slice(1)).slice(0, rank.wobbles);
   const cos = r.shuffle([...COMPANIES]);
   const deals = kinds.map((f, i) => makeDeal(rank, entry, r, cos[i], f, wob.includes(i), r.shuffle([...KEEPERS]), r.shuffle([...FLIPPERS])));
-  return { rank, entry, deals, i: 0, t: 0, phase: 'book', day: 0, fees: 0 };
+  return { rank, entry, deals, i: 0, t: 0, phase: 'book', day: 0, fees: 0, edges };
 }
 
 export const deal = (d: Ipo) => d.deals[d.i];
@@ -283,7 +284,7 @@ export function ring(d: Ipo) {
   // The bank promised to sell them all, so it pays for any left over
   const raised = price * k.shares;
   const grade = gradeOf(o.pop);
-  k.out = { price, expected: o.expected, close, raised, keepers: o.keepers, bestKeepers: s.best, proKeepers: s.plain, grade, fee: raised * FEE[grade], score: 0, shoe: null, mid: Math.round((price + (close - price) * 0.8) * 100) / 100, shoeGain: 0, short: o.short, closed: false };
+  k.out = { price, expected: o.expected, close, raised, keepers: o.keepers, bestKeepers: s.best, proKeepers: s.plain, grade, fee: raised * FEE[grade] * (d.edges.includes('star-analyst') ? 1.2 : 1), score: 0, shoe: null, mid: Math.round((price + (close - price) * 0.8) * 100) / 100, shoeGain: 0, short: o.short, closed: false };
   d.phase = 'trade';
   d.day = 0;
   return true;
