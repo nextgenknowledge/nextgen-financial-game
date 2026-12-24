@@ -255,6 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  startupOffer: {
+    goal: 'Make the right call at three startups: which offer to take, when to trade, and when to go.',
+    steps: [
+      'An offer is worth its pay plus the chance it works times your slice. Pay is certain. The slice usually ends at nothing.',
+      'Options alone tell you nothing. Ask how many shares there are: 100,000 options can be a smaller slice than 5,000.',
+      'You earn your slice over four years. Nothing is yours until the first year is up, then a quarter arrives at once and the rest month by month.',
+      'New rounds cut your slice but grow the pie. That is a good sign, not a loss.',
+      'Watch the runway. When news turns bad, the company will probably shut when its cash is gone, and you lose months of pay as well. If the first year is nearly up, wait for it.',
+      'When you leave you have 90 days to buy your vested shares. Pay only if the chance times the payout beats the price. In a small sale, investors are paid back first.',
+    ],
+    controls: [
+      { label: 'Join', key: '1, 2, 3', does: 'Takes that offer. Ask uncovers a hidden fact, but you only get a few questions.' },
+      { label: 'Leave for a safe job', key: 'L', does: 'Quits at any moment. You keep only what has vested.' },
+      { label: 'Answer a question', key: 'Y or N', does: 'Time stops while you decide.' },
+    ],
+  },
   tapPay: {
     goal: 'Make the most profit each shift by checking only the payments that are worth checking.',
     steps: [
@@ -1263,6 +1279,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  startupOffer: {
+    goal: 'Choose good startup jobs and leave before the money runs out.',
+    steps: [
+      { icon: '💼', text: 'Pick a job. Pay is certain, but your slice of the company only counts if the company works out.' },
+      { icon: '🍕', text: 'Work to earn your slice. The first part is yours after one full year.' },
+      { icon: '💰', text: 'Watch the company\u2019s cash. If the news is bad, leave before it runs out.' },
     ],
   },
   tapPay: {

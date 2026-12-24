@@ -22,6 +22,8 @@ import { LIMIT as FLOOR, LOT, DUR, after, allServed, client, lean, worth } from 
 import { gbp as sterling, gilt } from './giltRun';
 import { GATES } from '@/game/sims/tapPay';
 import { tap } from './tapRun';
+import { CLIFF, chapter, ifBig, offerEv } from '@/game/sims/startupOffer';
+import { cash as dollars, offer, pct } from './offerRun';
 import { atSea, docks, picked, trust } from './docksRun';
 
 export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
@@ -29,6 +31,7 @@ export const SIM_GOALS: Record<string, Record<Difficulty, string>> = {
   'earnings-desk': { entry: 'Goal: use the clues to guess if the stock goes up or down, and grow your $10M.', advanced: 'Goal: profit from earnings surprises without a 10% loss, which closes your book.' },
   'auction-room': { entry: 'Goal: buy companies for less than they are worth. Stop when the price gets too high.', advanced: 'Goal: buy below your own valuation and beat a 10% yearly return.' },
   'seed-street': { entry: 'Goal: back good startups early and turn $20M into much more.', advanced: 'Goal: return 3x or more on a $20M fund in eight years.' },
+  'startup-offer': { entry: 'Goal: pick the best offer, and leave if the company is in trouble.', advanced: 'Goal: weigh pay against slice times odds, then watch the runway.' },
   'tap-pay': { entry: 'Goal: catch the red cards, but keep the queues moving.', advanced: 'Goal: check only where the likely loss beats the cost of the queue.' },
   'gilt-desk': { entry: 'Goal: trade with everyone, then make the beam level.', advanced: 'Goal: earn from clients and be level when the Bank changes rates.' },
   'ipo-bell': { entry: 'Goal: find the highest price where green buyers want all the shares.', advanced: 'Goal: price each company so it closes day one up 5 to 18%.' },
@@ -78,6 +81,26 @@ export const WHAT_NOW: Record<string, () => string> = {
     if (!l) return s.hours > 0 ? 'Ask the founder a question. Green answers are good signs, red ones are warnings.' : 'You are out of meeting time. Back the ones with green answers, then close the year.';
     if (f.paid) return 'You backed this one. Look at the others, or close the year.';
     return l === 'green' ? 'The answers look good. Write a cheque.' : l === 'red' ? 'The answers are bad news. Pass on this one.' : `The answers are mixed. ${backed(s).length ? 'Pass, or put in a small cheque.' : 'Ask one more question.'}`;
+  },
+  'startup-offer': () => {
+    const d = offer.run;
+    if (!d) return '';
+    const c = chapter(d);
+    if (d.phase === 'choose') {
+      const o = c.offers.reduce((a, x) => (offerEv(x) > offerEv(a) ? x : a));
+      return `Think about ${o.name}. It pays ${dollars(o.pay * 4)} for sure, and has a ${pct(o.odds)} chance of another ${dollars(ifBig(o))}.`;
+    }
+    if (d.phase === 'ask') {
+      const a = c.ask;
+      const good = a.kind === 'swap' ? a.ev > a.cost * 4 : a.cost > a.ev;
+      return a.kind === 'swap' ? (good ? 'The extra slice is worth more than the pay you give up. Take the swap.' : 'You would give up more pay than the extra slice is worth. Keep your pay.') : good ? 'They offer more than your half is worth on average. Take the cash.' : 'Your half is worth more than they offer on average. Keep your slice.';
+    }
+    if (d.phase === 'years') {
+      if (!d.known) return 'Keep working. Your slice fills with gold, and news about the company is on the way.';
+      if (c.strong) return 'The company is doing well. Stay, so you can earn your whole slice.';
+      return d.month < CLIFF && c.end > CLIFF ? 'The company is in trouble, but your first year is nearly done. Wait for it, then leave!' : 'The company is running out of cash. Leave for a safe job now!';
+    }
+    return d.phase === 'done' ? 'See what each offer was worth, then look at the next ones.' : 'Watch who gets paid first when it is all over.';
   },
   'tap-pay': () => {
     const d = tap.run;

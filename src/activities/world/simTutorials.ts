@@ -16,6 +16,7 @@ import { cafe } from './cafeRun';
 import { ipo } from './ipoRun';
 import { gilt } from './giltRun';
 import { tap } from './tapRun';
+import { offer } from './offerRun';
 import { LIMIT as FLOOR, allServed, lean } from '@/game/sims/giltDesk';
 import { allIn, deal, fairRow, landed, priceOf } from '@/game/sims/ipoBell';
 import { answered, openOffer } from '@/game/sims/cafeCash';
@@ -161,6 +162,29 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'startup-offer': [
+    {
+      id: 'offers',
+      when: () => offer.run?.phase === 'choose',
+      ready: '.so-offers',
+      steps: [
+        { title: 'Three startups want you', text: 'Each pie is a company. The gold slice is what they offer you, drawn bigger than it is. The notes beside it are your pay.', entry: 'Each pie is a company. The gold slice would be yours! The green notes beside it are your pay.' },
+        { at: '.so-offer', title: 'Read an offer', text: 'Options mean nothing until you know how many shares there are. Ask, but you only have a few questions. Then weigh it: pay, plus the chance times the slice.', entry: 'The pay is yours for sure. The slice is only worth something if the company works out, and most do not. A 10% chance means 1 time in 10.' },
+        { at: '.so-offers', title: 'Pick one', text: 'The highest pay and the most options are both easy traps.', entry: 'Compare all three, then join one. The highest pay is not always the best offer!', do: () => offer.run?.phase !== 'choose' },
+      ],
+    },
+    {
+      id: 'years',
+      when: () => offer.run?.phase === 'years' && offer.run.month > 1.5,
+      ready: '.so-job',
+      steps: [
+        { title: 'Four years go by', text: 'The ring is 48 months. Nothing is yours until the first year is up. Then a quarter turns gold at once, and the rest follows month by month.', entry: 'The ring shows four years. After one full year, the first part of your slice turns gold, and then it is yours!' },
+        { at: '.so-job', title: 'Watch the company', text: 'The notes in front of the pie are its cash. News will change the odds. If it runs low with no new investors, get out with what has vested.', entry: 'Watch the chance and the cash here. If the news is bad, the company may shut and stop paying you.' },
+        { at: '.so-quit', title: 'You can always leave', text: 'A safe job pays $120k a year. You keep only what has vested so far.', entry: 'Press this to move to a safe job. You keep the part of your slice that is already gold.' },
+      ],
     },
   ],
 

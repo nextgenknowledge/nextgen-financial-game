@@ -59,6 +59,7 @@
   ],
   "plazas": [],
   "buildings": [
+    {"id": "equity-bakery", "name": "Equity Bakery", "icon": "🍕", "pos": [44, 44], "size": [20, 16, 10], "door": "north", "style": "cafe", "colors": {"wall": "#b4654a", "roof": "#3d3a38", "trim": "#f3e6cf", "accent": "#d8952c"}, "blurb": "Founders meet new hires here, over pie. Everyone wants a slice.", "entryBlurb": "Meet startups and earn a slice of the pie!", "interior": {"floor": "#a5794f", "wall": "#e8d5bb", "theme": "bank"}, "interiorKind": "bank-hall", "stations": [{"activity": "startup-offer", "label": "Your Startup Offer", "icon": "💼", "npc": "teacher"}], "entryStations": [{"activity": "startup-offer", "label": "Your Startup Offer", "icon": "💼", "npc": "teacher"}]},
     {
       "id": "sf-job-center",
       "name": "Job Center",

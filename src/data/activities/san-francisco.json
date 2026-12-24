@@ -1,5 +1,6 @@
 {
   "activities": [
+    {"id": "startup-offer", "name": "Your Startup Offer", "kind": "startupOffer", "icon": "💼", "building": "equity-bakery", "city": "san-francisco", "topics": ["earning", "investing"], "blurb": "Three startups offer you a job: some pay, and a slice of the company that is probably worth nothing. Find out how big the slice really is, weigh it by the odds, live through four years of vesting, new rounds and shrinking cash, and know when to walk away.", "entryBlurb": "Startups want to hire you! Choose a job, earn your slice of the pie, and leave if the company runs out of cash.", "entry": {}, "advanced": {}, "stars": [50, 72, 88], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "seed-street", "name": "Seed Street", "kind": "seedStreet", "icon": "🌁", "building": "tech-campus", "city": "san-francisco",
       "topics": ["business", "investing"],

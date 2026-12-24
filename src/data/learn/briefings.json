@@ -690,6 +690,22 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "startup-offer": {
+      "ideas": [
+        "A stock option lets you buy a share later at today's price. Your slice is your options divided by all the shares.",
+        "Vesting means you earn your options over time, usually four years with nothing before the first year is up.",
+        "Each new round dilutes everyone, and in a sale investors usually get their money back first."
+      ],
+      "concepts": [
+        "stock-option",
+        "vesting",
+        "dilution"
+      ],
+      "entry": [
+        "Some jobs pay you with a small part of the company as well as money.",
+        "Most new companies fail, so a slice is a chance, not a promise."
+      ]
+    },
     "tap-pay": {
       "ideas": [
         "Card companies earn a small fee on each payment, but lose the full amount when a stolen card gets through.",
