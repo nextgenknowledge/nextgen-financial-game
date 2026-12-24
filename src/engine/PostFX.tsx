@@ -16,6 +16,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { rt } from './runtime';
+import { moodOf } from './mood';
 
 /** Runs on the final display colours (after tone mapping), so the numbers read like a photo editor's. */
 const GradeShader = {
@@ -24,13 +25,15 @@ const GradeShader = {
     contrast: { value: 1.06 },
     saturation: { value: 1.04 },
     warm: { value: 0.03 },
-    vignette: { value: 0.22 },
+    vignette: { value: 0.2 },
+    tint: { value: new THREE.Vector3(1, 1, 1) },
+    lift: { value: 0.03 },
   },
   vertexShader: /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
-uniform sampler2D tDiffuse; uniform float contrast; uniform float saturation; uniform float warm; uniform float vignette;
+uniform sampler2D tDiffuse; uniform float contrast; uniform float saturation; uniform float warm; uniform float vignette; uniform vec3 tint; uniform float lift;
 varying vec2 vUv;
 void main() {
   vec4 t = texture2D(tDiffuse, vUv);
@@ -38,6 +41,9 @@ void main() {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, saturation);
   c = (c - 0.5) * contrast + 0.5;
+  // Open the deepest shadows a little, so nothing in the shade is a black hole
+  c += lift * pow(1.0 - clamp(l, 0.0, 1.0), 3.0);
+  c *= tint;
   // Split tone: warm the highlights, cool the shadows
   c += vec3(warm, warm * 0.35, -warm) * smoothstep(0.45, 1.0, l);
   c += vec3(-warm, 0.0, warm * 1.2) * (1.0 - smoothstep(0.0, 0.4, l)) * 0.6;
@@ -61,7 +67,7 @@ export function PostFX({ quality, interior }: { quality: 'medium' | 'high'; inte
       ao = new GTAOPass(scene, camera, 512, 512);
       ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2, scale: 1, samples: 12 });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
-      ao.blendIntensity = 0.85;
+      ao.blendIntensity = 0.7;
       // Floating labels, glows and anything marked `userData.flat` are see-through cards, not solid things: left in, they cast dark shading on themselves
       const pass = ao as unknown as { _overrideVisibility: () => void; _visibilityCache: THREE.Object3D[] };
       const hide = pass._overrideVisibility.bind(pass);
@@ -99,7 +105,14 @@ export function PostFX({ quality, interior }: { quality: 'medium' | 'high'; inte
     fx.bloom.threshold = 0.92 - night * 0.2;
     fx.bloom.radius = 0.45 + night * 0.15;
     // Indoors and at night the warm/cool split is gentler so lamps don't turn orange
-    fx.grade.uniforms.warm.value = (interior ? 0.015 : 0.03) * (1 - night * 0.6);
+    const u = fx.grade.uniforms;
+    const mood = moodOf(rt.sceneKey);
+    u.warm.value = (interior ? 0.015 : mood.warm) * (1 - night * 0.6);
+    u.contrast.value = interior ? 1.06 : mood.contrast;
+    u.saturation.value = interior ? 1.04 : mood.saturation;
+    u.lift.value = interior ? 0 : 0.045 * (1 - night * 0.7);
+    if (interior) (u.tint.value as THREE.Vector3).set(1, 1, 1);
+    else (u.tint.value as THREE.Vector3).set(...mood.tint);
     fx.composer.render();
   }, 1);
   return null;

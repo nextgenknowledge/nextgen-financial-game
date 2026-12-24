@@ -165,11 +165,7 @@
   "trees": {
     "count": 110,
     "seed": 52,
-    "kinds": [
-      "palm",
-      "round",
-      "blossom"
-    ]
+    "kinds": ["rain", "palm", "rain", "blossom"]
   },
   "npcs": 36,
   "traffic": 14,

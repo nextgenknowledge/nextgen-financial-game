@@ -18,7 +18,9 @@ import { buildSpeedway } from './speedway';
 import { buildAirport } from './airport';
 import { AIRPORT, inAirport } from '@/game/airport';
 import { inStadium, onTrack, STADIUM } from '@/game/speedway';
-import { buildStreetscape, buildLots, buildBackdrop, buildParkscape, onParterre, type SignalHead, type ParkedCar, type Site } from './streetscape';
+import { buildStreetscape, buildLots, buildParkscape, onParterre, type SignalHead, type ParkedCar, type Site } from './streetscape';
+import { buildOverhead, buildSetpieces } from './setpieces';
+import { buildHorizon, seaView } from './horizon';
 import type { Trigger } from '@/engine/runtime';
 
 export interface Rect {
@@ -35,7 +37,10 @@ export interface SceneBuild {
   lit: THREE.BufferGeometry;
   dark: THREE.BufferGeometry;
   neon: THREE.BufferGeometry;
+  far: THREE.BufferGeometry;
+  fine: THREE.BufferGeometry;
   signs: SignSpec[];
+  shopSigns: Builders['shopSigns'];
   lampGlows: [number, number, number][];
   streetLamps: { x: number; z: number; rot: number }[];
   trees: { kind: string; x: number; z: number; s: number; r: number }[];
@@ -43,6 +48,8 @@ export interface SceneBuild {
   lowColliders: { cx: number; cz: number; w: number; d: number; maxY: number }[];
   triggers: Trigger[];
   water: Rect[];
+  /** The water as drawn: the same shores, running on past the edge of the city. */
+  sea: Rect[];
   npcLoops: [number, number][][];
   trafficLoops: [number, number][][];
   boatLoops: { cx: number; cz: number; rx: number; rz: number }[];
@@ -134,7 +141,7 @@ function segmentDist(px: number, pz: number, a: [number, number], b: [number, nu
 }
 
 /** Ground plane with gentle color variation (fake grass/pavement texture via vertex colors). */
-function buildGround(def: CityDef): THREE.BufferGeometry {
+function buildGround(def: CityDef, sea: Rect[]): THREE.BufferGeometry {
   // The park's ground also reaches out under the Grand Prix circuit and the hills round it
   const reach = def.landmarks.some((l) => l.type === 'speedway') ? 2 * (90 - STADIUM.minZ) : 0;
   const size = Math.max(def.half * 2 + 420, reach);
@@ -147,7 +154,7 @@ function buildGround(def: CityDef): THREE.BufferGeometry {
   for (let i = 0; i < pos0.count; i++) {
     const x = pos0.getX(i);
     const z = pos0.getZ(i);
-    if (def.water.some((w) => x > w.x - w.w / 2 + 0.6 && x < w.x + w.w / 2 - 0.6 && z > w.z - w.d / 2 + 0.6 && z < w.z + w.d / 2 - 0.6)) pos0.setY(i, -2.2);
+    if (sea.some((w) => x > w.minX + 0.6 && x < w.maxX - 0.6 && z > w.minZ + 0.6 && z < w.maxZ - 0.6)) pos0.setY(i, -2.2);
   }
   g.computeVertexNormals();
   const base = new THREE.Color(def.ground);
@@ -185,6 +192,9 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   const triggers: Trigger[] = [];
   const lowColliders: SceneBuild['lowColliders'] = [];
   const water: Rect[] = def.water.map((w) => ({ minX: w.x - w.w / 2, maxX: w.x + w.w / 2, minZ: w.z - w.d / 2, maxZ: w.z + w.d / 2 }));
+  // The sea reaches further than the stretch you can sail
+  const sea = seaView(def, water);
+  const inSea = (x: number, z: number, m = 0) => sea.some((w) => x > w.minX - m && x < w.maxX + m && z > w.minZ - m && z < w.maxZ + m);
   const inWater = (x: number, z: number, m = 0) => water.some((w) => x > w.minX - m && x < w.maxX + m && z > w.minZ - m && z < w.maxZ + m);
 
   // ── Roads ──
@@ -280,7 +290,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   // stops, so there's open water between them
   const openRuns = (a: number, b0: number, cross: number, alongX: boolean, self: Rect): [number, number][] => {
     let runs: [number, number][] = [[a, b0]];
-    for (const o of water) {
+    for (const o of sea) {
       if (o === self) continue;
       const inCross = alongX ? cross > o.minZ + 0.5 && cross < o.maxZ - 0.5 : cross > o.minX + 0.5 && cross < o.maxX - 0.5;
       if (!inCross) continue;
@@ -293,7 +303,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
     }
     return runs;
   };
-  for (const w of water) {
+  for (const w of sea) {
     const wall = '#b9b2a0';
     const o = { tex: 'stone' };
     for (const z of [w.minZ, w.maxZ]) for (const [x0, x1] of openRuns(w.minX - 0.5, w.maxX + 0.5, z, true, w)) b.solid.box((x0 + x1) / 2, -0.4, z, x1 - x0, 1.0, 1, wall, o);
@@ -454,6 +464,12 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
     }
   }
 
+  // ── Street life in the open ground round the main buildings, and what hangs over the streets ──
+  if (isCity) {
+    buildSetpieces({ def, b, rng: makeRng(def.filler.seed * 43 + 9), blocks, doors, reserved, inWater });
+    buildOverhead(def, b, makeRng(def.filler.seed * 47 + 3), inWater);
+  }
+
   // ── Boulevard round the city edge: joins the street ends, with a sidewalk on its outer side ──
   if (isCity) {
     const blockers: Rect[] = [...water.map((w) => ({ ...w })), ...b.colliders.filter((c) => c.maxY > 0.6 && Math.max(Math.abs(c.cx), Math.abs(c.cz)) > H - 30).map((c) => {
@@ -594,7 +610,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   const lots = isCity ? buildLots(emptyLots, b, makeRng(def.filler.seed * 13 + 3), trees, street.parked, kinds) : { parks: [], carParks: [], sites: [] as Site[] };
   // Airport past the west edge (the backdrop keeps clear of it)
   roadSegs.push(...buildAirport(def, b, isCity ? -(H + 8 + roadW / 2 + 4.2) : -(H + 20)));
-  buildBackdrop(def, b, makeRng(def.filler.seed * 17 + 11), (x, z, m = 0) => inWater(x, z, m) || inAirport(x, z, m + 24) || (speedway && inStadium(x, z, m + 30)));
+  buildHorizon(def, b.far, makeRng(def.filler.seed * 17 + 11), (x, z, m = 0) => inSea(x, z, m) || inAirport(x, z, m + 14) || (speedway && inStadium(x, z, m + 20)));
 
   // ── Crowd paths ──
   const npcLoops: [number, number][][] = [];
@@ -661,12 +677,15 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
   const deg = (d: number) => (d * Math.PI) / 180;
   return {
     key: def.id,
-    ground: buildGround(def),
+    ground: buildGround(def, sea),
     solid: b.solid.build(),
     lit: b.lit.build(),
     dark: b.dark.build(),
     neon: b.neon.build(),
+    far: b.far.build(),
+    fine: b.fine.build(),
     signs: b.signs,
+    shopSigns: b.shopSigns,
     lampGlows: b.lamps,
     streetLamps,
     trees,
@@ -674,6 +693,7 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
     lowColliders,
     triggers,
     water,
+    sea,
     npcLoops,
     trafficLoops,
     boatLoops,
@@ -746,22 +766,22 @@ function pickFillerStyle(style: string, core: number, size: number, rng: ReturnT
   const r = rng.next();
   switch (style) {
     case 'ny':
-      if (core > 0.62) return r < 0.4 ? 'glass' : r < 0.7 ? 'tower' : 'ny-prewar';
-      if (core > 0.35) return r < 0.5 ? 'ny-prewar' : r < 0.8 ? 'ny-loft' : 'ny-brownstone';
-      return r < 0.7 ? 'ny-brownstone' : 'ny-prewar';
+      if (core > 0.62) return r < 0.3 ? 'glass' : r < 0.45 ? 'tower' : r < 0.85 ? 'ny-deco' : 'ny-prewar';
+      if (core > 0.35) return r < 0.26 ? 'ny-deco' : r < 0.52 ? 'ny-prewar' : r < 0.76 ? 'ny-tenement' : 'ny-loft';
+      return r < 0.36 ? 'ny-brownstone' : r < 0.72 ? 'ny-tenement' : r < 0.86 ? 'ny-prewar' : 'ny-loft';
     case 'london':
-      if (core > 0.62 && size > 10) return r < 0.12 ? 'ldn-gherkin' : r < 0.2 ? 'ldn-shard' : r < 0.65 ? 'glass' : 'ldn-mansion';
-      return r < 0.68 ? 'ldn-terrace' : r < 0.9 ? 'ldn-mansion' : 'office';
+      if (core > 0.62 && size > 10) return r < 0.12 ? 'ldn-gherkin' : r < 0.2 ? 'ldn-shard' : r < 0.55 ? 'glass' : 'ldn-portland';
+      return r < 0.3 ? 'ldn-terrace' : r < 0.62 ? 'ldn-high' : r < 0.74 ? 'ldn-pub' : r < 0.88 ? 'ldn-mansion' : 'ldn-portland';
     case 'sf':
-      if (core > 0.62) return r < 0.6 ? 'glass' : r < 0.8 ? 'office' : 'sf-mission';
-      return r < 0.75 ? 'sf-painted' : 'sf-mission';
+      if (core > 0.62) return r < 0.5 ? 'glass' : r < 0.7 ? 'office' : 'sf-mission';
+      return r < 0.5 ? 'sf-painted' : r < 0.68 ? 'sf-queen' : r < 0.84 ? 'sf-chinatown' : 'sf-mission';
     case 'hk':
-      if (core > 0.6) return r < 0.55 ? 'glass' : 'hk-tower';
-      return r < 0.62 ? 'hk-tower' : 'hk-tonglau';
+      if (core > 0.6) return r < 0.45 ? 'glass' : 'hk-tower';
+      return r < 0.5 ? 'hk-tower' : 'hk-tonglau';
     case 'sg':
-      if (core > 0.62) return r < 0.5 ? 'glass' : 'sg-eco';
-      if (core > 0.3) return r < 0.7 ? 'sg-shophouse' : 'sg-eco';
-      return r < 0.75 ? 'sg-hdb' : 'sg-shophouse';
+      if (core > 0.62) return r < 0.4 ? 'glass' : r < 0.7 ? 'sg-terraces' : 'sg-eco';
+      if (core > 0.3) return r < 0.6 ? 'sg-shophouse' : r < 0.82 ? 'sg-terraces' : 'sg-eco';
+      return r < 0.45 ? 'sg-hdb' : r < 0.88 ? 'sg-shophouse' : 'sg-terraces';
     default:
       return 'office';
   }
@@ -773,6 +793,14 @@ function styleHeight(style: string, h: number, rng: ReturnType<typeof makeRng>):
     'ny-brownstone': [12, 15],
     'ny-prewar': [20, 42],
     'ny-loft': [15, 23],
+    'ny-deco': [44, 86],
+    'ny-tenement': [15, 22],
+    'ldn-high': [11, 15],
+    'ldn-pub': [10, 13],
+    'ldn-portland': [17, 23],
+    'sf-queen': [10, 13],
+    'sf-chinatown': [11, 16],
+    'sg-terraces': [26, 46],
     'ldn-terrace': [13, 16],
     'ldn-mansion': [16, 22],
     'ldn-gherkin': [56, 70],

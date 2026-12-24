@@ -6,6 +6,7 @@ import { rt } from './runtime';
 import { getWorld } from '@/store/game';
 import { useSettings } from '@/store/settings';
 import { worldUniforms } from './atlas';
+import { moodOf } from './mood';
 
 /** Hour of day (0..24) for month progress t. Daytime gets 65% of the cycle so kids mostly play in daylight. */
 export function hourOf(t: number): number {
@@ -49,6 +50,11 @@ const WEATHER_LOOK: Record<string, { over: number; fog: string; near: number; fa
 };
 const GREY = new THREE.Color('#9aa3ad');
 const fogTint = new THREE.Color();
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
 const cA = new THREE.Color();
 const cB = new THREE.Color();
@@ -112,7 +118,7 @@ void main() {
     float c = smoothstep(thr, thr + 0.2, n) * smoothstep(0.0, 0.18, h);
     float body = smoothstep(thr, thr + 0.45, n + (vnoise(uv * 3.0 + 4.0) - 0.5) * 0.12);
     // At night clouds only catch a little city glow from below
-    vec3 lit = mix(vec3(1.0), sunCol, 0.35) * mix(1.0, 0.06, night) + vec3(0.16, 0.13, 0.12) * night;
+    vec3 lit = mix(vec3(1.0), sunCol, 0.35) * mix(1.0, 0.06, night) + vec3(0.045, 0.045, 0.06) * night;
     vec3 shade = mix(hor, top, 0.4) * mix(0.82, 0.5, cover);
     vec3 cc = mix(lit, shade, body * 0.7);
     cc += sunCol * pow(s, 6.0) * 0.35 * (1.0 - night);
@@ -156,6 +162,17 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     const nightAmt = isDay ? Math.max(0, 1 - elev * 5) * 0.4 : Math.min(1, 0.4 + elev * 2);
     rt.dayLight = 1 - Math.min(1, nightAmt * 1.25);
 
+    // Each place has its own light and air, strongest in full daylight; dawn and dusk stay shared
+    const mood = moodOf(rt.sceneKey);
+    const noon = interior || !isDay ? 0 : smooth(0.12, 0.6, elev);
+    if (!interior) {
+      s.top.lerp(cA.set(mood.top), noon * 0.9);
+      s.hor.lerp(cA.set(mood.hor), noon * 0.9);
+      s.sun.lerp(cA.set(mood.sun), noon * 0.8);
+      s.hor.lerp(cA.set(mood.glow), nightAmt * 0.42);
+      s.sunI *= 1 + (mood.sunI - 1) * noon;
+    }
+
     // Weather: overcast skies flatten the light and pull the fog in
     const wl = rt.sky ? WEATHER_LOOK.rain : (WEATHER_LOOK[rt.weather] ?? WEATHER_LOOK.clear);
     const wet = rt.sky ? rt.sky.storm : rt.weatherAmt;
@@ -180,7 +197,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     rt.sunColor.copy(s.sun);
     uniforms.sunCol.value.copy(s.sun);
     uniforms.night.value = nightAmt;
-    uniforms.cover.value = 0.18 + wa * 0.9;
+    uniforms.cover.value = mood.cover + wa * (1.08 - mood.cover);
     uniforms.time.value = performance.now() / 1000;
 
     if (interior) {
@@ -190,11 +207,14 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     } else {
       // Distance fades into a hazy sky blue rather than the near-white horizon, so the far skyline keeps some depth
       fog.color.copy(s.hor).lerp(s.top, 0.22);
-      const far = quality === 'low' ? 150 : quality === 'medium' ? 240 : 330;
+      const far = (quality === 'low' ? 260 : 330) * mood.view;
       const a = wet;
       if (wl.fog) fog.color.lerp(fogTint.set(wl.fog).multiplyScalar(0.2 + 0.8 * rt.dayLight), Math.min(1, a));
-      fog.near = far * 0.3 * (1 + (wl.near - 1) * a);
+      fog.near = far * 0.34 * (1 + (wl.near - 1) * a);
       fog.far = far * (1 + (wl.far - 1) * a);
+      // In fair weather the far skyline keeps a faint outline; real fog and rain swallow it
+      worldUniforms.uFogCap.value = 0.7 + 0.3 * a * (wl.far < 0.8 ? 1 : 0);
+      worldUniforms.uMist.value = mood.mist * (0.35 + 0.65 * rt.dayLight);
     }
     scene.fog = fog;
 
@@ -211,9 +231,11 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
     }
     if (hemiRef.current) {
       // Outdoors the fill comes from the blue sky, so shadowed sides read cool against warm sunlight
-      hemiRef.current.color.copy(interior ? cA.set('#fff4e0') : s.top).lerp(cB.set('#ffffff'), interior ? 0.5 : 0.2);
-      hemiRef.current.groundColor.set(interior ? '#c9b48a' : '#6b8f4e').lerp(cB.set('#2a2f4a'), 1 - rt.dayLight);
-      hemiRef.current.intensity = interior ? 1.5 : s.hemi;
+      if (interior) hemiRef.current.color.set('#fff4e0').lerp(cB.set('#ffffff'), 0.5);
+      else hemiRef.current.color.copy(s.top).lerp(cB.set('#ffffff'), 0.2).lerp(cA.set(mood.fill), noon * 0.85);
+      hemiRef.current.groundColor.set(interior ? '#c9b48a' : mood.bounce).lerp(cB.set('#2a2f4a'), 1 - rt.dayLight);
+      // Enough sky light that a wall in shade still shows its bricks and windows
+      hemiRef.current.intensity = interior ? 1.5 : s.hemi * (1 + 1.15 * mood.fillI * noon + 0.9 * (1 - rt.dayLight));
     }
   });
 
@@ -245,7 +267,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
       />
-      <ambientLight intensity={interior ? 0.15 : 0.07} />
+      <ambientLight intensity={interior ? 0.15 : 0.2} />
     </>
   );
 }

@@ -9,6 +9,8 @@ import type { Facing } from '@/game/content';
 import { hashString, makeRng, type Rng } from '@/game/rng';
 import { AD_COPY, type SignKind } from '../signage';
 import { CITY_STYLES } from './cityStyles';
+import type { ShopSign } from './shopfronts';
+import { shopRow } from './shopfronts';
 import { civicTop, dressMission, missionLook } from './missionLooks';
 
 export interface SignSpec {
@@ -33,7 +35,13 @@ export interface Builders {
   lit: VoxelBuilder; // windows that glow at night
   dark: VoxelBuilder; // windows that stay dark
   neon: VoxelBuilder; // always-bright accents (neon signs, bulbs)
+  /** Everything past the edge of the place (horizon.ts): never casts a shadow. */
+  far: VoxelBuilder;
+  /** Small trimmings that Low graphics leaves out. */
+  fine: VoxelBuilder;
   signs: SignSpec[];
+  /** Painted shop names (ShopSigns.tsx). */
+  shopSigns: ShopSign[];
   lamps: [number, number, number][]; // glow points (for night sprites)
   colliders: { cx: number; cz: number; w: number; d: number; minY: number; maxY: number; rotY: number }[];
   /** Building footprints for the map (center, size, rotation, height, roof color). */
@@ -45,7 +53,7 @@ export interface Builders {
 }
 
 export function newBuilders(): Builders {
-  return { solid: new VoxelBuilder(), lit: new VoxelBuilder(), dark: new VoxelBuilder(), neon: new VoxelBuilder(), signs: [], lamps: [], colliders: [], tickers: [], footprints: [], flags: [] };
+  return { solid: new VoxelBuilder(), lit: new VoxelBuilder(), dark: new VoxelBuilder(), neon: new VoxelBuilder(), far: new VoxelBuilder(), fine: new VoxelBuilder(), signs: [], shopSigns: [], lamps: [], colliders: [], tickers: [], footprints: [], flags: [] };
 }
 
 export const FACING_ROT: Record<Facing, number> = { south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 };
@@ -61,7 +69,7 @@ export class Frame {
   world(lx: number, lz: number) {
     return this.tx(lx, lz);
   }
-  block(lx: number, y0: number, lz: number, w: number, h: number, d: number, color: ColorLike, target: 'solid' | 'lit' | 'dark' | 'neon' = 'solid', localRot = 0, topTint = 1) {
+  block(lx: number, y0: number, lz: number, w: number, h: number, d: number, color: ColorLike, target: 'solid' | 'lit' | 'dark' | 'neon' | 'fine' = 'solid', localRot = 0, topTint = 1) {
     const [x, z] = this.tx(lx, lz);
     this.b[target].box(x, y0 + h / 2, z, w, h, d, color, { rotY: this.rot + localRot, topTint });
   }
@@ -70,7 +78,7 @@ export class Frame {
     const [x, z] = this.tx(lx, lz);
     this.b.solid.box(x, y0 + h / 2, z, w, h, d, color, { rotY: this.rot + localRot, tex, topTex, worldTop: false });
   }
-  geom(g: THREE.BufferGeometry, lx: number, y: number, lz: number, color: ColorLike, rx = 0, ry = 0, rz = 0, s = 1, target: 'solid' | 'neon' | 'lit' = 'solid', tex?: string) {
+  geom(g: THREE.BufferGeometry, lx: number, y: number, lz: number, color: ColorLike, rx = 0, ry = 0, rz = 0, s = 1, target: 'solid' | 'neon' | 'lit' | 'fine' = 'solid', tex?: string) {
     const [x, z] = this.tx(lx, lz);
     this.b[target].geom(g, trs(x, y, z, rx, this.rot + ry, rz, s, s, s), color, tex);
   }
@@ -149,7 +157,18 @@ export function windows(f: Frame, ox: number, oz: number, w: number, d: number, 
   const floors = Math.max(1, Math.floor((h - 0.6) / floorH));
   const put = (lx: number, lz: number, ww: number, dd: number, y: number) => {
     const target = rng.next() < litChance ? 'lit' : 'dark';
-    f.block(lx, y, lz, ww, winH, dd, target === 'lit' ? GLASS : GLASS_DARK, target);
+    // Painted frame, dark reflective glass and glazing bars; the lit ones glow after dark
+    const front = dd < ww;
+    const out = (n: number) => (front ? { x: lx, z: lz + Math.sign(lz) * n } : { x: lx + Math.sign(lx) * n, z: lz });
+    f.block(lx, y - 0.1, lz, front ? ww + 0.24 : dd, winH + 0.2, front ? dd : ww + 0.24, '#e9e4d8');
+    const g = out(0.03);
+    if (target === 'lit') f.block(g.x, y, g.z, ww, winH, dd, '#7f9fb6', 'lit');
+    else f.tb(g.x, y, g.z, ww, winH, dd, '#4a5f70', 'metal');
+    const m = out(0.06);
+    f.block(m.x, y, m.z, front ? 0.07 : dd, winH, front ? dd : 0.07, '#e9e4d8', 'fine');
+    f.block(m.x, y + winH * 0.6, m.z, ww, 0.07, dd, '#e9e4d8', 'fine');
+    const l = out(0.12);
+    f.block(l.x, y - 0.22, l.z, front ? ww + 0.4 : 0.3, 0.12, front ? 0.3 : dd + 0.4, '#cfc8b8');
     if (frame) f.block(lx, y - 0.12, lz, ww + 0.25, 0.12, dd + 0.25, frame);
   };
   for (let fl = startFloor; fl < floors; fl++) {
@@ -271,6 +290,9 @@ export interface BuildingSpec {
   city?: string;
 }
 
+/** Halls and gardens that stand alone, without shops in their sides. */
+const NO_SHOPS = new Set(['bank', 'exchange', 'library', 'civic', 'dome', 'greenhouse', 'pagoda', 'campus']);
+
 /** Which kind of real-world sign each building style carries. */
 const SIGN_KIND: Record<string, SignKind> = {
   bank: 'carved',
@@ -298,6 +320,13 @@ export function buildBuilding(b: Builders, s: BuildingSpec, rng: Rng): { doorX: 
   dressBuilding(s.city, new Frame(s.cx, s.cz, res.rot, b), b, s.w, s.d, s.h, s.style, rng, !!look?.emblem);
   // Own random stream, so adding detail here never reshuffles the rest of the city
   if (look) dressMission(new Frame(s.cx, s.cz, res.rot, b), s, look, makeRng(hashString(s.id ?? '')));
+  // Streets on every side: shops let into the walls that have no door
+  if (s.enterable && s.city && s.city !== 'park' && !NO_SHOPS.has(s.style) && s.h >= 7) {
+    const r = makeRng(hashString((s.id ?? '') + ':shops'));
+    const inset = s.style === 'glass' || s.style === 'tower' ? 0.1 : 0;
+    for (const side of [1, -1]) shopRow(new Frame(s.cx, s.cz, res.rot + (side * Math.PI) / 2, b), b, s.city, s.w / 2 + inset, s.d - 0.6, r);
+    shopRow(new Frame(s.cx, s.cz, res.rot + Math.PI, b), b, s.city, s.d / 2 + inset, s.w - 0.6, r);
+  }
   // Public buildings fly a flag from a pole on the front of the roof
   if (s.style === 'bank' || s.style === 'civic' || s.style === 'library' || s.style === 'exchange') {
     const f = new Frame(s.cx, s.cz, res.rot, b);
@@ -359,7 +388,7 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
     case 'welcome': {
       body();
       // Big glass front
-      f.block(0, 0.6, d / 2 + 0.05, w - 4, h - 2.4, 0.15, GLASS, 'lit');
+      f.tb(0, 0.6, d / 2 + 0.05, w - 4, h - 2.4, 0.15, '#cfe0ea', 'fac-glass');
       for (let x = -w / 2 + 2; x <= w / 2 - 2; x += 2.25) f.block(x, 0.6, d / 2 + 0.15, 0.2, h - 2.4, 0.12, trim);
       f.block(0, h, 0, w + 1.2, 0.8, d + 1.2, roof, 'solid', 0, 1.08);
       f.block(0, h + 0.8, 0, w - 4, 0.5, d - 4, accent);
@@ -414,8 +443,11 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
       body();
       parapet();
       // Display windows
-      f.block(-w / 4 - 0.6, 0.6, d / 2 + 0.05, w / 2 - 3.2, 2.6, 0.12, GLASS, 'lit');
-      f.block(w / 4 + 0.6, 0.6, d / 2 + 0.05, w / 2 - 3.2, 2.6, 0.12, GLASS, 'lit');
+      const goods = s.style === 'cafe' ? 'shop-bakery' : s.style === 'restaurant' ? 'shop-cafe' : s.style === 'boutique' ? 'shop-fashion' : s.id === 'pet-shop' ? 'shop-grocer' : 'shop-gadget';
+      for (const sx of [-1, 1]) {
+        f.tb(sx * (w / 4 + 0.6), 0.5, d / 2 + 0.08, w / 2 - 3, 2.7, 0.2, trim, goods, 'wood');
+        f.tb(sx * (w / 4 + 0.6), 0.1, d / 2 + 0.14, w / 2 - 2.8, 0.42, 0.24, shade(accent, 0.7), 'wood', 'wood');
+      }
       awningStripes(f, w - 0.4, d / 2 + 0.8, 3.5, accent, '#ffffff');
       door(f, d, accent, trim);
       if (s.style === 'restaurant') {
@@ -438,7 +470,7 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
     case 'showroom': {
       body();
       parapet(accent === '#ffcf3f' ? roof : roof);
-      f.block(0, 0.4, d / 2 + 0.05, w - 1.5, h - 2, 0.12, GLASS, 'lit');
+      f.tb(0, 0.4, d / 2 + 0.05, w - 1.5, h - 2, 0.12, '#cfe0ea', 'fac-glass');
       for (let x = -w / 2 + 0.75; x <= w / 2 - 0.75; x += 3.5) f.block(x, 0.4, d / 2 + 0.12, 0.25, h - 2, 0.15, trim);
       f.block(0, h - 1.6, d / 2 + 0.1, w, 1.0, 0.3, roof);
       // Flag bunting
@@ -452,7 +484,7 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
       f.geom(sphere(2.2, 14, 10), 0, h + 2.8, 0, '#2f6bdb');
       f.geom(sphere(2.25, 8, 6), 0, h + 2.8, 0, '#3cc45a', 0.3, 0.5, 0, 0.9);
       f.block(0, h + 0.6, 0, 0.3, 0.6, 0.3, '#c0c4cc');
-      f.block(0, 0.6, d / 2 + 0.05, w - 3, 2.8, 0.1, GLASS, 'lit');
+      f.tb(0, 0.6, d / 2 + 0.05, w - 3, 2.8, 0.14, trim, 'shop-books');
       door(f, d, accent, trim);
       f.sign(s.name ?? '', s.icon, 0, h - 1.4, d / 2 + 0.25, Math.min(w - 1, 9), 1.2, '#2ebaba', '#ffffff');
       return doorPoint(f, d / 2 + 1.8, rot);
@@ -512,11 +544,11 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
     }
     case 'greenhouse': {
       f.block(0, 0.3, 0, w, 1.2, d, wall);
-      f.block(0, 1.5, 0, w - 0.2, h - 1.5, d - 0.2, '#a9dcc8', 'lit');
+      f.tb(0, 1.5, 0, w - 0.2, h - 1.5, d - 0.2, '#a9dcc8', 'fac-glass', 'concrete');
       for (let x = -w / 2; x <= w / 2; x += 2.5) f.block(x, 1.5, d / 2, 0.15, h - 1.5, 0.15, trim);
       for (let x = -w / 2; x <= w / 2; x += 2.5) f.block(x, 1.5, -d / 2, 0.15, h - 1.5, 0.15, trim);
       const r = w / 2;
-      f.geom(new THREE.CylinderGeometry(r, r, d, 14, 1, false, 0, Math.PI), 0, h, 0, '#bfe8d6', Math.PI / 2, 0, Math.PI / 2, 1, 'lit');
+      f.geom(new THREE.CylinderGeometry(r, r, d, 14, 1, false, 0, Math.PI), 0, h, 0, '#bfe8d6', Math.PI / 2, 0, Math.PI / 2, 1, 'solid', 'fac-glass');
       // Trees inside
       for (const x of [-w / 4, w / 4]) {
         f.block(x, 0.3, -d / 6, 0.6, 3, 0.6, '#7a5a3a');
@@ -548,12 +580,11 @@ function buildBuildingInner(b: Builders, s: BuildingSpec, rng: Rng): { doorX: nu
     case 'campus': {
       // Low modern glass building with rooftop garden
       f.block(0, 0.3, 0, w, h - 0.3, d, '#f4f6fa');
-      for (let y = 1; y < h - 1; y += 3.2) {
-        f.block(0, y, d / 2 + 0.05, w - 0.6, 2.2, 0.1, GLASS, 'lit');
-        f.block(0, y, -d / 2 - 0.05, w - 0.6, 2.2, 0.1, GLASS, 'lit');
-        f.block(w / 2 + 0.05, y, 0, 0.1, 2.2, d - 0.6, GLASS, 'dark');
-        f.block(-w / 2 - 0.05, y, 0, 0.1, 2.2, d - 0.6, GLASS, 'dark');
-      }
+      f.tb(0, 0.3, 0, w + 0.1, h - 0.5, d + 0.1, '#bcd6e2', 'fac-glass', 'concrete');
+      // White floor bands and slim timber fins shading the glass
+      for (let y = 0.3; y < h; y += 3.4) f.block(0, y, 0, w + 0.9, 0.4, d + 0.9, '#f4f6fa');
+      for (let x = -w / 2 + 0.6; x < w / 2; x += 1.5) for (const sg of [-1, 1]) if (sg < 0 || Math.abs(x) > 3.4) f.block(x, 0.7, sg * (d / 2 + 0.32), 0.09, h - 0.9, 0.34, '#b98a5a');
+      for (let z = -d / 2 + 0.6; z < d / 2; z += 1.5) for (const sg of [-1, 1]) f.block(sg * (w / 2 + 0.32), 0.7, z, 0.34, h - 0.9, 0.09, '#b98a5a');
       f.block(0, h, 0, w + 0.3, 0.4, d + 0.3, '#d9dde6');
       f.block(0, h + 0.4, 0, w - 2, 0.4, d - 2, '#5bb04a');
       for (let i = 0; i < 4; i++) f.geom(sphere(1, 8, 6), -w / 3 + (i * w) / 4.5, h + 1.4, 0, '#3f9a45');

@@ -217,7 +217,7 @@ function timesSquare(f: Frame, b: Builders, rng: Rng) {
   }
   // Glass balustrades up both sides
   for (const sx of [-1, 1]) {
-    f.geom(new THREE.BoxGeometry(0.08, 1.1, 8.4), sx * 6.55, 0.16 + steps * rise * 0.5 + 0.9, z0 + 4, '#bcd6e6', -Math.atan2(steps * rise, 8), 0, 0, 1, 'lit');
+    f.geom(new THREE.BoxGeometry(0.08, 1.1, 8.4), sx * 6.55, 0.16 + steps * rise * 0.5 + 0.9, z0 + 4, '#bcd6e6', -Math.atan2(steps * rise, 8), 0, 0, 1, 'solid');
     f.collider(sx * 6.55, z0 + 4, 0.2, 8.4, 0, 4.6);
   }
   f.tb(0, 0.16 + steps * rise, z0 + steps + 0.4, 13, 1.0, 0.3, '#b81f26', 'metal');
@@ -281,7 +281,7 @@ function trafalgar(f: Frame, b: Builders) {
     const fx = sx * 10;
     const fz = 1;
     f.geom(cylinder(3.6, 3.7, 0.7, 28), fx, 0.5, fz, '#cfc6b0', 0, 0, 0, 1, 'solid', 'stone');
-    f.geom(cylinder(3.2, 3.2, 0.08, 28), fx, 0.82, fz, '#5f8fa8', 0, 0, 0, 1, 'lit');
+    f.geom(cylinder(3.2, 3.2, 0.08, 28), fx, 0.82, fz, '#5f8fa8', 0, 0, 0, 1, 'solid');
     f.geom(cylinder(0.4, 0.6, 2.2, 10), fx, 1.9, fz, '#cfc6b0', 0, 0, 0, 1, 'solid', 'stone');
     f.geom(cylinder(1.6, 0.6, 0.4, 16), fx, 3.0, fz, '#cfc6b0', 0, 0, 0, 1, 'solid', 'stone');
     f.geom(cylinder(0.12, 0.3, 1.8, 8), fx, 4.0, fz, '#d6eef8', 0, 0, 0, 1, 'neon');
@@ -312,7 +312,7 @@ function statueSquare(f: Frame, b: Builders) {
   // Reflecting pools with rows of jets
   for (const [x, z] of [[-8, -6], [8, -6], [-8, 4], [8, 4]]) {
     f.tb(x, 0.16, z, 9, 0.55, 5.4, '#b8b0a0', 'stone', 'stone');
-    f.block(x, 0.71, z, 8.4, 0.04, 4.8, '#3f7f96', 'lit');
+    f.block(x, 0.71, z, 8.4, 0.04, 4.8, '#3f7f96', 'solid');
     for (let k = -3; k <= 3; k += 2) {
       f.geom(cylinder(0.05, 0.07, 1.1, 6), x + k * 1.1, 1.25, z, '#e4f3fa', 0, 0, 0, 1, 'lit');
       f.geom(sphere(0.22, 8, 6), x + k * 1.1, 1.85, z, '#e4f3fa', 0, 0, 0, 1, 'lit');
@@ -397,7 +397,7 @@ function rafflesPlace(f: Frame, b: Builders) {
       f.block(x + dx, 0.16, z + dz, 0.16, 3.2, 0.16, '#c9cdd3');
       f.collider(x + dx, z + dz, 0.3, 0.3, 0, 3.3);
     }
-    f.geom(new THREE.BoxGeometry(5.6, 0.12, 4.0), x, 3.45, z, '#bfe0e8', 0.12, 0, 0, 1, 'lit');
+    f.geom(new THREE.BoxGeometry(5.6, 0.12, 4.0), x, 3.45, z, '#bfe0e8', 0.12, 0, 0, 1, 'solid');
     f.block(x, 0.16, z + 1.6, 4.4, 1.0, 0.12, '#c9cdd3');
     f.collider(x, z + 1.6, 4.4, 0.3, 0, 1.1);
     const [wx, wz] = f.world(x, z - 2.05);

@@ -128,6 +128,19 @@ export function buildSpeedway(b: Builders): Seg[] {
     const cols = Math.max(1, Math.round(w / 16));
     for (let k = 0; k <= cols; k++) s.box(x0 + (k * w) / cols, top / 2, z0 - 0.4, 0.5, top, 0.5, '#d9dde3', { tex: 'metal' });
     for (const ex of [x0, x1]) s.box(ex, top / 2, (z0 + backZ) / 2, 0.6, top, backZ - z0, FACADE, { tex: 'metal' });
+    // Seen from the park: a brick arcade below, tall glass bays between white piers, flags along the top
+    const face = backZ + 0.8;
+    s.box(cx, 1.9, face + 0.1, w, 3.8, 0.3, '#a8684a', { tex: 'brick' });
+    s.box(cx, 4, face + 0.25, w, 0.4, 0.7, '#e8e6df', { tex: 'stone' });
+    for (let x = x0 + 2.5; x < x1 - 1; x += 5) {
+      s.box(x, top / 2, face + 0.3, 0.7, top, 0.6, '#e8e6df', { tex: 'concrete' });
+      s.box(x + 2.5, 1.5, face + 0.26, 2.8, 3, 0.1, '#2a3038');
+      s.geom(new THREE.CylinderGeometry(1.4, 1.4, 0.1, 14, 1, false, 0, Math.PI), new THREE.Matrix4().compose(new THREE.Vector3(x + 2.5, 3, face + 0.26), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, Math.PI / 2, 0, 'YXZ')), new THREE.Vector3(1, 1, 1)), '#2a3038');
+      s.box(x + 2.5, 5.4, face + 0.12, 4.1, 2, 0.2, '#9fc0d0', { tex: 'fac-glass' });
+      const k = Math.round((x - x0) / 5);
+      s.box(x, top + 2.4, face - 0.4, 0.1, 4.4, 0.1, '#d9dde3');
+      s.box(x + 0.75, top + 4, face - 0.4, 1.4, 0.9, 0.04, ['#e5533d', '#2f6bdb', '#3cc45a', '#ffcf3f'][k % 4]);
+    }
     b.colliders.push({ cx, cz: (z0 + backZ) / 2 + 0.2, w, d: backZ - z0 + 1.4, minY: 0, maxY: top, rotY: 0 });
     b.signs.push({ text: 'FIN CITY GRAND PRIX', x: cx, y: top - 2.4, z: backZ + 0.86, rotY: 0, w: Math.min(w - 4, 40), h: 2.6, bg: FACADE, fg: '#ffcf3f' });
     b.footprints.push({ x: cx, z: (z0 + backZ) / 2, w, d: backZ - z0, rot: 0, h: top, color: '#e8e6df', kind: 'landmark' });

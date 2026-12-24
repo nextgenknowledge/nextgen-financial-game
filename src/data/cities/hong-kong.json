@@ -233,10 +233,7 @@
   "trees": {
     "count": 40,
     "seed": 42,
-    "kinds": [
-      "round",
-      "palm"
-    ]
+    "kinds": ["banyan", "palm"]
   },
   "npcs": 48,
   "traffic": 18,

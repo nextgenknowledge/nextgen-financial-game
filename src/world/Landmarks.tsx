@@ -1,4 +1,5 @@
 'use client';
+import { prism } from './builders/horizon';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -454,8 +455,23 @@ export function houseGeometry(houseId: string): THREE.BufferGeometry {
     for (const x of [-2, 1, 5.5]) b.block(x, 0.5, 5.2, 1.0, 0.35, 0.45, '#3f6e34', { topTint: 1.1 });
   } else {
     const [w, d, h] = houseId === 'tiny-house' ? [6, 5, 3.2] : houseId === 'cottage' ? [9, 7, 3.6] : [12, 9, 6.4];
-    b.block(0, 0, 0, w, h, d, wall);
-    for (let k = 0; k < 4; k++) b.block(0, h + k * 0.7, 0, w + 0.8 - (k * (w + 0.8)) / 4.2, 0.7, d + 0.8, k % 2 ? roof : '#' + new THREE.Color(roof).multiplyScalar(0.9).getHexString(), { topTint: 1.06 });
+    b.block(0, 0, 0, w, h, d, wall, { tex: houseId === 'cottage' ? 'stucco' : 'siding' });
+    b.block(0, 0, 0, w + 0.16, 0.5, d + 0.16, '#a39a88', { tex: 'stone' });
+    // Tiled gable roof with white barge boards, corner boards and a dormer
+    const rh = Math.min(3.4, d * 0.42);
+    b.geom(prism(), trs(0, h, 0, 0, 0, 0, w + 0.9, rh, d + 1.1), roof, 'roof-tiles');
+    b.geom(prism(), trs(0, h - 0.04, 0, 0, 0, 0, w + 0.3, rh - 0.3, d + 0.02), wall, 'siding');
+    const slope = Math.atan2(rh, (d + 1.1) / 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      b.geom(new THREE.BoxGeometry(0.14, 0.26, Math.hypot(rh, (d + 1.1) / 2)), trs(sx * (w / 2 + 0.46), h + rh / 2 - 0.1, (sz * (d + 1.1)) / 4, sz * slope, 0, 0), '#fbf8f0');
+      b.block(sx * (w / 2), 0.4, sz * (d / 2), 0.26, h - 0.4, 0.26, '#fbf8f0');
+    }
+    b.block(0, h + 0.4, d / 4 + 0.3, 1.9, 1.3, 1.6, wall, { tex: 'siding' });
+    b.block(0, h + 0.6, d / 4 + 1.12, 1.1, 0.95, 0.06, glass);
+    b.geom(prism(), trs(0, h + 1.7, d / 4 + 0.3, 0, Math.PI / 2, 0, 2.1, 0.9, 2.3), roof, 'roof-tiles');
+    // Clipped shrubs either side of the door and climbing roses on the corner
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) b.geom(new THREE.IcosahedronGeometry(0.42, 0), trs(sx * (w / 2 - 0.6 - k * 0.8), 0.4, d / 2 + 0.7, k, k, 0), k % 2 ? '#558042' : '#3f6e34', 'leaves');
+    for (let k = 0; k < 12; k++) b.geom(new THREE.IcosahedronGeometry(0.3 - k * 0.012, 0), trs(-w / 2 + 0.1 + (k % 3) * 0.2, 0.5 + (k / 12) * (h - 0.8), d / 2 + 0.16, k, 0, k), k % 4 ? '#46703a' : '#e8506a', 'leaves');
     b.block(0, 0, d / 2 + 0.05, 1.4, 2.3, 0.12, '#6b4a2a');
     // Door frame, step, a porch lamp and a little canopy over the door
     b.block(0, 0, d / 2 + 0.08, 1.7, 2.5, 0.06, '#f4f1ea');
@@ -496,14 +512,28 @@ function Neighborhood({ d }: { d: Dyn }) {
   const owned = useMemo(() => new Map((props ?? []).filter((p) => p.plotId).map((p) => [p.plotId!, p])), [props]);
   const base = useMerged((b) => {
     // Street through the middle
-    b.block(0, 0, 0, 8, 0.06, 84, '#5d6473');
+    b.block(0, 0, 0, 8, 0.06, 84, '#5d6473', { tex: 'asphalt' });
+    for (const sx of [-1, 1]) b.block(sx * 4.4, 0, 0, 0.8, 0.1, 84, '#d9cdb4', { tex: 'path' });
+    for (let z = -39; z < 40; z += 6) b.block(0, 0.02, z, 0.2, 0.06, 2.4, '#f4e7b0');
     for (const pl of property.plots) {
       const [x, z] = pl.pos;
-      b.block(x, 0, z, 16, 0.08, 16, '#8fd06a');
-      // Fence
-      b.block(x, 0, z - 8, 16, 0.7, 0.15, '#f4f1ea');
-      b.block(x + (x > 0 ? 8 : -8), 0, z, 0.15, 0.7, 16, '#f4f1ea');
-      b.block(x, 0, z + 8, 16, 0.7, 0.15, '#f4f1ea');
+      b.block(x, 0, z, 16, 0.08, 16, '#6fa04c', { tex: 'grass' });
+      // White picket fence on three sides, with flowers along its foot
+      const post = (px: number, pz: number, k: number) => {
+        b.block(px, 0, pz, 0.13, 0.78, 0.13, '#fbf8f0');
+        if (k % 3 === 0) b.geom(new THREE.IcosahedronGeometry(0.3, 0), trs(px + (px > x ? -0.4 : 0.4), 0.2, pz + (pz > z ? -0.4 : 0.4), k, k, 0), k % 2 ? '#558042' : ['#e8506a', '#f6c23a', '#b05ac0'][k % 3], 'leaves');
+      };
+      for (let k = 0; k <= 40; k++) {
+        const t = -8 + k * 0.4;
+        post(x + t, z - 8, k);
+        post(x + t, z + 8, k + 1);
+        post(x + (x > 0 ? 8 : -8), z + t, k + 2);
+      }
+      for (const y of [0.25, 0.52]) {
+        b.block(x, y, z - 8, 16, 0.08, 0.06, '#f4f1ea');
+        b.block(x, y, z + 8, 16, 0.08, 0.06, '#f4f1ea');
+        b.block(x + (x > 0 ? 8 : -8), y, z, 0.06, 0.08, 16, '#f4f1ea');
+      }
       // Mailbox
       b.block(x + (x > 0 ? -7 : 7), 0, z + 2, 0.15, 1.1, 0.15, '#3a3f4a');
       b.block(x + (x > 0 ? -7 : 7), 1.1, z + 2, 0.5, 0.4, 0.7, '#2f6bdb');

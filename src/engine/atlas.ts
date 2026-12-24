@@ -105,6 +105,115 @@ function stucco(p: Painter, x = 0, y = 0, w = p.S, h = p.S) {
   p.noise(x, y, w, h, 0.95, 0.06);
 }
 
+type Shop = 'grocer' | 'bakery' | 'books' | 'fashion' | 'cafe' | 'gadget' | 'roast' | 'pharmacy';
+
+/** A shop window: a lit interior with its stock on show, behind clear glass in a slim frame. */
+function shopWindow(p: Painter, kind: Shop) {
+  const S = p.S;
+  const col = (x: number, y: number, w: number, h: number, c: [number, number, number], mask = 0) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && i < S && j >= 0 && j < S) p.px(i, j, c[0], c[1], c[2], mask);
+  };
+  const pick = <T,>(xs: T[]) => xs[Math.floor(p.rnd() * xs.length)];
+  const WALL: Record<Shop, [number, number, number]> = {
+    grocer: [0.44, 0.4, 0.3], bakery: [0.55, 0.4, 0.26], books: [0.3, 0.2, 0.14], fashion: [0.66, 0.6, 0.54],
+    cafe: [0.38, 0.26, 0.18], gadget: [0.24, 0.3, 0.38], roast: [0.5, 0.2, 0.14], pharmacy: [0.6, 0.7, 0.66],
+  };
+  const wall = WALL[kind];
+  // The room behind: brighter toward the ceiling lamps, darker at the floor
+  for (let y = 0; y < S; y++) {
+    const k = 1.05 - (y / S) * 0.55;
+    for (let x = 0; x < S; x++) p.px(x, y, wall[0] * k, wall[1] * k, wall[2] * k, 0);
+  }
+  for (const lx of [24, 64, 104]) {
+    col(lx - 5, 12, 10, 3, [1, 0.95, 0.78]);
+    col(lx - 8, 15, 16, 2, [0.9, 0.78, 0.55]);
+  }
+  const shelf = (y: number, c: [number, number, number] = [0.32, 0.22, 0.14]) => col(6, y, S - 12, 3, c);
+  switch (kind) {
+    case 'grocer':
+      for (const y of [44, 68, 92]) {
+        shelf(y);
+        for (let x = 8; x < S - 12; x += 11) {
+          const c = pick<[number, number, number]>([[0.86, 0.3, 0.2], [0.95, 0.66, 0.16], [0.42, 0.66, 0.22], [0.94, 0.86, 0.3], [0.56, 0.24, 0.42]]);
+          for (let k = 0; k < 5; k++) col(x + (k % 3) * 3, y - 4 - Math.floor(k / 3) * 3, 3, 3, [c[0] * (0.85 + p.rnd() * 0.2), c[1] * (0.85 + p.rnd() * 0.2), c[2]]);
+        }
+      }
+      break;
+    case 'bakery':
+      for (const y of [46, 70, 94]) {
+        shelf(y, [0.78, 0.68, 0.5]);
+        for (let x = 9; x < S - 14; x += 13) {
+          const c = pick<[number, number, number]>([[0.82, 0.56, 0.26], [0.7, 0.44, 0.2], [0.94, 0.78, 0.5], [0.95, 0.72, 0.76]]);
+          col(x, y - 6, 10, 6, c);
+          col(x + 1, y - 7, 8, 1, [c[0] * 1.1, c[1] * 1.12, c[2] * 1.15]);
+        }
+      }
+      break;
+    case 'books':
+      for (const y of [40, 60, 80, 100]) {
+        shelf(y);
+        for (let x = 8; x < S - 9; ) {
+          const w = 3 + Math.floor(p.rnd() * 3);
+          const h = 11 + Math.floor(p.rnd() * 5);
+          col(x, y - h, w, h, pick<[number, number, number]>([[0.66, 0.2, 0.18], [0.18, 0.34, 0.5], [0.24, 0.44, 0.3], [0.84, 0.74, 0.5], [0.3, 0.22, 0.38]]));
+          x += w + 1;
+        }
+      }
+      break;
+    case 'fashion':
+      for (const [cx, c] of [[28, [0.72, 0.22, 0.26]], [64, [0.2, 0.28, 0.42]], [100, [0.84, 0.68, 0.36]]] as [number, [number, number, number]][]) {
+        col(cx - 3, 36, 6, 8, [0.9, 0.82, 0.74]);
+        col(cx - 9, 45, 18, 24, c);
+        col(cx - 12, 47, 3, 18, c);
+        col(cx + 9, 47, 3, 18, c);
+        col(cx - 8, 69, 16, 26, [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62]);
+        col(cx - 10, 97, 20, 4, [0.95, 0.93, 0.9]);
+      }
+      break;
+    case 'cafe':
+      col(0, 74, S, 6, [0.76, 0.58, 0.38]);
+      col(0, 80, S, 34, [0.24, 0.32, 0.28]);
+      col(12, 56, 22, 18, [0.78, 0.8, 0.82]);
+      col(16, 60, 14, 4, [0.2, 0.2, 0.22]);
+      for (let x = 44; x < 118; x += 12) col(x, 67, 6, 7, [0.96, 0.94, 0.88]);
+      col(48, 28, 60, 26, [0.12, 0.16, 0.14]);
+      for (let y = 32; y < 52; y += 5) col(54, y, 26 + Math.floor(p.rnd() * 20), 2, [0.86, 0.86, 0.8]);
+      break;
+    case 'gadget':
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 4; i++) {
+          const c = pick<[number, number, number]>([[0.2, 0.7, 0.9], [0.9, 0.4, 0.6], [0.4, 0.85, 0.55], [0.95, 0.8, 0.35]]);
+          col(9 + i * 29, 32 + j * 24, 23, 16, [0.07, 0.08, 0.1]);
+          col(11 + i * 29, 34 + j * 24, 19, 12, c);
+          col(11 + i * 29, 34 + j * 24, 19, 4, [c[0] * 1.15, c[1] * 1.1, c[2] * 1.1]);
+        }
+      break;
+    case 'roast':
+      col(4, 32, S - 8, 2, [0.7, 0.7, 0.72]);
+      for (let x = 12; x < S - 12; x += 15) {
+        col(x + 3, 34, 1, 6, [0.7, 0.7, 0.72]);
+        col(x, 40, 9, 22, [0.62, 0.26, 0.1]);
+        col(x + 1, 42, 3, 16, [0.84, 0.46, 0.18]);
+      }
+      col(0, 80, S, 5, [0.86, 0.86, 0.84]);
+      for (let x = 10; x < S - 14; x += 20) col(x, 73, 13, 7, [0.95, 0.9, 0.78]);
+      break;
+    case 'pharmacy':
+      for (const y of [42, 62, 82, 102]) {
+        shelf(y, [0.9, 0.92, 0.92]);
+        for (let x = 8; x < S - 12; x += 8) col(x, y - 10, 6, 10, pick<[number, number, number]>([[0.94, 0.95, 0.95], [0.3, 0.62, 0.5], [0.86, 0.36, 0.34], [0.4, 0.56, 0.8]]));
+      }
+      break;
+  }
+  // Frame, transom and a solid panel below the glass
+  p.rect(0, 0, S, 4, 0.9);
+  p.rect(0, 22, S, 3, 0.86);
+  p.rect(0, 0, 4, S, 0.92);
+  p.rect(S - 4, 0, 4, S, 0.8);
+  p.rect(0, 108, S, 20, 0.84);
+  p.rect(6, 112, S - 12, 12, 0.96);
+}
+
 /** A classic window: frame (trim), sill, lintel, and a pane with sash bars. */
 function classicWindow(p: Painter, cx: number, top: number, w: number, h: number, opts: { sash?: boolean; shutters?: boolean; lintel?: number; arch?: boolean } = {}) {
   const x = Math.round(cx - w / 2);
@@ -645,6 +754,15 @@ export const LAYERS: Record<string, LayerDef> = {
       classicWindow(p, 64, 28, 38, 64, { sash: true });
     },
   },
+  /* Shop windows: one tile = one 3 m bay, 2.6 m tall. Panes show what is for sale. */
+  'shop-grocer': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'grocer') },
+  'shop-bakery': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'bakery') },
+  'shop-books': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'books') },
+  'shop-fashion': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'fashion') },
+  'shop-cafe': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'cafe') },
+  'shop-gadget': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'gadget') },
+  'shop-roast': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'roast') },
+  'shop-pharmacy': { m: [3, 2.6], fit: true, paint: (p) => shopWindow(p, 'pharmacy') },
   /** Tactile paving at crossings: rows of raised domes (tinted per city, usually yellow or red). */
   tactile: {
     m: [0.6, 0.6],
@@ -686,6 +804,8 @@ export const LAYERS: Record<string, LayerDef> = {
   },
 };
 
+/** Shop-window layers, in atlas order (the shader treats them as clear glass). */
+export const SHOP_LAYERS = Object.keys(LAYERS).filter((n) => n.startsWith('shop-'));
 export const LAYER_NAMES = Object.keys(LAYERS);
 export const LAYER_INDEX: Record<string, number> = Object.fromEntries(LAYER_NAMES.map((n, i) => [n, i]));
 
@@ -757,6 +877,10 @@ export const worldUniforms = {
   uAOOn: { value: 0 },
   /** Street canyons: walls get a little darker toward the street, where less sky reaches (outdoors only). */
   uCanyon: { value: 0 },
+  /** The most the haze may hide of something far away (1 = all of it). */
+  uFogCap: { value: 1 },
+  /** Mist lying along the ground in the distance, 0 to 1. */
+  uMist: { value: 0 },
 };
 
 function whiteTex() {
@@ -774,7 +898,7 @@ export function useAtlas<T extends THREE.MeshLambertMaterial>(mat: T, variant: '
   mat.onBeforeCompile = (shader) => {
     if (!worldUniforms.uAtlas.value) worldUniforms.uAtlas.value = getAtlas();
     Object.assign(shader.uniforms, worldUniforms);
-    shader.defines = { ...shader.defines, ...(variant === 'ground' ? { FC_GROUND: '' } : variant === 'foliage' ? { FC_FOLIAGE: '' } : variant === 'glass' ? { FC_GLASS: '' } : variant === 'landmark' ? { FC_LANDMARK: '' } : {}), FC_ASPHALT: L('asphalt'), FC_SIDEWALK: L('sidewalk'), FC_COBBLE: L('cobble'), FC_PATH: L('path'), FC_GRASS: L('grass'), FC_PAVE0: L('pave-nyc'), FC_PAVE1: L('kerb') };
+    shader.defines = { ...shader.defines, ...(variant === 'ground' ? { FC_GROUND: '' } : variant === 'foliage' ? { FC_FOLIAGE: '' } : variant === 'glass' ? { FC_GLASS: '' } : variant === 'landmark' ? { FC_LANDMARK: '' } : {}), FC_ASPHALT: L('asphalt'), FC_SIDEWALK: L('sidewalk'), FC_COBBLE: L('cobble'), FC_PATH: L('path'), FC_GRASS: L('grass'), FC_PAVE0: L('pave-nyc'), FC_PAVE1: L('kerb'), FC_SHOP0: L(SHOP_LAYERS[0]), FC_SHOP1: L(SHOP_LAYERS[SHOP_LAYERS.length - 1]) };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aTex;\nvarying vec3 vTex;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nuniform float uTime;\nuniform float uWind;')
       .replace(
@@ -816,6 +940,8 @@ uniform sampler2D uGroundAO;
 uniform vec4 uAOBox;
 uniform float uAOOn;
 uniform float uCanyon;
+uniform float uFogCap;
+uniform float uMist;
 varying vec3 vTex;
 varying vec3 vWPos;
 varying vec3 vWNorm;
@@ -856,14 +982,21 @@ if (vTex.z > 0.5) {
   if (pane > 0.01) {
     vec2 cell = floor(vTex.xy) + vTex.z * 17.0;
     float h = fcHash(cell);
-    // Blinds / curtains: each window a slightly different brightness by day
-    diffuseColor.rgb *= mix(1.0, 0.82 + 0.3 * h, pane);
+    // Shop windows show their stock: clear glass, lit inside after dark
+    float shop = step(FC_SHOP0 - 0.1, vTex.z) * step(vTex.z, FC_SHOP1 + 0.1);
+    // No two windows alike: each a different brightness, some with blinds or curtains part drawn
+    diffuseColor.rgb *= mix(1.0, mix(0.82 + 0.3 * h, 1.0, shop), pane);
+    float drawn = step(0.52, fcHash(cell + 5.3)) * (0.18 + 0.5 * fcHash(cell + 8.9)) * (1.0 - shop);
+    float blind = pane * step(1.0 - drawn, fract(vTex.y) * 0.92 + 0.02);
+    vec3 cloth = mix(vec3(0.78, 0.74, 0.66), vec3(0.6, 0.63, 0.66), step(0.5, fcHash(cell + 2.7)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, cloth * (0.86 + 0.1 * step(0.5, fract(vTex.y * 22.0))), blind * 0.72);
     // Night: a changing pattern of lit windows (people coming and going)
     float slot = floor(uTime / 45.0 + h * 11.0);
     float lit = step(fcHash(cell + slot * 3.1), 0.58);
     vec3 warm = mix(vec3(1.0, 0.72, 0.38), vec3(0.62, 0.78, 1.0), step(0.82, h));
-    fcGlow = warm * lit * uNight * pane * (0.42 + 0.18 * h);
-    diffuseColor.rgb *= 1.0 - uNight * 0.55 * pane;
+    fcGlow = warm * lit * uNight * pane * (0.42 + 0.18 * h) * (1.0 - shop);
+    fcGlow += t.rgb * vec3(1.25, 1.05, 0.8) * uNight * pane * shop * 0.95;
+    diffuseColor.rgb *= 1.0 - uNight * 0.55 * pane * (1.0 - shop);
     // Glazing reflects the sky and the street. Real panes are never perfectly flat, so each one
     // tilts the reflection a touch (the rippled look of a curtain wall), and catches the sun.
     vec3 fcNp = normalize(vWNorm);
@@ -873,7 +1006,7 @@ if (vTex.z > 0.5) {
       vec3 fcPn = normalize(fcNp + vec3(fcHash(cell + 1.3) - 0.5, (fcHash(cell + 4.1) - 0.5) * 0.7, fcHash(cell + 7.7) - 0.5) * 0.13);
       vec3 fcR = reflect(-fcV, fcPn);
       float fcF = 0.06 + 0.94 * pow(1.0 - max(dot(fcV, fcPn), 0.0), 4.0);
-      float fcAmt = pane * fcVp * (1.0 - uNight * 0.85) * mix(0.3, 0.85, fcF) * mix(0.25, 1.0, uAOOn);
+      float fcAmt = pane * fcVp * (1.0 - uNight * 0.85) * mix(0.3, 0.85, fcF) * mix(0.25, 1.0, uAOOn) * mix(1.0, 0.4, shop);
       diffuseColor.rgb *= 1.0 - fcAmt * 0.55;
       fcGlow += fcSkyRefl(fcR) * fcAmt * 0.5;
       vec3 fcHv = normalize(uSunDir + fcV);
@@ -1007,13 +1140,24 @@ if (uSnow > 0.001) {
   float fcS = fcUp * smoothstep(0.3, 0.55, fcNoise(vWPos.xz * 0.9) * 0.35 + uSnow * 0.75);
   // Traffic keeps roads clear apart from grey slush along the kerbs
   if (fcIs(FC_ASPHALT)) fcS *= 0.22 * smoothstep(0.55, 0.8, fcNoise(vWPos.xz * 0.7));
+  // Pavements are swept and trodden: the city's own paving shows between the drifts
+  else if (fcIs(FC_SIDEWALK) || fcIsPave() || fcIs(FC_COBBLE) || fcIs(FC_PATH) || (fcUp > 0.5 && vWPos.y < 0.3 && !fcIs(FC_GRASS))) fcS *= 0.85 * smoothstep(0.52, 0.74, fcNoise(vWPos.xz * 0.23) * 0.7 + fcNoise(vWPos.xz * 1.1) * 0.3);
   // Fresh snow is a little below pure white with a cool tint, and drifts unevenly, so it keeps
   // its shape instead of burning out to a flat white sheet in sunlight
   vec3 fcSnowC = vec3(0.8, 0.84, 0.9) * (0.93 + 0.1 * fcNoise(vWPos.xz * 0.35) + 0.04 * fcHash(floor(vWPos.xz * 6.0)));
   diffuseColor.rgb = mix(diffuseColor.rgb, fcIs(FC_ASPHALT) ? vec3(0.58, 0.59, 0.62) : fcSnowC, fcS);
 }`,
       )
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fcGlow;\n#ifdef FC_LANDMARK\ntotalEmissiveRadiance += diffuseColor.rgb * 0.32;\n#endif');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fcGlow;\n#ifdef FC_LANDMARK\ntotalEmissiveRadiance += diffuseColor.rgb * 0.32;\n#endif')
+      .replace(
+        '#include <fog_fragment>',
+        `#ifdef USE_FOG
+  float fcFog = min(smoothstep(fogNear, fogFar, vFogDepth), uFogCap);
+  // Mist pools low in the distance, so far towers and hills stand up out of it
+  fcFog = max(fcFog, uMist * smoothstep(70.0, 210.0, vFogDepth) * (1.0 - smoothstep(0.0, 34.0, vWPos.y)));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fcFog);
+#endif`,
+      );
   };
   mat.customProgramCacheKey = () => `fc-atlas-${variant}`;
   return mat;

@@ -175,9 +175,11 @@ export function buildLandmark(b: Builders, lm: LandmarkDef, rng: Rng) {
       break;
     }
     case 'bridge': {
+      // San Francisco's red bridge is drawn with the bay beyond the city (horizon.ts)
+      if (lm.label === 'golden') break;
       // Suspension bridge: steel towers with cross-bracing, asphalt deck, curved main cables and hangers
       const len = 90 * s;
-      const steel = lm.label === 'golden' ? '#c0512f' : '#7d838d';
+      const steel = '#7d838d';
       f.tb(0, 5.6, 0, 9, 0.9, len, '#5a5f66', 'metal', 'asphalt');
       f.block(0, 6.52, 0, 0.18, 0.02, len, '#e9d58a');
       for (const side of [-1, 1]) f.block(side * 4.35, 6.5, 0, 0.12, 1.0, len, steel);
@@ -339,7 +341,7 @@ export function buildLandmark(b: Builders, lm: LandmarkDef, rng: Rng) {
       }
       f.tb(0, 46, 0, 58, 2.2, 10, '#d4d9e1', 'metal', 'wood');
       f.tb(30, 46, 0, 6, 1.4, 7, '#d4d9e1', 'metal', 'wood');
-      f.block(-10, 48.2, 0, 14, 0.3, 5, '#3fa7c0', 'lit');
+      f.block(-10, 48.2, 0, 14, 0.3, 5, '#3fa7c0');
       for (let x = -24; x < 26; x += 4) f.geom(sphere(0.8, 6, 5), x, 49.0, 3.4, '#3f6e34', 0, 0, 0, 1, 'solid', 'leaves');
       break;
     }

@@ -140,11 +140,11 @@
     {
       "type": "bridge",
       "pos": [
-        128,
+        147,
         50
       ],
       "rot": 90,
-      "scale": 0.55
+      "scale": 1.04
     },
     {
       "type": "dock",

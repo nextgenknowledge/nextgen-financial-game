@@ -142,13 +142,18 @@ function hotdog(f: Frame, x: number, z: number) {
   f.geom(new THREE.ConeGeometry(1.26, 0.2, 8), x, 2.8, z, '#2f5f9a');
 }
 
+const BUS_ROOF: Record<string, string> = { london: '#b3261e', 'hong-kong': '#1f6a5a', singapore: '#2f8a5a', 'san-francisco': '#d9502a', 'new-york': '#2a3f5a' };
+
 function busStop(f: Frame, x: number, z: number, b: Builders, city: string, rng: Rng) {
   const steel = '#6d737c';
   for (const sx of [-1.9, 1.9]) f.block(x + sx, 0.16, z - 0.55, 0.08, 2.4, 0.08, steel);
-  f.block(x, 0.16, z - 0.62, 3.8, 2.3, 0.04, '#9fb4c2', 'dark'); // glass back
+  // Clear glass: only its frame and a frosted band show
+  for (const gx of [-0.65, 0.65]) f.block(x + gx, 0.16, z - 0.62, 0.05, 2.4, 0.05, steel);
+  f.block(x, 0.4, z - 0.62, 3.8, 0.05, 0.05, steel);
+  f.block(x, 1.05, z - 0.62, 3.8, 0.12, 0.02, '#dfe8ec');
+  f.block(x, 2.62, z - 0.1, 4.2, 0.16, 1.6, BUS_ROOF[city] ?? '#4d535b');
   f.block(x, 1.4, z - 0.6, 3.8, 0.05, 0.05, steel); // glass rail
   f.block(x, 2.56, z - 0.1, 4.1, 0.1, 1.5, '#4d535b');
-  f.block(x - 1.92, 0.16, z - 0.1, 0.04, 2.3, 1.0, '#9fb4c2', 'dark'); // glass end
   // Bench inside
   f.tb(x + 0.3, 0.56, z - 0.3, 2.2, 0.06, 0.38, '#8d939c', 'metal');
   // Ad panel at the open end + route sign pole
@@ -198,6 +203,9 @@ function shadeHex(hex: string, f: number) {
   const c = new THREE.Color(hex).multiplyScalar(f);
   return '#' + c.getHexString();
 }
+
+/** Cities whose traffic lights stand on kerbside posts instead of hanging from arms. */
+const POST_SIGNALS = new Set(['london', 'hong-kong', 'singapore']);
 
 /* ───────── Placement ───────── */
 
@@ -402,6 +410,20 @@ export function buildStreetscape(c: Ctx): Streetscape {
       ];
       for (const k of corners) {
         const f = new Frame(k.x, k.z, k.armRot, b);
+        if (POST_SIGNALS.has(def.id)) {
+          // London and the two Asian cities: heads on short posts at the kerb, no arm over the road
+          const hk = def.id === 'hong-kong';
+          for (let n = 0; n < 10; n++) f.geom(cylinder(0.09, 0.09, 0.5, 8), 0, 0.25 + n * 0.5, 0, hk ? (n % 2 ? '#1f2326' : '#efeee8') : def.id === 'london' ? '#2a2d30' : '#8f9498');
+          f.block(0, 3.7, 0.3, 0.36, 1.15, 0.42, '#1f2326');
+          f.block(0, 3.62, 0.3, 0.06, 1.34, 0.66, def.id === 'london' ? '#f4f1ea' : '#15171a');
+          f.block(0, 3.66, 0.3, 0.07, 1.26, 0.58, '#15171a');
+          for (let i = 0; i < 3; i++) f.block(0, 4.49 - i * 0.36, 0.3, 0.4, 0.26, 0.26, ['#3a1512', '#3a2e10', '#12301b'][i]);
+          const [px, pz] = f.world(0, 0.3);
+          signals.push({ x: px, y: 4.62, z: pz, rot: k.armRot, axis: k.axis });
+          f.block(0, 1.0, 0.14, 0.18, 0.3, 0.12, '#e8b62a');
+          b.colliders.push({ cx: k.x, cz: k.z, w: 0.4, d: 0.4, minY: 0, maxY: 5, rotY: 0 });
+          continue;
+        }
         // Pole + arm reaching over the road (local +Z = along the arm)
         f.geom(cylinder(0.11, 0.13, 6, 8), 0, 3.0, 0, '#3a3f45', 0, 0, 0, 1, 'solid', 'metal');
         f.block(0, 5.6, 2.6, 0.12, 0.14, 5.2, '#3a3f45');
@@ -543,69 +565,6 @@ export function buildLots(lots: Rect[], b: Builders, rng: Rng, trees: { kind: st
 }
 
 /**
- * Distant skyline beyond the playable area: rings of towers (or wooded hills for the park)
- * fading into the haze, so every city reads as part of a much larger metropolis.
- */
-export function buildBackdrop(def: CityDef, b: Builders, rng: Rng, inWater: (x: number, z: number, m?: number) => boolean) {
-  const H = def.half;
-  const isPark = def.id === 'park';
-  const facades = def.filler.style === 'hk' ? ['fac-hk', 'fac-hk', 'fac-glass'] : def.filler.style === 'london' ? ['fac-stone', 'fac-brick', 'fac-glass'] : ['fac-glass', 'fac-office', 'fac-glass', 'fac-brick'];
-  const walls = def.palette.walls;
-  // Cities: a near row of buildings just past the edge boulevard's wall, so streets look like they
-  // carry on into more city instead of stopping at empty ground, then the skyline rings
-  for (let ring = isPark ? 1 : 0; ring < 4; ring++) {
-    const dist = ring === 0 ? H + 30 : H + 24 + ring * 36;
-    const step = isPark ? 26 : ring === 0 ? 17 : 17 - ring * 2;
-    for (let side = 0; side < 4; side++)
-      for (let t = -dist; t < dist; t += step + rng.range(0, step * 0.6)) {
-        const x = side === 0 ? t : side === 1 ? t : side === 2 ? -dist : dist;
-        const z = side === 0 ? -dist : side === 1 ? dist : t;
-        // The near row lines up along the boulevard (only along it, never toward it)
-        const jx = ring === 0 && side >= 2 ? x + (x > 0 ? 1 : -1) * rng.range(0, 3) : x + rng.range(-6, 6);
-        const jz = ring === 0 && side < 2 ? z + (z > 0 ? 1 : -1) * rng.range(0, 3) : z + rng.range(-6, 6);
-        if (inWater(jx, jz, ring === 0 ? 14 : 8)) continue;
-        if (isPark) {
-          // Wooded hills
-          const r = rng.range(14, 30);
-          b.solid.geom(sphere(r, 10, 6), new THREE.Matrix4().compose(new THREE.Vector3(jx, -r * 0.55, jz), new THREE.Quaternion(), new THREE.Vector3(1, 0.55, 1)), rng.pick(['#4f7a3e', '#5a8446', '#466f37']), 'grass');
-          for (let k = 0; k < 4; k++)
-            b.solid.geom(sphere(rng.range(2.2, 3.6), 7, 5), new THREE.Matrix4().makeTranslation(jx + rng.range(-r * 0.5, r * 0.5), rng.range(2, r * 0.35), jz + rng.range(-r * 0.5, r * 0.5)), rng.pick(['#3a6630', '#456f37']), 'leaves');
-          continue;
-        }
-        const w = ring === 0 ? (side < 2 ? rng.range(14, 19) : 20) : rng.range(12, 26);
-        const d = ring === 0 ? (side < 2 ? 20 : rng.range(14, 19)) : rng.range(12, 26);
-        // Taller toward the outer rings and the city's "downtown" side
-        const scale = ({ 'new-york': 1.2, 'hong-kong': 1.15, singapore: 1.0, 'san-francisco': 0.72, london: 0.68 } as Record<string, number>)[def.id] ?? 1;
-        const h = ring === 0 ? rng.range(12, 30) * scale + 6 : (rng.range(18, 40) + ring * rng.range(8, 26) + (rng.chance(0.15) ? rng.range(30, 70) : 0)) * scale;
-        // Aerial perspective: farther rings are lighter and bluer
-        const col = new THREE.Color(rng.pick(walls)).lerp(new THREE.Color('#b9c6d3'), ring === 0 ? 0.06 : 0.1 + ring * 0.14);
-        const tex = rng.pick(facades);
-        // Taller towers step back once or twice and finish with a crown, so the skyline has a real silhouette
-        if (h > 36 && rng.chance(0.7)) {
-          const base = h * rng.range(0.45, 0.65);
-          b.solid.box(jx, base / 2, jz, w, base, d, col, { tex, topTex: 'roof-gravel', worldTop: false });
-          const w2 = w * rng.range(0.6, 0.78);
-          const d2 = d * rng.range(0.6, 0.78);
-          let top = h;
-          if (h > 70 && rng.chance(0.5)) {
-            const mid = base + (h - base) * 0.6;
-            b.solid.box(jx, (base + mid) / 2, jz, w2, mid - base, d2, col, { tex, topTex: 'roof-gravel', worldTop: false });
-            b.solid.box(jx, (mid + h) / 2, jz, w2 * 0.7, h - mid, d2 * 0.7, col, { tex, topTex: 'roof-gravel', worldTop: false });
-          } else b.solid.box(jx, (base + h) / 2, jz, w2, h - base, d2, col, { tex, topTex: 'roof-gravel', worldTop: false });
-          if (rng.chance(0.5)) {
-            b.solid.box(jx, top + 1.2, jz, w2 * 0.45, 2.4, d2 * 0.45, new THREE.Color(col).multiplyScalar(0.8));
-            top += 2.4;
-          }
-          if (h > 60 && rng.chance(0.6)) b.solid.box(jx, top + 3, jz, 0.5, 6, 0.5, '#8d939c');
-        } else {
-          b.solid.box(jx, h / 2, jz, w, h, d, col, { tex, topTex: 'roof-gravel', worldTop: false });
-          if (h > 60 && rng.chance(0.6)) b.solid.box(jx, h + 3, jz, 0.5, 6, 0.5, '#8d939c');
-        }
-      }
-  }
-}
-
-/**
  * Fin City Park landscaping: formal parterres around the plaza, avenue trees along the ring road,
  * lamp-lit promenades with benches, a cast-iron perimeter fence, and a planted lake edge with a boathouse.
  */
@@ -617,6 +576,8 @@ const PARTERRE_D = 11;
 export function onParterre(x: number, z: number, m = 0) {
   return PARTERRES.some(([cx, cz]) => Math.abs(x - cx) < PARTERRE_W / 2 + 0.8 + m && Math.abs(z - cz) < PARTERRE_D / 2 + 0.8 + m);
 }
+
+const GREENERY = ['#46703a', '#3a6130', '#558042', '#639048'];
 
 export function buildParkscape(
   def: CityDef,
@@ -643,7 +604,16 @@ export function buildParkscape(
       const bx = cx + qx * (w / 4 + 0.3);
       const bz = cz + qz * (d / 4 + 0.2);
       b.solid.box(bx, 0.18, bz, w / 2 - 1.6, 0.3, d / 2 - 1.4, '#4a3a2a', { ao: false });
-      for (let row = 0; row < 3; row++) b.solid.box(bx, 0.42, bz - d / 8 + row * (d / 8), w / 2 - 2, 0.22, 0.5, flowers[(row + Math.abs(qx + qz)) % flowers.length], { tex: 'leaves', ao: false });
+      // Three bands of colour, planted flower by flower
+      for (let row = 0; row < 3; row++) {
+        const c = flowers[(row + Math.abs(qx + qz)) % flowers.length];
+        for (let k = 0; k < 8; k++) {
+          const px = bx + ((k + 0.5) / 8 - 0.5) * (w / 2 - 2);
+          const pz = bz - d / 8 + row * (d / 8);
+          b.solid.geom(sphere(0.34, 6, 4), new THREE.Matrix4().makeTranslation(px, 0.42, pz), '#46703a', 'leaves');
+          for (let m = 0; m < 4; m++) b.fine.geom(sphere(0.15, 5, 3), new THREE.Matrix4().makeTranslation(px + rng.range(-0.28, 0.28), 0.68 + rng.range(0, 0.1), pz + rng.range(-0.24, 0.24)), c);
+        }
+      }
     }
     b.solid.geom(sphere(0.9, 8, 6), new THREE.Matrix4().makeTranslation(cx, 1.0, cz), '#3a6630', 'leaves');
     b.solid.geom(cylinder(0.5, 0.6, 0.5, 10), new THREE.Matrix4().makeTranslation(cx, 0.25, cz), '#cfc6b2', 'stone');
@@ -696,6 +666,79 @@ export function buildParkscape(
         }
       }
     }
+  }
+
+  // ── Borders of flowers down both sides of every promenade, rose arches over them ──
+  const tuft = new THREE.IcosahedronGeometry(1, 0);
+  const put = (x: number, y: number, z: number, r: number, c: string, fine = true, tex = 'leaves') => b[fine ? 'fine' : 'solid'].geom(tuft, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(x, z, 0)), new THREE.Vector3(r, r * 0.8, r)), c, tex);
+  const BLOOMS = [['#d94a6a', '#f2a0b4', '#ffffff'], ['#f0b52a', '#f6dc7a', '#e0702a'], ['#7a5ac0', '#b09ae0', '#ffffff'], ['#e8506a', '#f6c23a', '#5a8ad0']];
+  (def.paths ?? []).forEach((p, pi) => {
+    const dx = p.to[0] - p.from[0];
+    const dz = p.to[1] - p.from[1];
+    const len = Math.hypot(dx, dz);
+    const [ux, uz] = [dx / len, dz / len];
+    for (const s of [-1, 1])
+      for (let t = 2; t < len - 1.5; t += 0.62) {
+        // Gaps where the benches and lamps stand
+        if (t % 6 < 1.5) continue;
+        const o = s * (p.width / 2 + 0.75 + rng.range(-0.22, 0.22));
+        const x = p.from[0] + ux * t - uz * o;
+        const z = p.from[1] + uz * t + ux * o;
+        if (!keepClear(x, z, -1)) continue;
+        put(x, 0.16, z, 0.42, '#46703a', false);
+        for (let k = 0; k < 3; k++) put(x + rng.range(-0.3, 0.3), 0.44 + rng.range(0, 0.14), z + rng.range(-0.3, 0.3), 0.15, rng.pick(BLOOMS[pi % 4]));
+      }
+    for (const t of [len * 0.3, len * 0.72]) {
+      const x = p.from[0] + ux * t;
+      const z = p.from[1] + uz * t;
+      if (!keepClear(x, z, 0) || p.width > 5.5) continue;
+      const f = new Frame(x, z, Math.atan2(ux, uz), b);
+      const R = p.width / 2 + 0.35;
+      for (const zz of [-0.5, 0.5]) {
+        for (const s of [-1, 1]) f.block(s * R, 0, zz, 0.12, 2.6, 0.12, '#f4f1ea');
+        for (let k = 0; k < 9; k++) {
+          const a = ((k + 0.5) / 9) * Math.PI;
+          f.geom(new THREE.BoxGeometry(1.02, 0.12, 0.12), Math.cos(a) * R, 2.6 + Math.sin(a) * 1.7, zz, '#f4f1ea', 0, 0, a + Math.PI / 2);
+        }
+      }
+      for (const s of [-1, 1]) f.collider(s * R, 0, 0.4, 1.3, 0, 2.6);
+      for (let k = 0; k < 46; k++) {
+        const a = (k / 45) * Math.PI * 1.36 - Math.PI * 0.18;
+        const up = a < 0 || a > Math.PI;
+        const [lx, ly] = up ? [a < 0 ? R : -R, 2.6 - (a < 0 ? -a : a - Math.PI) * 4] : [Math.cos(a) * R, 2.6 + Math.sin(a) * 1.7];
+        const [wx, wz] = f.world(lx + rng.range(-0.15, 0.15), rng.range(-0.6, 0.6));
+        put(wx, ly + rng.range(-0.1, 0.2), wz, rng.range(0.26, 0.42), rng.pick(['#46703a', '#3a6130', '#558042']), false);
+        for (let j = 0; j < 2; j++) put(wx + rng.range(-0.3, 0.3), ly + rng.range(0, 0.4), wz + rng.range(-0.4, 0.4), 0.14, rng.pick(['#e8506a', '#f2a0b4', '#ffffff']));
+      }
+    }
+  });
+
+  // ── Meadow: drifts of wildflowers and long grass, boulders and logs out on the lawns ──
+  for (let i = 0; i < 95; i++) {
+    const cx = rng.range(-112, 112);
+    const cz = rng.range(-112, 112);
+    if (!keepClear(cx, cz, 3)) continue;
+    const kind = rng.next();
+    if (kind < 0.62) {
+      const cols = rng.pick([['#ffffff', '#f6dc4a'], ['#d94a3a', '#e8705a'], ['#6a7ad0', '#9aa8e8'], ['#c05ab0', '#e0a0d8'], ['#f0b52a', '#f6dc7a']]);
+      const n = rng.int(14, 26);
+      for (let k = 0; k < n; k++) {
+        const a = rng.next() * 6.28;
+        const r = Math.sqrt(rng.next()) * 3.4;
+        const x = cx + Math.cos(a) * r * 1.5;
+        const z = cz + Math.sin(a) * r;
+        if (k % 3 === 0) put(x, 0.1, z, 0.34, rng.pick(['#5f8f45', '#6f9f4a', '#4f8040']));
+        b.fine.box(x, 0.16, z, 0.04, 0.32, 0.04, '#4f8040', { ao: false });
+        put(x, 0.36, z, 0.1, cols[k % 2]);
+      }
+    } else if (kind < 0.85) {
+      for (let k = 0; k < 3; k++) {
+        const r = rng.range(0.4, 1.1);
+        put(cx + rng.range(-1, 1), r * 0.3, cz + rng.range(-1, 1), r, rng.pick(['#9a968c', '#8a877e', '#a8a49a']), false, 'stone');
+      }
+      for (let k = 0; k < 5; k++) put(cx + rng.range(-1.8, 1.8), 0.18, cz + rng.range(-1.8, 1.8), 0.4, rng.pick(GREENERY), false);
+      b.colliders.push({ cx, cz, w: 2, d: 2, minY: 0, maxY: 0.8, rotY: 0 });
+    } else for (let k = 0; k < 9; k++) put(cx + rng.range(-1.6, 1.6), 0.45, cz + rng.range(-1.2, 1.2), rng.range(0.5, 0.95), rng.pick(GREENERY), false);
   }
 
   // ── Cast-iron perimeter fence with stone piers (gaps at the four gateways) ──

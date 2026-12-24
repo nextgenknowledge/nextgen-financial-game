@@ -10,7 +10,8 @@ import type { CityDef } from '@/game/content';
 import type { AvatarConfig, Difficulty } from '@/game/types';
 import { getCityBuild } from './builders/sceneBuilder';
 import { M, updateNightMaterials } from './materials';
-import { Signs, StreetLamps, Trees, Water, Clouds, Birds } from './Props';
+import { Signs, StreetLamps, Trees, Water, Birds } from './Props';
+import { ShopSigns } from './ShopSigns';
 import { Crowd, Boats } from './Life';
 import { Traffic, TrafficSignals, ParkedCars, Tickers } from './Street';
 import { DynamicLandmark } from './Landmarks';
@@ -121,13 +122,16 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
       <mesh geometry={build.ground} material={M.ground} receiveShadow onClick={onGroundClick} />
       <mesh geometry={build.solid} material={M.vc} castShadow receiveShadow onClick={onGroundClick} />
       <MeshSunShadow geometry={build.solid} />
+      <mesh geometry={build.far} material={M.vc} />
+      {quality !== 'low' && <mesh geometry={build.fine} material={M.vc} receiveShadow />}
       <mesh geometry={build.lit} material={M.lit} />
       <mesh geometry={build.dark} material={M.dark} />
       <mesh geometry={build.neon} material={M.neon} />
+      <ShopSigns signs={build.shopSigns} city={def.id} />
       <Signs signs={build.signs} city={def.id} />
       <StreetLamps lamps={build.streetLamps} extraGlows={build.lampGlows} city={def.id} />
       <Trees trees={build.trees} city={def.id} />
-      <Water rects={build.water} />
+      <Water rects={build.sea} />
       {build.dynamic.map((d, i) => (
         <DynamicLandmark key={`${d.type}-${i}`} d={d} />
       ))}
@@ -145,7 +149,6 @@ export function OutdoorScene({ def, difficulty }: { def: CityDef; difficulty: Di
       <Boats loops={build.boatLoops} count={def.boats} junk={def.id === 'hong-kong'} />
       <ParkedVehicles />
       <CondoEntrances city={def.id} footprints={build.map.footprints} spawn={build.spawn} />
-      {quality !== 'low' && <Clouds count={quality === 'high' ? 16 : 10} spread={def.half + 60} />}
       <Birds count={quality === 'low' ? 4 : 10} />
       <Weather cityId={def.id} />
       <WinterFestival build={build} cityId={def.id} />

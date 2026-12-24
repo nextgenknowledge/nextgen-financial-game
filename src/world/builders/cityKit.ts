@@ -8,7 +8,7 @@ import type { CityDef } from '@/game/content';
 import type { Rng } from '@/game/rng';
 import { cylinder } from '@/engine/voxel';
 import { Frame, type Builders } from './buildings';
-import { acUnits, chimney, neonBlade, railing, waterTower } from './cityStyles';
+import { gable, acUnits, chimney, neonBlade, railing, waterTower } from './cityStyles';
 
 export type LampKind = 'victorian' | 'cobra' | 'hk' | 'sf' | 'sg';
 
@@ -282,8 +282,36 @@ export function facadeFor(style: string, city: string | undefined, fallback: str
 
 /** Rooftop and facade dressing that makes a building belong to its city. */
 /** `mission`: the building carries its own emblem and facade (missionLooks.ts), so the street face is left to it. */
+/** Fin-City Park's shops and offices: tiled roofs, dormers, chimneys, ivy and flower boxes. */
+function villageTop(f: Frame, w: number, d: number, h: number, style: string, rng: Rng) {
+  if (!['shop', 'cafe', 'office', 'boutique', 'restaurant'].includes(style)) return;
+  const tile = rng.pick(['#a8543a', '#8a4a38', '#5a666e', '#7a5a48']);
+  const rh = Math.min(4.6, d * 0.32);
+  gable(f, 0, h + 0.6, -0.5, w + 0.6, rh, d - 0.4, tile, 'roof-tiles');
+  const dormers = w > 14 ? [-w / 3.4, 0, w / 3.4] : [-w / 4.4, w / 4.4];
+  for (const x of dormers) {
+    f.tb(x, h + 0.6, d / 4 - 0.2, 1.9, 1.9, 2.4, '#f2ece0', 'stucco', 'stucco');
+    f.tb(x, h + 0.95, d / 4 + 1.02, 1.2, 1.25, 0.08, '#3a4650', 'metal');
+    f.block(x, h + 0.95, d / 4 + 1.08, 0.07, 1.25, 0.04, '#fbf8f0');
+    f.block(x, h + 1.5, d / 4 + 1.08, 1.2, 0.07, 0.04, '#fbf8f0');
+    gable(f, x, h + 2.5, d / 4 - 0.2, 2.2, 1, 2.8, tile, 'roof-tiles', true);
+  }
+  for (const s of [-1, 1]) chimney(f, s * (w / 2 - 1.2), h + rh * 0.55, -d / 6, 2, '#9a5a40');
+  // Ivy up one corner and round the back
+  const side = rng.chance(0.5) ? 1 : -1;
+  for (let k = 0; k < 26; k++) {
+    const t = rng.next();
+    const y = 0.4 + t * (h - 1.2);
+    const spread = (1 - t * 0.6) * 3;
+    const r = rng.range(0.3, 0.62);
+    const onSide = k % 2;
+    f.geom(new THREE.IcosahedronGeometry(r, 0), onSide ? side * (w / 2 + 0.05) : side * (w / 2 - rng.next() * spread * 0.5), y, onSide ? d / 2 - rng.next() * spread * 1.6 : d / 2 + 0.04, rng.pick(['#3f6e34', '#4a7a3a', '#35602f', '#5a8a42']), k, k, 0, 1, 'solid', 'leaves');
+  }
+}
+
 export function dressBuilding(city: string | undefined, f: Frame, b: Builders, w: number, d: number, h: number, style: string, rng: Rng, mission = false) {
-  if (!city || city === 'park') return;
+  if (!city) return;
+  if (city === 'park') return villageTop(f, w, d, h, style, rng);
   const glassy = style === 'glass' || style === 'tower' || style === 'campus';
   switch (city) {
     case 'new-york':
