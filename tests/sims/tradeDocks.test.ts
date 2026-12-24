@@ -117,4 +117,14 @@ describe('trade finance docks', () => {
       expect(dockTakeaway(d)).not.toMatch(/undefined|NaN|[—–]/);
     }
   });
+
+  it('one bad letter of credit costs stars but cannot wipe out a run of sound deals', () => {
+    const d = openDock(0, makeRng(3), [], 'advanced');
+    d.sent = d.ships.length;
+    d.ships.forEach((s) => Object.assign(s, { state: 'paid', got: 0.3, best: 0.3, sound: true }));
+    expect(dockScore(d)).toBe(100);
+    Object.assign(d.ships[0], { got: -2, sound: false });
+    expect(dockScore(d)).toBeLessThan(95);
+    expect(dockScore(d)).toBeGreaterThan(65);
+  });
 });

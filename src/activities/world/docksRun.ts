@@ -121,7 +121,7 @@ function send(d: Dock, s: Ship, m: Method) {
     : !lock && swinging(d, s.cur) ? `You will be paid in ${CURRENCIES[s.cur].name}, which are swinging, and the rate is not locked.`
     : top && METHODS[top.m].fee > METHODS[m].fee ? `Safe, but the fee is small. ${whoPays(s, top.m)} could be trusted too, for a bigger fee.`
     : 'It may still work out, but the fee is small for the risk you are taking.';
-  verdict({ tone: 'warn', stamp: trust(s, m) === 'green' && !s.fake ? 'Could be better' : 'Risky', why, rows: [cash] });
+  verdict({ tone: 'warn', stamp: trust(s, m) === 'green' && !s.fake && s.got > 0 ? 'Could be better' : 'Risky', why, rows: [cash] });
 }
 export function turnDown() {
   const d = docks.run;
@@ -233,6 +233,7 @@ export function endDocks() {
   const made = profit(d);
   const sound = soundDeals(d);
   const lost = d.ships.filter((s) => s.state === 'lost').length;
+  const unread = d.ships.filter((s) => s.method === 'lc' && s.flawed && !s.checked && !s.sound).length;
   settleRun(DOCKS, {
     calls: docks.calls,
     score: dockScore(d),
@@ -240,7 +241,7 @@ export function endDocks() {
     best: Math.max(0, Math.round(made * 1000)),
     icon: made >= 0 ? '🚢' : '📉',
     title: d.closed ? 'Head office closed your desk' : d.sent ? `You ${made >= 0 ? 'made' : 'lost'} ${usd(Math.abs(made))}` : 'No ships left the dock',
-    cause: d.sent ? `You paid for ${d.sent} of ${d.ships.length} ships with $${CAPITAL}M to lend. ${lost ? `${lost} ${lost === 1 ? 'was' : 'were'} never paid back. ` : ''}${sound} of your choices were sound.` : '',
+    cause: d.sent ? `You paid for ${d.sent} of ${d.ships.length} ships with $${CAPITAL}M to lend. ${lost ? `${lost} ${lost === 1 ? 'was' : 'were'} never paid back. ` : ''}${sound} of ${d.ships.length} choices were sound.${unread ? ` ${unread === 1 ? 'One letter of credit' : `${unread} letters of credit`} went out with mistakes in the papers, which cost you the most. Check papers before you trust a bank's promise.` : ''}` : '',
     takeaway: dockTakeaway(d),
     summary: `Financed ${d.sent} ships out of Hong Kong: ${usd(made, true)}.`,
   });

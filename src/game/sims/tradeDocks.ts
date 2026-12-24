@@ -483,7 +483,8 @@ export const soundDeals = (d: Dock) => decided(d).filter((s) => s.sound).length;
 export function dockScore(d: Dock): number {
   if (!d.sent) return 0;
   const best = d.ships.reduce((a, s) => a + (s.state === 'due' || s.state === 'docked' ? bestFor(d, s)?.ev ?? 0 : s.best), 0);
-  const got = d.ships.reduce((a, s) => a + s.got, 0) - d.spent;
+  // Capped like choices made at sea: one bad ship costs you, but cannot wipe out a run of good ones
+  const got = d.ships.reduce((a, s) => a + Math.max(s.got, -s.value * SWAY), 0) - d.spent;
   const value = Math.max(-0.5, Math.min(1, got / Math.max(0.1, best * 0.9)));
   return Math.max(0, Math.min(100, Math.round(((soundDeals(d) / d.ships.length) * 0.5 + value * 0.5) * 102)));
 }
