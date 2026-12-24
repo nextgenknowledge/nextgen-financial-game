@@ -41,7 +41,7 @@ describe('admin mode', () => {
     setLevel(w, fx, 20);
     expect(w.progress.level).toBeGreaterThanOrEqual(20);
     finishQuests(w, fx, false);
-    expect(w.progress.quests.completed).toContain('q1-welcome');
-    expect(w.progress.quests.active.some((a) => a.id === 'q1-welcome')).toBe(false);
+    expect(w.progress.quests.completed).toContain('start-cafe');
+    expect(w.progress.quests.active.some((a) => a.id === 'start-cafe')).toBe(false);
   });
 });

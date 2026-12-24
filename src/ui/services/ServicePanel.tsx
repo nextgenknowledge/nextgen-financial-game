@@ -5,7 +5,7 @@ import { useGame, act } from '@/store/game';
 import { Button, Modal, ReadAloud, ProgressBar } from '../common';
 import { Section, AmountPicker, Stat, StatGrid, Explain, Empty, LineChart, Tabs } from '../kit';
 import { money, pct } from '../format';
-import { AccountsSummary, OpenAccounts, TransferForm, CDsPanel, LoansPanel, CardPanel, LedgerList } from './bankParts';
+import { AccountsSummary, BankTask, OpenAccounts, TransferForm, CDsPanel, LoansPanel, CardPanel, LedgerList } from './bankParts';
 import { CreditReport } from '../phone/apps/CreditApp';
 import { LeaderboardApp } from '../phone/apps/LeaderboardApp';
 import { TradePanel } from './TradePanel';
@@ -88,6 +88,7 @@ function BankTeller() {
         </span>
         <ReadAloud text="Welcome to Fin City Bank! We keep your money safe, and your savings grow every month." />
       </div>
+      <BankTask />
       <AccountsSummary />
       <OpenAccounts />
       {(f.hasChecking || f.hasSavings) && <TransferForm />}
@@ -103,6 +104,7 @@ function Atm() {
   if (!f.hasChecking) return <Empty icon="🏧">You need a checking account to use the ATM. Talk to the bank teller first!</Empty>;
   return (
     <div>
+      <BankTask />
       <AccountsSummary />
       <TransferForm />
       <p className="tiny muted">ATM tip: Never share your PIN, and cover the keypad when you type it.</p>

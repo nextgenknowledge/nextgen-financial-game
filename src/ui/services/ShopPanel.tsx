@@ -1,7 +1,8 @@
 'use client';
+import { currentStep } from '@/game/progress/quests';
 import { useState } from 'react';
 import { useUI } from '@/store/ui';
-import { useGame, act } from '@/store/game';
+import { useGame, act, getWorld } from '@/store/game';
 import { Button, Modal, ReadAloud } from '../common';
 import { Section, Stat, StatGrid, Explain, Tabs } from '../kit';
 import { money, pct } from '../format';
@@ -184,6 +185,22 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
   const o = vehicleOffer(w, v.id);
   const deal = starterPrice(w, 'ride', v.id);
   const lock = v.unlockLevel && w.progress.level < v.unlockLevel;
+  const buyNow = () => {
+    const first = currentStep(w)?.step.id === 'ride-buy';
+    act((d, fx) => void buyVehicle(d, fx, v.id, card ? 'card' : 'cash'));
+    // The tutorial's next step is outside, so don't leave the player in the shop
+    if (first && getWorld()?.assets.vehicles.some((x) => x.itemId === v.id)) useUI.getState().closeAll();
+  };
+  const payNow = (
+    <div className="card flat row between wrap">
+      <span>
+        <b>{card ? '💳 Pay by card' : '💵 Pay in full'}</b> <span className="small muted">Own it now, no interest.</span>
+      </span>
+      <Button variant="green" onClick={buyNow}>
+        Buy {money(deal ?? o.price, { cents: false })}
+      </Button>
+    </div>
+  );
   return (
     <div className="row wrap" style={{ gap: 14, alignItems: 'flex-start' }}>
       <div className="col" style={{ gap: 4, minWidth: 220 }}>
@@ -209,6 +226,8 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
         </h3>
         <span className="small">{v.blurb}</span>
         {deal !== null && <StarterTag was={o.price} now={deal} note="Pay in full only. One per player." />}
+        {/* A deal's button comes before the details, so it is on screen on a phone too */}
+        {deal !== null && !lock && payNow}
         {v.limited ? (
           <LimitedRide id={v.id} event={event} owned={owns(v.id)} />
         ) : (
@@ -223,14 +242,7 @@ function AutoDealer({ card, focus }: { card: boolean; focus?: string }) {
           <div className="card tint-gold">🔒 Unlocks at level {v.unlockLevel}.</div>
         ) : (
           <div className="col" style={{ gap: 8 }}>
-            <div className="card flat row between wrap">
-              <span>
-                <b>{card ? '💳 Pay by card' : '💵 Pay in full'}</b> <span className="small muted">Own it now, no interest.</span>
-              </span>
-              <Button variant="green" onClick={() => act((d, fx) => void buyVehicle(d, fx, v.id, card ? 'card' : 'cash'))}>
-                Buy {money(deal ?? o.price, { cents: false })}
-              </Button>
-            </div>
+            {deal === null && payNow}
             {v.price >= 1000 && (
               <div className="card flat row between wrap">
                 <span>

@@ -1,4 +1,6 @@
 'use client';
+import { currentStep } from '@/game/progress/quests';
+import { useUI } from '@/store/ui';
 import { useState } from 'react';
 import { useGame, act } from '@/store/game';
 import { Button, ReadAloud } from '../common';
@@ -24,6 +26,54 @@ import { monthLabel } from '@/game/world';
 import { FinBucksNote } from '../FinBucks';
 import { amortize } from '@/game/finance/loans';
 import { creditTier, TIER_LABEL } from '@/game/finance/credit';
+
+/** The tutorial's two jobs at the bank, as one big button at the top each: nothing to scroll for or work out. */
+export function BankTask() {
+  const w = useGame((s) => s.world!);
+  const [put, setPut] = useState(0);
+  const step = currentStep(w)?.step.id;
+  const cash = w.finance.cash;
+  const keep = cash >= 50 ? 20 : Math.floor(cash / 4);
+  const all = Math.floor(cash - keep);
+  if (put)
+    return (
+      <div className="card tint-green bank-task">
+        <b>{money(put)} is safe in your checking account</b>
+        <span className="small">You can still spend it anywhere in the city.</span>
+        <Button variant="gold" size="big" onClick={() => useUI.getState().closeAll()}>
+          All done
+        </Button>
+      </div>
+    );
+  if (step === 'open-checking')
+    return (
+      <div className="card tint-teal bank-task">
+        <b>First, open a checking account</b>
+        <span className="small">It is free, and it keeps your everyday money safe.</span>
+        <Button variant="gold" size="big" onClick={() => act((d, fx) => openChecking(d, fx))}>
+          Open checking (free)
+        </Button>
+      </div>
+    );
+  if (step === 'deposit' && w.finance.hasChecking && all > 0)
+    return (
+      <div className="card tint-teal bank-task">
+        <b>Now put your pay in it</b>
+        <span className="small">Keep {money(keep)} in your pocket and bank the rest. To pick your own amount, scroll down to Move money.</span>
+        <Button
+          variant="gold"
+          size="big"
+          onClick={() => {
+            act((d, fx) => transfer(d, fx, 'cash', 'checking', all));
+            setPut(all);
+          }}
+        >
+          Deposit {money(all)}
+        </Button>
+      </div>
+    );
+  return null;
+}
 
 export function AccountsSummary() {
   const f = useGame((s) => s.world!.finance);

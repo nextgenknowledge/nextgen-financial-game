@@ -299,11 +299,11 @@ function NavTips() {
       const on = (id: string) => w.progress.quests.active.some((a) => a.id === id);
       if (near === 'portal')
         tip('tipPortal', 'This portal takes you to another city. Press E to travel. Open the Map any time to see every city, jump to any building, or pick Show the way and follow the gold trail.');
-      else if (near === 'vehicle' && !on('q3b-starter'))
+      else if (near === 'vehicle' && !on('start-ride') && !on('q3b-starter'))
         tip('tipRide', 'Your ride is here! Press E to hop on. Drive with W A S D or the arrow keys, and press E again to get off. Lost it? Open My Stuff in your FinPhone and tap Bring it here.');
       else if (!on('q3b-starter') && w.assets.properties.some((pr) => (pr.houseId || condoDef(pr.itemId)) && !pr.rented))
         tip('tipHome', 'You own a home now! To get there, open My Stuff in your FinPhone, go to Property, and tap Show the way. Its front door says Go home.');
-      else if (!on('q1b-portal') && scene.location !== 'park' && !scene.interior)
+      else if (!on('start-portal') && scene.location !== 'park' && !scene.interior)
         tip('tipCity', 'New city! It has two big sims: the main event at the lit sign, and another behind the door with the red diamond. Follow the gold line to your next step. Click the minimap for the Map and the portal home.');
     }, 1000);
     return () => clearInterval(id);
@@ -413,7 +413,8 @@ function InteractPrompt() {
   const prompt = useUI((s) => s.prompt);
   const key = useSettings((s) => s.keys.interact);
   const riding = useRide((s) => s.riding);
-  if (riding) {
+  // At a sim's sign the button starts the sim, straight from the saddle
+  if (riding && !(prompt && rt.nearTrigger?.kind === 'shift')) {
     return (
       <div className="hud-prompt">
         <button className="prompt-btn" onClick={() => getOff()}>

@@ -6,6 +6,7 @@
  * of them, and once checked out or closed it stays away for that world on this device.
  */
 import { useEffect, useRef, useState } from 'react';
+import { inTutorial } from '@/game/progress/quests';
 import { useUI } from '@/store/ui';
 import { useGame } from '@/store/game';
 import { festivalOn } from '@/game/festival';
@@ -41,6 +42,8 @@ export function LimitedRides() {
     const id = setInterval(() => {
       const ui = useUI.getState();
       if (ui.screen !== 'game' || ui.loading.active || ui.panel || ui.rating || ui.tour || ui.run || document.visibilityState !== 'visible') return;
+      const w = useGame.getState().world;
+      if (w && inTutorial(w)) return;
       if (++played.current >= DELAY) {
         clearInterval(id);
         playSfx('pop');

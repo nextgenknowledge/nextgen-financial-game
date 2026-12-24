@@ -13,7 +13,7 @@ const owns = (w: WorldState) => w.assets.items.length + w.assets.pets.length + w
 
 /** Why each app shows up. Apps not listed are always there. */
 const RULES: Record<string, (w: WorldState) => boolean> = {
-  bag: (w) => owns(w) || startedOrDone(w, 'q3b-starter'),
+  bag: (w) => owns(w),
   goals: (w) => w.finance.goals.length > 0 || startedOrDone(w, 'q6-goal'),
   networth: (w) => startedOrDone(w, 'q8-networth') || w.progress.level >= 3,
   portfolio: (w) => Object.values(w.finance.holdings).some((h) => h.shares > 0) || startedOrDone(w, 'q5-invest'),

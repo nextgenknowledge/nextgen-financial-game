@@ -10,6 +10,7 @@ import { act, getWorld } from '@/store/game';
 import { playMusic, playSfx } from '@/engine/audio';
 import { getOff } from '@/world/ParkedVehicles';
 import { ACTIVITY_BY_ID } from '@/game/activities';
+import { CITIES } from '@/world/cities';
 import { finishActivity, type RewardOutcome } from '@/game/progress/activities';
 import { recordEvent } from '@/game/progress/events';
 import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJobs';
@@ -35,7 +36,8 @@ import { STREET, startStreetRun } from './streetRun';
 
 const STARTS: Record<string, () => void> = { [DESK]: startDeskRun, [DOCKS]: startDocksRun, [CAFE]: startCafeRun, [IPO]: startIpoRun, [GILT]: startGiltRun, [TAP]: startTapRun, [OFFER]: startOfferRun, [BAND]: startBandRun, [AUCTION]: startAuctionRun, [LOAN]: startLoanRun, [STORM]: startStormRun, [STREET]: startStreetRun };
 
-export const shift: { lastEnd: null | { id: string; end: RunEnd; out: RewardOutcome; after: number } } = { lastEnd: null };
+/** `street`: the sim was started from the street, so that is where the player goes back to. */
+export const shift: { lastEnd: null | { id: string; end: RunEnd; out: RewardOutcome; after: number }; street: boolean } = { lastEnd: null, street: false };
 
 /** Puts the player in a sim's room, remembering the spot in the street to come back to. */
 export function enterShiftRoom(id: string, scene: string) {
@@ -43,6 +45,8 @@ export function enterShiftRoom(id: string, scene: string) {
   const ui = useUI.getState();
   const sc = useScene.getState();
   const spawn = sc.interior ? sc.spawn : { x: rt.player.x, z: rt.player.z, rot: rt.playerRotY };
+  // Playing again starts from the results, which are already back in the street or the room
+  shift.street = !sc.interior;
   ui.setRun(null);
   ui.closeAll();
   ui.clearNarwhal();
@@ -128,10 +132,11 @@ export function settleRun(id: string, run: Settled) {
   shift.lastEnd = out ? { id, end, out, after } : null;
   playSfx(up || r.score >= 65 ? 'levelup' : 'star');
   const scene = useScene.getState();
-  ui.setLoading({ active: true, progress: 0.6, text: def.name, kind: 'building', city: info.city, building: info.building });
+  const street = shift.street;
+  ui.setLoading({ active: true, progress: 0.6, text: def.name, kind: street ? 'city' : 'building', city: info.city, building: street ? undefined : info.building });
   setTimeout(() => {
-    useScene.getState().go(info.city, info.building, scene.spawn);
-    playMusic('interior');
+    useScene.getState().go(info.city, street ? null : info.building, scene.spawn);
+    playMusic(street ? CITIES[info.city].music : 'interior');
     useUI.getState().open({ type: 'activity', id, autostart: true });
   }, 120);
 }

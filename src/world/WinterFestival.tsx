@@ -5,6 +5,7 @@
  * wreaths on every building door, snowmen, and presents hidden round the place to find.
  * Everything is placed on free ground worked out from the scene's own colliders and roads.
  */
+import { inTutorial } from '@/game/progress/quests';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -570,15 +571,17 @@ function Presents({ build, cityId }: { build: SceneBuild; cityId: LocationId }) 
 
   // Say hello once per festival per world, then open presents you walk up to
   useEffect(() => {
-    const w = useGame.getState().world;
     const k = `festivalHello:${year}`;
-    if (w && !w.progress.flags[k]) {
-      act((d) => void (d.progress.flags[k] = true));
-      useUI.getState().pushToast({ text: `The Winter Festival is here! ${PRESENTS_PER_PLACE} presents are hidden round every city. Walk up to one to open it.`, icon: '🎁', tone: 'gold' });
-    }
+    let from = performance.now();
     const id = setInterval(() => {
       const wd = useGame.getState().world;
       if (!wd) return;
+      // Not over the top of the tutorial, nor among the messages that come when it ends
+      if (inTutorial(wd) || useUI.getState().panel) from = performance.now();
+      if (!wd.progress.flags[k] && performance.now() - from > 20000) {
+        act((d) => void (d.progress.flags[k] = true));
+        useUI.getState().pushToast({ text: `The Winter Festival is here! ${PRESENTS_PER_PLACE} presents are hidden round every city. Walk up to one to open it.`, icon: '🎁', tone: 'gold' });
+      }
       const p = rt.vehicle ? rt.vehicle.pos : rt.player;
       spots.forEach((s, i) => {
         if (Math.hypot(p.x - s.x, p.z - s.z) > 1.8 || presentFound(wd, cityId, i)) return;

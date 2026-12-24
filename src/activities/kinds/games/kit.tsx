@@ -254,14 +254,17 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
 }
 
 /** The end-of-run card: about ten seconds of reading, then Play Again or Done. */
-export function Debrief({ end, out, onAgain, onDone, starsDef }: { end: RunEnd; out: RewardOutcome; onAgain: () => void; onDone: () => void; starsDef: KindProps['def'] }) {
+export function Debrief({ end, out, onAgain, onDone, starsDef, next }: { end: RunEnd; out: RewardOutcome; onAgain: () => void; onDone: () => void; starsDef: KindProps['def']; /** In the tutorial the big button goes on to the next step instead of round again. */ next?: { label: string; go: () => void } }) {
+  const nextGo = useRef(next?.go);
+  nextGo.current = next?.go;
   const againRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     againRef.current?.focus();
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'r') {
         e.preventDefault();
-        onAgain();
+        if (nextGo.current && e.key.toLowerCase() !== 'r') nextGo.current();
+        else onAgain();
       }
     };
     window.addEventListener('keydown', k);
@@ -300,11 +303,11 @@ export function Debrief({ end, out, onAgain, onDone, starsDef }: { end: RunEnd; 
         {out.tickets > 0 && <span>🎟️ +{out.tickets}</span>}
       </div>
       <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
-        <Button variant="ghost" onClick={onDone}>
-          Done
+        <Button variant="ghost" onClick={next ? onAgain : onDone}>
+          {next ? 'Play again' : 'Done'}
         </Button>
-        <button type="button" className="btn gold big" ref={againRef} onClick={onAgain}>
-          Play again
+        <button type="button" className="btn gold big" ref={againRef} onClick={next ? next.go : onAgain}>
+          {next ? next.label : 'Play again'}
         </button>
       </div>
     </div>

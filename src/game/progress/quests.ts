@@ -119,10 +119,50 @@ export function sayStep(w: WorldState, fx: Fx, step: QuestStep) {
   for (const text of lines ?? []) fx.push({ type: 'narwhal', text, mood: 'talking' });
 }
 
+/** The story in order: the first four quests are the tutorial, then a city at a time with one short lesson after each of the first three. */
+export const STORY: string[] = (() => {
+  const out: string[] = [];
+  for (let id: string | undefined = 'start-cafe'; id; id = QUEST_BY_ID.get(id)!.next?.find((n) => QUEST_BY_ID.get(n)?.onboarding)) out.push(id);
+  return out;
+})();
+/** Still in the tutorial (the four quests before the story moves from city to city). */
+export const inTutorial = (w: WorldState) => w.progress.quests.active.some((a) => a.id.startsWith('start-'));
+
+/**
+ * Saves from before version 4 had a 13-quest opening. Whatever they had finished counts, and they
+ * carry on at the first story quest they have not done.
+ */
+export function migrateStory(w: WorldState) {
+  const q = w.progress?.quests;
+  if (!q) return;
+  const done = new Set(q.completed);
+  const at = (id: string) => q.active.find((a) => a.id === id)?.step ?? -1;
+  const bank = at('q2-bank');
+  const finished = (id: string) => void done.add(id);
+  if (done.has('q11-sg')) STORY.forEach(finished);
+  if (done.has('q1-welcome')) finished('start-cafe');
+  if (done.has('q1b-portal')) finished('start-portal');
+  if (bank >= 4) finished('start-bank');
+  if (done.has('q2-bank') || done.has('q3-job') || at('q3-job') >= 0 || at('q3b-starter') >= 0 || done.has('q3b-starter') || done.has('q4-sf')) ['start-cafe', 'start-bank', 'start-ride', 'start-portal'].forEach(finished);
+  const now = STORY.find((id) => !done.has(id));
+  const was = q.active.find((a) => a.id === now);
+  const step = now === 'start-cafe' ? (at('q1-welcome') > 0 ? 1 : 0) : now === 'start-bank' ? Math.max(0, Math.min(3, bank)) : 0;
+  q.completed = [...done];
+  q.active = q.active.filter((a) => QUEST_BY_ID.has(a.id) && !STORY.includes(a.id));
+  if (now) q.active.unshift(was ?? { id: now, step, progress: 0 });
+  // The cities now open in a different place in the story
+  for (const id of done) for (const loc of STORY.includes(id) ? (QUEST_BY_ID.get(id)?.reward.unlock ?? []) : []) if (!w.progress.unlocked.includes(loc)) w.progress.unlocked.push(loc);
+}
+
 export function startQuest(w: WorldState, fx: Fx, id: string, silent = false) {
   const q = QUEST_BY_ID.get(id);
   if (!q) return;
-  if (w.progress.quests.completed.includes(id) || w.progress.quests.active.some((a) => a.id === id)) return;
+  // Done already (a save from before the story was reordered): carry on with what comes after it
+  if (w.progress.quests.completed.includes(id)) {
+    if (q.onboarding) for (const n of q.next ?? []) startQuest(w, fx, n, silent);
+    return;
+  }
+  if (w.progress.quests.active.some((a) => a.id === id)) return;
   w.progress.quests.active.push({ id, step: 0, progress: 0 });
   // Skip straight past anything the player already did; otherwise introduce step 1.
   if (stateComplete(w, q.steps[0])) questsOnEvent(w, fx, { type: '__none' });
@@ -157,7 +197,7 @@ function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
   w.progress.quests.active = w.progress.quests.active.filter((a) => a.id !== q.id);
   w.progress.quests.completed.push(q.id);
   fx.push({ type: 'questComplete', title: q.title });
-  if (q.id === 'q1-welcome') fx.push({ type: 'track', name: 'tutorial_finished' });
+  if (q.id === 'start-portal') fx.push({ type: 'track', name: 'tutorial_finished' });
   fx.push({ type: 'confetti' });
   const r = q.reward;
   if (r.cash) {
@@ -179,7 +219,12 @@ function completeQuest(w: WorldState, fx: Fx, q: QuestDef) {
       fx.push({ type: 'toast', text: `Reward: ${it.name}!`, icon: it.icon, tone: 'gold' });
     }
   }
-  for (const n of q.next ?? []) startQuest(w, fx, n);
+  for (const n of q.next ?? []) {
+    // Side quests join the Quests app quietly; only the story speaks up
+    const side = q.onboarding && !QUEST_BY_ID.get(n)?.onboarding;
+    if (side && !w.progress.quests.completed.includes(n)) fx.push({ type: 'toast', text: `New side quest: ${QUEST_BY_ID.get(n)?.title}. It is in your Quests app.`, icon: QUEST_BY_ID.get(n)?.icon ?? '📜', tone: 'gold' });
+    startQuest(w, fx, n, side);
+  }
 }
 
 const BIG_GOALS = new Set<QuestStep['goal']['type']>(['enter', 'activity', 'travel']);

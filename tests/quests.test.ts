@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, migrateWorld } from '@/game/world';
 import { recordEvent } from '@/game/progress/events';
-import { currentStep } from '@/game/progress/quests';
+import { QUEST_BY_ID, STORY, currentStep, inTutorial } from '@/game/progress/quests';
+import { STARTER } from '@/game/starter';
 import { sameActivity } from '@/game/activities';
 import { CITIES } from '@/world/cities';
 import questData from '@/data/quests.json';
@@ -9,99 +10,92 @@ import type { Fx } from '@/game/effects';
 
 const cur = (w: ReturnType<typeof createWorld>) => currentStep(w)?.step.id;
 
-describe('quests tolerate out-of-order play', () => {
-  it('skips steps the player already did before being asked', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    const fx: Fx = [];
-    // Open the phone before the guide asks
-    recordEvent(w, fx, { type: 'menu', target: 'phone' });
-    expect(cur(w)).toBe('walk');
-    recordEvent(w, fx, { type: 'move', value: 20 });
-    expect(cur(w)).toBe('jump');
-    recordEvent(w, fx, { type: 'jump' });
-    // The phone was already opened, so it moves straight on
-    expect(cur(w)).toBe('odd-job');
-  });
+/** Finish a sim (or any activity) the way the game does: the save first, then the event. */
+const played = (w: ReturnType<typeof createWorld>, fx: Fx, id: string, stars = 2) => {
+  w.progress.activities[id] = { best: 80, stars, plays: 1, last: 0 };
+  recordEvent(w, fx, { type: 'activityComplete', target: id, stars });
+};
+const go = (w: ReturnType<typeof createWorld>, fx: Fx, to: 'park' | 'new-york' | 'san-francisco') => {
+  w.player.location = to;
+  recordEvent(w, fx, { type: 'travel', target: to });
+};
+const fresh = (difficulty: 'entry' | 'advanced' = 'entry') => createWorld({ name: 'T', nickname: 'T', difficulty, seed: 1 });
 
-  it('never lets a small step hold back something bigger the player already did', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
+describe('the opening', () => {
+  it('goes café, bank, scooter, Loan Desk, New York in eleven steps', () => {
+    const w = fresh();
     const fx: Fx = [];
-    recordEvent(w, fx, { type: 'move', value: 20 });
-    expect(cur(w)).toBe('jump');
-    // The odd job without ever jumping
-    w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
-    expect(cur(w)).toBe('enter-wc');
-    fx.length = 0;
-    recordEvent(w, fx, { type: 'enterBuilding', target: 'welcome-center' });
-    expect(cur(w)).toBe('first-quiz');
-    expect(fx.filter((e) => e.type === 'narwhal').length).toBeGreaterThan(0); // the quiz is announced
-    // And finishing the quiz completes the quest
-    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
-    expect(w.progress.quests.completed).toContain('q1-welcome');
-  });
-
-  it('makes the first job the first thing a new player earns from', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    const fx: Fx = [];
-    for (const ev of [{ type: 'move', value: 20 }, { type: 'jump' }, { type: 'menu', target: 'phone' }]) recordEvent(w, fx, ev);
-    expect(cur(w)).toBe('odd-job');
-    // Walking into the Welcome Center early doesn't skip the job
-    recordEvent(w, fx, { type: 'enterBuilding', target: 'welcome-center' });
-    expect(cur(w)).toBe('odd-job');
-    const before = w.finance.cash;
-    w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
-    expect(w.finance.cash).toBe(before + 25);
-    // The Welcome Center visit counts now, so it moves on to the quiz
-    expect(cur(w)).toBe('first-quiz');
-  });
-
-  it('opens New York after the first quiz, then sends the player to the bank', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    const fx: Fx = [];
-    for (const ev of [{ type: 'move', value: 20 }, { type: 'jump' }, { type: 'menu', target: 'phone' }, { type: 'enterBuilding', target: 'welcome-center' }]) recordEvent(w, fx, ev);
-    w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
+    const seen = [cur(w)];
+    const then = (f: () => void) => (f(), seen.push(cur(w)));
+    then(() => recordEvent(w, fx, { type: 'move', value: 6 }));
+    then(() => played(w, fx, 'corner-cafe-cash', 0)); // a bad first run still moves on
+    then(() => recordEvent(w, fx, { type: 'enterBuilding', target: 'bank' }));
+    then(() => recordEvent(w, fx, { type: 'openChecking' }));
+    then(() => recordEvent(w, fx, { type: 'deposit' }));
+    then(() => recordEvent(w, fx, { type: 'menu', target: 'phone' }));
+    then(() => recordEvent(w, fx, { type: 'ownRide', target: 'scooter' }));
+    then(() => recordEvent(w, fx, { type: 'rideVehicle', target: 'scooter' }));
     expect(w.progress.unlocked).not.toContain('new-york');
-    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
+    then(() => played(w, fx, 'loan-desk', 0));
     expect(w.progress.unlocked).toContain('new-york');
+    then(() => go(w, fx, 'new-york'));
+    expect(inTutorial(w)).toBe(true);
+    expect(seen).toEqual(['walk', 'cafe-sim', 'enter-bank', 'open-checking', 'deposit', 'phone', 'ride-buy', 'ride-on', 'park-sim', 'travel-ny', 'ny-sim']);
+    played(w, fx, 'earnings-desk', 0);
+    // Out of the tutorial, with the first lesson in the city it belongs to
+    expect(inTutorial(w)).toBe(false);
+    expect(cur(w)).toBe('buy-share');
+    expect(w.progress.unlocked).toContain('san-francisco');
+  });
+
+  it('leaves enough money for the scooter even after a poor first run', () => {
+    const w = fresh();
+    recordEvent(w, [], { type: 'move', value: 6 });
+    played(w, [], 'corner-cafe-cash', 0);
+    expect(w.finance.cash).toBeGreaterThanOrEqual(STARTER.ride.price + 20);
+  });
+
+  it('lets a player skip the scooter by going straight to the Loan Desk', () => {
+    const w = fresh();
+    w.progress.quests.active = [{ id: 'start-ride', step: 0, progress: 0 }];
+    played(w, [], 'loan-desk', 1);
     expect(cur(w)).toBe('travel-ny');
-    w.player.location = 'new-york';
-    recordEvent(w, fx, { type: 'travel', target: 'new-york' });
-    expect(cur(w)).toBe('ny-sim');
-    w.progress.activities['earnings-desk'] = { best: 20, stars: 0, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'earnings-desk', stars: 0 });
-    expect(cur(w)).toBe('back-home');
-    w.player.location = 'park';
-    recordEvent(w, fx, { type: 'travel', target: 'park' });
-    expect(cur(w)).toBe('enter-bank');
   });
 
-  it('keeps small steps in order: pressing jump first still teaches walking', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    recordEvent(w, [], { type: 'jump' });
-    expect(cur(w)).toBe('walk');
-  });
-
-  it('auto-completes the next quest’s early steps too', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 2 });
+  it('skips what the player already did before being asked', () => {
+    const w = fresh();
     const fx: Fx = [];
-    w.progress.activities['earnings-desk'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'earnings-desk', stars: 2 });
-    for (const ev of [{ type: 'move', value: 20 }, { type: 'jump' }, { type: 'menu', target: 'phone' }, { type: 'enterBuilding', target: 'welcome-center' }])
-      recordEvent(w, fx, ev);
-    w.progress.activities['odd-jobs'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'odd-jobs', stars: 2 });
-    w.progress.activities['life-in-60'] = { best: 80, stars: 2, plays: 1, last: 0 };
-    recordEvent(w, fx, { type: 'activityComplete', target: 'life-in-60', stars: 2 });
-    expect(w.progress.quests.completed).toContain('q1-welcome');
-    expect(cur(w)).toBe('travel-ny');
+    recordEvent(w, fx, { type: 'menu', target: 'phone' });
+    recordEvent(w, fx, { type: 'enterBuilding', target: 'bank' });
+    recordEvent(w, fx, { type: 'openChecking' });
+    expect(cur(w)).toBe('walk');
+    played(w, fx, 'corner-cafe-cash');
+    expect(cur(w)).toBe('deposit');
+    recordEvent(w, fx, { type: 'deposit' });
+    expect(cur(w)).toBe('ride-buy');
+  });
+
+  it('runs through every city once, with a lesson after each of the first three', () => {
+    expect(STORY).toEqual(['start-cafe', 'start-bank', 'start-ride', 'start-portal', 'q5-invest', 'q4-sf', 'q6-goal', 'q9-london', 'q8-networth', 'q10-hk', 'q11-sg']);
+    // A city is always open before the story sends you there
+    const open = new Set(['park']);
+    for (const id of STORY) {
+      const q = QUEST_BY_ID.get(id)!;
+      for (const s of q.steps) if (s.goal.type === 'travel') expect(open.has(s.goal.target!), `${id} needs ${s.goal.target}`).toBe(true);
+      for (const l of q.reward.unlock ?? []) open.add(l);
+    }
+    expect(open.size).toBe(6);
+  });
+
+  it('keeps the shopping trip as a side quest', () => {
+    const w = fresh();
+    w.progress.quests.active = [{ id: 'start-portal', step: 1, progress: 0 }];
+    const fx: Fx = [];
     w.player.location = 'new-york';
-    recordEvent(w, fx, { type: 'travel', target: 'new-york' });
-    expect(cur(w)).toBe('back-home');
+    played(w, fx, 'earnings-desk');
+    expect(w.progress.quests.active.map((a) => a.id)).toEqual(expect.arrayContaining(['q5-invest', 'q3b-starter']));
+    expect(cur(w)).toBe('buy-share');
+    expect(fx.some((e) => e.type === 'narwhal' && /Bucket Hat/.test(e.text))).toBe(false);
   });
 });
 
@@ -130,41 +124,53 @@ describe('starter quest teaches riding', () => {
 });
 
 describe('older saves', () => {
-  it('keeps a player on the same welcome step after the job moved into the quest', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    w.version = 1;
-    w.progress.quests.active = [{ id: 'q1-welcome', step: 3, progress: 0 }]; // was enter-wc
-    expect(cur(migrateWorld(w))).toBe('enter-wc');
-    const early = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    early.version = 1;
-    early.progress.quests.active = [{ id: 'q1-welcome', step: 1, progress: 0 }];
-    expect(cur(migrateWorld(early))).toBe('jump');
-    // Already on the new numbering: left alone
-    const fresh = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    fresh.progress.quests.active = [{ id: 'q1-welcome', step: 3, progress: 0 }];
-    expect(cur(migrateWorld(fresh))).toBe('odd-job');
+  /** A save from the 13-quest opening. */
+  const old = (active: [string, number][], completed: string[], unlocked = ['park']) => {
+    const w = fresh();
+    w.version = 3;
+    w.progress.quests = { active: active.map(([id, step]) => ({ id, step, progress: 0 })), completed };
+    w.progress.unlocked = unlocked as typeof w.progress.unlocked;
+    return migrateWorld(w);
+  };
+  it('starts at the café if the player had only just begun', () => {
+    expect(cur(old([['q1-welcome', 0]], []))).toBe('walk');
+    expect(cur(old([['q1-welcome', 4]], []))).toBe('cafe-sim');
   });
-
-  it('keeps a player on the same starter step after the riding steps were added', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    w.version = 2;
-    w.progress.quests.active = [{ id: 'q3b-starter', step: 3, progress: 0 }]; // was the home
-    expect(cur(migrateWorld(w))).toBe('starter-home');
-    const early = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    early.version = 2;
-    early.progress.quests.active = [{ id: 'q3b-starter', step: 2, progress: 0 }];
-    expect(cur(migrateWorld(early))).toBe('starter-ride');
+  it('carries on at the bank, at the same step', () => {
+    expect(cur(old([['q1b-portal', 1]], ['q1-welcome'], ['park', 'new-york']))).toBe('enter-bank');
+    expect(cur(old([['q2-bank', 2]], ['q1-welcome', 'q1b-portal'], ['park', 'new-york']))).toBe('deposit');
+    expect(cur(old([['q2-bank', 4]], ['q1-welcome', 'q1b-portal'], ['park', 'new-york']))).toBe('ride-buy');
   });
-
-  it('still unlocks San Francisco for a save past the old first-job quest', () => {
-    const w = createWorld({ name: 'T', nickname: 'T', difficulty: 'entry', seed: 1 });
-    w.progress.quests.active = [{ id: 'q2-bank', step: 3, progress: 0 }];
-    recordEvent(w, [], { type: 'openSavings' });
-    expect(cur(w)).toBe('park-sim');
-    w.progress.activities['loan-desk'] = { best: 60, stars: 1, plays: 1, last: 0 };
-    recordEvent(w, [], { type: 'activityComplete', target: 'loan-desk', stars: 1 });
-    expect(w.progress.unlocked).toContain('san-francisco');
-    expect(cur(w)).toBe('starter-outfit');
+  it('keeps the shopping trip going beside the story', () => {
+    const w = old([['q3b-starter', 6]], ['q1-welcome', 'q1b-portal', 'q2-bank'], ['park', 'new-york', 'san-francisco']);
+    expect(w.progress.quests.active.find((a) => a.id === 'q3b-starter')?.step).toBe(6);
+    expect(w.progress.quests.active[0].id).toBe('q5-invest');
+  });
+  it('never strands anyone: from every point of the old story the new one can be finished', () => {
+    const chain: [string, number][] = [['q1-welcome', 6], ['q1b-portal', 3], ['q2-bank', 5], ['q3b-starter', 8], ['q4-sf', 2], ['q5-invest', 2], ['q6-goal', 2], ['q8-networth', 1], ['q9-london', 2], ['q10-hk', 2], ['q11-sg', 2]];
+    chain.forEach(([id, steps], i) => {
+      for (let s = 0; s < steps; s++) {
+        const w = old([[id, s]], chain.slice(0, i).map((c) => c[0]));
+        for (const st of w.progress.quests.active) expect(QUEST_BY_ID.has(st.id), `${id}/${s} left ${st.id}`).toBe(true);
+        let guard = 0;
+        while (currentStep(w)?.quest.onboarding && guard++ < 60) {
+          const g = currentStep(w)!.step.goal;
+          if (g.type === 'travel') {
+            expect(w.progress.unlocked, `${id}/${s} sent to a locked ${g.target}`).toContain(g.target);
+            w.player.location = g.target as typeof w.player.location;
+          }
+          if (g.type === 'activity') played(w, [], g.target!);
+          else recordEvent(w, [], { type: g.type === 'enter' ? 'enterBuilding' : g.type === 'event' ? g.target! : g.type, target: g.type === 'event' ? undefined : g.target, value: 99 });
+        }
+        expect(w.progress.quests.completed, `${id}/${s}`).toContain('q11-sg');
+        expect(w.progress.unlocked.length, `${id}/${s}`).toBe(6);
+      }
+    });
+  });
+  it('leaves someone who finished the old story alone', () => {
+    const w = old([['side-explorer', 0]], ['q1-welcome', 'q1b-portal', 'q2-bank', 'q3b-starter', 'q4-sf', 'q5-invest', 'q6-goal', 'q8-networth', 'q9-london', 'q10-hk', 'q11-sg'], ['park', 'new-york', 'san-francisco', 'london', 'hong-kong', 'singapore']);
+    expect(w.progress.quests.active.map((a) => a.id)).toEqual(['side-explorer']);
+    expect(STORY.every((id) => w.progress.quests.completed.includes(id))).toBe(true);
   });
 });
 

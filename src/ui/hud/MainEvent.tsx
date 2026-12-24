@@ -4,6 +4,7 @@
  * both, the one you have not played first; walking off tucks it into a small button at the top that
  * brings the card back.
  */
+import { inTutorial } from '@/game/progress/quests';
 import { useEffect, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useUI } from '@/store/ui';
@@ -40,8 +41,8 @@ export function MainEvent() {
   // The screen tour points at the small button, so it stays; the big card waits until the tour is over
   const touring = useUI((s) => s.tour);
   const riding = useRide((s) => !!s.riding);
-  // Brand new players learn to walk first
-  const learning = useGame((s) => s.world!.progress.quests.active.some((a) => a.id === 'q1-welcome'));
+  // The tutorial already leads new players to both of the park's sims
+  const learning = useGame((s) => inTutorial(s.world!));
   const [big, setBig] = useState<LocationId | null>(null);
   const lead = useGame((s) => leadJob(s.world, city).id);
   const job = JOB_BY_ID.get(lead)!;

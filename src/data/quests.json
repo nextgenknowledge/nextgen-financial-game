@@ -2,43 +2,113 @@
   "$comment": "Quests. goal.type: move (value = meters) | jump | menu (target = phone app) | enter (building id) | travel (location) | activity (target = activity id or '*', count, value = min stars) | event (target = event type, value = optional min amount) | talk (target = location) | netWorth (value) | stat (target = stat key, value). Narwhal says `say` lines when a step starts (entrySay in Entry mode). marker points Narwhal and the beacon at a spot. spot lights up a HUD element (CSS selector) during a step, touchSpot on touch devices, appSpot is the FinPhone app to light up once the phone is open. mustDo keeps a tutorial step from being skipped over.",
   "quests": [
     {
-      "id": "q1-welcome",
-      "title": "Welcome to Fin City!",
-      "icon": "👋",
+      "id": "start-cafe",
+      "title": "Save the Café",
+      "icon": "☕",
       "onboarding": true,
       "steps": [
         {
           "id": "walk",
-          "text": "Walk around the plaza (WASD or arrow keys)",
-          "entryText": "Walk around! Use W A S D or the arrow keys",
+          "text": "Walk to the café (W A S D or arrow keys)",
           "goal": {
             "type": "move",
-            "value": 15
+            "value": 5
           },
           "say": [
-            "Hi there! I'm NextGen Narwhal, your money guide. Welcome to Fin City! My card always shows your one next step, and the gold line on the ground leads you there. Tap me any time for a hint.",
-            "Let's stretch those legs. Walk with W A S D or the arrow keys. Drag with your mouse to look around, or just click the ground to walk there."
+            "Hi, I'm NextGen Narwhal, your money guide. See the café in front of you? It makes a profit and it is still about to run out of cash. Walk over with W A S D or the arrow keys, and drag to look around. The gold line always leads to your next step."
           ],
           "entrySay": [
-            "Hi! I'm NextGen Narwhal! My card always shows what to do next. Follow the gold line! Tap me if you get stuck!",
-            "Let's walk! Use W A S D or the arrow keys. You can also click the ground to walk there."
+            "Hi! I'm NextGen Narwhal! That café is about to run out of money, and it needs you. Walk over with W A S D or the arrow keys. Just follow the gold line!"
           ],
-          "touchSpot": ".joystick"
+          "touchSpot": ".joystick",
+          "marker": {
+            "location": "park",
+            "pos": [
+              22,
+              -35.2
+            ],
+            "label": "Corner Café"
+          }
         },
         {
-          "id": "jump",
-          "text": "Jump with Space (hold Shift to sprint)",
+          "id": "cafe-sim",
+          "text": "Press E at the café door and take over",
           "goal": {
-            "type": "jump",
-            "count": 1
+            "type": "activity",
+            "target": "corner-cafe-cash"
           },
           "say": [
-            "Nice moves! Now press Space to jump. Hold Shift to sprint."
+            "You're the owner for twelve weeks. Pay the bills on time and decide which offers are worth it. Press E at the door to start."
           ],
           "entrySay": [
-            "Great job! Press Space to jump. Hold Shift to run fast!"
+            "You're the boss now! Go to the door and press E to start."
           ],
-          "touchSpot": ".touch-btn:not(.gold)"
+          "touchSpot": ".touch-btn.gold"
+        }
+      ],
+      "reward": {
+        "cash": 30,
+        "xp": 80
+      },
+      "next": [
+        "start-bank"
+      ]
+    },
+    {
+      "id": "start-bank",
+      "title": "Get Paid",
+      "icon": "🏦",
+      "onboarding": true,
+      "steps": [
+        {
+          "id": "enter-bank",
+          "text": "Take your pay to Fin City Bank",
+          "goal": {
+            "type": "enter",
+            "target": "bank"
+          },
+          "marker": {
+            "location": "park",
+            "pos": [
+              -40,
+              -30
+            ],
+            "label": "Fin City Bank"
+          },
+          "say": [
+            "Nice work, and you got paid for it. The café nearly closed because its cash was in the wrong place, so let's put yours somewhere safe: Fin City Bank."
+          ],
+          "entrySay": [
+            "You got paid! Let's keep your money safe at the bank."
+          ]
+        },
+        {
+          "id": "open-checking",
+          "text": "Open a checking account at the Teller",
+          "goal": {
+            "type": "event",
+            "target": "openChecking"
+          },
+          "say": [
+            "A checking account is for everyday money: pay goes in, purchases come out. Talk to the Teller to open one."
+          ],
+          "entrySay": [
+            "A checking account keeps your everyday money safe. Talk to the Teller!"
+          ]
+        },
+        {
+          "id": "deposit",
+          "text": "Deposit some cash (Teller or ATM)",
+          "goal": {
+            "type": "event",
+            "target": "deposit"
+          },
+          "say": [
+            "Now deposit some cash. You can still spend it anywhere in the city."
+          ],
+          "entrySay": [
+            "Now put some cash in. That's called a deposit!"
+          ]
         },
         {
           "id": "phone",
@@ -49,88 +119,85 @@
             "target": "phone"
           },
           "say": [
-            "You start with $20. Your FinBucks sit at the top of your screen. Everything else is in your FinPhone: your bank, your net worth (everything you own minus everything you owe) and more. New apps appear on it as you need them. Press P or click the phone in the bottom corner."
+            "Your bank fits in your pocket too. Press P or click the phone in the bottom corner to see your balance. New apps appear on it as you need them."
           ],
           "entrySay": [
-            "You have $20! See it at the top of the screen? Now open your FinPhone. Press P or tap the phone in the corner. New apps show up on it as you play."
+            "You can see your money on your FinPhone! Press P or tap the phone in the corner."
           ],
           "spot": ".mini-phone"
-        },
+        }
+      ],
+      "reward": {
+        "cash": 20,
+        "xp": 60
+      },
+      "next": [
+        "start-ride"
+      ]
+    },
+    {
+      "id": "start-ride",
+      "title": "Ride to Work",
+      "icon": "🛴",
+      "onboarding": true,
+      "steps": [
         {
-          "id": "odd-job",
-          "text": "Do an odd job from the board by the fountain",
+          "id": "ride-buy",
+          "text": "Get the starter Electric Scooter at the Auto Dealer ($15 deal)",
           "goal": {
-            "type": "activity",
-            "target": "odd-jobs"
-          },
-          "mustDo": true,
-          "marker": {
-            "location": "park",
-            "pos": [
-              -14,
-              14
-            ],
-            "label": "Odd Jobs Board"
-          },
-          "reward": {
-            "cash": 25
+            "type": "event",
+            "target": "ownRide"
           },
           "say": [
-            "Time to earn! Most people get money by working. The Odd Jobs board by the fountain has quick jobs, and your first one comes with a $25 welcome bonus."
+            "Time to spend a little of what you earned. The Auto Dealer has a starter deal on an Electric Scooter: $15. Like most vehicles it loses value every year, which is called depreciation, but it gets you around much faster."
           ],
           "entrySay": [
-            "People earn money by working! Do a job from the board by the fountain. Your first job pays a $25 bonus!"
+            "Now the fun part! The Auto Dealer has an Electric Scooter for only $15. Let's get you a ride!"
           ]
         },
         {
-          "id": "enter-wc",
-          "text": "Go into the Welcome Center",
+          "id": "ride-on",
+          "text": "Hop on your scooter (walk up to it and press E)",
           "goal": {
-            "type": "enter",
-            "target": "welcome-center"
-          },
-          "marker": {
-            "location": "park",
-            "pos": [
-              0,
-              -32
-            ],
-            "label": "Welcome Center"
+            "type": "event",
+            "target": "rideVehicle"
           },
           "say": [
-            "That's your first paycheck: work earns money! Now let's learn how to use it. Follow me to the Welcome Center, just look for the golden beam of light! Press E at the door to go in."
+            "It's parked outside. Follow the light to it and press E to hop on. Press E again when you want to get off."
           ],
           "entrySay": [
-            "You earned that! Work earns money. Now follow me to the Welcome Center! Walk to the gold light and press E."
-          ]
+            "Your scooter is outside! Walk up to it and press E to hop on. Press E again to get off."
+          ],
+          "touchSpot": ".touch-btn.gold"
         },
         {
-          "id": "first-quiz",
-          "text": "Play Life in 60 Seconds at the Welcome Center",
+          "id": "park-sim",
+          "text": "Play the Loan Desk, the park’s main event",
           "goal": {
             "type": "activity",
-            "target": "life-in-60"
+            "target": "loan-desk"
           },
           "say": [
-            "Walk up to Life in 60 Seconds and press E. You get a whole year of choices in about a minute. Swipe left or right and watch what happens!"
+            "Now try the other side of a loan. At the Loan Desk, people ask you for money and you decide who gets it. Ride to the big lit sign and press E."
           ],
           "entrySay": [
-            "Walk to Life in 60 Seconds and press E. Swipe left or right on each card. Have fun!"
+            "Now you be the bank! People ask you for money, and you say yes or no. Ride to the big bright sign and press E."
           ]
         }
       ],
       "reward": {
-        "xp": 60,
+        "cash": 20,
+        "xp": 80,
         "unlock": [
           "new-york"
         ]
       },
       "next": [
-        "q1b-portal"
+        "start-portal"
       ]
     },
     {
-      "id": "q1b-portal",
+      "id": "start-portal",
       "title": "Your First Portal",
       "icon": "🌀",
       "onboarding": true,
@@ -151,10 +218,10 @@
             "label": "New York Portal"
           },
           "say": [
-            "You passed! I've opened your first portal. Fin City connects to real cities, and New York is the home of investing. The portals are in the grove on the west side of the park."
+            "You've run both of the park's sims, so I've opened your first portal. New York is the home of investing. The portals are in the grove on the west side of the park."
           ],
           "entrySay": [
-            "You did it! I opened a magic portal to New York! Follow me to the west side of the park."
+            "You did it! I opened a magic portal to New York! Follow the gold line to the west side of the park."
           ]
         },
         {
@@ -170,177 +237,339 @@
           "entrySay": [
             "This is New York! See the big bright sign? That’s the city’s main event, and you get to run a trading desk. You can leave any time."
           ]
-        },
+        }
+      ],
+      "reward": {
+        "cash": 30,
+        "xp": 100,
+        "unlock": [
+          "san-francisco"
+        ]
+      },
+      "next": [
+        "q5-invest",
+        "q3b-starter"
+      ]
+    },
+    {
+      "id": "q5-invest",
+      "title": "Your First Investment",
+      "icon": "📈",
+      "onboarding": true,
+      "steps": [
         {
-          "id": "back-home",
-          "text": "Take the portal back to the park",
+          "id": "travel-ny",
+          "text": "Travel to New York",
           "goal": {
             "type": "travel",
-            "target": "park"
+            "target": "new-york"
+          },
+          "say": [
+            "Your first share is waiting in New York. Take the portal back there when you're ready."
+          ],
+          "entrySay": [
+            "Let's go back to New York to buy your first stock!"
+          ]
+        },
+        {
+          "id": "buy-share",
+          "text": "Buy your first investment at the New York Brokerage",
+          "goal": {
+            "type": "event",
+            "target": "invest"
           },
           "marker": {
             "location": "new-york",
             "pos": [
-              0,
-              92
+              44,
+              -44
             ],
-            "label": "Park Portal"
+            "label": "Brokerage"
           },
           "say": [
-            "We'll come back and buy your first share soon. First you need somewhere safe for your money, so let's head home through the portal."
+            "You just traded with a fund's money. Now try it with a little of your own, at the Brokerage. Tip: an index fund like FCX owns a little of every company, so one bad company can't sink you. You don't need much to start."
           ],
           "entrySay": [
-            "We'll come back soon! First let's keep your money safe. Go back through the portal."
+            "Now buy a tiny piece of a company with your own money! That's called a stock. Go to the Brokerage. FCX is a basket with a little of every company!"
           ]
+        }
+      ],
+      "reward": {
+        "xp": 100
+      },
+      "next": [
+        "q4-sf"
+      ]
+    },
+    {
+      "id": "q4-sf",
+      "title": "Portal to San Francisco",
+      "icon": "🌉",
+      "onboarding": true,
+      "steps": [
+        {
+          "id": "travel-sf",
+          "text": "Take the portal to San Francisco (west grove)",
+          "goal": {
+            "type": "travel",
+            "target": "san-francisco"
+          },
+          "marker": {
+            "location": "park",
+            "pos": [
+              -100,
+              22
+            ],
+            "label": "SF Portal"
+          },
+          "say": [
+            "I've opened another portal! San Francisco is the city of startups and technology. You'll find it in the same grove on the west side of the park."
+          ],
+          "entrySay": [
+            "I opened a new portal! It goes to San Francisco. Follow me!"
+          ]
+        },
+        {
+          "id": "sf-sim",
+          "text": "Play Seed Street, San Francisco’s main event",
+          "goal": {
+            "type": "activity",
+            "target": "seed-street"
+          },
+          "say": [
+            "Welcome to San Francisco! The main event here is Seed Street: $20 million, eight years and a street full of startups asking for money. Head for the big lit sign."
+          ],
+          "entrySay": [
+            "This is San Francisco! At Seed Street you pick which new companies to help. Head for the big bright sign!"
+          ]
+        }
+      ],
+      "reward": {
+        "cash": 30,
+        "xp": 100,
+        "unlock": [
+          "london"
+        ]
+      },
+      "next": [
+        "q6-goal"
+      ]
+    },
+    {
+      "id": "q6-goal",
+      "title": "Save for Something",
+      "icon": "🎯",
+      "onboarding": true,
+      "steps": [
+        {
+          "id": "set-goal",
+          "text": "Set a savings goal (FinPhone → Goals)",
+          "goal": {
+            "type": "event",
+            "target": "setGoal"
+          },
+          "say": [
+            "Saving is easier when you're saving FOR something. Open FinPhone → Goals and pick a goal, like a bike or a pet."
+          ],
+          "entrySay": [
+            "What do you want to save for? A bike? A pet? Open your FinPhone and tap Goals!"
+          ],
+          "spot": ".mini-phone",
+          "appSpot": "goals"
+        },
+        {
+          "id": "fund-goal",
+          "text": "Add money to your goal",
+          "goal": {
+            "type": "event",
+            "target": "fundGoal"
+          },
+          "say": [
+            "Now add some money to it. It moves into savings, where it earns interest while you wait."
+          ],
+          "entrySay": [
+            "Now put some money in your goal. It will grow in savings!"
+          ],
+          "spot": ".mini-phone",
+          "appSpot": "goals"
+        }
+      ],
+      "reward": {
+        "cash": 25,
+        "xp": 80
+      },
+      "next": [
+        "q9-london"
+      ]
+    },
+    {
+      "id": "q9-london",
+      "title": "London Calling",
+      "icon": "🎡",
+      "onboarding": true,
+      "steps": [
+        {
+          "id": "travel-london",
+          "text": "Travel to London",
+          "goal": {
+            "type": "travel",
+            "target": "london"
+          },
+          "say": [
+            "London is open! It's where whole companies are bought and sold, and where you can learn to run a budget."
+          ],
+          "entrySay": [
+            "London is open! People buy and sell whole companies there."
+          ]
+        },
+        {
+          "id": "london-sim",
+          "text": "Play The Auction Room, London’s main event",
+          "goal": {
+            "type": "activity",
+            "target": "auction-room"
+          },
+          "say": [
+            "London’s main event is The Auction Room. Work out what a company is worth, then try to buy it for less than that. The big lit sign is right in the square."
+          ],
+          "entrySay": [
+            "In London’s Auction Room you bid on whole companies. Try not to pay too much! Look for the big bright sign."
+          ]
+        }
+      ],
+      "reward": {
+        "xp": 100,
+        "unlock": [
+          "hong-kong"
+        ]
+      },
+      "next": [
+        "q8-networth"
+      ]
+    },
+    {
+      "id": "q8-networth",
+      "title": "What Am I Worth?",
+      "icon": "📊",
+      "onboarding": true,
+      "steps": [
+        {
+          "id": "open-networth",
+          "text": "Open FinPhone → Net Worth",
+          "goal": {
+            "type": "menu",
+            "target": "networth"
+          },
+          "say": [
+            "Let's check your net worth. It adds up everything you own, cash, bank, investments, stuff, and subtracts what you owe."
+          ],
+          "entrySay": [
+            "Let's see your net worth! It's all your stuff and money, minus what you owe."
+          ],
+          "spot": ".mini-phone",
+          "appSpot": "networth"
         }
       ],
       "reward": {
         "xp": 60
       },
       "next": [
-        "q2-bank"
+        "q10-hk"
       ]
     },
     {
-      "id": "q2-bank",
-      "title": "Your First Bank Account",
-      "icon": "🏦",
+      "id": "q10-hk",
+      "title": "Hong Kong Hustle",
+      "icon": "🏮",
       "onboarding": true,
       "steps": [
         {
-          "id": "enter-bank",
-          "text": "Visit Fin City Bank",
+          "id": "travel-hk",
+          "text": "Travel to Hong Kong",
           "goal": {
-            "type": "enter",
-            "target": "bank"
-          },
-          "marker": {
-            "location": "park",
-            "pos": [
-              -40,
-              -30
-            ],
-            "label": "Fin City Bank"
+            "type": "travel",
+            "target": "hong-kong"
           },
           "say": [
-            "You earned some cash! Carrying cash is risky, it can get lost. Let's put it somewhere safe: Fin City Bank."
+            "Hong Kong is open, the city of business and trade!"
           ],
           "entrySay": [
-            "You earned money! Let's keep it safe at the bank."
+            "Hong Kong is open! Let's run a business!"
           ]
         },
         {
-          "id": "open-checking",
-          "text": "Open a checking account at the Teller",
-          "goal": {
-            "type": "event",
-            "target": "openChecking"
-          },
-          "say": [
-            "A checking account is for everyday money: paychecks go in, purchases come out. Talk to the Teller to open one."
-          ],
-          "entrySay": [
-            "A checking account is like a safe wallet at the bank. Talk to the Teller!"
-          ]
-        },
-        {
-          "id": "deposit",
-          "text": "Deposit cash into checking (Teller or ATM)",
-          "goal": {
-            "type": "event",
-            "target": "deposit"
-          },
-          "say": [
-            "Now deposit your cash. Depositing means putting money into your account."
-          ],
-          "entrySay": [
-            "Now put your cash in the bank. That's called a deposit!"
-          ]
-        },
-        {
-          "id": "open-savings",
-          "text": "Open a savings account",
-          "goal": {
-            "type": "event",
-            "target": "openSavings"
-          },
-          "say": [
-            "Savings accounts pay you interest, the bank pays YOU for keeping money there. Open one at the Teller."
-          ],
-          "entrySay": [
-            "A savings account helps your money grow! The bank pays you a little extra. Open one!"
-          ]
-        },
-        {
-          "id": "park-sim",
-          "text": "Play the Loan Desk, the park’s main event",
+          "id": "hk-sim",
+          "text": "Play Trade Finance Docks, Hong Kong’s main event",
           "goal": {
             "type": "activity",
-            "target": "loan-desk"
+            "target": "trade-docks"
           },
           "say": [
-            "Now see the bank from the other side of the desk. At the Loan Desk, people ask you for money and you decide who gets a loan. Look for the big lit sign in the park."
+            "Hong Kong’s main event is Trade Finance Docks. Sellers want paying before their ships sail, so you lend the money and choose who pays you back."
           ],
           "entrySay": [
-            "Now you be the bank! People ask you for a loan, and you decide yes or no. Find the big bright sign in the park."
+            "In Hong Kong you lend money for ships full of cargo! Pick who you trust to pay you back. Look for the big bright sign."
           ]
         }
       ],
       "reward": {
-        "cash": 20,
-        "xp": 80,
+        "xp": 120,
         "unlock": [
-          "san-francisco"
+          "singapore"
         ]
       },
       "next": [
-        "q3b-starter"
+        "q11-sg"
       ]
     },
     {
-      "id": "q3-job",
-      "title": "Your First Job",
-      "icon": "🧹",
+      "id": "q11-sg",
+      "title": "Singapore & the Long Game",
+      "icon": "🦁",
       "onboarding": true,
       "steps": [
         {
-          "id": "odd-job",
-          "text": "Do an odd job from the board by the fountain",
+          "id": "travel-sg",
+          "text": "Travel to Singapore",
           "goal": {
-            "type": "activity",
-            "target": "odd-jobs"
-          },
-          "marker": {
-            "location": "park",
-            "pos": [
-              -14,
-              14
-            ],
-            "label": "Odd Jobs Board"
+            "type": "travel",
+            "target": "singapore"
           },
           "say": [
-            "Most people earn money by working. The Odd Jobs board by the fountain has quick jobs, let's earn your first paycheck!"
+            "Last portal! Singapore is about saving, protection and thinking long-term."
           ],
           "entrySay": [
-            "People earn money by working! Let's do a job from the board by the fountain."
+            "The last portal! Singapore is all about saving for later."
+          ]
+        },
+        {
+          "id": "sg-sim",
+          "text": "Play the Storm Desk, Singapore’s main event",
+          "goal": {
+            "type": "activity",
+            "target": "storm-desk"
+          },
+          "say": [
+            "Singapore’s main event is the Storm Desk. You insure island ports, then watch the typhoons come. Charge enough to survive the bad years."
+          ],
+          "entrySay": [
+            "At the Storm Desk you protect island towns from big storms. Look for the big bright sign!"
           ]
         }
       ],
       "reward": {
-        "xp": 80,
-        "unlock": [
-          "san-francisco"
-        ]
+        "cash": 100,
+        "xp": 200,
+        "title": "Fin City Citizen"
       },
       "next": [
-        "q3b-starter"
+        "side-explorer"
       ]
     },
     {
       "id": "q3b-starter",
       "title": "Make Fin City Yours",
       "icon": "🛍️",
-      "onboarding": true,
       "steps": [
         {
           "id": "starter-outfit",
@@ -462,356 +691,7 @@
       "reward": {
         "cash": 30,
         "xp": 150
-      },
-      "next": [
-        "q4-sf"
-      ]
-    },
-    {
-      "id": "q4-sf",
-      "title": "Portal to San Francisco",
-      "icon": "🌉",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "travel-sf",
-          "text": "Take the portal to San Francisco (west grove)",
-          "goal": {
-            "type": "travel",
-            "target": "san-francisco"
-          },
-          "marker": {
-            "location": "park",
-            "pos": [
-              -100,
-              22
-            ],
-            "label": "SF Portal"
-          },
-          "say": [
-            "I've opened another portal! San Francisco is the city of startups and technology. You'll find it in the same grove on the west side of the park."
-          ],
-          "entrySay": [
-            "I opened a new portal! It goes to San Francisco. Follow me!"
-          ]
-        },
-        {
-          "id": "sf-sim",
-          "text": "Play Seed Street, San Francisco’s main event",
-          "goal": {
-            "type": "activity",
-            "target": "seed-street"
-          },
-          "say": [
-            "Welcome to San Francisco! The main event here is Seed Street: $20 million, eight years and a street full of startups asking for money. Head for the big lit sign."
-          ],
-          "entrySay": [
-            "This is San Francisco! At Seed Street you pick which new companies to help. Head for the big bright sign!"
-          ]
-        }
-      ],
-      "reward": {
-        "cash": 30,
-        "xp": 100,
-        "unlock": [
-          "new-york"
-        ]
-      },
-      "next": [
-        "q5-invest"
-      ]
-    },
-    {
-      "id": "q5-invest",
-      "title": "Your First Investment",
-      "icon": "📈",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "travel-ny",
-          "text": "Travel to New York",
-          "goal": {
-            "type": "travel",
-            "target": "new-york"
-          },
-          "say": [
-            "New York's portal is open! New York is where people invest, buying small pieces of companies called shares."
-          ],
-          "entrySay": [
-            "New York is open! There you can buy a tiny piece of a company. That's called a stock!"
-          ]
-        },
-        {
-          "id": "buy-share",
-          "text": "Buy your first investment at the New York Brokerage",
-          "goal": {
-            "type": "event",
-            "target": "invest"
-          },
-          "marker": {
-            "location": "new-york",
-            "pos": [
-              44,
-              -44
-            ],
-            "label": "Brokerage"
-          },
-          "say": [
-            "Time to go back to New York's Brokerage and buy something. Tip: an index fund like FCX owns a little of every company, instant diversification!"
-          ],
-          "entrySay": [
-            "Let's go back to the New York Brokerage and buy one share. FCX is a basket with a tiny piece of every company!"
-          ]
-        }
-      ],
-      "reward": {
-        "xp": 100
-      },
-      "next": [
-        "q6-goal"
-      ]
-    },
-    {
-      "id": "q6-goal",
-      "title": "Save for Something",
-      "icon": "🎯",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "set-goal",
-          "text": "Set a savings goal (FinPhone → Goals)",
-          "goal": {
-            "type": "event",
-            "target": "setGoal"
-          },
-          "say": [
-            "Saving is easier when you're saving FOR something. Open FinPhone → Goals and pick a goal, like a bike or a pet."
-          ],
-          "entrySay": [
-            "What do you want to save for? A bike? A pet? Open your FinPhone and tap Goals!"
-          ],
-          "spot": ".mini-phone",
-          "appSpot": "goals"
-        },
-        {
-          "id": "fund-goal",
-          "text": "Add money to your goal",
-          "goal": {
-            "type": "event",
-            "target": "fundGoal"
-          },
-          "say": [
-            "Now add some money to it. It moves into savings, where it earns interest while you wait."
-          ],
-          "entrySay": [
-            "Now put some money in your goal. It will grow in savings!"
-          ],
-          "spot": ".mini-phone",
-          "appSpot": "goals"
-        }
-      ],
-      "reward": {
-        "cash": 25,
-        "xp": 80
-      },
-      "next": [
-        "q8-networth"
-      ]
-    },
-    {
-      "id": "q7-buy",
-      "title": "Your First Purchase",
-      "icon": "🛍️",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "buy-something",
-          "text": "Buy something you like (Style Studio, Pet Shop, Furniture or Auto Dealer)",
-          "goal": {
-            "type": "event",
-            "target": "buy"
-          },
-          "say": [
-            "Money is for living too! Treat yourself to something, but first ask: is it a need or a want? Wants are okay when you plan for them."
-          ],
-          "entrySay": [
-            "Let's buy something fun! Is it a NEED or a WANT? Wants are okay if you plan for them."
-          ]
-        }
-      ],
-      "reward": {
-        "xp": 60
-      },
-      "next": [
-        "q8-networth"
-      ]
-    },
-    {
-      "id": "q8-networth",
-      "title": "What Am I Worth?",
-      "icon": "📊",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "open-networth",
-          "text": "Open FinPhone → Net Worth",
-          "goal": {
-            "type": "menu",
-            "target": "networth"
-          },
-          "say": [
-            "Let's check your net worth. It adds up everything you own, cash, bank, investments, stuff, and subtracts what you owe."
-          ],
-          "entrySay": [
-            "Let's see your net worth! It's all your stuff and money, minus what you owe."
-          ],
-          "spot": ".mini-phone",
-          "appSpot": "networth"
-        }
-      ],
-      "reward": {
-        "xp": 60,
-        "unlock": [
-          "london"
-        ]
-      },
-      "next": [
-        "q9-london"
-      ]
-    },
-    {
-      "id": "q9-london",
-      "title": "London Calling",
-      "icon": "🎡",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "travel-london",
-          "text": "Travel to London",
-          "goal": {
-            "type": "travel",
-            "target": "london"
-          },
-          "say": [
-            "London is open! It's where whole companies are bought and sold, and where you can learn to run a budget."
-          ],
-          "entrySay": [
-            "London is open! People buy and sell whole companies there."
-          ]
-        },
-        {
-          "id": "london-sim",
-          "text": "Play The Auction Room, London’s main event",
-          "goal": {
-            "type": "activity",
-            "target": "auction-room"
-          },
-          "say": [
-            "London’s main event is The Auction Room. Work out what a company is worth, then try to buy it for less than that. The big lit sign is right in the square."
-          ],
-          "entrySay": [
-            "In London’s Auction Room you bid on whole companies. Try not to pay too much! Look for the big bright sign."
-          ]
-        }
-      ],
-      "reward": {
-        "xp": 100,
-        "unlock": [
-          "hong-kong"
-        ]
-      },
-      "next": [
-        "q10-hk"
-      ]
-    },
-    {
-      "id": "q10-hk",
-      "title": "Hong Kong Hustle",
-      "icon": "🏮",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "travel-hk",
-          "text": "Travel to Hong Kong",
-          "goal": {
-            "type": "travel",
-            "target": "hong-kong"
-          },
-          "say": [
-            "Hong Kong is open, the city of business and trade!"
-          ],
-          "entrySay": [
-            "Hong Kong is open! Let's run a business!"
-          ]
-        },
-        {
-          "id": "hk-sim",
-          "text": "Play Trade Finance Docks, Hong Kong’s main event",
-          "goal": {
-            "type": "activity",
-            "target": "trade-docks"
-          },
-          "say": [
-            "Hong Kong’s main event is Trade Finance Docks. Sellers want paying before their ships sail, so you lend the money and choose who pays you back."
-          ],
-          "entrySay": [
-            "In Hong Kong you lend money for ships full of cargo! Pick who you trust to pay you back. Look for the big bright sign."
-          ]
-        }
-      ],
-      "reward": {
-        "xp": 120,
-        "unlock": [
-          "singapore"
-        ]
-      },
-      "next": [
-        "q11-sg"
-      ]
-    },
-    {
-      "id": "q11-sg",
-      "title": "Singapore & the Long Game",
-      "icon": "🦁",
-      "onboarding": true,
-      "steps": [
-        {
-          "id": "travel-sg",
-          "text": "Travel to Singapore",
-          "goal": {
-            "type": "travel",
-            "target": "singapore"
-          },
-          "say": [
-            "Last portal! Singapore is about saving, protection and thinking long-term."
-          ],
-          "entrySay": [
-            "The last portal! Singapore is all about saving for later."
-          ]
-        },
-        {
-          "id": "sg-sim",
-          "text": "Play the Storm Desk, Singapore’s main event",
-          "goal": {
-            "type": "activity",
-            "target": "storm-desk"
-          },
-          "say": [
-            "Singapore’s main event is the Storm Desk. You insure island ports, then watch the typhoons come. Charge enough to survive the bad years."
-          ],
-          "entrySay": [
-            "At the Storm Desk you protect island towns from big storms. Look for the big bright sign!"
-          ]
-        }
-      ],
-      "reward": {
-        "cash": 100,
-        "xp": 200,
-        "title": "Fin City Citizen"
-      },
-      "next": [
-        "side-explorer"
-      ]
+      }
     },
     {
       "id": "side-explorer",

@@ -7,6 +7,7 @@ import { cls } from '@/ui/format';
 import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
 import { JOB_BY_ID, UNIT, career, servedAt } from '@/game/cityJobs';
+import { currentStep, inTutorial } from '@/game/progress/quests';
 import { shift, startShift } from '../../world/jobRun';
 import { NextMainEvent } from '@/ui/hud/MainEvent';
 import { Debrief } from './kit';
@@ -70,6 +71,14 @@ export default function CityJob({ def, onFinish }: KindProps) {
   const [last] = useState(() => (shift.lastEnd?.id === def.id ? shift.lastEnd : null));
   const served = useGame((s) => servedAt(s.world, def.id));
   const again = () => void startShift(def.id);
+  // The tutorial has somewhere to be: straight on to its next step
+  const world = useGame((s) => s.world);
+  const step = world && inTutorial(world) ? currentStep(world) : null;
+  const leave = () => {
+    shift.lastEnd = null;
+    useUI.getState().setRun(null);
+    useUI.getState().closeAll();
+  };
   if (last)
     return (
       <div className="gk-game">
@@ -80,16 +89,17 @@ export default function CityJob({ def, onFinish }: KindProps) {
               <>
                 {last.end.extra}
                 <CareerLadder id={def.id} served={last.after} />
-                <NextMainEvent id={def.id} onGo={() => {
+                {!step && <NextMainEvent id={def.id} onGo={() => {
                     shift.lastEnd = null;
                     useUI.getState().setRun(null);
-                  }} />
+                  }} />}
               </>
             ),
           }}
           out={last.out}
           starsDef={def}
           onAgain={again}
+          next={step && step.step.goal.target !== def.id ? { label: `Next: ${step.quest.title}`, go: leave } : undefined}
           onDone={() => {
             shift.lastEnd = null;
             onFinish({ score: last.end.score, paid: last.out, summary: last.end.summary });

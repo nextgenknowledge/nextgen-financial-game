@@ -13,6 +13,8 @@ import { rideParked, getOff } from '@/world/ParkedVehicles';
 import { saveNow } from './startWorld';
 import { speak } from './speech';
 import { useSettings } from '@/store/settings';
+import { currentStep } from '@/game/progress/quests';
+import { JOB_BY_ID } from '@/game/cityJobs';
 import { startShift } from '@/activities/world/jobRun';
 
 export function travelTo(to: LocationId, spawn?: { x: number; z: number; rot: number } | null) {
@@ -125,8 +127,16 @@ export function exitBuilding() {
   }, 120);
 }
 
+/** The very first quest goes straight from the café door into the sim, with no room or menu in between. */
+function startsHere(building: string): boolean {
+  const cs = getWorld() && currentStep(getWorld()!);
+  const sim = cs?.quest.id === 'start-cafe' ? 'corner-cafe-cash' : null;
+  return !!sim && JOB_BY_ID.get(sim)?.building === building && startShift(sim);
+}
+
 export function interact(t: Trigger | null) {
-  if (rt.vehicle) {
+  // Riding: E gets off, except at a sim's sign, where it starts the sim (your ride would be the nearest thing once you're off it)
+  if (rt.vehicle && t?.kind !== 'shift') {
     getOff();
     return;
   }
@@ -136,7 +146,7 @@ export function interact(t: Trigger | null) {
   switch (t.kind) {
     case 'door':
       if (data.home) enterHome(data.home);
-      else enterBuilding(data.building!);
+      else if (!startsHere(data.building!)) enterBuilding(data.building!);
       break;
     case 'exit':
       exitBuilding();

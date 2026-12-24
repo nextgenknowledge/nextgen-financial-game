@@ -52,10 +52,9 @@ describe('starter deals', () => {
     expect(home.rented).toBe(false);
   });
 
-  it('the starter-pack quest follows the first job in the tutorial', () => {
+  it('the shopping trip starts as a side quest after the tutorial', () => {
     const byId = new Map(quests.quests.map((q) => [q.id, q]));
-    expect(byId.get('q2-bank')!.next).toEqual(['q3b-starter']);
-    expect(byId.get('q3-job')!.next).toEqual(['q3b-starter']); // saves that were already on it
-    expect(byId.get('q3b-starter')!.next).toEqual(['q4-sf']);
+    expect(byId.get('start-portal')!.next).toContain('q3b-starter');
+    expect((byId.get('q3b-starter') as { onboarding?: boolean }).onboarding).toBeFalsy();
   });
 });

@@ -6,6 +6,8 @@
  */
 import { useState } from 'react';
 import { useSettings } from '@/store/settings';
+import { useGame } from '@/store/game';
+import { inTutorial } from '@/game/progress/quests';
 import { useUI } from '@/store/ui';
 import { festivalOn, isChristmasEve, SANTA_TRACKER_URL } from '@/game/festival';
 import { dayKey } from '@/game/progress/streak';
@@ -25,7 +27,9 @@ export function SantaTracker() {
   const holiday = useSettings((s) => s.holiday);
   const panel = useUI((s) => s.panel);
   const [closed, setClosed] = useState(closedToday);
-  if (closed || panel || !festivalOn(holiday) || !isChristmasEve()) return null;
+  // Nothing to compete with a new player's first minutes
+  const learning = useGame((s) => !!s.world && inTutorial(s.world));
+  if (learning || closed || panel || !festivalOn(holiday) || !isChristmasEve()) return null;
   return (
     <div className="santa-card" role="note">
       <span className="sc-text">

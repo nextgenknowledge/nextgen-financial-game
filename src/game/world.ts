@@ -1,8 +1,9 @@
 import companies from '@/data/companies.json';
 import type { AvatarConfig, Difficulty, WorldState } from './types';
 import { randomSeed } from './rng';
+import { migrateStory } from './progress/quests';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export const DEFAULT_AVATAR: AvatarConfig = {
   skin: '#e8b48f',
@@ -74,7 +75,8 @@ export function createWorld(opts: NewWorldOptions): WorldState {
     rng: seed,
     avatar: { ...DEFAULT_AVATAR, ...opts.avatar },
     time: { month: 0, t: 0.3, tick: 0 },
-    player: { location: 'park', pos: [0, 0, 34], rotY: Math.PI, happiness: 60, residence: 'narwhal' },
+    // Outside the Corner Café, facing its door: the first sim is the first thing a new player sees
+    player: { location: 'park', pos: [12.5, 0, -24], rotY: Math.atan2(9.5, -11.2), happiness: 60, residence: 'narwhal' },
     finance: {
       cash: 20,
       hasChecking: false,
@@ -111,7 +113,7 @@ export function createWorld(opts: NewWorldOptions): WorldState {
       streakRight: 0,
       streakWrong: 0,
       activities: {},
-      quests: { active: [{ id: 'q1-welcome', step: 0, progress: 0 }], completed: [] },
+      quests: { active: [{ id: 'start-cafe', step: 0, progress: 0 }], completed: [] },
       unlocked: ['park'],
       achievements: {},
       titles: ['Newcomer'],
@@ -163,6 +165,8 @@ export function migrateWorld(raw: unknown): WorldState {
   if ((w.version ?? 1) < 3) {
     for (const a of w.progress?.quests?.active ?? []) if (a.id === 'q3b-starter' && a.step >= 3) a.step += 2;
   }
+  // v4 replaced the long tutorial with four short quests that start at the café.
+  if ((w.version ?? 1) < 4) migrateStory(w);
   dockRanks(w);
   // Fill in any fields added after a save was made (defensive merge).
   const fresh = createWorld({ name: w.name, nickname: w.nickname, difficulty: w.difficulty, seed: w.seed });

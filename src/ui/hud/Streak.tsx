@@ -35,10 +35,10 @@ export function StreakWatcher() {
       }
       if (w.progress.streak?.last === dayKey() || ui.streakShow) return;
       // A calm moment: no menu, tour, activity, Narwhal speech, furniture moving or other card.
-      // The first-day tutorial gets to finish first.
+      // The tutorial's first three quests get to finish first.
       const busy =
         ui.loading.active || ui.panel || ui.tour || ui.run || ui.decor || ui.narwhal.length || ui.worldActivity || ui.rating || ui.costSummary || ui.streakCal;
-      const tutorial = w.progress.quests.active.some((q) => q.id === 'q1-welcome');
+      const tutorial = w.progress.quests.active.some((q) => ['start-cafe', 'start-bank', 'start-ride'].includes(q.id));
       if (busy || tutorial) {
         calm = 0;
         return;
