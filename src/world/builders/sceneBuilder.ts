@@ -547,6 +547,16 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
       }
     }
   }
+  // The neighborhood street has its own, at the corners between plots
+  for (const l of def.landmarks)
+    if (l.type === 'neighborhood')
+      [-40, -20, 0, 20, 40].forEach((oz, i) => {
+        const side = i % 2 ? 1 : -1;
+        const x = l.pos[0] + side * 4.7;
+        const z = l.pos[1] + oz;
+        streetLamps.push({ x, z, rot: (-side * Math.PI) / 2 });
+        b.colliders.push({ cx: x, cz: z, w: 0.4, d: 0.4, minY: 0, maxY: 5, rotY: 0 });
+      });
 
   // ── Trees ──
   const trees: SceneBuild['trees'] = [];

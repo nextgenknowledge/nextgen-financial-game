@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { VoxelBuilder, cylinder, sphere, trs } from '@/engine/voxel';
 import { signMaterial } from './signage';
-import { M } from './materials';
+import { M, glowTexture } from './materials';
 import { NarwhalModel } from './Narwhal';
 import { useGame } from '@/store/game';
 import { rt } from '@/engine/runtime';
@@ -432,16 +432,18 @@ function LionfishFountain({ d }: { d: Dyn }) {
 
 /* ───────── Neighborhood: plots and the houses players build ───────── */
 
-export function houseGeometry(houseId: string): THREE.BufferGeometry {
+/** A house in two parts: the building, and the glass and porch lamps that glow after dark. */
+export function houseGeometry(houseId: string): { body: THREE.BufferGeometry; lights: THREE.BufferGeometry } {
   const b = new VoxelBuilder();
+  const lit = new VoxelBuilder();
   const roof = { 'tiny-house': '#d9653b', cottage: '#8a3f2e', 'family-home': '#2f6bdb', 'modern-villa': '#3a3f4a' }[houseId] ?? '#d9653b';
   const wall = { 'tiny-house': '#f6d6c2', cottage: '#f4e6c8', 'family-home': '#e9eef6', 'modern-villa': '#f4f6fa' }[houseId] ?? '#f4e6c8';
   const glass = '#8fb8dc';
   if (houseId === 'modern-villa') {
     b.block(0, 0, 0, 12, 3.4, 9, wall);
     b.block(1.5, 3.4, -0.5, 9, 3.2, 7, '#e3e7ee');
-    b.block(0, 0.4, 4.52, 10, 2.4, 0.08, glass);
-    b.block(1.5, 3.8, 3.02, 8, 2.4, 0.08, glass);
+    lit.block(0, 0.4, 4.52, 10, 2.4, 0.08, glass);
+    lit.block(1.5, 3.8, 3.02, 8, 2.4, 0.08, glass);
     b.block(1.5, 6.6, -0.5, 9.4, 0.3, 7.4, '#3a3f4a');
     b.block(-4.5, 3.4, 2, 3, 0.15, 5, '#a8774a');
     b.block(-6, 0, 6, 4, 0.2, 3, '#5ab0e8');
@@ -451,6 +453,7 @@ export function houseGeometry(houseId: string): THREE.BufferGeometry {
     for (let x = -5.6; x < -3.4; x += 0.3) b.block(x, 0, 4.56, 0.12, 3.3, 0.1, '#a8774a');
     b.block(3.5, 0, 4.58, 1.3, 2.4, 0.08, '#2a2f3d');
     b.block(3.5, 2.6, 5.0, 2.2, 0.12, 1.0, '#3a3f4a');
+    lit.block(3.5, 2.54, 5.1, 0.5, 0.06, 0.3, '#ffe2a8');
     for (const x of [-2, 1, 5.5]) b.block(x, 0, 5.2, 1.2, 0.5, 0.6, '#9a958a');
     for (const x of [-2, 1, 5.5]) b.block(x, 0.5, 5.2, 1.0, 0.35, 0.45, '#3f6e34', { topTint: 1.1 });
   } else {
@@ -467,23 +470,23 @@ export function houseGeometry(houseId: string): THREE.BufferGeometry {
       b.block(sx * (w / 2), 0.4, sz * (d / 2), 0.26, h - 0.4, 0.26, '#fbf8f0');
     }
     b.block(0, h + 0.4, d / 4 + 0.3, 1.9, 1.3, 1.6, wall, { tex: 'siding' });
-    b.block(0, h + 0.6, d / 4 + 1.12, 1.1, 0.95, 0.06, glass);
+    lit.block(0, h + 0.6, d / 4 + 1.12, 1.1, 0.95, 0.06, glass);
     b.geom(prism(), trs(0, h + 1.7, d / 4 + 0.3, 0, Math.PI / 2, 0, 2.1, 0.9, 2.3), roof, 'roof-tiles');
     // Clipped shrubs either side of the door and climbing roses on the corner
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) b.geom(new THREE.IcosahedronGeometry(0.42, 0), trs(sx * (w / 2 - 0.6 - k * 0.8), 0.4, d / 2 + 0.7, k, k, 0), k % 2 ? '#558042' : '#3f6e34', 'leaves');
     for (let k = 0; k < 12; k++) b.geom(new THREE.IcosahedronGeometry(0.3 - k * 0.012, 0), trs(-w / 2 + 0.1 + (k % 3) * 0.2, 0.5 + (k / 12) * (h - 0.8), d / 2 + 0.16, k, 0, k), k % 4 ? '#46703a' : '#e8506a', 'leaves');
-    b.block(0, 0, d / 2 + 0.05, 1.4, 2.3, 0.12, '#6b4a2a');
+    b.block(0, 0, d / 2 + 0.09, 1.4, 2.3, 0.12, '#6b4a2a');
     // Door frame, step, a porch lamp and a little canopy over the door
     b.block(0, 0, d / 2 + 0.08, 1.7, 2.5, 0.06, '#f4f1ea');
     b.block(0, 0, d / 2 + 0.5, 2.0, 0.16, 0.8, '#bdb3a0');
-    b.block(0.95, 1.9, d / 2 + 0.15, 0.18, 0.28, 0.14, '#ffd98a');
+    lit.block(0.95, 1.9, d / 2 + 0.15, 0.18, 0.28, 0.14, '#ffd98a');
     b.block(0, 2.55, d / 2 + 0.45, 2.2, 0.1, 0.9, roof);
     // Windows: white frames, a cross bar, shutters on the cottage and flower boxes underneath
     const win = (x: number, y: number) => {
       b.block(x, y - 0.1, d / 2 + 0.06, 1.6, 1.5, 0.08, '#f4f1ea');
-      b.block(x, y, d / 2 + 0.05, 1.4, 1.3, 0.1, glass);
-      b.block(x, y + 0.6, d / 2 + 0.12, 1.4, 0.06, 0.02, '#f4f1ea');
-      b.block(x, y, d / 2 + 0.12, 0.06, 1.3, 0.02, '#f4f1ea');
+      lit.block(x, y, d / 2 + 0.07, 1.4, 1.3, 0.1, glass);
+      b.block(x, y + 0.6, d / 2 + 0.12, 1.4, 0.06, 0.05, '#f4f1ea');
+      b.block(x, y, d / 2 + 0.12, 0.06, 1.3, 0.05, '#f4f1ea');
       if (houseId === 'cottage') for (const sx of [-1, 1]) b.block(x + sx * 0.95, y - 0.05, d / 2 + 0.08, 0.4, 1.4, 0.06, '#3f6e5a');
       b.block(x, y - 0.35, d / 2 + 0.25, 1.4, 0.25, 0.35, '#8a5a44');
       for (let k = -2; k <= 2; k++) b.block(x + k * 0.27, y - 0.1, d / 2 + 0.25, 0.22, 0.2, 0.22, ['#e5533d', '#f2c94c', '#f28ab0'][(k + 2) % 3]);
@@ -493,7 +496,7 @@ export function houseGeometry(houseId: string): THREE.BufferGeometry {
       if (h > 4) win(x, 4.0);
     }
     // Side windows and a gutter along the eaves (the street already has each plot's mailbox)
-    for (const sx of [-1, 1]) b.block(sx * (w / 2 + 0.05), 1.2, 0, 0.1, 1.2, 1.4, glass);
+    for (const sx of [-1, 1]) lit.block(sx * (w / 2 + 0.05), 1.2, 0, 0.1, 1.2, 1.4, glass);
     b.block(0, h - 0.1, d / 2 + 0.4, w + 0.8, 0.12, 0.12, '#8d939c');
     b.block(w / 2 - 1.2, h, -d / 4, 0.8, 2.2, 0.8, '#8a5a44');
     if (houseId === 'family-home') {
@@ -504,7 +507,7 @@ export function houseGeometry(houseId: string): THREE.BufferGeometry {
       b.block(w / 2 + 2.2, 3, 0, 4.4, 0.4, 6.4, roof);
     }
   }
-  return b.build();
+  return { body: b.build(), lights: lit.build() };
 }
 
 function Neighborhood({ d }: { d: Dyn }) {
@@ -609,5 +612,19 @@ function HouseOnPlot({ houseId, propUid, rented, rot, cx, cz }: { houseId: strin
       rt.triggers = rt.triggers.filter((t) => t.id !== id);
     };
   }, [houseId, propUid, rented, rot, cx, cz]);
-  return <mesh geometry={geo} material={M.vc} rotation={[0, rot, 0]} castShadow />;
+  const pool = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => {
+    if (pool.current) pool.current.opacity = Math.max(0, 0.75 - rt.dayLight) * 0.7;
+  });
+  return (
+    <group rotation={[0, rot, 0]}>
+      <mesh geometry={geo.body} material={M.vc} castShadow />
+      <mesh geometry={geo.lights} material={M.lit} />
+      {/* Warm light spilling from the porch onto the lawn */}
+      <mesh position={[houseId === 'modern-villa' ? 3.5 : 0, 0.2, (HOUSE_FRONT[houseId] ?? 3.5) + 1.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[8, 5]} />
+        <meshBasicMaterial ref={pool} map={glowTexture()} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0} toneMapped={false} />
+      </mesh>
+    </group>
+  );
 }
