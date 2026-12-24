@@ -128,7 +128,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export function SkyAndLights({ interior = false }: { interior?: boolean }) {
+export function SkyAndLights({ interior = false, backdrop = '#f3e8d6' }: { interior?: boolean; backdrop?: string }) {
   const { scene } = useThree();
   const quality = useSettings((s) => s.quality);
   const sunRef = useRef<THREE.DirectionalLight>(null);
@@ -250,7 +250,7 @@ export function SkyAndLights({ interior = false }: { interior?: boolean }) {
           <shaderMaterial vertexShader={skyVert} fragmentShader={skyFrag} uniforms={uniforms} side={THREE.BackSide} depthWrite={false} fog={false} />
         </mesh>
       )}
-      {interior && <color attach="background" args={['#f3e8d6']} />}
+      {interior && <color attach="background" args={[backdrop]} />}
       <hemisphereLight ref={hemiRef} args={['#ffffff', '#6b8f4e', 1]} />
       <primitive object={sunTarget} />
       <directionalLight

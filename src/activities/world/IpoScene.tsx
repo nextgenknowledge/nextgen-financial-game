@@ -528,7 +528,6 @@ export function IpoScene() {
 
   return (
     <group>
-      <color attach="background" args={['#6f7f8a']} />
       <primitive object={s.group} />
       <Board />
       {Array.from({ length: SLOTS }, (_, i) => (

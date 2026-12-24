@@ -127,6 +127,7 @@ function build(gl: THREE.WebGLRenderer, fancy: boolean) {
   const k = new Kit(!fancy);
   const Z = -3.9;
   k.box(floor, 0, -0.05, 2, 34, 0.1, 18);
+  k.box(floor, 0, -0.05, 20, 34, 0.1, 18); // seen only on an upright tablet, which stands further back
   k.box(rug, 0, 0.02, 0.4, 9.4, 0.04, 4.6);
   k.box(green, 0, 6, Z - 0.2, 34, 12, 0.3);
   k.box(panel, 0, 1.2, Z, 34, 2.4, 0.16);
@@ -531,7 +532,6 @@ export function GiltScene() {
 
   return (
     <group>
-      <color attach="background" args={['#22302b']} />
       <primitive object={s.group} />
       <Beam s={s} />
       <Dial s={s} />

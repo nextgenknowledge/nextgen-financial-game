@@ -48,6 +48,8 @@ function build(gl: THREE.WebGLRenderer, fancy: boolean) {
   // The near quay: apron, kerb, bollards, yard lines and stacked boxes behind
   k.box(concrete, 2.4, 0.05, 7.4, 21, 0.9, 6.6);
   k.box(kerb, 2.4, 0.42, 4.2, 21, 0.24, 0.3);
+  // More yard behind the camera's usual spot: an upright tablet stands further back and sees it
+  k.box(concrete, 0, 0.03, 26.7, 80, 0.9, 32);
   k.box(tar, 2.4, 0.51, 6.2, 21, 0.02, 0.9);
   for (let i = 0; i < 14; i++) k.box(yellow, -7.2 + i * 1.5, 0.53, 6.2, 0.7, 0.01, 0.06);
   for (let i = 0; i < 18; i++) k.put(kerb, new THREE.CylinderGeometry(0.07, 0.1, 0.24, 8), -7.4 + i * 1.18, 0.6, 4.2);
@@ -447,7 +449,6 @@ export function DocksScene() {
 
   return (
     <group>
-      <color attach="background" args={['#5b6a86']} />
       <primitive object={h.group} />
       <RateSign />
       {Array.from({ length: SLOTS }, (_, i) => (

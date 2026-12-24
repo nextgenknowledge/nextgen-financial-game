@@ -15,6 +15,7 @@ import { ORG_LOGO } from './common';
 import GameView from './GameView';
 import { Confetti } from './Confetti';
 import { RotateHint } from './RotateHint';
+import { GameBoundary, No3DScreen, canDraw3D } from './screens/TroubleScreen';
 import { PausedScreen, gamePaused } from './screens/PausedScreen';
 
 export default function GameRoot() {
@@ -48,8 +49,9 @@ export default function GameRoot() {
   // Paused for a rework: only the 'come back' screen, none of the game
   if (gamePaused()) return <PausedScreen />;
   if (!loaded) return <div className="boot-blank" />;
+  if (!canDraw3D()) return <No3DScreen />;
   return (
-    <>
+    <GameBoundary>
       {screen === 'intro' && <IntroScreen />}
       {screen === 'title' && <TitleScreen />}
       {screen === 'worlds' && <WorldsScreen />}
@@ -59,7 +61,7 @@ export default function GameRoot() {
       {(screen === 'game' || loadingActive) && <RotateHint />}
       {screen !== 'game' && <Toasts />}
       <Confetti />
-    </>
+    </GameBoundary>
   );
 }
 

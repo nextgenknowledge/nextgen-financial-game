@@ -596,7 +596,7 @@ function NarwhalDialog() {
               ))}
             </div>
           ) : (
-            <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <div className="row dialog-ok" style={{ justifyContent: 'flex-end' }}>
               <button
                 className="btn small primary"
                 onClick={() => {

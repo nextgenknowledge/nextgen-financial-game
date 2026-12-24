@@ -137,6 +137,9 @@ function build(gl: THREE.WebGLRenderer, fancy: boolean) {
   k.box(mat('#a9a295', 0.95, 0, { map: stoneTex, envMapIntensity: 0.15 }), 0, 0.02, 0.6, 40, 0.12, 6.4);
   k.box(cream, 0, 0.02, 3.9, 40, 0.16, 0.22);
   k.box(road, 0, -0.1, 8, 40, 0.1, 8);
+  // The near side of the street: only an upright tablet sees this far down
+  k.box(cream, 0, 0.0, 12.1, 40, 0.16, 0.22);
+  k.box(mat('#a9a295', 0.95, 0, { map: stoneTex, envMapIntensity: 0.15 }), 0, -0.02, 22.2, 40, 0.12, 20);
   for (const x of [-4.3, 4.3]) {
     k.put(oak, new THREE.CylinderGeometry(0.45, 0.45, 0.05, 20), x, 0.84, -0.7);
     k.box(dark, x, 0.46, -0.7, 0.05, 0.74, 0.05);
@@ -536,7 +539,6 @@ export function CafeScene() {
 
   return (
     <group>
-      <color attach="background" args={['#a9c8da']} />
       <primitive object={s.group} />
       <Tank s={s} />
       {Array.from({ length: SLOTS }, (_, i) => (

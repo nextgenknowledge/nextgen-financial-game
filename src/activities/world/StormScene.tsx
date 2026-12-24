@@ -472,7 +472,6 @@ export function StormScene() {
 
   return (
     <group>
-      <color attach="background" args={['#121a1c']} />
       <primitive object={chart.group} />
       <lineSegments geometry={chart.paths} material={chart.pathMat} />
       {PORTS.map((p) => (

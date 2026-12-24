@@ -106,7 +106,9 @@ const PATTERNS = CONCEPTS.map((c) => {
   const phrases = [c.term, ...(c.aka ?? [])];
   const strict = phrases.filter((p) => /^[A-Z0-9/&-]{2,6}s?$/.test(p));
   const loose = phrases.filter((p) => !strict.includes(p));
-  const wrap = (ps: string[]) => `(?<![A-Za-z0-9])(?:${ps.map(esc).join('|')})(?![A-Za-z0-9])`;
+  // The character before is captured, not looked behind at: Safari before 16.4 can't read (?<!…) and
+  // the whole game would fail to start there
+  const wrap = (ps: string[]) => `(^|[^A-Za-z0-9])(${ps.map(esc).join('|')})(?![A-Za-z0-9])`;
   return {
     c,
     strict: strict.length ? new RegExp(wrap(strict)) : null,
@@ -121,12 +123,14 @@ const PATTERNS = CONCEPTS.map((c) => {
 function scan(text: string): { concept: Concept; start: number; end: number }[] {
   const hits: { concept: Concept; start: number; end: number }[] = [];
   for (const p of PATTERNS) {
-    let best: RegExpMatchArray | null = null;
+    let best: { start: number; end: number } | null = null;
     for (const re of [p.strict, p.loose]) {
       const m = re ? text.match(re) : null;
-      if (m && m.index !== undefined && (!best || m.index < best.index!)) best = m;
+      if (!m || m.index === undefined) continue;
+      const start = m.index + m[1].length;
+      if (!best || start < best.start) best = { start, end: start + m[2].length };
     }
-    if (best) hits.push({ concept: p.c, start: best.index!, end: best.index! + best[0].length });
+    if (best) hits.push({ concept: p.c, ...best });
   }
   return hits.filter((h) => !hits.some((o) => o !== h && o.start <= h.start && o.end >= h.end && o.end - o.start > h.end - h.start));
 }

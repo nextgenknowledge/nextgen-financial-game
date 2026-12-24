@@ -585,7 +585,6 @@ export function BandScene() {
 
   return (
     <group>
-      <color attach="background" args={['#9cc3d6']} />
       <Bay s={s} />
       <Lanterns s={s} />
       <Weather s={s} />

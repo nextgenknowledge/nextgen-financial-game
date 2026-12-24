@@ -64,6 +64,18 @@ import { DESK_SCENE } from '@/activities/world/deskRun';
 import { DOCKS_SCENE } from '@/activities/world/docksRun';
 import { PlayerPets } from '@/world/Pets';
 
+/** What shows past the edges of each sim's set, on tall screens most of all. */
+const BACKDROPS: Record<string, string> = {
+  [BAND_SCENE]: '#9cc3d6',
+  [OFFER_SCENE]: '#4a3a30',
+  [TAP_SCENE]: '#26343a',
+  [GILT_SCENE]: '#22302b',
+  [IPO_SCENE]: '#6f7f8a',
+  [CAFE_SCENE]: '#a9c8da',
+  [DOCKS_SCENE]: '#5b6a86',
+  [STORM_SCENE]: '#121a1c',
+};
+
 export default function GameView() {
   const quality = useSettings((s) => s.quality);
   // A new quality rebuilds the whole 3D scene (the Canvas is keyed on it): don't move the player
@@ -216,7 +228,7 @@ export default function GameView() {
         style={{ position: 'fixed', inset: 0 }}
       >
         <Suspense fallback={null}>
-          <SkyAndLights interior={indoors} />
+          <SkyAndLights interior={indoors} backdrop={interior ? BACKDROPS[interior] : undefined} />
           <group key={sceneKey}>
             {voyage ? (
               <VoyageScene voyage={voyage} />

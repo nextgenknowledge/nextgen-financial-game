@@ -525,7 +525,6 @@ export function TapScene() {
 
   return (
     <group>
-      <color attach="background" args={['#26343a']} />
       <primitive object={s.group} />
       <Train s={s} />
       {Array.from({ length: n }, (_, i) => (

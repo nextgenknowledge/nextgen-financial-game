@@ -547,7 +547,6 @@ export function OfferScene() {
 
   return (
     <group>
-      <color attach="background" args={['#4a3a30']} />
       <primitive object={s.group} />
       {[0, 1, 2].map((i) => (
         <Pie key={i} i={i} s={s} />
