@@ -38,6 +38,8 @@ import { updateGoalMarker } from './goal';
 import { getOff } from '@/world/ParkedVehicles';
 import { WorldActivityRunner } from '@/activities/world/WorldActivityRunner';
 import { RoadTripRunner, RoadTripBeacons } from '@/activities/world/roadTrip';
+import { BandScene } from '@/activities/world/BandScene';
+import { BAND_SCENE } from '@/activities/world/bandRun';
 import { OfferScene } from '@/activities/world/OfferScene';
 import { OFFER_SCENE } from '@/activities/world/offerRun';
 import { TapScene } from '@/activities/world/TapScene';
@@ -186,7 +188,7 @@ export default function GameView() {
 
   const home = interior?.startsWith('home:') ? interior.slice(5) : null;
   const building = interior && !home ? buildingById(interior)?.building : null;
-  const shift = interior === OFFER_SCENE || interior === TAP_SCENE || interior === GILT_SCENE || interior === IPO_SCENE || interior === CAFE_SCENE || interior === DOCKS_SCENE || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
+  const shift = interior === BAND_SCENE || interior === OFFER_SCENE || interior === TAP_SCENE || interior === GILT_SCENE || interior === IPO_SCENE || interior === CAFE_SCENE || interior === DOCKS_SCENE || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
   const indoors = !!building || !!home || shift;
   const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
@@ -230,6 +232,8 @@ export default function GameView() {
               <LoanScene />
             ) : interior === AUCTION_SCENE ? (
               <AuctionScene />
+            ) : interior === BAND_SCENE ? (
+              <BandScene />
             ) : interior === OFFER_SCENE ? (
               <OfferScene />
             ) : interior === TAP_SCENE ? (

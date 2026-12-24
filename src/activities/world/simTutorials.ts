@@ -17,6 +17,7 @@ import { ipo } from './ipoRun';
 import { gilt } from './giltRun';
 import { tap } from './tapRun';
 import { offer } from './offerRun';
+import { band } from './bandRun';
 import { LIMIT as FLOOR, allServed, lean } from '@/game/sims/giltDesk';
 import { allIn, deal, fairRow, landed, priceOf } from '@/game/sims/ipoBell';
 import { answered, openOffer } from '@/game/sims/cafeCash';
@@ -162,6 +163,34 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'policy-band': [
+    {
+      id: 'start',
+      when: () => band.run?.phase === 'ready',
+      ready: '.pb-ready',
+      steps: [
+        { title: 'You run the central bank', text: 'The balloon is your dollar, and the lanterns are its policy band. The gold sacks on the basket are your foreign reserves.', entry: 'The balloon is your country\u2019s dollar. Keep it between the two lines of lanterns! The gold sacks are your savings, called reserves.' },
+        { at: '.pb-ready', title: 'Three short years', text: 'News will push the dollar about. Take off when you are ready.', entry: 'News will push the balloon around. Press start when you are ready.', do: () => band.run?.phase !== 'ready' },
+      ],
+    },
+    {
+      id: 'fly',
+      when: () => band.run?.phase === 'fly' && band.run.t > 0.6,
+      ready: '.pb-deck',
+      steps: [
+        { at: '.pb-push', title: 'Quick pushes', text: 'Hold to buy or sell your dollar. Buying lifts it and spends reserves, selling does the reverse.', entry: 'Hold the top button to go up. It drops sacks, so it spends reserves. Hold the bottom one to go down and get some back.' },
+        { at: '.pb-price', title: 'Prices', text: 'Keep inflation near 2%. The pale bar shows where it is heading.', entry: 'This shows how fast prices in the shops go up. Keep the marker in the green part, near 2%.' },
+        { at: '.pb-path', title: 'The path', text: 'The slope of the band. Steeper means cheaper imports and lower inflation. This is the tool for news that lasts.', entry: 'This tilts the whole band. Steep cools prices down, flat warms them up. Use it when news is here to stay.' },
+      ],
+    },
+    {
+      id: 'news',
+      when: () => band.run?.phase === 'fly' && !!band.run.years[band.run.i].news.some((n) => band.run!.t > n.from + 0.4 && band.run!.t < n.from + 3),
+      ready: '.pb-news',
+      steps: [{ at: '.pb-news', title: 'News!', text: 'Decide if it will pass or last. Passing: lean against it with reserves. Lasting: change the path.', entry: 'Look at the tag. If it will pass, just push back a little. If it is here to stay, change the path.' }],
     },
   ],
 

@@ -1,5 +1,6 @@
 {
   "activities": [
+    {"id": "policy-band", "name": "Policy Band", "kind": "policyBand", "icon": "🎈", "building": "currency-house", "city": "singapore", "topics": ["economics"], "blurb": "Run a central bank that steers prices with its exchange rate. Fly your dollar through three years of headlines: spend reserves on the pushes that will pass, bend the band for the ones that will not, and hold your nerve when speculators bet you will run out.", "entryBlurb": "Your country's dollar is a balloon! Keep it between the lanterns, keep prices calm, and stop the speculators pulling it down.", "entry": {}, "advanced": {}, "stars": [50, 72, 88], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "storm-desk", "name": "Storm Desk", "kind": "stormDesk", "icon": "🌀", "building": "savings-garden", "city": "singapore",
       "topics": ["insurance", "investing"],

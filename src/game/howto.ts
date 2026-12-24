@@ -255,6 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  policyBand: {
+    goal: 'Keep your dollar in its band and inflation near 2% for three years, without emptying the reserves.',
+    steps: [
+      'Your dollar is the balloon. The two strings of lanterns are the policy band. Arrows show which way the market is pushing.',
+      'Buying your dollar lifts it and uses up foreign reserves. Selling it pushes it down and refills them, but puts more money about, which warms prices.',
+      'The path is for prices. A steeper band means a stronger dollar and cheaper imports, so inflation cools. A flat one helps exporters, and prices pick up.',
+      'Read every headline. If the push will pass, lean against it with reserves. If it is here to stay, change the path. You can change it only every few seconds.',
+      'At the edge, speculators win money from you each time the band breaks. With low reserves they pile on. Hold them off and they pay you instead.',
+      'Once a year you can move the whole band to where the dollar is. It saves you now, but traders trust the band less afterwards.',
+    ],
+    controls: [
+      { label: 'Buy or sell your dollar', key: 'W and S, or the up and down arrows', does: 'Hold to push. Let go to stop.' },
+      { label: 'Path of the band', key: '1, 2, 3', does: 'Flat, gentle or steep.' },
+      { label: 'Move the band', key: 'C', does: 'Once a year.' },
+    ],
+  },
   startupOffer: {
     goal: 'Make the right call at three startups: which offer to take, when to trade, and when to go.',
     steps: [
@@ -1279,6 +1295,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  policyBand: {
+    goal: 'Keep your dollar between the lanterns and prices near 2%.',
+    steps: [
+      { icon: '🎈', text: 'The balloon is your dollar. Hold a button to push it up or down so it stays between the lanterns.' },
+      { icon: '💵', text: 'Pushing up spends your reserves. Use them for gusts that will soon pass.' },
+      { icon: '📈', text: 'If news is here to stay, change the path. Steep cools prices down, and flat warms them up.' },
     ],
   },
   startupOffer: {

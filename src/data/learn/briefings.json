@@ -690,6 +690,22 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "policy-band": {
+      "ideas": [
+        "Most central banks steer prices with interest rates. Singapore steers its exchange rate instead, because it buys so much from abroad.",
+        "A central bank can buy its own currency with foreign reserves to lift it, but reserves run out.",
+        "Speculators attack when they think a bank will run out of reserves before they run out of patience."
+      ],
+      "concepts": [
+        "exchange-rate",
+        "inflation",
+        "currency-risk"
+      ],
+      "entry": [
+        "Money from different countries is worth different amounts, and that changes every day.",
+        "When your dollar is strong, things from other countries cost less."
+      ]
+    },
     "startup-offer": {
       "ideas": [
         "A stock option lets you buy a share later at today's price. Your slice is your options divided by all the shares.",

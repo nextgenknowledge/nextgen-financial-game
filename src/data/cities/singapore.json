@@ -59,6 +59,7 @@
   ],
   "plazas": [],
   "buildings": [
+    {"id": "currency-house", "name": "Currency House", "icon": "🏛️", "pos": [44, 44], "size": [22, 16, 14], "door": "north", "style": "office", "colors": {"wall": "#d9d2c2", "roof": "#5c3a35", "trim": "#f4efe2", "accent": "#b8372c"}, "blurb": "The central bank. A few people here decide what your money is worth abroad.", "entryBlurb": "The bank that looks after the whole country's money!", "interior": {"floor": "#cfc4ae", "wall": "#ece5d6", "theme": "bank"}, "interiorKind": "bank-hall", "stations": [{"activity": "policy-band", "label": "Policy Band", "icon": "🎈", "npc": "banker"}], "entryStations": [{"activity": "policy-band", "label": "Policy Band", "icon": "🎈", "npc": "banker"}]},
     {
       "id": "savings-garden",
       "name": "Savings Garden",

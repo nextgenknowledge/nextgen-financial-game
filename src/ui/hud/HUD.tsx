@@ -5,6 +5,7 @@ import { AuctionHud } from '@/activities/world/AuctionHud';
 import { LoanHud } from '@/activities/world/LoanHud';
 import { StormHud } from '@/activities/world/StormHud';
 import { StreetHud } from '@/activities/world/StreetHud';
+import { BandHud } from '@/activities/world/BandHud';
 import { OfferHud } from '@/activities/world/OfferHud';
 import { TapHud } from '@/activities/world/TapHud';
 import { GiltHud } from '@/activities/world/GiltHud';
@@ -65,6 +66,7 @@ export function HUD() {
   const shiftId = useUI((s) => (JOB_BY_ID.has(s.worldActivity?.id ?? '') ? s.worldActivity!.id : null));
   const shift = !!shiftId;
   const road = useUI((s) => s.worldActivity?.id === 'road-trip');
+  const bandOn = useUI((s) => s.worldActivity?.id === 'policy-band');
   const offerOn = useUI((s) => s.worldActivity?.id === 'startup-offer');
   const tapOn = useUI((s) => s.worldActivity?.id === 'tap-pay');
   const giltOn = useUI((s) => s.worldActivity?.id === 'gilt-desk');
@@ -80,7 +82,7 @@ export function HUD() {
   return (
     // Same layout as the earlier Fin-City build: settings top left, map top right, phone bottom
     // right, Narwhal bottom left. Everything else lives in the phone.
-    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', (desk || docks || cafe || ipo || giltOn || tapOn || offerOn || loan || storm || street || auction) && 'on-desk')}>
+    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', (desk || docks || cafe || ipo || giltOn || tapOn || offerOn || bandOn || loan || storm || street || auction) && 'on-desk')}>
       <div className="hud-region r-tl">
         <div className="tl-row">
           <TopLeftButtons />
@@ -124,6 +126,7 @@ export function HUD() {
       {giltOn && <GiltHud />}
       {tapOn && <TapHud />}
       {offerOn && <OfferHud />}
+      {bandOn && <BandHud />}
       {auction && <AuctionHud />}
       {loan && <LoanHud />}
       {storm && <StormHud />}
