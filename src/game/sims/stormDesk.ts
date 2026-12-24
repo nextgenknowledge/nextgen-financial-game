@@ -394,6 +394,8 @@ export const goodSeasons = (d: Desk) => d.seasons.filter((s) => s.profit > 0.5).
 /** Return per season on the money investors put in. */
 export const roe = (d: Desk) => (d.seasons.length ? (Math.max(0.01, d.capital) / CAPITAL) ** (1 / d.seasons.length) - 1 : 0);
 
+/** Hit the investors' target over every season. Always worth a star, lucky or not. */
+export const greatRun = (d: Desk) => !d.closed && d.seasons.length >= SEASONS && roe(d) >= d.rank.target;
 /** Average quality of the quotes over the seasons finished. */
 export const wellJudged = (d: Desk) => (d.seasons.length ? d.judged.slice(0, d.seasons.length).reduce((a, b) => a + b, 0) / d.seasons.length : 0);
 /** Mostly how well you quoted, and a third on how the seasons turned out. */

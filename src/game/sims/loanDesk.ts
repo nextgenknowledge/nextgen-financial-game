@@ -295,6 +295,11 @@ function playOut(d: Desk) {
 export const lent = (d: Desk) => d.rulings.filter((k) => k.kind === 'lent');
 export const soundCalls = (d: Desk) => d.rulings.filter((k) => k.sound).length;
 export const profit = (d: Desk) => d.rulings.reduce((a, k) => a + k.profit, 0);
+/** Made as much as perfect pricing earns on average. Always worth a star, lucky or not. */
+export function greatRun(d: Desk): boolean {
+  const top = d.rulings.reduce((a, k) => a + k.ideal.worth, 0);
+  return d.rulings.length === d.people.length && top > 0 && profit(d) >= top;
+}
 /** Marked on judgment, not luck: the profit your loans were worth against the best possible. */
 export function deskScore(d: Desk): number {
   if (!d.rulings.length) return 0;

@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { askThem, copy, deskScore, deskTakeaway, lent, light, nextPerson, now, openDesk, profit, rule, soundCalls, usd, type AskId, type Desk } from '@/game/sims/loanDesk';
+import { greatRun, askThem, copy, deskScore, deskTakeaway, lent, light, nextPerson, now, openDesk, profit, rule, soundCalls, usd, type AskId, type Desk } from '@/game/sims/loanDesk';
 import { clearFeedback, guard, money, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
@@ -143,6 +143,7 @@ export function endLoans() {
   settleRun(LOAN, {
     calls: done ? l.map((k) => ({ label: k.failed ? `${k.b.name} stopped paying` : `Lent to ${k.b.name}`, value: k.profit, text: `${k.profit >= 0 ? '+' : ''}${usd(k.profit)}` })) : [],
     score: done ? deskScore(d) : 0,
+    great: greatRun(d),
     count: done ? soundCalls(d) : 0,
     best: done ? Math.max(0, Math.round(p / 100) / 10) : 0,
     icon: p >= 0 ? '🏦' : '📉',

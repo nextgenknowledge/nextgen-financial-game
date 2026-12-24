@@ -3,10 +3,10 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { CAPITAL, bind, buyCover, goodSeasons, nextSeason, premiumOf, priceRatio, quote, roe, setLayer, startStorm, stormScore, stormTakeaway, wellJudged, type Desk, type QuoteId, type StormEvent } from '@/game/sims/stormDesk';
+import { greatRun, CAPITAL, bind, buyCover, goodSeasons, nextSeason, premiumOf, priceRatio, quote, roe, setLayer, startStorm, stormScore, stormTakeaway, wellJudged, type Desk, type QuoteId, type StormEvent } from '@/game/sims/stormDesk';
 import { clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
-import { enterShiftRoom, judgedText, settleRun } from './jobRun';
+import { enterShiftRoom, settleRun } from './jobRun';
 
 export const STORM = 'storm-desk';
 export const STORM_SCENE = `shift:${STORM}`;
@@ -147,11 +147,13 @@ export function endStorm() {
   settleRun(STORM, {
     calls: storm.calls,
     score: stormScore(d),
+    great: greatRun(d),
+    judged: played ? wellJudged(d) : undefined,
     count: goodSeasons(d),
     best: played ? Math.max(0, Math.round(gain * 10) / 10) : 0,
     icon: gain >= 0 ? '🌀' : '📉',
     title: d.closed ? 'The regulator closed your company' : played ? `You ${gain >= 0 ? 'made' : 'lost'} ${mil(Math.abs(gain))}` : 'You left before the first season',
-    cause: played ? `$${CAPITAL}M of capital became ${mil(d.capital)} in ${n} ${n === 1 ? 'season' : 'seasons'}, ${(roe(d) * 100).toFixed(0)}% a season. ${goodSeasons(d)} made a profit. ${judgedText(wellJudged(d))}` : '',
+    cause: played ? `$${CAPITAL}M of capital became ${mil(d.capital)} in ${n} ${n === 1 ? 'season' : 'seasons'}, ${(roe(d) * 100).toFixed(0)}% a season. ${goodSeasons(d)} made a profit.` : '',
     takeaway: stormTakeaway(d),
     summary: `Insured island ports through ${n} storm seasons: ${mil(gain, true)}.`,
   });

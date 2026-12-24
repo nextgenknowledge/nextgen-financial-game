@@ -425,6 +425,8 @@ export const played = (d: Career) => d.chapters.filter((c) => c.out);
 /** Decisions that were right when they were made. */
 export const goodCalls = (d: Career) => played(d).reduce((s, c) => s + (c.out!.offer >= 80 ? 1 : 0) + (c.out!.leave >= 75 ? 1 : 0) + (c.out!.ask === 100 ? 1 : 0), 0);
 export const calls = (d: Career) => played(d).reduce((s, c) => s + 2 + (c.out!.ask === null ? 0 : 1), 0);
+/** Earned a quarter more than the best offers expect. Always worth a star, lucky or not. */
+export const greatRun = (d: Career) => played(d).length === d.chapters.length && d.money >= 1.25 * d.chapters.reduce((s, c) => s + Math.max(...c.offers.map(offerEv)), 0);
 export const offerScore = (d: Career) => Math.round(played(d).reduce((s, c) => s + c.out!.score, 0) / d.chapters.length);
 export function offerTakeaway(d: Career) {
   const o = played(d).map((c) => c.out!);

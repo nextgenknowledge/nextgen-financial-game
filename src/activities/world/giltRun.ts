@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { DUR, LIMIT, LOT, STEADY, after, allServed, client, giltScore, giltTakeaway, hedge, isLevel, lean, levelMeetings, levelOf, met, meeting, nextMeeting, openGilt, ready, serve, stepGilt, worth, type Gilt, type GiltEvent, type Meeting, type Term } from '@/game/sims/giltDesk';
+import { greatRun, DUR, LIMIT, LOT, STEADY, after, allServed, client, giltScore, giltTakeaway, hedge, isLevel, lean, levelMeetings, levelOf, met, meeting, nextMeeting, openGilt, ready, serve, stepGilt, worth, type Gilt, type GiltEvent, type Meeting, type Term } from '@/game/sims/giltDesk';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
@@ -166,6 +166,7 @@ export function endGilt() {
   settleRun(GILT, {
     calls: gilt.calls,
     score: giltScore(d),
+    great: greatRun(d),
     count: good,
     best: Math.max(0, Math.round(total)),
     icon: '⚖️',

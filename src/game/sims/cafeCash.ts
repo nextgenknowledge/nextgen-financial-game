@@ -425,6 +425,8 @@ export function stepCafe(d: Cafe, sec: number): CafeEvent[] {
 
 export const soundCalls = (d: Cafe) => d.offers.filter((o) => o.state === 'done' && o.sound).length;
 export const answered = (d: Cafe) => d.offers.filter((o) => o.state === 'done').length;
+/** Kept the doors open and made half as much again as the best choices expect. Always worth a star, lucky or not. */
+export const greatRun = (d: Cafe) => d.t >= d.weeks && !d.closed && d.par > 0 && d.profit >= d.par * 1.5;
 /** 0 to 100: half for judging offers, half for what your choices earned with the luck taken out. */
 export function cafeScore(d: Cafe): number {
   const n = answered(d);

@@ -277,6 +277,8 @@ export const STEADY = 0.85;
 /** Level, and with real business done: sending everyone away does not count. */
 export const isLevel = (k: Meeting) => !!k.out && k.out.level >= STEADY && !k.out.tripped && k.out.earned - k.out.hedges >= k.par * 0.35;
 export const levelMeetings = (d: Gilt) => met(d).filter(isLevel).length;
+/** Made three times what a careful dealer does: rates went the right way. Always worth a star, lucky or not. */
+export const greatRun = (d: Gilt) => met(d).length === d.meetings.length && met(d).reduce((s, k) => s + k.out!.earned - k.out!.hedges + k.out!.swing, 0) >= 3 * d.meetings.reduce((s, k) => s + k.par, 0);
 export const giltScore = (d: Gilt) => Math.round(met(d).reduce((s, k) => s + k.out!.score, 0) / d.meetings.length);
 
 /** The next trade on the cheapest way to the least risk, or null when it is fine as it is. */

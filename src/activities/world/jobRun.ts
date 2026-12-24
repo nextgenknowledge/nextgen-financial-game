@@ -18,7 +18,7 @@ import { JOB_BY_ID, bestText, career, servedAt, servedKey } from '@/game/cityJob
 import type { RunEnd } from '../kinds/games/kit';
 import { CareerNote, TitleNews, UnlockNews, settleEdge } from '../kinds/games/career';
 import { BiggestCalls } from './SimFeedback';
-import { clearFeedback, isEntry, type Call, easeScore } from './feedback';
+import { clearFeedback, isEntry, type Call, easeScore, withLuck } from './feedback';
 import { Fragment, createElement } from 'react';
 import { unlocksAt } from '@/game/careers';
 
@@ -77,6 +77,10 @@ export function startShift(id: string): boolean {
 /** What a finished run of any city job hands over to be paid and shown. */
 export interface Settled {
   score: number;
+  /** Did so well with the money that it earns a star however sound the choices were (`greatRun` in each model). */
+  great?: boolean;
+  /** How sound the choices were, 0 to 1, for a line about it on the results. */
+  judged?: number;
   /** Added to the career (sound decisions, winning days...). */
   count: number;
   /** Counts toward the personal best; leave out to use `count`. */
@@ -96,12 +100,15 @@ export const judgedText = (v: number) => (v >= 0.75 ? 'Your choices were sound, 
 
 /** Pay a run, move the career on, go back to the building and show how it went. */
 export function settleRun(id: string, run: Settled) {
-  const r = { ...run, score: easeScore(run.score, isEntry()) };
+  const def = ACTIVITY_BY_ID.get(id)!;
+  const eased = easeScore(run.score, isEntry());
+  const luck = withLuck(eased, !!run.great, def.stars?.[0] ?? 40, run.judged);
+  const line = luck.lucky ? 'Luck did a lot of the work, and a great result still earns a star. Sounder choices earn the rest.' : run.judged === undefined ? '' : judgedText(run.judged);
+  const r = { ...run, score: luck.score, cause: [run.cause, line].filter(Boolean).join(' ') };
   clearFeedback();
   const ui = useUI.getState();
   ui.setWorldActivity(null);
   ui.setPrompt(null);
-  const def = ACTIVITY_BY_ID.get(id)!;
   const info = JOB_BY_ID.get(id)!;
   const before = servedAt(getWorld(), id);
   const bestKey = `bestShift:${id}`;

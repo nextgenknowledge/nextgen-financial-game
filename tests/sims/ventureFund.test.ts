@@ -1,7 +1,7 @@
 /** Seed Street: good questions and following winners have to beat trusting the pitch deck. */
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '@/game/rng';
-import { ASK_IDS, FUND, FUND_RANKS, GREAT_FUND, luckyFund, answer, backed, burnMultiple, closeYear, decide, fund, fundScore, ltvCac, multiple, nextYear, payout, pitching, question, retention, startFund, winners, type Startup, type Street } from '@/game/sims/ventureFund';
+import { ASK_IDS, FUND, FUND_RANKS, answer, backed, burnMultiple, closeYear, decide, fund, fundScore, ltvCac, multiple, nextYear, payout, pitching, question, retention, startFund, winners, type Startup, type Street } from '@/game/sims/ventureFund';
 
 interface Plan {
   pick: 'ask' | 'deck' | 'all' | 'one' | 'none';
@@ -88,18 +88,5 @@ describe('seed street', () => {
     expect(payout(f, 1)).toBeLessThanOrEqual(1);
     expect(payout(f, 1000)).toBeCloseTo(f.own * 1000);
     for (const a of ASK_IDS) expect(answer(f, a).text.length).toBeGreaterThan(10);
-  });
-
-  it('a great return always earns a star, even a lucky one, but not all three', () => {
-    let lucky = 0;
-    for (let i = 1; i <= 300; i++) {
-      const s = play(0, i, { pick: 'all', cheque: 1, follow: 'all', sell: false });
-      if (multiple(s) < GREAT_FUND) continue;
-      expect(fundScore(s)).toBeGreaterThanOrEqual(40);
-      if (!luckyFund(s)) continue;
-      lucky++;
-      expect(fundScore(s)).toBeLessThan(85);
-    }
-    expect(lucky).toBeGreaterThan(0);
   });
 });

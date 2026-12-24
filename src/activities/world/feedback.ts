@@ -78,6 +78,8 @@ export function money(value: number, text: string, o: { note?: string; big?: boo
   playSfx(up ? 'cash' : o.mini ? 'wrong' : 'alarm');
 }
 export const celebrate = () => useFeedback.setState((s) => ({ party: s.party + 1 }));
+/** A great result always earns the first star, as in real life. The other stars still take sound choices. */
+export const withLuck = (score: number, great: boolean, star: number, judged = 1) => ({ score: great ? Math.max(star, score) : score, lucky: great && (score < star || judged < 0.45) });
 /** Entry marks more kindly: any score above zero is lifted toward full marks. */
 export const easeScore = (score: number, entry: boolean) => (entry && score > 0 ? Math.min(100, Math.round(20 + score * 0.8)) : score);
 export function verdict(v: Omit<Verdict, 'id'>) {

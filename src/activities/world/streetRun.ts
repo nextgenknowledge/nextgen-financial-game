@@ -3,10 +3,10 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, luckyFund, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, wellJudged, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, greatRun, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, wellJudged, winners, type AskId, type Street } from '@/game/sims/ventureFund';
 import { clearFeedback, guard, money, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
-import { enterShiftRoom, judgedText, settleRun } from './jobRun';
+import { enterShiftRoom, settleRun } from './jobRun';
 
 export const STREET = 'seed-street';
 export const STREET_SCENE = `shift:${STREET}`;
@@ -140,11 +140,13 @@ export function endStreet() {
   settleRun(STREET, {
     calls: played ? b.map((f) => { const g = result(f) * f.paid - f.paid; return { label: `Backed ${f.name}`, value: g, text: `${g >= 0 ? '+' : '-'}${usd(Math.abs(g))}` }; }) : [],
     score: played ? fundScore(s) : 0,
+    great: greatRun(s),
+    judged: b.length ? wellJudged(s) : undefined,
     count: played ? winners(s) : 0,
     best: played ? Math.round(x * 10) / 10 : 0,
     icon: x >= 1 ? '🌁' : '📉',
     title: played ? `The fund returned ${x.toFixed(1)}x` : 'You left before the first year closed',
-    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash. ${luckyFund(s) ? 'Luck did a lot of the work, and a great return still earns a star. Sounder picks earn the rest.' : judgedText(wellJudged(s))}` : 'No startups backed.',
+    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash.` : 'No startups backed.',
     takeaway: fundTakeaway(s),
     summary: `Ran a $${FUND}M venture fund to ${x.toFixed(1)}x, backing ${b.length} startups.`,
   });

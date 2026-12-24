@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { EARLY, LATER, RESCUE, STEP, answer, answered, bestChoice, borrow, cafeScore, cafeTakeaway, carries, collectNow, forecast, openCafe, openOffer, payLater, pending, plan, repay, room, soundCalls, stepCafe, type Cafe, type CafeEvent, type Choice, type Flow, type Offer } from '@/game/sims/cafeCash';
+import { greatRun, EARLY, LATER, RESCUE, STEP, answer, answered, bestChoice, borrow, cafeScore, cafeTakeaway, carries, collectNow, forecast, openCafe, openOffer, payLater, pending, plan, repay, room, soundCalls, stepCafe, type Cafe, type CafeEvent, type Choice, type Flow, type Offer } from '@/game/sims/cafeCash';
 import { clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
@@ -208,6 +208,7 @@ export function endCafe() {
   settleRun(CAFE, {
     calls: cafe.calls,
     score: cafeScore(d),
+    great: greatRun(d),
     count: soundCalls(d),
     best: d.closed ? 0 : Math.max(0, Math.round(made)),
     icon: d.closed ? '📉' : '☕',

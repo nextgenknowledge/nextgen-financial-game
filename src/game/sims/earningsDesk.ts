@@ -570,6 +570,8 @@ export const wins = (s: Desk) => s.results.filter((r) => r.pnl > 0).length;
 export const returnPct = (s: Desk) => (s.equity / BOOK - 1) * 100;
 /** Return less the worst drop: how the firm ranks its desks. */
 export const riskAdjusted = (s: Desk) => returnPct(s) - s.drawdown * 100;
+/** Hit the firm's target over every report. Always worth a star, lucky or not. */
+export const greatRun = (s: Desk) => !s.closed && s.results.length >= s.rank.days && returnPct(s) >= s.rank.target;
 const resultScore = (s: Desk) => (s.closed ? 0 : clamp(30 + (riskAdjusted(s) / s.rank.target) * 70, 0, 100));
 /** Average fit of the bets over the reports finished. */
 export const wellJudged = (s: Desk) => (s.results.length ? s.judged.slice(0, s.results.length).reduce((a, b) => a + b, 0) / s.results.length : 0);

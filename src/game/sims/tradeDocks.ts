@@ -479,6 +479,12 @@ function finish(d: Dock, out: DockEvent[]) {
 
 const decided = (d: Dock) => d.ships.filter((s) => !['due', 'docked'].includes(s.state));
 export const soundDeals = (d: Dock) => decided(d).filter((s) => s.sound).length;
+/** Made as much as the best choices expect. Always worth a star, lucky or not. */
+export function greatRun(d: Dock): boolean {
+  const best = d.ships.reduce((a, s) => a + s.best, 0);
+  const done = !d.ships.some((s) => ['due', 'docked', 'sea'].includes(s.state));
+  return done && !d.closed && best > 0 && profit(d) >= best;
+}
 /** Half on how many decisions were sound, half on their expected profit against the best choices. Luck does not count. */
 export function dockScore(d: Dock): number {
   if (!d.sent) return 0;

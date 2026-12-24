@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { MARKET, accept, answer, askFact, buyShares, calls, chapter, goodCalls, ifBig, leave, mine, nextChapter, odds, offerEv, offerScore, offerTakeaway, openCareer, played, sliceEv, vested, type CareerEvent, type CareerWithRng, type Chapter, type Fact } from '@/game/sims/startupOffer';
+import { greatRun, MARKET, accept, answer, askFact, buyShares, calls, chapter, goodCalls, ifBig, leave, mine, nextChapter, odds, offerEv, offerScore, offerTakeaway, openCareer, played, sliceEv, vested, type CareerEvent, type CareerWithRng, type Chapter, type Fact } from '@/game/sims/startupOffer';
 import { celebrate, clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
@@ -157,6 +157,7 @@ export function endOffer() {
   settleRun(OFFER, {
     calls: offer.calls,
     score: offerScore(d),
+    great: greatRun(d),
     count: good,
     best: Math.round(d.money),
     icon: '💼',

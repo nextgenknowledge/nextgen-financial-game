@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { CAPITAL, CURRENCIES, METHODS, METHOD_IDS, RESALE, advanceOf, atSea, bestFor, check, decline, dockScore, dockTakeaway, docked, finance, foreign, hedgePrice, lockRate, of, openDock, profit, sellDebt, shouldSell, soundDeals, swinging, type Dock, type DockEvent, type FeeId, type Method, type Ship } from '@/game/sims/tradeDocks';
+import { greatRun, CAPITAL, CURRENCIES, METHODS, METHOD_IDS, RESALE, advanceOf, atSea, bestFor, check, decline, dockScore, dockTakeaway, docked, finance, foreign, hedgePrice, lockRate, of, openDock, profit, sellDebt, shouldSell, soundDeals, swinging, type Dock, type DockEvent, type FeeId, type Method, type Ship } from '@/game/sims/tradeDocks';
 import { clearFeedback, guard, money, verdict, type Call } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, settleRun } from './jobRun';
@@ -237,6 +237,7 @@ export function endDocks() {
   settleRun(DOCKS, {
     calls: docks.calls,
     score: dockScore(d),
+    great: greatRun(d),
     count: d.sent ? sound : 0,
     best: Math.max(0, Math.round(made * 1000)),
     icon: made >= 0 ? '🚢' : '📉',
