@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { softDot, softPuffs } from '@/world/softTexture';
 import type { Mood } from '@/game/effects';
 import { NarwhalModel } from '@/world/Narwhal';
 import { makeRng } from '@/game/rng';
@@ -589,16 +590,7 @@ function Snow() {
     return { geo, speed };
   }, []);
   const mat = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 32;
-    const g = c.getContext('2d')!;
-    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.45, 'rgba(255,255,255,0.85)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 32, 32);
-    const map = new THREE.CanvasTexture(c);
+    const map = softDot(32, [[0, 255, 255, 255, 1], [0.45, 255, 255, 255, 0.85], [1, 255, 255, 255, 0]]);
     return new THREE.PointsMaterial({ map, size: 0.38, transparent: true, depthWrite: false, opacity: 0.95, fog: false });
   }, []);
   useEffect(
@@ -627,24 +619,13 @@ function Snow() {
 /** Soft, wispy clouds drawn as fuzzy sprites, drifting slowly across. */
 function Clouds() {
   const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 128;
-    const g = c.getContext('2d')!;
     const r = makeRng(9);
-    for (let i = 0; i < 26; i++) {
+    const puffs = Array.from({ length: 26 }, () => {
       const x = 40 + r.next() * 176;
       const y = 50 + r.next() * 40 - Math.abs(x - 128) * 0.15;
-      const rad = 18 + r.next() * 30;
-      const grad = g.createRadialGradient(x, y, 0, x, y, rad);
-      grad.addColorStop(0, 'rgba(255,255,255,0.55)');
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 128);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
+      return { x, y, r: 18 + r.next() * 30, a: 0.55 };
+    });
+    return softPuffs(256, 128, puffs);
   }, []);
   const list = useMemo(() => {
     const r = makeRng(5);

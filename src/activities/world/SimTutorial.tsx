@@ -145,12 +145,16 @@ export function SimTutorial({ id }: { id: string }) {
     const w = c.offsetWidth;
     const h = c.offsetHeight;
     const pad = 12;
+    // Clear of the phone's camera cutout too, whichever side it is on
+    const css = getComputedStyle(document.documentElement);
+    const padL = pad + (parseFloat(css.getPropertyValue('--safe-l')) || 0);
+    const padR = pad + (parseFloat(css.getPropertyValue('--safe-r')) || 0);
     if (!box) {
       setPos({ left: (innerWidth - w) / 2, top: Math.max(pad, (innerHeight - h) / 2) });
       return;
     }
     // Next to the control wherever there is room
-    const cx = Math.min(innerWidth - w - pad, Math.max(pad, box.left + box.width / 2 - w / 2));
+    const cx = Math.min(innerWidth - w - padR, Math.max(padL, box.left + box.width / 2 - w / 2));
     const cy = Math.min(innerHeight - h - pad, Math.max(pad, box.top + box.height / 2 - h / 2));
     const above = [
       { left: cx, top: box.bottom + pad },
@@ -162,7 +166,7 @@ export function SimTutorial({ id }: { id: string }) {
     ];
     // On the player's turn, keep the panel the control sits in readable
     const spots = act1 ? [...beside, ...above] : [...above, ...beside];
-    const fits = spots.find((p) => p.left >= pad - 1 && p.top >= pad - 1 && p.left + w <= innerWidth - pad + 1 && p.top + h <= innerHeight - pad + 1);
+    const fits = spots.find((p) => p.left >= padL - 1 && p.top >= pad - 1 && p.left + w <= innerWidth - padR + 1 && p.top + h <= innerHeight - pad + 1);
     setPos(fits ?? { left: cx, top: box.top > innerHeight / 2 ? pad : innerHeight - h - pad });
   }, [box, step, act1]);
 

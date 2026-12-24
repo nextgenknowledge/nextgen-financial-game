@@ -20,7 +20,13 @@ export function installViewport(): () => void {
   const root = document.documentElement;
   root.classList.toggle('ios', isIOS());
   root.classList.toggle('standalone', isStandalone());
+  // While someone is typing, Safari lifts the page so the box clears the keyboard: leave that alone
+  const typing = () => {
+    const el = document.activeElement;
+    return el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(range|checkbox|radio|button|submit|color|file)$/.test(el.type));
+  };
   const settle = () => {
+    if (typing()) return;
     if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
     if (document.scrollingElement && document.scrollingElement.scrollTop) document.scrollingElement.scrollTop = 0;
   };

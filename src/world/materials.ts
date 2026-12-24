@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { softDot } from './softTexture';
 import { useAtlas, worldUniforms } from '@/engine/atlas';
 
 /** Shared materials: few materials = few shader programs = fast on Chromebooks. */
@@ -20,17 +21,7 @@ let glowTex: THREE.Texture | null = null;
 /** Soft radial gradient for light halos. */
 export function glowTexture(): THREE.Texture {
   if (glowTex) return glowTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,240,190,1)');
-  grd.addColorStop(0.35, 'rgba(255,220,150,0.45)');
-  grd.addColorStop(1, 'rgba(255,200,120,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 64, 64);
-  glowTex = new THREE.CanvasTexture(c);
-  glowTex.colorSpace = THREE.SRGBColorSpace;
+  glowTex = softDot(64, [[0, 255, 240, 190, 1], [0.35, 255, 220, 150, 0.45], [1, 255, 200, 120, 0]], { srgb: true });
   return glowTex;
 }
 

@@ -8,29 +8,26 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { rt } from '@/engine/runtime';
+import { softDot } from './softTexture';
 import { useSettings } from '@/store/settings';
 import { useScene } from '@/store/scene';
 
 let tex: THREE.Texture | null = null;
 function blobTexture(): THREE.Texture {
   if (tex) return tex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.45, 'rgba(255,255,255,0.62)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 64, 64);
-  tex = new THREE.CanvasTexture(c);
+  // An alpha map is read from its colour, so the fade goes from white to black, not to see-through
+  tex = softDot(64, [
+    [0, 255, 255, 255, 1],
+    [0.45, 158, 158, 158, 1],
+    [1, 0, 0, 0, 1],
+  ]);
   return tex;
 }
 
 const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 let mat: THREE.MeshBasicMaterial | null = null;
 function blobMaterial(): THREE.MeshBasicMaterial {
-  mat ??= new THREE.MeshBasicMaterial({ color: '#060a18', alphaMap: blobTexture(), transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  mat ??= new THREE.MeshBasicMaterial({ color: '#060a18', alphaMap: blobTexture(), transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   return mat;
 }
 

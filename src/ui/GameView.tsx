@@ -270,8 +270,9 @@ export default function GameView() {
           {/* A shift is a small busy room: companions wait outside */}
           {narwhalFollow && !shift && <NarwhalGuide />}
           {!shift && <PlayerPets />}
-          <GoalBeacon />
-          <GuideTrail />
+          {/* The way to the next goal belongs to the city, not inside a sim's own scene */}
+          {!shift && <GoalBeacon />}
+          {!shift && <GuideTrail />}
           <RouteMarkers />
           <Systems />
           <CaptureBinder />
