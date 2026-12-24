@@ -86,6 +86,9 @@ export interface Settled {
 }
 
 
+/** One line on how sound the choices were (0 to 1), apart from how lucky the run was. */
+export const judgedText = (v: number) => (v >= 0.75 ? 'Your choices were sound, and that is most of your score.' : v >= 0.45 ? 'Some of your choices were sound, and some were not.' : 'Your choices held you back more than luck did.');
+
 /** Pay a run, move the career on, go back to the building and show how it went. */
 export function settleRun(id: string, run: Settled) {
   const r = { ...run, score: easeScore(run.score, isEntry()) };

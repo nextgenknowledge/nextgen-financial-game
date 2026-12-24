@@ -158,6 +158,8 @@ export interface Desk {
   rank: StormRank;
   rng: Rng;
   season: number;
+  /** How good each season's quotes were when sent, 0 to 1, whatever the weather then did. */
+  judged: number[];
   phase: 'price' | 'sea' | 'report' | 'over';
   capital: number;
   heat: number;
@@ -186,7 +188,7 @@ export const markupOf = (d: { edges: string[] }) => (d.edges.includes('pension-m
 
 export function startStorm(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Desk {
   const rank = stormLevel(STORM_RANKS[rankIndex], level);
-  const d: Desk = { rankIndex, rank, rng, season: 1, phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false, entry: level === 'entry', edges };
+  const d: Desk = { rankIndex, rank, rng, season: 1, judged: [], phase: 'price', capital: CAPITAL, heat: 1, years: [], risks: [], layer: 0, storm: null, trail: [], left: 0, quiet: 0, t: 0, covered: false, live: blank(), seasons: [], closed: false, entry: level === 'entry', edges };
   openSeason(d);
   return d;
 }
@@ -259,10 +261,24 @@ export function setLayer(d: Desk, l: number) {
   if (d.phase === 'price') d.layer = l;
 }
 
+/** What a quote is worth on average, after the storms and the office. */
+const quoteEv = (d: Desk, k: Risk, q: QuoteId) => quoteOf(q).yes * (k.market * quoteOf(q).by * (1 - expensesOf(d)) - k.expected);
+/** How good these quotes are before anyone knows the weather: worth against the best on offer, and how safe a bad year is. */
+export function judgeQuotes(d: Desk): number {
+  const open = QUOTES.filter((q) => !d.entry || q.id === 'match' || q.id === 'ask');
+  const best = d.risks.reduce((a, k) => a + Math.max(0, ...open.map((q) => quoteEv(d, k, q.id))), 0);
+  const mine = d.risks.reduce((a, k) => a + (k.quote ? quoteEv(d, k, k.quote) : 0), 0);
+  // The regulator and a spread-out map stop you taking every good one
+  const value = best < 0.3 ? (mine >= -0.05 ? 1 : 0) : Math.max(0, Math.min(1, mine / (best * 0.75)));
+  const strain = bookOf(d).bad / Math.max(1, d.capital);
+  return value * (0.7 + 0.3 * Math.max(0, Math.min(1, (LIMIT - strain) / (LIMIT - 0.45))));
+}
+
 /** Send the quotes. Dear ones may be turned down. Then the season begins. */
 export function bind(d: Desk): boolean {
   const b = bookOf(d);
   if (d.phase !== 'price' || !b.allowed) return false;
+  d.judged.push(judgeQuotes(d));
   for (const k of d.risks) k.bound = k.quote !== null && d.rng.chance(quoteOf(k.quote).yes);
   d.phase = 'sea';
   const after = bookOf(d);
@@ -378,16 +394,21 @@ export const goodSeasons = (d: Desk) => d.seasons.filter((s) => s.profit > 0.5).
 /** Return per season on the money investors put in. */
 export const roe = (d: Desk) => (d.seasons.length ? (Math.max(0.01, d.capital) / CAPITAL) ** (1 / d.seasons.length) - 1 : 0);
 
+/** Average quality of the quotes over the seasons finished. */
+export const wellJudged = (d: Desk) => (d.seasons.length ? d.judged.slice(0, d.seasons.length).reduce((a, b) => a + b, 0) / d.seasons.length : 0);
+/** Mostly how well you quoted, and a third on how the seasons turned out. */
 export function stormScore(d: Desk): number {
   if (!d.seasons.length || d.seasons.every((s) => s.premium < 0.1)) return 0;
   const full = d.seasons.length / SEASONS;
   const s = 32 + (roe(d) / d.rank.target) * 36 + goodSeasons(d) * 4;
-  return Math.round(Math.max(0, Math.min(100, (d.closed ? Math.min(s, 20) : s) * full)));
+  const result = Math.max(0, Math.min(100, d.closed ? Math.min(s, 20) : s));
+  return Math.round((wellJudged(d) * 66 + result * 0.34) * full);
 }
 export function stormTakeaway(d: Desk): string {
   const p = d.seasons.reduce((a, s) => a + s.premium, 0);
   if (p < 0.1) return 'You insured nobody. An insurer earns by taking risks it is paid enough for, so look for ports where the premium is well above the expected loss.';
   if (d.closed) return 'The regulator closed you because claims ate your capital. Ports close together get hit by the same storm, so spread your risks and pay a reinsurer to take the worst of it.';
+  if (wellJudged(d) >= 0.7 && d.capital < CAPITAL) return 'You priced your ports well and the weather was unkind. Over many years, quotes like these make money, which is why insurers keep enough capital to live through a bad run.';
   const thin = d.seasons.reduce((a, s) => a + s.claims, 0) > p;
   if (thin) return 'Claims were bigger than premiums. That can happen to a careful insurer in a bad year, which is why the price needs room above the expected loss and the worst case needs a limit.';
   if (d.seasons.every((s) => s.reinsurance < 0.01)) return 'You kept every risk yourself. Without reinsurance you keep more profit in calm years, and one bad storm can take several years of it back.';

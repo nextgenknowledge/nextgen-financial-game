@@ -322,6 +322,8 @@ export interface Desk {
   by: Attribution;
   dayStart: number;
   side: -1 | 0 | 1;
+  /** How well each bet fitted the accounts and the price when the report came out, 0 to 1. */
+  judged: number[];
   results: DayResult[];
   curve: number[];
   limit: 1 | 0.5;
@@ -344,7 +346,7 @@ export function startDesk(rankIndex: number, rng: Rng, edges: string[] = [], lev
   const firms = rng.shuffle([...FIRMS]).slice(0, rank.days);
   const companies = firms.map((f) => makeCompany(f, rank, rng));
   return {
-    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth, entry: level === 'entry', edges,
+    rankIndex, rank, rng, day: 0, companies, phase: 'research', tick: 0, acc: 0, equity: BOOK, peak: BOOK, drawdown: 0, pos: flat(), by: noBy(), dayStart: BOOK, side: 0, judged: [], results: [], curve: [BOOK], limit: 1, closed: false, guess: companies[0].growth, entry: level === 'entry', edges,
   };
 }
 
@@ -492,6 +494,7 @@ export function releaseReport(s: Desk): DeskEvent[] {
   const out: DeskEvent[] = ['gap'];
   const d = exposure(s).delta;
   s.side = Math.abs(d) < BOOK * 0.005 ? 0 : d > 0 ? 1 : -1;
+  s.judged.push(judgeBet(company(s), s.side));
   const before = snap(s);
   s.phase = 'report';
   s.tick = 0;
@@ -554,13 +557,24 @@ export function nextDay(s: Desk) {
   s.guess = company(s).growth;
 }
 
+/** Whether a side fits what the accounts and the price said, before anyone saw the report. */
+export function judgeBet(c: Company, bet: -1 | 0 | 1): number {
+  const dir = leanDir(c);
+  if (!dir) return bet ? 0.6 : 1;
+  return bet === dir ? 1 : bet ? 0 : 0.35;
+}
+
 /* ───────── How it went ───────── */
 
 export const wins = (s: Desk) => s.results.filter((r) => r.pnl > 0).length;
 export const returnPct = (s: Desk) => (s.equity / BOOK - 1) * 100;
 /** Return less the worst drop: how the firm ranks its desks. */
 export const riskAdjusted = (s: Desk) => returnPct(s) - s.drawdown * 100;
-export const deskScore = (s: Desk) => (s.closed ? 5 : Math.round(clamp(30 + (riskAdjusted(s) / s.rank.target) * 70, 5, 100)));
+const resultScore = (s: Desk) => (s.closed ? 0 : clamp(30 + (riskAdjusted(s) / s.rank.target) * 70, 0, 100));
+/** Average fit of the bets over the reports finished. */
+export const wellJudged = (s: Desk) => (s.results.length ? s.judged.slice(0, s.results.length).reduce((a, b) => a + b, 0) / s.results.length : 0);
+/** Mostly how well the bets fitted the evidence, and a third on the money. A closed book cannot pass. */
+export const deskScore = (s: Desk) => Math.round(Math.min(s.closed ? 30 : 100, (wellJudged(s) * 66 * s.results.length) / s.rank.days + resultScore(s) * 0.34));
 /** Profit over the average day's swing, scaled to a year. Rough on so few days, and the game says so. */
 export function sharpe(s: Desk): number {
   const r = s.results.map((d) => d.pnl / BOOK);

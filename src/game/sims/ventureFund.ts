@@ -105,6 +105,8 @@ export interface Street {
   rankIndex: number;
   rank: FundRank;
   rng: Rng;
+  /** How sound each answer to a raise or an offer was when you gave it, 0 to 1. */
+  answers: number[];
   ideas: [string, string][];
   year: number;
   phase: 'pitch' | 'decide' | 'over';
@@ -155,7 +157,7 @@ function pitch(s: Street): Startup {
 }
 
 export function startFund(rankIndex: number, rng: Rng, edges: string[] = [], level?: Difficulty): Street {
-  const s: Street = { rankIndex, rank: fundLevel(FUND_RANKS[rankIndex], level), rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [], entry: level === 'entry', edges };
+  const s: Street = { answers: [], rankIndex, rank: fundLevel(FUND_RANKS[rankIndex], level), rng, ideas: rng.shuffle([...IDEAS]), year: 1, phase: 'pitch', cash: FUND, hours: 0, mood: 1, firms: [], queue: [], news: [], entry: level === 'entry', edges };
   openYear(s);
   return s;
 }
@@ -263,6 +265,11 @@ export function decide(s: Street, yes: boolean): News | null {
   if (s.phase !== 'decide' || !d) return null;
   const f = s.firms[d.id];
   let n: News;
+  // Growth fades, so what a company is growing at now says most about it. In between, either answer is fine
+  const strong = f.grew > 0.6;
+  const weak = f.grew < 0.35;
+  if (d.kind === 'offer') s.answers.push(yes ? (strong ? 0.3 : 1) : weak ? 0.2 : 1);
+  else if (s.cash >= d.yours) s.answers.push(yes ? (weak ? 0.2 : 1) : strong && !d.down ? 0.2 : 1);
   if (d.kind === 'raise') {
     const join = yes && s.cash >= d.yours;
     const post = d.pre + d.raise;
@@ -315,9 +322,22 @@ export const backed = (s: Street) => s.firms.filter((f) => f.paid > 0);
 export const result = (f: Startup) => (f.status === 'live' ? payout(f, f.value) : f.back) / (f.paid || 1);
 export const winners = (s: Street) => backed(s).filter((f) => result(f) >= 3).length;
 
+/** What backing a startup is worth, from what its answers would tell you: customers who pay back and stay. */
+const promise = (f: Startup) => f.pace - 0.12;
+/** How well you chose, 0 to 1: mostly which startups you backed, then who you followed and who you sold. */
+export function wellJudged(s: Street): number {
+  const mine = backed(s);
+  const top = s.firms.reduce((a, f) => a + Math.max(0, promise(f)), 0);
+  if (!mine.length) return 0;
+  const picks = clamp(mine.reduce((a, f) => a + Math.max(-0.6, promise(f) < 0 ? promise(f) * 1.6 : promise(f)), 0) / Math.max(0.25, top * 0.7), 0, 1);
+  const after = s.answers.length ? s.answers.reduce((a, b) => a + b, 0) / s.answers.length : 1;
+  return picks * (0.7 + 0.3 * after);
+}
+/** Mostly how well you chose, and a third on what came back. Leaving early counts the years you ran. */
 export function fundScore(s: Street): number {
   const m = multiple(s);
-  return Math.round(clamp(m <= 1 ? m * 22 : 22 + Math.log(m) * 62, 0, 100));
+  const result = clamp(m <= 1 ? m * 22 : 22 + Math.log(m) * 62, 0, 100);
+  return Math.round(wellJudged(s) * 66 * (Math.min(s.year, YEARS) / YEARS) + result * 0.34);
 }
 export function fundTakeaway(s: Street): string {
   const b = backed(s);
@@ -325,6 +345,7 @@ export function fundTakeaway(s: Street): string {
   const best = b.reduce((a, f) => (f.back > a.back ? f : a));
   const total = b.reduce((a, f) => a + f.back, 0);
   const share = total > 0 ? Math.round((best.back / total) * 100) : 0;
+  if (b.length > 3 && multiple(s) < 1.7 && wellJudged(s) >= 0.7) return 'You backed good companies and luck was not with you. Even the best funds miss often, so they judge themselves on their choices and keep choosing the same way.';
   const missed = s.firms.filter((f) => f.paid === 0 && f.arr > 15).sort((x, y) => y.arr - x.arr)[0];
   if (b.length <= 3) return `You backed only ${b.length}. Returns in venture follow a power law: nearly all the money comes from a few companies, so a fund needs enough tries to own one of them.`;
   if (multiple(s) >= 2) return `${best.name} made ${share}% of everything you got back. That is the power law: losers cost you one cheque each, while a winner you keep funding can return many times over.`;

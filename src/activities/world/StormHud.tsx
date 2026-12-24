@@ -130,7 +130,8 @@ function Book({ d }: { d: Desk }) {
         </div>
       </div>}
       <button type="button" className="st-go" disabled={!b.allowed} onClick={sendQuotes}>
-        {n ? 'Send quotes' : 'Sit this one out'}
+        {!b.allowed ? 'Too risky to send' : n ? 'Send quotes' : 'Sit this one out'}
+        {!b.allowed && <small>{d.entry || d.layer === LAYERS[LAYERS.length - 1] ? 'Take back a quote' : 'Buy reinsurance or take back a quote'}</small>}
       </button>
     </div>
   );

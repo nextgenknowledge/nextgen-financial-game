@@ -6,8 +6,8 @@ import { spendEdges } from '../kinds/games/career';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { BOOK, bookNow, company, dayPnl, deskScore, leanDir, deskTakeaway, nextDay, releaseReport, returnPct, ringBell, sharpe, startDesk, totalPnl, wins, type Desk, type DeskEvent } from '@/game/sims/earningsDesk';
-import { enterShiftRoom, settleRun, shift } from './jobRun';
+import { BOOK, bookNow, company, dayPnl, deskScore, leanDir, deskTakeaway, nextDay, releaseReport, returnPct, ringBell, sharpe, startDesk, totalPnl, wellJudged, wins, type Desk, type DeskEvent } from '@/game/sims/earningsDesk';
+import { enterShiftRoom, judgedText, settleRun, shift } from './jobRun';
 
 export const DESK = 'earnings-desk';
 export const DESK_SCENE = `shift:${DESK}`;
@@ -148,7 +148,7 @@ export function endDesk() {
     best: Math.max(0, Math.round(totalPnl(s) / 1000)),
     icon: s.closed ? '💥' : r >= 0 ? '📈' : '📉',
     title: s.closed ? 'Your book was closed' : `${r >= 0 ? 'Up' : 'Down'} ${Math.abs(r).toFixed(1)}%, ${money(totalPnl(s), true)}`,
-    cause: n ? `${wins(s)} of ${n} reports made money. Worst drop ${(s.drawdown * 100).toFixed(1)}%${ratio}.` : 'You left before the first report.',
+    cause: n ? `${wins(s)} of ${n} reports made money. Worst drop ${(s.drawdown * 100).toFixed(1)}%${ratio}. ${judgedText(wellJudged(s))}` : 'You left before the first report.',
     takeaway: deskTakeaway(s),
     summary: `Ran a ${money(BOOK)} book through ${n} earnings reports: ${r >= 0 ? '+' : ''}${r.toFixed(1)}%.`,
   });

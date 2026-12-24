@@ -3,10 +3,10 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, wellJudged, winners, type AskId, type Street } from '@/game/sims/ventureFund';
 import { clearFeedback, guard, money, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
-import { enterShiftRoom, settleRun } from './jobRun';
+import { enterShiftRoom, judgedText, settleRun } from './jobRun';
 
 export const STREET = 'seed-street';
 export const STREET_SCENE = `shift:${STREET}`;
@@ -96,8 +96,9 @@ export function settleChoice(yes: boolean) {
   const n = decide(s, yes);
   if (n && d.kind === 'offer' && yes) {
     const g = d.yours - f.paid;
-    verdict({ tone: g > 0 ? 'good' : 'bad', stamp: g > 0 ? 'Cashed out' : 'Sold at a loss', why: `You put ${usd(f.paid)} into ${f.name} and got ${usd(d.yours)} back, ${(d.yours / f.paid).toFixed(1)}x your money.` });
-    money(g, `${g >= 0 ? '+' : '-'}${usd(Math.abs(g))}`, { big: g > 2 });
+    const even = Math.abs(g) < 0.05;
+    verdict({ tone: even ? 'warn' : g > 0 ? 'good' : 'bad', stamp: even ? 'Money back' : g > 0 ? 'Cashed out' : 'Sold at a loss', why: `You put ${usd(f.paid)} into ${f.name} and got ${usd(d.yours)} back, ${(d.yours / f.paid).toFixed(1)}x your money.` });
+    if (!even) money(g, `${g >= 0 ? '+' : '-'}${usd(Math.abs(g))}`, { big: g > 2 });
   } else if (n && d.kind === 'raise') {
     const kept = f.own >= own - 1e-6;
     verdict({ tone: kept ? 'good' : 'warn', stamp: kept ? 'Share kept' : 'Diluted', why: kept ? `You put in ${usd(d.yours)} more, so your slice of ${f.name} stays the same size.` : `New investors got new shares, so your slice of ${f.name} shrank.`, rows: [{ label: 'You own', from: `${(own * 100).toFixed(1)}%`, to: `${(f.own * 100).toFixed(1)}%`, tone: kept ? 'good' : 'warn' }] });
@@ -143,7 +144,7 @@ export function endStreet() {
     best: played ? Math.round(x * 10) / 10 : 0,
     icon: x >= 1 ? '🌁' : '📉',
     title: played ? `The fund returned ${x.toFixed(1)}x` : 'You left before the first year closed',
-    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash.` : 'No startups backed.',
+    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash. ${judgedText(wellJudged(s))}` : 'No startups backed.',
     takeaway: fundTakeaway(s),
     summary: `Ran a $${FUND}M venture fund to ${x.toFixed(1)}x, backing ${b.length} startups.`,
   });

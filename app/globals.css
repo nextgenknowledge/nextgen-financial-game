@@ -5482,3 +5482,4 @@ html body .hud.on-desk .r-tl .cb-label, html body .hud.on-desk button:has(> .cb-
 
 .lc-sim .lc-sim-pic { grid-row: 1 / 5; align-self: center; height: 96px; } .lc-bubble.lc-sim { margin-bottom: min(5vh, 36px); } .lc-sim p + p { font-size: 0.82rem; font-weight: 800; opacity: 0.75; }
 @media (max-height: 500px) { .lc-sim .lc-sim-pic { height: 64px; } .loading-day .lc-bubble.lc-sim { margin-bottom: 4vh; } }
+.st-go small { display: block; font-size: 0.72em; font-weight: 700; line-height: 1.2; white-space: normal; } .st-go:disabled:has(small) { opacity: 1; background: #6d2a22; color: #ffe9df; }
