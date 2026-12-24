@@ -2,7 +2,7 @@
   "id": "hong-kong",
   "name": "Hong Kong",
   "tagline": "Business & trade",
-  "theme": "Run a night-market stall, trade cargo across ports, start businesses, balance the books and race deliveries.",
+  "theme": "Finance global trade, start businesses, balance the books and see where card fees go.",
   "music": "hong-kong",
   "icon": "🏮",
   "half": 110,
@@ -83,27 +83,13 @@
         "accent": "#ffcf3f"
       },
       "blurb": "Run your own snack stall: buy supplies, set prices, read the weather and beat the competition.",
-      "stations": [
-        {
-          "activity": "night-rush",
-          "label": "Night Market Rush",
-          "icon": "🏮",
-          "npc": "chef"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#8a3f2e",
         "wall": "#f4e6c8",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "night-rush",
-          "label": "Night Market Rush",
-          "icon": "🏮",
-          "npc": "chef"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "harbor-trading",
@@ -127,27 +113,13 @@
         "accent": "#d0302a"
       },
       "blurb": "Buy cargo cheap in one port, ship it, and sell where it's in demand.",
-      "stations": [
-        {
-          "activity": "cargo-captain",
-          "label": "Cargo Captain",
-          "icon": "🚢",
-          "npc": "sailor"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#8a8f9c",
         "wall": "#d9dde6",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "cargo-captain",
-          "label": "Cargo Captain",
-          "icon": "🚢",
-          "npc": "sailor"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "business-registry",
@@ -283,27 +255,13 @@
         "accent": "#ffcf3f"
       },
       "blurb": "Deliver dim sum around the city on a scooter. Faster deliveries earn bigger tips, but fuel costs money!",
-      "stations": [
-        {
-          "activity": "dim-sum-dash",
-          "label": "Dim Sum Dash",
-          "icon": "🛵",
-          "npc": "chef"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#8a3f2e",
         "wall": "#f4d9c0",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "dim-sum-dash",
-          "label": "Dim Sum Dash",
-          "icon": "🛵",
-          "npc": "chef"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "trade-hall",
@@ -327,27 +285,13 @@
         "accent": "#ffcf3f"
       },
       "blurb": "A story-based first business for young entrepreneurs, plus a profit puzzle.",
-      "stations": [
-        {
-          "activity": "lemonade-empire",
-          "label": "Lemonade to Empire",
-          "icon": "🍋",
-          "npc": "grocer"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#d9b98a",
         "wall": "#fbf3e6",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "lemonade-empire",
-          "label": "Lemonade to Empire",
-          "icon": "🍋",
-          "npc": "grocer"
-        }
-      ]
+      "entryStations": []
     }
   ],
   "landmarks": [

@@ -12,7 +12,7 @@
  * Points of interest use the game's own pixel icons on a pin.
  */
 import type { BuildingDef, CityDef } from '@/game/content';
-import { currentTrack } from '@/world/cities';
+import { currentTrack, isOpen } from '@/world/cities';
 import type { CityMapData } from '@/world/builders/sceneBuilder';
 import { footprint } from '@/world/builders/sceneBuilder';
 import { streetName } from '@/world/builders/cityKit';
@@ -549,7 +549,7 @@ export function worldToMap(data: CityMapData, x: number, z: number) {
 }
 
 export function buildingsPois(def: CityDef) {
-  return def.buildings.map(poiFor);
+  return def.buildings.filter(isOpen).map(poiFor);
 }
 
 /**

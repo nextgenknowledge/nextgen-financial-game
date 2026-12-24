@@ -2,7 +2,7 @@
   "id": "london",
   "name": "London",
   "tagline": "Budgeting & smart shopping",
-  "theme": "Plan budgets, shop smart, compare unit prices, exchange currency and decide whether to rent or buy.",
+  "theme": "Trade bonds and paintings, plan budgets and find the best exchange rate.",
   "music": "london",
   "icon": "🎡",
   "half": 110,
@@ -82,27 +82,13 @@
         "accent": "#3cc45a"
       },
       "blurb": "Shop for a week of groceries on a budget. Unit prices and coupons matter!",
-      "stations": [
-        {
-          "activity": "market-sweep",
-          "label": "Market Sweep",
-          "icon": "🛒",
-          "npc": "grocer"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#c9b48a",
         "wall": "#f4ead6",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "market-sweep",
-          "label": "Market Sweep",
-          "icon": "🛒",
-          "npc": "grocer"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "dept-store",
@@ -126,27 +112,13 @@
         "accent": "#d0302a"
       },
       "blurb": "Sales, coupons and 'deals'. Which ones are really good?",
-      "stations": [
-        {
-          "activity": "sale-day",
-          "label": "Sale Day Mayhem",
-          "icon": "🏷",
-          "npc": "stylist"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#e8e1d0",
         "wall": "#fff8ee",
         "theme": "boutique"
       },
-      "entryStations": [
-        {
-          "activity": "sale-day",
-          "label": "Sale Day Mayhem",
-          "icon": "🏷",
-          "npc": "stylist"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "corner-shop",

@@ -94,7 +94,8 @@ docs/DESIGN.md       Design doc
 Everything a designer would want to change lives in `src/data/`. After editing, run
 `npm run validate-content`. It checks that every reference resolves.
 
-Every building runs one short simulation game (the December 2026 rework): the money idea is the
+Most buildings run one short simulation game (the December 2026 rework; `SWITCHED_OFF` in
+`src/game/rework.ts` lists the ones taken out): the money idea is the
 mechanic, with no quiz questions. A game is a pure model in `src/game/sims/<name>.ts` (tested in
 `tests/sims/`) plus a screen in `src/activities/kinds/games/` built on the shared kit
 (`games/kit.tsx`).
@@ -103,9 +104,9 @@ mechanic, with no quiz questions. A game is a pure model in `src/game/sims/<name
 
 ```jsonc
 {
-  "id": "money-garden",
-  "name": "Money Garden",
-  "kind": "moneyGarden",            // must be registered in src/activities/registry.tsx
+  "id": "storm-desk",
+  "name": "Storm Desk",
+  "kind": "stormDesk",              // must be registered in src/activities/registry.tsx
   "icon": "🌳",
   "building": "savings-garden",     // building id in the same city
   "city": "singapore",
@@ -119,7 +120,7 @@ mechanic, with no quiz questions. A game is a pure model in `src/game/sims/<name
 }
 ```
 
-Besides the games, `job` (the job boards, param `board`) and `startups` (Pitch Night) remain.
+Besides the games, `job` (the job boards, param `board`) remains.
 To add a game, write its model in `src/game/sims/`, its screen in `src/activities/kinds/games/`
 (default export taking `KindProps`, using `useRuns` and `useGameClock` from the kit), register
 the kind in `registry.tsx` and `GAME_KINDS` in `src/game/rework.ts`, and add a briefing in
@@ -140,7 +141,7 @@ the kind in `registry.tsx` and `GAME_KINDS` in `src/game/rework.ts`, and add a b
     "colors": { "wall": "#…", "roof": "#…", "trim": "#…", "accent": "#…" },
     "blurb": "…",
     "stations": [
-      { "activity": "money-garden", "label": "Money Garden", "icon": "🌱", "npc": "gardener" },
+      { "activity": "storm-desk", "label": "Storm Desk", "icon": "🌀", "npc": "gardener" },
       { "service": "cds", "label": "Open a CD", "icon": "🔒", "npc": "banker" }
     ],
     "interior": { "floor": "#…", "wall": "#…" }

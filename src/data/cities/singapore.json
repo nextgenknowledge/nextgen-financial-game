@@ -2,7 +2,7 @@
   "id": "singapore",
   "name": "Singapore",
   "tagline": "Saving, protection & the long term",
-  "theme": "Grow money trees, plan retirement, choose insurance, build an emergency fund, compare loans and give wisely.",
+  "theme": "Steady the currency, prepare for storms, plan retirement, choose insurance and give wisely.",
   "music": "singapore",
   "icon": "🦁",
   "half": 110,
@@ -81,19 +81,13 @@
         "trim": "#2f5a5a",
         "accent": "#3cc45a"
       },
-      "blurb": "Plant money and watch compound interest grow a tree. Your real CDs grow here too!",
+      "blurb": "Protect the city from storms, and grow your savings in real CDs.",
       "stations": [
         {
           "activity": "storm-desk",
           "label": "Storm Desk",
           "icon": "🌀",
           "npc": "banker"
-        },
-        {
-          "activity": "money-garden",
-          "label": "Money Garden",
-          "icon": "🌳",
-          "npc": "gardener"
         },
         {
           "service": "cds",
@@ -113,12 +107,6 @@
           "label": "Storm Desk",
           "icon": "🌀",
           "npc": "banker"
-        },
-        {
-          "activity": "money-garden",
-          "label": "Money Garden",
-          "icon": "🌳",
-          "npc": "gardener"
         },
         {
           "service": "cds",
@@ -262,27 +250,13 @@
         "accent": "#ffcf3f"
       },
       "blurb": "How big should your rainy-day fund be? Survive a year of surprises.",
-      "stations": [
-        {
-          "activity": "rainy-day-run",
-          "label": "Rainy Day Run",
-          "icon": "☂",
-          "npc": "teacher"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#c9d6c0",
         "wall": "#f4fbf0",
         "theme": "civic"
       },
-      "entryStations": [
-        {
-          "activity": "rainy-day-run",
-          "label": "Rainy Day Run",
-          "icon": "☂",
-          "npc": "teacher"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "borrowing-booth",

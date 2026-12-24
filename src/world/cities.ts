@@ -25,6 +25,9 @@ export const CITY_META: Record<LocationId, { name: string; icon: string; color: 
   singapore: { name: 'Singapore', icon: '🦁', color: '#2ebaba', theme: 'Saving, protection & the long term', traffic: ['#2f6bdb', '#f4f6fa', '#3a3f4a', '#2ebaba', '#e1553f'] },
 };
 
+/** A building with nothing to do inside (its game was switched off) is scenery: no way in, and not on the map. */
+export const isOpen = (b: BuildingDef) => b.stations.length > 0;
+
 export function buildingById(id: string) {
   for (const c of Object.values(CITIES)) {
     const b = c.buildings.find((x) => x.id === id);

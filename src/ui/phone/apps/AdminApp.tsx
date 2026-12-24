@@ -28,6 +28,7 @@ import {
   unlockAllCities,
 } from '@/game/admin';
 import { ACTIVITIES } from '@/game/activities';
+import { RETIRED } from '@/game/rework';
 import { CITIES, CITY_META } from '@/world/cities';
 import { travelTo, enterBuilding } from '../../interact';
 import { money } from '../../format';
@@ -112,7 +113,7 @@ function AdminPanel() {
     return () => clearInterval(id);
   }, []);
 
-  const acts = useMemo(() => ACTIVITIES.filter((a) => a.city === city && (entry ? a.entry : a.advanced)), [city, entry]);
+  const acts = useMemo(() => ACTIVITIES.filter((a) => !RETIRED.has(a.id) && a.city === city && (entry ? a.entry : a.advanced)), [city, entry]);
   const buildings = CITIES[city].buildings;
   const toast = (text: string) => useUI.getState().pushToast({ text, icon: '🔑', tone: 'gold' });
   const power = (fn: Parameters<typeof act>[0], text: string) => {

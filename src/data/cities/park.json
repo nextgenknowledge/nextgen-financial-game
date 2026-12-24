@@ -189,14 +189,8 @@
         "trim": "#f4f1ea",
         "accent": "#c9a24a"
       },
-      "blurb": "Start here! Live a year of money choices in a minute and replay Narwhal's lessons.",
+      "blurb": "Start here! Learn the controls and replay Narwhal's lessons.",
       "stations": [
-        {
-          "activity": "life-in-60",
-          "label": "Life in 60 Seconds",
-          "icon": "⏱️",
-          "npc": "guide"
-        },
         {
           "service": "learn",
           "label": "Learn Menu",
@@ -210,12 +204,6 @@
         "theme": "welcome"
       },
       "entryStations": [
-        {
-          "activity": "life-in-60",
-          "label": "Life in 60 Seconds",
-          "icon": "⏱️",
-          "npc": "guide"
-        },
         {
           "service": "learn",
           "label": "Learn Menu",
@@ -419,21 +407,9 @@
           "label": "Outfit Shop",
           "icon": "🛍️",
           "npc": "stylist"
-        },
-        {
-          "activity": "drop-day",
-          "label": "Drop Day",
-          "icon": "👕",
-          "npc": "stylist"
         }
       ],
       "entryStations": [
-        {
-          "activity": "drop-day",
-          "label": "Drop Day",
-          "icon": "👕",
-          "npc": "stylist"
-        },
         {
           "service": "style",
           "label": "Mirror: Change Look",
@@ -477,12 +453,6 @@
       "blurb": "Short lessons that unlock bonuses.",
       "stations": [
         {
-          "activity": "mystery-rooms",
-          "label": "Money Mystery Rooms",
-          "icon": "🔍",
-          "npc": "librarian"
-        },
-        {
           "service": "library",
           "label": "Lesson Shelf",
           "icon": "📖",
@@ -523,18 +493,12 @@
         "accent": "#c9a24a"
       },
       "blurb": "Taxes, community projects and donations.",
-      "entryBlurb": "See how the town uses taxes to build parks and schools.",
+      "entryBlurb": "Help build parks and schools, and see who tops the leaderboard.",
       "stations": [
         {
           "service": "townhall",
           "label": "Community Projects",
           "icon": "🏗️",
-          "npc": "mayor"
-        },
-        {
-          "activity": "mayor-year",
-          "label": "Mayor for a Year",
-          "icon": "🏛️",
           "npc": "mayor"
         },
         {
@@ -553,12 +517,6 @@
           "service": "townhall",
           "label": "Community Projects",
           "icon": "🏗️",
-          "npc": "mayor"
-        },
-        {
-          "activity": "mayor-year",
-          "label": "Mayor for a Year",
-          "icon": "🏛️",
           "npc": "mayor"
         },
         {
@@ -666,12 +624,6 @@
       "blurb": "Sofas, lamps, plants and decor for your home.",
       "stations": [
         {
-          "activity": "flip-room",
-          "label": "Flip This Room",
-          "icon": "🛋️",
-          "npc": "clerk"
-        },
-        {
           "service": "shop:furniture",
           "label": "Furniture",
           "icon": "🛋️",
@@ -718,12 +670,6 @@
           "label": "Adopt a Pet",
           "icon": "🐾",
           "npc": "vet"
-        },
-        {
-          "activity": "pet-hotel",
-          "label": "Pet Hotel Rush",
-          "icon": "🐾",
-          "npc": "vet"
         }
       ],
       "interior": {
@@ -735,12 +681,6 @@
         {
           "service": "shop:pets",
           "label": "Adopt a Pet",
-          "icon": "🐾",
-          "npc": "vet"
-        },
-        {
-          "activity": "pet-hotel",
-          "label": "Pet Hotel Rush",
           "icon": "🐾",
           "npc": "vet"
         }
@@ -776,12 +716,6 @@
           "npc": "dealer"
         },
         {
-          "activity": "road-trip",
-          "label": "Real Cost Road Trip",
-          "icon": "🚗",
-          "npc": "dealer"
-        },
-        {
           "service": "garage",
           "label": "My Garage",
           "icon": "🔑"
@@ -797,12 +731,6 @@
           "service": "shop:vehicles",
           "label": "Showroom",
           "icon": "🚙",
-          "npc": "dealer"
-        },
-        {
-          "activity": "road-trip",
-          "label": "Real Cost Road Trip",
-          "icon": "🚗",
           "npc": "dealer"
         },
         {
@@ -840,12 +768,6 @@
           "label": "Land & Homes",
           "icon": "🏡",
           "npc": "agent"
-        },
-        {
-          "activity": "landlord-life",
-          "label": "Landlord Life",
-          "icon": "🏠",
-          "npc": "agent"
         }
       ],
       "interior": {
@@ -858,12 +780,6 @@
           "service": "shop:property",
           "label": "Land & Homes",
           "icon": "🏡",
-          "npc": "agent"
-        },
-        {
-          "activity": "landlord-life",
-          "label": "Landlord Life",
-          "icon": "🏠",
           "npc": "agent"
         }
       ]
@@ -896,12 +812,6 @@
           "label": "World Map",
           "icon": "🗺️",
           "npc": "guide"
-        },
-        {
-          "activity": "backpacker-dash",
-          "label": "Backpacker Dash",
-          "icon": "🧳",
-          "npc": "guide"
         }
       ],
       "interior": {
@@ -914,12 +824,6 @@
           "service": "map",
           "label": "World Map",
           "icon": "🗺️",
-          "npc": "guide"
-        },
-        {
-          "activity": "backpacker-dash",
-          "label": "Backpacker Dash",
-          "icon": "🧳",
           "npc": "guide"
         }
       ]

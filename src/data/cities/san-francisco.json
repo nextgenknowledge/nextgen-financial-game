@@ -2,7 +2,7 @@
   "id": "san-francisco",
   "name": "San Francisco",
   "tagline": "Earning, careers & technology",
-  "theme": "Find jobs, get promoted, negotiate pay, stay safe online and learn about taxes.",
+  "theme": "Find jobs, get promoted, weigh startup offers, stay safe online and learn about taxes.",
   "music": "san-francisco",
   "icon": "🌉",
   "half": 110,
@@ -81,7 +81,7 @@
         "trim": "#ffffff",
         "accent": "#e1653b"
       },
-      "blurb": "Pick a job, play its skill game, get paid and get promoted.",
+      "blurb": "Pick a job, get paid and get promoted.",
       "stations": [
         {
           "activity": "job-center",
@@ -94,12 +94,6 @@
           "label": "Benefits Desk (Retirement)",
           "icon": "🏖️",
           "npc": "banker"
-        },
-        {
-          "activity": "shift-games",
-          "label": "Shift Games",
-          "icon": "💼",
-          "npc": "clerk"
         }
       ],
       "interior": {
@@ -119,12 +113,6 @@
           "label": "Benefits Desk (Retirement)",
           "icon": "🏖️",
           "npc": "banker"
-        },
-        {
-          "activity": "shift-games",
-          "label": "Shift Games",
-          "icon": "💼",
-          "npc": "clerk"
         }
       ]
     },
@@ -263,27 +251,13 @@
         "accent": "#ffcf3f"
       },
       "blurb": "Sort items on the conveyor: need, want, or does it depend?",
-      "stations": [
-        {
-          "activity": "conveyor-chaos",
-          "label": "Conveyor Chaos",
-          "icon": "🛒",
-          "npc": "grocer"
-        }
-      ],
+      "stations": [],
       "interior": {
         "floor": "#c9b48a",
         "wall": "#e8e1d0",
         "theme": "shop"
       },
-      "entryStations": [
-        {
-          "activity": "conveyor-chaos",
-          "label": "Conveyor Chaos",
-          "icon": "🛒",
-          "npc": "grocer"
-        }
-      ]
+      "entryStations": []
     },
     {
       "id": "cyber-lab",

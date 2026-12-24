@@ -112,7 +112,7 @@ describe('concept matching', () => {
 describe('Concept help and lesson rewards', () => {
   it('caps a run that used Concept help at 2 stars', () => {
     const w = createWorld({ name: 'Test', nickname: 'Zed', difficulty: 'advanced', seed: 1 });
-    const def = ACTIVITIES.find((a) => a.id === 'money-garden')!;
+    const def = ACTIVITIES.find((a) => a.id === 'future-you')!;
     const fx: Fx = [];
     expect(finishActivity(w, fx, def, { score: 100, maxStars: 2 }).stars).toBe(2);
     expect(w.progress.activities[def.id].stars).toBe(2);

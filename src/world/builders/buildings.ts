@@ -264,6 +264,8 @@ export interface BuildingSpec {
   trim: string;
   accent: string;
   enterable?: boolean;
+  /** Has a door and a sign, but nobody can go in: drawn like any other building on the map. */
+  closed?: boolean;
   signBg?: string;
   /** City the building stands in (sets its local facade and rooftop details). */
   city?: string;
@@ -305,7 +307,7 @@ export function buildBuilding(b: Builders, s: BuildingSpec, rng: Rng): { doorX: 
     f.geom(sphere(0.12, 6, 4), fx, s.h + 6.05, s.d / 2 - 1.2, '#d9b95c');
     f.flag(fx + 0.06, s.h + 5.7, s.d / 2 - 1.2, 2.4, 1.5, s.accent, s.trim);
   }
-  b.footprints.push({ x: s.cx, z: s.cz, w: s.w, d: s.d, rot: res.rot, h: s.h, color: s.roof, kind: s.enterable ? 'enterable' : 'building' });
+  b.footprints.push({ x: s.cx, z: s.cz, w: s.w, d: s.d, rot: res.rot, h: s.h, color: s.roof, kind: s.enterable && !s.closed ? 'enterable' : 'building' });
   for (let i = before; i < b.signs.length; i++) b.signs[i].kind ??= SIGN_KIND[s.style] ?? 'fascia';
   return res;
 }

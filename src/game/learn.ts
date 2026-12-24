@@ -13,6 +13,7 @@
 import type { Topic } from './types';
 import type { ActivityDef } from './content';
 import { ACTIVITIES } from './activities';
+import { RETIRED } from './rework';
 import briefings from '@/data/learn/briefings.json';
 import u01 from '@/data/learn/units/01-interest.json';
 import u02 from '@/data/learn/units/02-borrowing.json';
@@ -164,7 +165,7 @@ export function lessonsFor(conceptIds: string[]): AdvLesson[] {
 
 /** Activities whose briefing uses any of this lesson's concepts ("where you'll use this"). */
 export function usedAt(lesson: AdvLesson): ActivityDef[] {
-  return ACTIVITIES.filter((a) => BRIEFINGS[a.id]?.concepts.some((c) => lesson.concepts.includes(c)));
+  return ACTIVITIES.filter((a) => !RETIRED.has(a.id) && BRIEFINGS[a.id]?.concepts.some((c) => lesson.concepts.includes(c)));
 }
 
 /** Formulas from the glossary, for the formula sheet. */

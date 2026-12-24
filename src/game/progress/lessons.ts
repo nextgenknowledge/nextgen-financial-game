@@ -21,9 +21,9 @@ export const LESSONS = data.lessons as LessonDef[];
 
 /** Activity reward multiplier from perks (e.g. Market Eye for Stock Exchange games). */
 export const PERK_ACTIVITY_BOOST: Record<string, { activities?: string[]; cities?: string[]; boost: number }> = {
-  'budget-boss': { activities: ['budget-survival', 'market-sweep', 'sale-day', 'shopkeeper', 'life-in-60', 'flip-room', 'pet-hotel', 'backpacker-dash', 'mayor-year', 'rainy-day-run', 'debt-knockdown', 'money-garden'], boost: 0.1 },
-  'market-eye': { activities: ['exchange-rush', 'twin-lives', 'trading-floor', 'feed-check', 'fantasy-league', 'fund-manager', 'time-machine', 'investor-chair'], boost: 0.1 },
-  'safe-surfer': { activities: ['scam-defender', 'scam-smash', 'feed-check'], boost: 0.1 },
+  'budget-boss': { activities: ['budget-survival', 'shopkeeper', 'corner-cafe-cash', 'debt-knockdown', 'disaster-year'], boost: 0.1 },
+  'market-eye': { activities: ['exchange-rush', 'twin-lives', 'trading-floor', 'time-machine', 'investor-chair'], boost: 0.1 },
+  'safe-surfer': { activities: ['scam-defender', 'scam-smash'], boost: 0.1 },
   'biz-savvy': { cities: ['hong-kong'], boost: 0.1 },
 };
 

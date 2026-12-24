@@ -2,6 +2,7 @@
  * Turns a CityDef (JSON) into everything the 3D scene needs: merged geometry, colliders, triggers,
  * tree/lamp instances, crowd & traffic paths. Pure data in → plain objects out (no React).
  */
+import { isOpen } from '@/world/cities';
 import * as THREE from 'three';
 import { makeRng } from '@/game/rng';
 import type { BuildingDef, CityDef } from '@/game/content';
@@ -324,11 +325,13 @@ export function buildOutdoor(def: CityDef, difficulty: Difficulty): SceneBuild {
         trim: bd.colors?.trim ?? pal.trims[0],
         accent: bd.colors?.accent ?? pal.accents[0],
         enterable: true,
+        closed: !isOpen(bd),
         city: def.id,
       },
       rng,
     );
     doors.push({ building: bd, x: res.doorX, z: res.doorZ, rot: res.rot });
+    if (!isOpen(bd)) continue;
     const hidden = bd.advancedOnly && difficulty === 'entry' && !bd.entryStations;
     triggers.push({
       id: `door:${bd.id}`,

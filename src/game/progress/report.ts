@@ -7,7 +7,7 @@ import type { WorldState } from '../types';
 import { TOPIC_INFO } from '../topics';
 import { ACTIVITY_BY_ID } from '../activities';
 import { LESSONS } from './lessons';
-import { ACHIEVEMENTS } from './achievements';
+import { listedAchievements } from './achievements';
 import { netWorth } from '../finance/netWorth';
 import { monthLabel } from '../world';
 
@@ -81,7 +81,7 @@ export function reportData(w: WorldState, opts: { includeNickname?: boolean } = 
       })
       .sort((a, b) => b.plays - a.plays),
     lessons: LESSONS.filter((l) => p.lessons.includes(l.id)).map((l) => l.title),
-    achievements: { earned: Object.keys(p.achievements).length, total: ACHIEVEMENTS.length },
+    achievements: { earned: Object.keys(p.achievements).length, total: listedAchievements(w).length },
     finance: {
       netWorth: nw.total,
       savings: nw.savings + nw.cds + nw.retirement,

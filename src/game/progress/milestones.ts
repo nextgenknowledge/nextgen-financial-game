@@ -13,7 +13,6 @@ export function milestonesOnEvent(w: WorldState, fx: Fx, ev: GameEvent) {
   const track = (name: string, params?: Record<string, string | number>) => fx.push({ type: 'track', name, params });
   switch (ev.type) {
     case 'activityComplete':
-      if (ev.target === 'life-in-60' && st[`ev:activityComplete:${ev.target}`] === 1) track('first_quiz');
       if (JOB_BY_ID.has(ev.target ?? '') && ALL_JOBS.reduce((n, j) => n + (st[`ev:activityComplete:${j.id}`] ?? 0), 0) === 1) track('first_sim', { sim: ev.target! });
       if ((ev.stars ?? 0) >= 3 && st.threeStars === 1) track('first_three_star');
       break;

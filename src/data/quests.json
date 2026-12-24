@@ -707,7 +707,7 @@
             "value": 15
           },
           "say": [
-            "You've seen all five cities! Now explore, every building has games and challenges. Daily challenges are in your FinPhone too."
+            "You've seen all five cities! Now explore: there are shops, homes and games in every one. Daily challenges are in your FinPhone too."
           ]
         }
       ],
@@ -1003,10 +1003,10 @@
         },
         {
           "id": "w-hk",
-          "text": "3 stars at Night Market Rush in Hong Kong",
+          "text": "3 stars in Ledger Detective in Hong Kong",
           "goal": {
             "type": "activity",
-            "target": "night-rush",
+            "target": "ledger-detective",
             "value": 3
           },
           "say": [],
@@ -1031,10 +1031,10 @@
         },
         {
           "id": "w-sg",
-          "text": "3 stars in Money Garden in Singapore",
+          "text": "3 stars in Disaster Year in Singapore",
           "goal": {
             "type": "activity",
-            "target": "money-garden",
+            "target": "disaster-year",
             "value": 3
           },
           "say": []
@@ -1057,10 +1057,10 @@
       "steps": [
         {
           "id": "ws-intern",
-          "text": "Intern: 2 stars as Fund Manager at the Brokerage (New York)",
+          "text": "Intern: 2 stars on Trading Floor Frenzy (New York)",
           "goal": {
             "type": "activity",
-            "target": "fund-manager",
+            "target": "trading-floor",
             "value": 2
           },
           "say": [],
@@ -1113,10 +1113,10 @@
         },
         {
           "id": "ws-md-desk",
-          "text": "3 stars as Fund Manager",
+          "text": "3 stars on Trading Floor Frenzy",
           "goal": {
             "type": "activity",
-            "target": "fund-manager",
+            "target": "trading-floor",
             "value": 3
           },
           "say": [],

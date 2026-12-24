@@ -18,14 +18,14 @@ describe('analytics milestones', () => {
       recordEvent(w, fx, ev);
       recordEvent(w, fx, ev);
     };
-    twice({ type: 'activityComplete', target: 'life-in-60', stars: 3 });
+    twice({ type: 'activityComplete', target: 'trading-floor', stars: 3 });
     twice({ type: 'activityComplete', target: 'corner-cafe-cash', stars: 1 });
     twice({ type: 'activityComplete', target: 'loan-desk', stars: 1 });
     twice({ type: 'buy', target: 'x', value: 5 });
     twice({ type: 'invest', target: 'FCX', value: 5 });
     twice({ type: 'travel', target: 'new-york' });
     twice({ type: 'lesson', target: 'l1' });
-    expect(tracked(fx).sort()).toEqual(['first_city', 'first_investment', 'first_purchase', 'first_quiz', 'first_sim', 'first_three_star', 'lesson_completed'].sort());
+    expect(tracked(fx).sort()).toEqual(['first_city', 'first_investment', 'first_purchase', 'first_sim', 'first_three_star', 'lesson_completed'].sort());
   });
 
   it('does not count coming home as reaching a city, or a second city as the first', () => {

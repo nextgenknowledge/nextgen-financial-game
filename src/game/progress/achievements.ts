@@ -15,7 +15,13 @@ export interface AchievementDef {
   advanced?: boolean;
   /** Only reachable in Entry (its Advanced building was replaced). */
   entryOnly?: boolean;
+  /** Its game is gone, so it can't be won any more. Shown only to players who already have it. */
+  past?: boolean;
 }
+
+/** Achievements this player can win or already has. */
+export const listedAchievements = (w: WorldState) =>
+  ACHIEVEMENTS.filter((a) => w.progress.achievements[a.id] || (!a.past && (!a.advanced || w.difficulty === 'advanced') && !(a.entryOnly && w.difficulty === 'advanced')));
 
 export const ACHIEVEMENTS = data.achievements as AchievementDef[];
 

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useGame, act } from '@/store/game';
-import { ACHIEVEMENTS, achievementProgress, badgeTier, BADGE_TIERS } from '@/game/progress/achievements';
+import { listedAchievements, achievementProgress, badgeTier, BADGE_TIERS } from '@/game/progress/achievements';
 import { Section, Tabs } from '../../kit';
 import { Button, ProgressBar } from '../../common';
 import { TOPIC_INFO } from '@/game/topics';
@@ -20,7 +20,7 @@ export function BadgesApp() {
         onChange={setTab}
         tabs={[
           { id: 'skills', label: '🎓 Skill badges' },
-          { id: 'achievements', label: `🏆 Achievements (${Object.keys(w.progress.achievements).length}/${ACHIEVEMENTS.length})` },
+          { id: 'achievements', label: `🏆 Achievements (${Object.keys(w.progress.achievements).length}/${listedAchievements(w).length})` },
           { id: 'titles', label: '🏅 Titles' },
           { id: 'collection', label: '📒 Collection' },
           { id: 'fame', label: '⭐ Hall of Fame' },
@@ -53,7 +53,7 @@ export function BadgesApp() {
       )}
       {tab === 'achievements' && (
         <div className="badge-grid">
-          {ACHIEVEMENTS.filter((a) => (!a.advanced || w.difficulty === 'advanced') && !(a.entryOnly && w.difficulty === 'advanced')).map((a) => {
+          {listedAchievements(w).map((a) => {
             const got = !!w.progress.achievements[a.id];
             const p = achievementProgress(w, a);
             return (
