@@ -5,17 +5,10 @@ import { useGame, act } from '@/store/game';
 import { recordEvent } from '@/game/progress/events';
 import { hourOf } from '@/engine/Sky';
 import { playSfx } from '@/engine/audio';
-import { BankApp } from './apps/BankApp';
-import { GoalsApp } from './apps/GoalsApp';
-import { NetWorthApp } from './apps/NetWorthApp';
+import { BANK_PAGES, BankApp } from './apps/BankApp';
 import { PortfolioApp } from './apps/PortfolioApp';
-import { BillsApp } from './apps/BillsApp';
 import { BagApp } from './apps/BagApp';
 import { CareerApp } from './apps/CareerApp';
-import { CreditApp } from './apps/CreditApp';
-import { TaxesApp } from './apps/TaxesApp';
-import { NewsApp } from './apps/NewsApp';
-import { CalculatorApp } from './apps/CalculatorApp';
 import { LeaderboardApp } from './apps/LeaderboardApp';
 import { AdminApp } from './apps/AdminApp';
 import { LEADERBOARD_URL } from '../leaderboard';
@@ -25,8 +18,7 @@ import { toClaim } from '@/game/progress/challenges';
 import { netWorth } from '@/game/finance/netWorth';
 import { monthLabel } from '@/game/world';
 import { shortMoney } from '../format';
-import { shownApps } from './reveal';
-import { openRating } from '../hud/RatingPrompt';
+import { PAGE_OF, shownApps } from './reveal';
 import { openStreakCalendar } from '../hud/Streak';
 import { dayKey, liveStreak } from '@/game/progress/streak';
 
@@ -35,36 +27,31 @@ interface AppDef {
   name: string;
   icon: string;
   color: string;
-  advanced?: boolean;
-  needs?: (w: NonNullable<ReturnType<typeof useGame.getState>['world']>) => boolean;
 }
 
+/** The whole phone: keep it to these eight. Anything new belongs inside one of them. */
 export const APPS: AppDef[] = [
   { id: 'bank', name: 'Bank', icon: '🏦', color: '#2ebaba' },
-  { id: 'goals', name: 'Goals', icon: '🎯', color: '#ffcf3f' },
-  { id: 'networth', name: 'Net Worth', icon: '📈', color: '#3cc45a' },
-  { id: 'portfolio', name: 'Investing', icon: '💹', color: '#2f6bdb' },
-  { id: 'bills', name: 'Bills', icon: '🧾', color: '#e1553f' },
-  { id: 'bag', name: 'My Stuff', icon: '🎒', color: '#8a5cf6' },
   { id: 'career', name: 'Career', icon: '💼', color: '#ff8a3d' },
+  { id: 'bag', name: 'My Stuff', icon: '🎒', color: '#8a5cf6' },
+  { id: 'portfolio', name: 'Investing', icon: '💹', color: '#2f6bdb' },
+  { id: 'map', name: 'Map', icon: '🗺️', color: '#2f9a6a' },
   // Hidden until the team's sheet is connected (docs/LEADERBOARD.md)
   ...(LEADERBOARD_URL ? [{ id: 'leaderboard', name: 'Leaderboard', icon: '🏆', color: '#c9952a' }] : []),
-  { id: 'news', name: 'News', icon: '📰', color: '#4a5672' },
-  { id: 'credit', name: 'Credit', icon: '💳', color: '#1f4fae', advanced: true },
-  { id: 'taxes', name: 'Taxes', icon: '🏛️', color: '#3a6b4a', advanced: true },
-  { id: 'calc', name: 'Calculator', icon: '🧮', color: '#24397a' },
   { id: 'learn', name: 'Learn', icon: '📚', color: '#8a3f2e' },
-  { id: 'map', name: 'Map', icon: '🗺️', color: '#2f9a6a' },
   { id: 'settings', name: 'Settings', icon: '⚙️', color: '#7a7f8f' },
-  { id: 'review', name: 'Review', icon: '⭐', color: '#c9952a' },
-  // Team only: asks for the admin code (src/ui/phone/apps/AdminApp.tsx)
-  { id: 'admin', name: 'Admin', icon: '🔑', color: '#1b2030' },
 ];
+/** Team only, opened from Settings. */
+const ADMIN: AppDef = { id: 'admin', name: 'Admin', icon: '🔑', color: '#1b2030' };
 
-export function Phone({ app, arg }: { app?: string; arg?: string }) {
+export function Phone({ app: asked, arg: sub }: { app?: string; arg?: string }) {
+  // Goals, Bills, News and the like are pages inside an app now (./reveal.ts)
+  const page = asked ? PAGE_OF[asked] : undefined;
+  const app = page ? page[0] : asked;
+  const arg = page ? page[1] : sub;
+  const bankPage = app === 'bank' ? BANK_PAGES.find((p) => p.id === arg) : undefined;
   const close = useUI((s) => s.close);
   const open = useUI((s) => s.open);
-  const difficulty = useGame((s) => s.world!.difficulty);
   // Apps appear as the player first needs them (./reveal.ts)
   const shown = useGame((s) => shownApps(s.world!, APPS.map((a) => a.id)).join(','));
   const claimable = useGame((s) => toClaim(s.world!));
@@ -73,9 +60,11 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
     if (app)
       act((d, fx) => {
         recordEvent(d, fx, { type: 'menu', target: app });
+        // A page counts as opened under its own name too, for quests that ask for it
+        if (arg && arg !== app) recordEvent(d, fx, { type: 'menu', target: arg });
         delete d.progress.flags[`appNew:${app}`];
       });
-  }, [app]);
+  }, [app, arg]);
   const isNew = useGame((s) => Object.keys(s.world!.progress.flags).filter((k) => k.startsWith('appNew:') && s.world!.progress.flags[k]).join(','));
 
   const go = (id: string) => {
@@ -83,11 +72,10 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
     if (id === 'learn') return open({ type: 'learn' });
     if (id === 'map') return open({ type: 'map' });
     if (id === 'settings') return open({ type: 'settings' });
-    if (id === 'review') return openRating();
     open({ type: 'phone', app: id });
   };
 
-  const def = APPS.find((a) => a.id === app);
+  const def = app === 'admin' ? ADMIN : APPS.find((a) => a.id === app);
   const t = useGame((s) => s.world!.time.t);
   const h = hourOf(t);
   const clock = `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
@@ -117,13 +105,13 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
         </div>
         <div className="fp-bar">
           {app ? (
-            <button className="fp-back" onClick={() => (playSfx('click'), open({ type: 'phone' }))} aria-label="All apps">
+            <button className="fp-back" onClick={() => (playSfx('click'), open(bankPage ? { type: 'phone', app: 'bank' } : { type: 'phone' }))} aria-label={bankPage ? 'Back to Bank' : 'All apps'}>
               ◀
             </button>
           ) : (
             <span className="fp-back placeholder" />
           )}
-          <b className="fp-title">{def ? `${def.icon} ${def.name}` : 'Home'}</b>
+          <b className="fp-title">{bankPage ? `${bankPage.icon} ${bankPage.name}` : def ? `${def.icon} ${def.name}` : 'Home'}</b>
           <button className="fp-close" onClick={() => (playSfx('click'), close())} aria-label="Close FinPhone">
             ✕
           </button>
@@ -132,7 +120,7 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
         {!app && <PhoneProfile />}
         {!app && (
           <div className="app-grid">
-            {APPS.filter((a) => (!a.advanced || difficulty === 'advanced') && shown.split(',').includes(a.id)).map((a) => (
+            {APPS.filter((a) => shown.split(',').includes(a.id)).map((a) => (
               <button key={a.id} className="app-icon" data-app={a.id} onClick={() => go(a.id)}>
                 <span className="app-tile" style={{ background: a.color }}>
                   {a.icon}
@@ -144,17 +132,10 @@ export function Phone({ app, arg }: { app?: string; arg?: string }) {
             ))}
           </div>
         )}
-        {app === 'bank' && <BankApp />}
-        {app === 'goals' && <GoalsApp />}
-        {app === 'networth' && <NetWorthApp />}
-        {app === 'portfolio' && <PortfolioApp />}
-        {app === 'bills' && <BillsApp />}
+        {app === 'bank' && <BankApp page={bankPage?.id} />}
+        {app === 'portfolio' && <PortfolioApp key={arg} tab={arg} />}
         {app === 'bag' && <BagApp tab={arg} />}
         {app === 'career' && <CareerApp tab={arg} />}
-        {app === 'credit' && <CreditApp />}
-        {app === 'taxes' && <TaxesApp />}
-        {app === 'news' && <NewsApp />}
-        {app === 'calc' && <CalculatorApp />}
         {app === 'leaderboard' && <LeaderboardApp />}
         {app === 'admin' && <AdminApp />}
       </div>

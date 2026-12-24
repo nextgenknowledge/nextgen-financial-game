@@ -1,16 +1,36 @@
 'use client';
+import { useState } from 'react';
 import { useGame } from '@/store/game';
 import { useUI } from '@/store/ui';
 import { SECURITIES, SECURITY_BY_SYMBOL, peRatio } from '@/game/market/market';
 import { portfolioValue } from '@/game/finance/netWorth';
-import { Section, Pie, Stat, StatGrid, Empty, LineChart } from '../../kit';
+import { NewsApp } from './NewsApp';
+import { Section, Tabs, Pie, Stat, StatGrid, Empty, LineChart } from '../../kit';
 import { money, pct } from '../../format';
 import { Button } from '../../common';
 import { TradePanel } from '../../services/TradePanel';
 
 const PIE_COLORS = ['#2f6bdb', '#2ebaba', '#ffcf3f', '#e1553f', '#8a5cf6', '#3cc45a', '#f06aa8', '#ff8a3d', '#4a5672'];
 
-export function PortfolioApp() {
+export function PortfolioApp({ tab: first }: { tab?: string }) {
+  const [tab, setTab] = useState<'mine' | 'news'>(first === 'news' ? 'news' : 'mine');
+  return (
+    <div>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'mine', label: 'Investments' },
+          { id: 'news', label: 'Market news' },
+        ]}
+      />
+      <div style={{ height: 10 }} />
+      {tab === 'news' ? <NewsApp /> : <Investments />}
+    </div>
+  );
+}
+
+function Investments() {
   const w = useGame((s) => s.world!);
   const open = useUI((s) => s.open);
   const holdings = Object.entries(w.finance.holdings).filter(([, h]) => h.shares > 0);

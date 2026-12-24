@@ -383,16 +383,16 @@
       "steps": [
         {
           "id": "set-goal",
-          "text": "Set a savings goal (FinPhone → Goals)",
+          "text": "Set a savings goal (FinPhone → Bank → Goals)",
           "goal": {
             "type": "event",
             "target": "setGoal"
           },
           "say": [
-            "Saving is easier when you're saving FOR something. Open FinPhone → Goals and pick a goal, like a bike or a pet."
+            "Saving is easier when you're saving FOR something. Open FinPhone → Bank → Goals and pick a goal, like a bike or a pet."
           ],
           "entrySay": [
-            "What do you want to save for? A bike? A pet? Open your FinPhone and tap Goals!"
+            "What do you want to save for? A bike? A pet? Open your FinPhone, tap Bank, then tap Goals!"
           ],
           "spot": ".mini-phone",
           "appSpot": "goals"
@@ -486,7 +486,7 @@
       "steps": [
         {
           "id": "open-networth",
-          "text": "Open FinPhone → Net Worth",
+          "text": "Open FinPhone → Bank → Net worth",
           "goal": {
             "type": "menu",
             "target": "networth"

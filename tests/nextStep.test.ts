@@ -4,7 +4,8 @@ import { createWorld } from '@/game/world';
 import { leadJob, servedKey } from '@/game/cityJobs';
 import { careerStep, nextStep } from '@/game/progress/next';
 import { QUEST_BY_ID } from '@/game/progress/quests';
-import { appShown } from '@/ui/phone/reveal';
+import { PAGE_OF, REVEALED, appShown } from '@/ui/phone/reveal';
+import { QUESTS } from '@/game/progress/quests';
 import type { WorldState } from '@/game/types';
 
 const world = () => createWorld({ name: 'Next', nickname: 'Fin', difficulty: 'entry', seed: 7 });
@@ -81,5 +82,12 @@ describe('FinPhone apps appear as needed', () => {
     const v = world();
     v.progress.level = 5;
     for (const id of ['goals', 'portfolio', 'bills', 'news', 'credit']) expect(appShown(v, id), id).toBe(true);
+  });
+
+  it('keeps to eight apps, and every app a quest points at is one of them or a page inside one', () => {
+    const apps = ['bank', 'career', 'bag', 'portfolio', 'map', 'leaderboard', 'learn', 'settings'];
+    for (const id of REVEALED) expect(apps).toContain(id);
+    for (const [app] of Object.values(PAGE_OF)) expect(apps).toContain(app);
+    for (const s of QUESTS.flatMap((q) => q.steps)) if (s.appSpot) expect([...apps, ...Object.keys(PAGE_OF)], s.id).toContain(s.appSpot);
   });
 });

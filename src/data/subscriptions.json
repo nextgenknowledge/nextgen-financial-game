@@ -1,5 +1,5 @@
 {
-  "$comment": "Optional monthly subscriptions (FinPhone → Bills). Wants that add happiness every month, and quietly add up.",
+  "$comment": "Optional monthly subscriptions (FinPhone → Bank → Bills). Wants that add happiness every month, and quietly add up.",
   "items": [
     { "id": "music", "name": "Music Streaming", "icon": "🎵", "monthly": 10, "happiness": 2 },
     { "id": "video", "name": "Video Streaming", "icon": "🎬", "monthly": 15, "happiness": 2 },

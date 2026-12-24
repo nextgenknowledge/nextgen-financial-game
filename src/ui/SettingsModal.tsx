@@ -5,6 +5,7 @@ import { Button, Modal, Toggle } from './common';
 import { setVolumes, playSfx } from '@/engine/audio';
 import { englishVoices, onVoicesChanged, speak, speechAvailable } from './speech';
 import { useUI } from '@/store/ui';
+import { openRating } from './hud/RatingPrompt';
 import { startTour } from './hud/HudTour';
 import { useGame, act } from '@/store/game';
 import { renameNickname } from '@/game/leaderboard';
@@ -118,6 +119,18 @@ export function SettingsModal({ onClose, extra }: { onClose: () => void; extra?:
               />
             </Row>
             {extra}
+            {inGame && (
+              <Row label="More">
+                <span className="row wrap" style={{ gap: 6 }}>
+                  <Button size="small" onClick={() => (useUI.getState().closeAll(), openRating())}>
+                    ⭐ Leave a review
+                  </Button>
+                  <Button size="small" onClick={() => useUI.getState().open({ type: 'phone', app: 'admin' })}>
+                    🔑 Team admin
+                  </Button>
+                </span>
+              </Row>
+            )}
           </>
         )}
         {tab === 'video' && (

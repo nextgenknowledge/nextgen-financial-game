@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { useGame, act } from '@/store/game';
+import { useGame, act, getWorld } from '@/store/game';
+import { useUI } from '@/store/ui';
+import { currentStep } from '@/game/progress/quests';
 import { SECURITIES, SECURITY_BY_SYMBOL, peRatio, dividendYield } from '@/game/market/market';
 import { buySecurity, sellSecurity } from '@/game/market/trade';
 import { available } from '@/game/finance/accounts';
@@ -34,6 +36,7 @@ export function TradePanel({ compact = false }: { compact?: boolean }) {
   });
   return (
     <Section title={compact ? '💹 Trade' : '💹 Buy & sell'} right={<ReadAloud text={entry ? s.entryBlurb : s.blurb} />}>
+      {!compact && currentStep(w)?.step.id === 'buy-share' && <FirstShare avail={avail} price={w.market.prices.FCX} />}
       <div className="trade-list">
         {SECURITIES.map((x) => {
           const hh = w.market.history[x.symbol] ?? [];
@@ -106,5 +109,33 @@ export function TradePanel({ compact = false }: { compact?: boolean }) {
         </div>
       )}
     </Section>
+  );
+}
+
+/** The story's first purchase, above the long list so it needs no scrolling. The rest stays below to explore. */
+function FirstShare({ avail, price }: { avail: number; price: number }) {
+  const picks = [5, 10, 25].filter((n) => n <= avail);
+  const buy = (n: number) => {
+    act((d, fx) => void buySecurity(d, fx, 'FCX', n));
+    // The next step is outside, so don't leave the player in the shop
+    if (getWorld()?.finance.holdings.FCX?.shares) useUI.getState().closeAll();
+  };
+  return (
+    <div className="card tint-gold row between wrap" style={{ marginBottom: 10, gap: 10 }}>
+      <span style={{ flex: '1 1 260px' }}>
+        <b>Your first investment: FCX</b>
+        <span className="small" style={{ display: 'block' }}>
+          A basket with a little of every company, so one bad company can&apos;t sink it. A full share is {money(price)}, and you can buy just a piece.
+        </span>
+      </span>
+      <span className="row wrap" style={{ gap: 6 }}>
+        {picks.map((n) => (
+          <Button key={n} variant="green" onClick={() => buy(n)}>
+            Buy {money(n, { cents: false })}
+          </Button>
+        ))}
+        {!picks.length && <span className="small bold">You need at least $5. Play a sim to earn some.</span>}
+      </span>
+    </div>
   );
 }

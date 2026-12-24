@@ -73,7 +73,3 @@ export function CreditReport() {
     </div>
   );
 }
-
-export function CreditApp() {
-  return <CreditReport />;
-}

@@ -20,6 +20,7 @@ import { FinBucks } from '@/ui/FinBucks';
 import { playSfx } from '@/engine/audio';
 import { cls } from '@/ui/format';
 import { act } from '@/store/game';
+import { useUI } from '@/store/ui';
 import { spend } from '@/game/finance/accounts';
 import { CareerNote, settleEdge } from './career';
 import { celebrate, clearFeedback, easeScore, isEntry, money, type Call, type Change } from '../../world/feedback';
@@ -243,9 +244,10 @@ export function useRuns({ def, payRun, onFinish }: Pick<KindProps, 'def' | 'payR
       playSfx('coin');
     } else playSfx('click');
     freshRun();
+    useUI.getState().setRun({ id: def.id, name: def.name });
     setEnded(null);
     setRun((n) => n + 1);
-  }, [def.fee, def.name]);
+  }, [def.fee, def.id, def.name]);
   const done = useCallback(() => {
     const t = totals.current;
     onFinish({ score: best.current, paid: t ?? undefined, summary: `${def.name}: best run ${best.current}%.` });
@@ -258,6 +260,8 @@ export function Debrief({ end, out, onAgain, onDone, starsDef, next }: { end: Ru
   const nextGo = useRef(next?.go);
   nextGo.current = next?.go;
   const againRef = useRef<HTMLButtonElement>(null);
+  // The run is over and paid: closing this card must not leave it "paused" on the main screen
+  useEffect(() => useUI.getState().setRun(null), []);
   useEffect(() => {
     againRef.current?.focus();
     const k = (e: KeyboardEvent) => {

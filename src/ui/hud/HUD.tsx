@@ -212,7 +212,7 @@ function MiniPhone() {
   const panel = useUI((s) => s.panel);
   const keys = useSettings((s) => s.keys);
   const level = useGame((s) => s.world!.progress.level);
-  const fresh = useGame((s) => Object.keys(s.world!.progress.flags).some((k) => k.startsWith('appNew:') && s.world!.progress.flags[k]));
+  const fresh = useGame((s) => REVEALED.some((id) => s.world!.progress.flags[`appNew:${id}`]));
   const t = useGame((s) => s.world!.time.t);
   if (panel) return null;
   const h = hourOf(t);
@@ -226,7 +226,7 @@ function MiniPhone() {
         open({ type: 'phone' });
         act((d, fx) => recordEvent(d, fx, { type: 'menu', target: 'phone' }));
       }}
-      title={`FinPhone (${keyLabel(keys.phone)}): bank, quests, learn, map, my stuff and more`}
+      title={`FinPhone (${keyLabel(keys.phone)}): bank, career, my stuff, map, learn and more`}
       aria-label="Open FinPhone"
     >
       <span className="mp-notch" />
@@ -254,11 +254,7 @@ function AppReveal() {
       const fresh = shownApps(w, REVEALED).filter((a) => !w.progress.flags[`app:${a}`]);
       const seeded = !!w.progress.flags.appsSeeded;
       if (!fresh.length && seeded) return;
-      // Credit and Taxes are Advanced-only: never announced or tagged in Entry
-      const visible = (id: string) => {
-        const app = APPS.find((x) => x.id === id);
-        return !!app && (!app.advanced || w.difficulty === 'advanced');
-      };
+      const visible = (id: string) => APPS.some((x) => x.id === id);
       act((d) => {
         d.progress.flags.appsSeeded = true;
         for (const a of fresh) {
@@ -269,7 +265,7 @@ function AppReveal() {
       });
       if (!seeded) return;
       // One note, however many arrive at once (a level-up can bring three)
-      const apps = fresh.map((a) => APPS.find((x) => x.id === a)).filter((app) => app && (!app.advanced || w.difficulty === 'advanced'));
+      const apps = fresh.map((a) => APPS.find((x) => x.id === a)).filter((app) => !!app);
       const names = apps.map((app) => app!.name);
       if (names.length) ui.pushToast({ text: `New on your FinPhone: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}`, icon: apps[0]!.icon, tone: 'gold' });
     }, 1500);

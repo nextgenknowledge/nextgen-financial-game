@@ -121,7 +121,8 @@ export function ActivityHost({ id, hidden = false, autostart = false }: { id: st
 
   const leave = () => {
     playMusic(interior ? 'interior' : CITIES[location].music);
-    if (phase === 'play' && def) {
+    // No run while playing means its results are already on screen (Debrief)
+    if (phase === 'play' && def && useUI.getState().run) {
       // Keep the run alive; the HUD offers to resume it
       useUI.getState().pushToast({ text: `${def.name} paused. Resume it any time.`, icon: '⏸', tone: 'info' });
     } else setRun(null);

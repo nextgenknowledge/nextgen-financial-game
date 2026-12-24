@@ -5,6 +5,7 @@ import { useGame, act } from '@/store/game';
 import { Button, Modal, ReadAloud, NARWHAL_SHEET, PixelMeter, revealOnMount } from '../common';
 import { Tabs, Section } from '../kit';
 import { LESSONS, completeLesson, type LessonDef } from '@/game/progress/lessons';
+import { CalculatorApp } from '../phone/apps/CalculatorApp';
 import { QUESTS } from '@/game/progress/quests';
 import { TOPIC_INFO } from '@/game/topics';
 import tips from '@/data/tips.json';
@@ -15,7 +16,7 @@ import { FinBucks } from '../FinBucks';
 import { ADV_LESSONS, ADV_LESSON_BY_ID, glossaryFormulas, type AdvLesson } from '@/game/learn';
 import { AdvLessonReader, AdvancedCourse, Glossary } from '../learn/AdvancedCourse';
 
-type Tab = 'advanced' | 'course' | 'glossary' | 'tips' | 'tutorials' | 'formulas' | 'narwhal';
+type Tab = 'advanced' | 'course' | 'glossary' | 'tips' | 'tutorials' | 'formulas' | 'narwhal' | 'calc';
 
 /** Lessons grouped into course units by topic, in course order. */
 function units(topic?: string) {
@@ -119,6 +120,7 @@ export function LearnPanel({ topic, tab: initial, lessonId }: { topic?: string; 
                   ]),
               { id: 'tips', label: "💡 Narwhal's tips" },
               ...(entry ? [] : [{ id: 'formulas' as Tab, label: '📐 Formula sheet' }]),
+              { id: 'calc', label: '🧮 Calculator' },
               { id: 'tutorials', label: '🔁 Tutorials' },
               { id: 'narwhal', label: '💙 Meet Narwhal' },
             ]}
@@ -180,6 +182,7 @@ export function LearnPanel({ topic, tab: initial, lessonId }: { topic?: string; 
               ))}
             </div>
           )}
+          {tab === 'calc' && <CalculatorApp />}
           {tab === 'tutorials' && <Tutorials />}
           {tab === 'formulas' && <FormulaSheet />}
           {tab === 'narwhal' && (
