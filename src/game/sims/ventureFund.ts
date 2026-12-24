@@ -333,11 +333,15 @@ export function wellJudged(s: Street): number {
   const after = s.answers.length ? s.answers.reduce((a, b) => a + b, 0) / s.answers.length : 1;
   return picks * (0.7 + 0.3 * after);
 }
+/** A fund that returns this much is a great fund, however it got there: always worth a star. */
+export const GREAT_FUND = 3;
+export const luckyFund = (s: Street) => s.year >= YEARS && multiple(s) >= GREAT_FUND && wellJudged(s) < 0.45;
 /** Mostly how well you chose, and a third on what came back. Leaving early counts the years you ran. */
 export function fundScore(s: Street): number {
   const m = multiple(s);
   const result = clamp(m <= 1 ? m * 22 : 22 + Math.log(m) * 62, 0, 100);
-  return Math.round(wellJudged(s) * 66 * (Math.min(s.year, YEARS) / YEARS) + result * 0.34);
+  const score = Math.round(wellJudged(s) * 66 * (Math.min(s.year, YEARS) / YEARS) + result * 0.34);
+  return s.year >= YEARS && multiple(s) >= GREAT_FUND ? Math.max(40, score) : score;
 }
 export function fundTakeaway(s: Street): string {
   const b = backed(s);

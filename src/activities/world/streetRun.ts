@@ -3,7 +3,7 @@ import { getWorld } from '@/store/game';
 import { playSfx } from '@/engine/audio';
 import { makeRng } from '@/game/rng';
 import { career, servedAt } from '@/game/cityJobs';
-import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, wellJudged, winners, type AskId, type Street } from '@/game/sims/ventureFund';
+import { FUND, PITCH_YEARS, YEARS, answer, backed, closeYear, decide, fund, fundIrr, fundScore, fundTakeaway, luckyFund, marks, multiple, nextYear, pitchLight, pitching, question, result, startFund, wellJudged, winners, type AskId, type Street } from '@/game/sims/ventureFund';
 import { clearFeedback, guard, money, verdict } from './feedback';
 import { spendEdges } from '../kinds/games/career';
 import { enterShiftRoom, judgedText, settleRun } from './jobRun';
@@ -144,7 +144,7 @@ export function endStreet() {
     best: played ? Math.round(x * 10) / 10 : 0,
     icon: x >= 1 ? '🌁' : '📉',
     title: played ? `The fund returned ${x.toFixed(1)}x` : 'You left before the first year closed',
-    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash. ${judgedText(wellJudged(s))}` : 'No startups backed.',
+    cause: b.length ? `$${FUND}M became ${usd(x * FUND)} in ${s.year >= YEARS ? YEARS : s.year} years, ${(fundIrr(s) * 100).toFixed(0)}% a year. ${b.length} backed, ${winners(s)} made 3x or more, ${b.filter((f) => f.status === 'dead').length} ran out of cash. ${luckyFund(s) ? 'Luck did a lot of the work, and a great return still earns a star. Sounder picks earn the rest.' : judgedText(wellJudged(s))}` : 'No startups backed.',
     takeaway: fundTakeaway(s),
     summary: `Ran a $${FUND}M venture fund to ${x.toFixed(1)}x, backing ${b.length} startups.`,
   });
