@@ -6,6 +6,7 @@ import { DESK_RANKS } from './sims/earningsDesk';
 import { DOCK_RANKS } from './sims/tradeDocks';
 import { AUCTION_RANKS } from './sims/auctionRoom';
 import { LOAN_RANKS } from './sims/loanDesk';
+import { IPO_RANKS } from './sims/ipoBell';
 import { CAFE_RANKS } from './sims/cafeCash';
 import { STORM_RANKS } from './sims/stormDesk';
 import { FUND_RANKS } from './sims/ventureFund';
@@ -19,7 +20,7 @@ export interface CityJob {
   /** What you do, in a few words. */
   pitch: string;
   /** What the career counts. */
-  unit: 'deals' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners' | 'choices';
+  unit: 'deals' | 'wins' | 'calls' | 'loans' | 'seasons' | 'winners' | 'choices' | 'openings';
   /** The skills in it, in a few words. */
   length: string;
   /** Where the marquee stands if nowhere in front of the arrival spot is clear (src/world/mainEvent.ts). */
@@ -37,6 +38,7 @@ export const CITY_JOBS: CityJob[] = [
 /** Each city's other sim, in a building of its own. It has a career too, but the marquee and the guides lead with the main event. */
 export const SECOND_JOBS: CityJob[] = [
   { id: 'corner-cafe-cash', city: 'park', building: 'corner-cafe', pitch: 'Keep a busy café from running out of cash.', unit: 'choices', length: 'Bills, loans, late payers', board: { x: -2.9, z: 28.5, rot: 0.2 } },
+  { id: 'ipo-bell', city: 'new-york', building: 'ny-listing-hall', pitch: 'Price a company, ring the bell, watch day one.', unit: 'openings', length: 'Orders, prices, day one', board: { x: -3.6, z: -5.4, rot: 0.35 } },
 ];
 export const JOB_BY_ID = new Map([...CITY_JOBS, ...SECOND_JOBS].map((j) => [j.id, j]));
 export const jobIn = (city: LocationId) => CITY_JOBS.find((j) => j.city === city)!;
@@ -47,9 +49,9 @@ export const jobName = (id: string) => ACTIVITY_BY_ID.get(id)?.name ?? id;
 /** Stat that counts a sim's good results over every run. */
 export const servedKey = (id: string) => `served:${id}`;
 
-const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'corner-cafe-cash': CAFE_RANKS, 'trade-docks': DOCK_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
+const RANKS: Record<string, { name: string; news: string; at: number }[]> = { 'ipo-bell': IPO_RANKS, 'corner-cafe-cash': CAFE_RANKS, 'trade-docks': DOCK_RANKS, 'earnings-desk': DESK_RANKS, 'auction-room': AUCTION_RANKS, 'loan-desk': LOAN_RANKS, 'storm-desk': STORM_RANKS, 'seed-street': FUND_RANKS };
 /** What the career bar counts, spelled out. */
-export const UNIT = { deals: 'sound deals', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed', choices: 'sound decisions' } as const;
+export const UNIT = { deals: 'sound deals', wins: 'winning days', calls: 'good calls', loans: 'sound decisions', seasons: 'profitable seasons', winners: 'winners backed', choices: 'sound decisions', openings: 'fair openings' } as const;
 
 /** A personal best, in what the sim counts. */
 export function bestText(id: string, best: number): string {
@@ -57,6 +59,8 @@ export function bestText(id: string, best: number): string {
     case 'deals':
     case 'wins':
       return `+$${best}k`;
+    case 'openings':
+      return `$${best}M in fees`;
     case 'choices':
       return `$${best.toLocaleString('en-US')}`;
     case 'winners':

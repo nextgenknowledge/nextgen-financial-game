@@ -1,8 +1,9 @@
 {
   "activities": [
+    {"id": "ipo-bell", "name": "IPO Bell", "kind": "ipoBell", "icon": "📣", "building": "ny-listing-hall", "city": "new-york", "topics": ["investing", "economics"], "blurb": "Take three companies public. Orders stack up on a wall of prices, but fast traders and padded orders make it look fuller than it is. Check who will keep their shares, choose who is first in line, set one price for everyone, then ring the bell and trade the bank's extra shares through day one.", "entryBlurb": "Help new companies sell their shares! Find a fair price, ring the big brass bell, and watch the first day.", "entry": {}, "advanced": {}, "stars": [40, 65, 85], "rewards": {"cash": [40, 75, 110], "xp": [60, 100, 150]}},
     {
       "id": "earnings-desk", "name": "Earnings Desk", "kind": "earningsDesk", "icon": "📈", "building": "ny-exchange", "city": "new-york",
-      "topics": ["investing", "markets"],
+      "topics": ["investing", "economics"],
       "blurb": "Run a $10 million book through earnings season. Read a company's accounts for warning signs, work out how much growth its price already assumes, then go long or short before the report. Trade the session as it reacts, with options and index hedges as you rise. Lose 10% and the risk desk closes you down.",
       "entryBlurb": "Read a company's numbers, guess if its stock will jump or drop on the news, and trade it live from your own desk!",
       "entry": {}, "advanced": {},
@@ -34,7 +35,7 @@
     },
     {
       "id": "fantasy-league", "name": "Fantasy Stock League", "kind": "fantasyLeague", "icon": "🏅", "building": "ny-investment-club", "city": "new-york",
-      "topics": ["investing", "risk"],
+      "topics": ["investing"],
       "blurb": "Draft five companies like a fantasy sports team, then race a twelve-week season against two rival managers and the club's Index team. Scandals are injuries, slumps hit whole sectors, and the trade deadline asks: hold your falling star or swap?",
       "entryBlurb": "Pick a team of five companies and see how they do over a season. Can you beat the team that owns them all?",
       "entry": {}, "advanced": {},
@@ -42,7 +43,7 @@
     },
     {
       "id": "fund-manager", "name": "Fund Manager", "kind": "fundManager", "icon": "💼", "building": "ny-brokerage", "city": "new-york",
-      "topics": ["investing", "risk"],
+      "topics": ["investing"],
       "blurb": "Manage money for four clients for ten years: a young saver, someone near retirement, a first-time home buyer and a charity that must last for ever. Set each mix, choose your funds, and keep your nerve (and theirs) through a crash, an inflation spike and a surprise bill.",
       "entryBlurb": "Look after three people's savings for ten years. When the market drops, help them stay calm!",
       "entry": {}, "advanced": {},
@@ -50,7 +51,7 @@
     },
     {
       "id": "trading-floor", "name": "Trading Floor Frenzy", "kind": "tradingFloor", "icon": "📈", "building": "ny-exchange", "city": "new-york",
-      "topics": ["investing", "markets"],
+      "topics": ["investing", "economics"],
       "blurb": "Three days on the trading floor. Hold a stock to own it and let go to sell while the news flashes, and every trade pays a fee. A ghost investor bought the index at the opening bell and never trades. Can you beat it?",
       "entryBlurb": "Buy and sell stocks as the news flashes. Can you beat the investor who just buys and waits?",
       "entry": {}, "advanced": {},

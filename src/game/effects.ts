@@ -25,7 +25,8 @@ export type SfxName =
   | 'bill'
   | 'jump'
   | 'door'
-  | 'horn';
+  | 'horn'
+  | 'bell';
 
 export type Effect =
   | { type: 'toast'; text: string; icon?: string; tone?: 'good' | 'bad' | 'info' | 'gold' }

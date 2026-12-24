@@ -1,5 +1,5 @@
 /**
- * First-play coaching for the six city sims. Each sim is split into stages (the screens you meet in
+ * First-play coaching for the city sims. Each sim is split into stages (the screens you meet in
  * order); the first time a stage comes up in a world, its steps play one at a time, each pointing at
  * the real control it talks about, with the sim paused underneath. "How to play" in a sim's top bar
  * plays the stage you are on again. Shown stages are kept in `progress.tipsShown` as `guide:<id>:<stage>`.
@@ -13,6 +13,8 @@
  */
 import { docks, picked } from './docksRun';
 import { cafe } from './cafeRun';
+import { ipo } from './ipoRun';
+import { allIn, deal, fairRow, landed, priceOf } from '@/game/sims/ipoBell';
 import { answered, openOffer } from '@/game/sims/cafeCash';
 import { desk } from './deskRun';
 import { auction } from './auctionRun';
@@ -156,6 +158,45 @@ export const SIM_TUTORIALS: Record<string, TutorialStage[]> = {
       when: () => auction.run?.phase === 'result',
       ready: '.au-go',
       steps: [{ title: 'Five years on', text: 'Whoever bought it, you see how the deal did five years on: whether it beat the hurdle, and whether the return came from profit growth, paying down debt or selling at a higher multiple.', entry: 'You see what the company was really worth and what your money turned into after five years.' }],
+    },
+  ],
+
+  'ipo-bell': [
+    {
+      id: 'wall',
+      when: () => ipo.run?.phase === 'book' && landed(ipo.run).length >= 4,
+      ready: '.ib-foot',
+      steps: [
+        { title: 'The wall of prices', text: 'Each block is a buyer. Its row is the most they will pay, and its width is how many shares they ask for. Blocks above the gold bar are in, and they all pay the price on the bar.', entry: 'Each block is a buyer who wants shares. The higher the block, the more they will pay. Everyone above the gold bar gets to buy.' },
+        { at: '.ib-meter', only: 'entry', title: 'Green stays, orange goes', text: 'Green buyers keep their shares. Orange buyers sell them on the first day, which pushes the price down. You want green to reach the white line.' },
+        { at: '.ib-meter', only: 'advanced', title: 'It looks fuller than it is', text: 'Gray buyers are not checked yet. Some will sell on day one, and some ask for double what they want. The white line is how many shares you have to sell.' },
+        { at: '.ib-co', title: 'Who you are selling', text: 'The first guess at the price can be wrong, and the founder always hopes for more. Trust the wall instead.', entry: 'This is the company. The founder always hopes for a high price, but the wall shows what buyers will really pay.' },
+      ],
+    },
+    {
+      id: 'check',
+      when: () => ipo.run?.phase === 'book' && !ipo.run.entry && landed(ipo.run).length >= 6,
+      ready: '.ib-foot',
+      steps: [
+        { at: '.ib-next-check', title: 'Check a buyer', text: 'Press this, or tap any gray block and check its record. You will see if it keeps its shares and how many it really wants. Checks are limited, so use them on big orders near your price.', keys: 'C checks the biggest gray order.', do: () => !!ipo.run && (ipo.run.phase !== 'book' || deal(ipo.run).orders.some((o) => o.known)) },
+        { at: '.ib-first', title: 'First in line', text: 'You can fill three buyers completely before the rest are cut back. Give those places to keepers: more shares with them means a steadier first day.' },
+      ],
+    },
+    {
+      id: 'price',
+      when: () => ipo.run?.phase === 'book' && allIn(ipo.run),
+      ready: '.ib-price',
+      steps: [
+        { at: '.ib-price', only: 'entry', title: 'Find the best price', text: '', say: () => (ipo.run ? `Move the bar until it says ${`$${priceOf(deal(ipo.run), fairRow(landed(ipo.run), deal(ipo.run).shares))}`}. That is the highest price where green buyers want every share.` : ''), do: () => !!ipo.run && (ipo.run.phase !== 'book' || deal(ipo.run).row === fairRow(landed(ipo.run), deal(ipo.run).shares)) },
+        { at: '.ib-foot', only: 'advanced', title: 'Set the price', text: 'Aim for the highest row where keepers take all the shares, and drop it a row if bad news hits. You can ring the bell early once you are sure.' },
+        { at: '.ib-ring', only: 'entry', title: 'Ring the bell!', text: 'That closes the orders and opens the shares for everyone to trade.', do: () => ipo.run?.phase !== 'book' },
+      ],
+    },
+    {
+      id: 'shoe',
+      when: () => ipo.run?.phase === 'shoe',
+      ready: '.ib-shoe',
+      steps: [{ at: '.ib-shoe', title: 'The extra shares', text: 'The bank sold 15% more shares than there are, and now has to hand them over. Compare the two prices. Buying in the market also holds a falling price up.' }],
     },
   ],
 

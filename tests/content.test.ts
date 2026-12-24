@@ -11,6 +11,7 @@ import { CITIES } from '@/world/cities';
 import quests from '@/data/quests.json';
 import { buildTeacherReport, topicBand } from '@/game/progress/report';
 import { createWorld } from '@/game/world';
+import { TOPIC_INFO } from '@/game/topics';
 
 const root = join(import.meta.dirname, '..');
 const src = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -26,6 +27,9 @@ const OUTDOOR = new Set([...src('src/world/builders/sceneBuilder.ts').matchAll(/
 const buildingIds = new Set(Object.values(CITIES).flatMap((c) => c.buildings.map((b) => b.id)));
 
 describe('content references', () => {
+  it('every activity topic has a name to show', () => {
+    expect(ACTIVITIES.flatMap((a) => a.topics.filter((k) => !TOPIC_INFO[k]).map((k) => `${a.id}: ${k}`))).toEqual([]);
+  });
   it('activity ids are unique', () => {
     expect(new Set(ACTIVITIES.map((a) => a.id)).size).toBe(ACTIVITIES.length);
   });

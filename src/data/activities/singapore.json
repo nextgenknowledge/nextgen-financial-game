@@ -34,7 +34,7 @@
     },
     {
       "id": "disaster-year", "name": "Disaster Year", "kind": "disasterYear", "icon": "🛡", "building": "insurance-office", "city": "singapore",
-      "topics": ["insurance", "risk"],
+      "topics": ["insurance"],
       "blurb": "Six seasons on a board of everyday risks. Pick your cover for phone, car, health, renters and floods, trading premium against deductible, coinsurance and the most you could pay. Health plans only change in open enrollment, and flood cover has a waiting period, so plan before the forecast turns.",
       "entryBlurb": "Roll across a board full of surprises! Pick which insurance to buy before each season and see what it saves you.",
       "entry": {}, "advanced": {},

@@ -690,6 +690,21 @@
         "Never bet so much that one mistake ends the game."
       ]
     },
+    "ipo-bell": {
+      "ideas": [
+        "In an IPO a company sells shares to the public for the first time. A bank collects orders and sets one price for everyone.",
+        "Demand on paper is not demand that lasts. Some buyers ask for more than they want, and some sell the same day.",
+        "A small first day gain is fair pay for the buyers' risk. A huge one means the company sold its shares too cheaply."
+      ],
+      "concepts": [
+        "share",
+        "supply-and-demand"
+      ],
+      "entry": [
+        "A share is a small piece of a company.",
+        "A good price is one where people still want to keep what they bought tomorrow."
+      ]
+    },
     "corner-cafe-cash": {
       "ideas": [
         "Profit and cash are different. A job counts as profit the day you do it, but the money may arrive weeks later.",

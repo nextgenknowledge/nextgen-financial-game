@@ -38,6 +38,8 @@ import { updateGoalMarker } from './goal';
 import { getOff } from '@/world/ParkedVehicles';
 import { WorldActivityRunner } from '@/activities/world/WorldActivityRunner';
 import { RoadTripRunner, RoadTripBeacons } from '@/activities/world/roadTrip';
+import { IpoScene } from '@/activities/world/IpoScene';
+import { IPO_SCENE } from '@/activities/world/ipoRun';
 import { CafeScene } from '@/activities/world/CafeScene';
 import { CAFE_SCENE } from '@/activities/world/cafeRun';
 import { DocksScene } from '@/activities/world/DocksScene';
@@ -178,7 +180,7 @@ export default function GameView() {
 
   const home = interior?.startsWith('home:') ? interior.slice(5) : null;
   const building = interior && !home ? buildingById(interior)?.building : null;
-  const shift = interior === CAFE_SCENE || interior === DOCKS_SCENE || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
+  const shift = interior === IPO_SCENE || interior === CAFE_SCENE || interior === DOCKS_SCENE || interior === DESK_SCENE || interior === STORM_SCENE || interior === LOAN_SCENE || interior === AUCTION_SCENE || interior === STREET_SCENE;
   const indoors = !!building || !!home || shift;
   const sceneKey = voyage ? `voyage:${voyage.from}>${voyage.to}:${difficulty}` : `${location}:${interior ?? ''}:${difficulty}`;
 
@@ -222,6 +224,8 @@ export default function GameView() {
               <LoanScene />
             ) : interior === AUCTION_SCENE ? (
               <AuctionScene />
+            ) : interior === IPO_SCENE ? (
+              <IpoScene />
             ) : interior === CAFE_SCENE ? (
               <CafeScene />
             ) : interior === DOCKS_SCENE ? (

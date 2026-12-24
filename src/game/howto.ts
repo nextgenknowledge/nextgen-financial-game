@@ -255,6 +255,22 @@ export const HOW_TO: Record<string, HowTo> = {
       { label: 'Underlined words', does: 'Point at or tap one for a plain definition.' },
     ],
   },
+  ipoBell: {
+    goal: 'Open each company at a price buyers will still be happy with at the end of the day.',
+    steps: [
+      'Orders land on the wall as blocks. A block is as wide as the shares it asks for, and sits on the row of the most it will pay. Everyone at or above the gold bar is in, and they all pay the same price.',
+      'The wall looks fuller than it is. Fast traders sell on day one, and some buyers ask for double what they want. Check a record to see who keeps their shares and what they really want.',
+      'The best price is usually the highest row where keepers alone take every share. Leave them a little to gain: 5 to 18% on day one is fair.',
+      'Put up to three keepers first in line. They get all the shares they want before anyone else is cut back.',
+      'Bad news can hit while the book is open. Every buyer drops a row, so look at your price again.',
+      'You sell 15% more shares than there are. Halfway through day one, buy them in the market if the price has dropped, or take them from the company if it has gone up.',
+    ],
+    controls: [
+      { label: 'Move the price', key: 'Up and Down', does: 'Drag the gold bar, tap a row, or use + and −.' },
+      { label: 'Tap a block', key: 'C to check', does: 'See who it is, check their record, or put them first in line.' },
+      { label: 'Ring the bell', key: 'Space', does: 'Closes the book and opens the shares at your price.' },
+    ],
+  },
   cafeCash: {
     goal: 'Grow the café over twelve weeks without the cash tank running dry.',
     steps: [
@@ -1216,6 +1232,14 @@ export const EASY_HOW_TO: Record<string, { goal: string; steps: { icon: string; 
       { icon: '💬', text: 'Ask founders questions. Green answers are good signs and red answers are warnings.' },
       { icon: '💵', text: 'Put money into several good ones. Most startups fail, so do not bet on just one.' },
       { icon: '🚀', text: 'Put in more when a fast grower needs it, and sell slow ones when a buyer turns up.' },
+    ],
+  },
+  ipoBell: {
+    goal: 'Pick a fair price for each new company, then ring the bell.',
+    steps: [
+      { icon: '🟩', text: 'Green buyers keep their shares. Orange buyers sell them on the first day.' },
+      { icon: '⬆️', text: 'Move the gold bar up. Stop at the highest price where green buyers still want all the shares.' },
+      { icon: '📣', text: 'Ring the bell and watch. If the price goes up a little, everyone is happy!' },
     ],
   },
   cafeCash: {

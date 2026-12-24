@@ -304,6 +304,7 @@
         }
       ]
     },
+    {"id": "ny-listing-hall", "name": "Listing Hall", "icon": "📣", "pos": [-44, 44], "size": [20, 16, 15], "door": "north", "style": "civic", "colors": {"wall": "#d6c8a8", "roof": "#3a3f4a", "trim": "#f4f1ea", "accent": "#c0913c"}, "blurb": "Where companies sell their shares to the public for the first time.", "entryBlurb": "Help new companies sell their first shares!", "interior": {"floor": "#c8bda6", "wall": "#ece3cf", "theme": "bank"}, "interiorKind": "bank-hall", "stations": [{"activity": "ipo-bell", "label": "IPO Bell", "icon": "📣", "npc": "banker"}], "entryStations": [{"activity": "ipo-bell", "label": "IPO Bell", "icon": "📣", "npc": "banker"}]},
     {
       "id": "ny-theater",
       "name": "Startup Pitch Theater",

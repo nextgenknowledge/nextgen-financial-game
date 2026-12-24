@@ -187,6 +187,10 @@ export function playSfx(name: SfxName) {
       noise(o, now, 0.12, 0.12, 400);
       tone(o, midiHz(76), now + 0.05, 0.1, { type: 'sine', vol: 0.1 });
       break;
+    case 'bell':
+      // A brass bell: inharmonic partials with a long tail, struck three times
+      for (const s of [0, 0.42, 0.84]) [523, 1254, 1569, 2092].forEach((f, i) => tone(o, f, now + s, 0.04, { type: 'sine', vol: 0.16 / (i + 1), attack: 0.004, release: 1.3 / (i + 1) }));
+      break;
     case 'horn':
       tone(o, 330, now, 0.3, { type: 'sawtooth', vol: 0.06, filter: 1200 });
       tone(o, 415, now, 0.3, { type: 'sawtooth', vol: 0.05, filter: 1200 });

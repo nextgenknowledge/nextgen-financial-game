@@ -5,6 +5,7 @@ import { AuctionHud } from '@/activities/world/AuctionHud';
 import { LoanHud } from '@/activities/world/LoanHud';
 import { StormHud } from '@/activities/world/StormHud';
 import { StreetHud } from '@/activities/world/StreetHud';
+import { IpoHud } from '@/activities/world/IpoHud';
 import { CafeHud } from '@/activities/world/CafeHud';
 import { DocksHud } from '@/activities/world/DocksHud';
 import { SimTutorial } from '@/activities/world/SimTutorial';
@@ -61,6 +62,7 @@ export function HUD() {
   const shiftId = useUI((s) => (JOB_BY_ID.has(s.worldActivity?.id ?? '') ? s.worldActivity!.id : null));
   const shift = !!shiftId;
   const road = useUI((s) => s.worldActivity?.id === 'road-trip');
+  const ipo = useUI((s) => s.worldActivity?.id === 'ipo-bell');
   const cafe = useUI((s) => s.worldActivity?.id === 'corner-cafe-cash');
   const docks = useUI((s) => s.worldActivity?.id === 'trade-docks');
   const desk = useUI((s) => s.worldActivity?.id === 'earnings-desk');
@@ -72,7 +74,7 @@ export function HUD() {
   return (
     // Same layout as the earlier Fin-City build: settings top left, map top right, phone bottom
     // right, Narwhal bottom left. Everything else lives in the phone.
-    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', (desk || docks || cafe || loan || storm || street || auction) && 'on-desk')}>
+    <div className={cls('hud', 'classic', world.difficulty === 'entry' && 'entry-mode', talking && 'talking', shift && 'on-shift', (desk || docks || cafe || ipo || loan || storm || street || auction) && 'on-desk')}>
       <div className="hud-region r-tl">
         <div className="tl-row">
           <TopLeftButtons />
@@ -112,6 +114,7 @@ export function HUD() {
       {desk && <DeskTerminal />}
       {docks && <DocksHud />}
       {cafe && <CafeHud />}
+      {ipo && <IpoHud />}
       {auction && <AuctionHud />}
       {loan && <LoanHud />}
       {storm && <StormHud />}
