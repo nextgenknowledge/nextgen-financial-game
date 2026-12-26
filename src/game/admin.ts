@@ -10,7 +10,7 @@ import { finishQuestsForAdmin, unlockLocation } from './progress/quests';
 import outfits from '@/data/shop/outfits.json';
 
 /** SHA-256 of `fincity-admin:` + the code (uppercase, dashes kept). */
-export const ADMIN_HASH = 'e025b5a0ce085cfffdb882f3baed6fdff0ac5d6c6da261dc6ca8b6734852ba9f';
+export const ADMIN_HASH = 'f067d28cd883e583ce14b3a15c6d0bde37ec8ea5b8adf9f9094c98f90fae6bd8';
 
 /** Tidy what was typed: case, spaces and missing dashes don't matter. */
 export function normalizeCode(raw: string): string {
