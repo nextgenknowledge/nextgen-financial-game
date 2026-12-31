@@ -55,8 +55,8 @@ export default function PrivacyPage() {
           (hashed) form of your connection&apos;s address to limit sign-ups and spot one person entering many times.
         </p>
         <p>
-          Only nicknames and scores are shown on the leaderboard. Names and contact details are seen only by the two NextGen
-          Knowledge organizers, and are used only to check entries and contact winners. Winners are announced by nickname unless
+          Only nicknames and scores are shown on the leaderboard. Entries and scores are kept in our database on Cloudflare and in
+          a private Google Sheet. Names and contact details are seen only by the two NextGen Knowledge organizers, and are used only to check entries and contact winners. Winners are announced by nickname unless
           they agree to share their name.
         </p>
 

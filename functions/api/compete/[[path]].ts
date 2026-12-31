@@ -9,6 +9,7 @@ import { organizerEmail, type CompeteEnv } from '../../_lib/compete/security';
 interface Ctx {
   request: Request;
   env: CompeteEnv;
+  waitUntil: (p: Promise<unknown>) => void;
 }
 
 const LOCAL = new Set(['localhost', '127.0.0.1']);
@@ -19,9 +20,9 @@ const deps = liveDeps((req, env, now) => {
   return organizerEmail(req, env, now);
 });
 
-export async function onRequest({ request, env }: Ctx) {
+export async function onRequest({ request, env, waitUntil }: Ctx) {
   try {
-    return await handle(request, env, deps);
+    return await handle(request, env, deps, (p) => waitUntil(p));
   } catch {
     return new Response(JSON.stringify({ error: 'Something went wrong. Try again.' }), { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }

@@ -13,6 +13,7 @@ import { RUN_MS, STEPS, clock, makeRun, secureRand, stepAt, type Day, type Rand 
 import { ADMIN_COOKIE, ADMIN_DAYS, PLAYER_COOKIE, adminToken, codeMatches, cookie, ipHash, isAdmin, limitLeft, randomId, readCookie, sha256, turnstileOk, useLimit, type CompeteEnv } from './security';
 import { SHARES, buy, closeDay, newBook, results, sell, value, type Book, type Fill } from './trade';
 import { organizer } from './organizer';
+import { syncSheet } from './sheet';
 
 export interface Deps {
   now: () => number;
@@ -182,6 +183,7 @@ export async function credit(db: D1Database, run: RunRow) {
   }
   await db.batch([
     db.prepare('UPDATE runs SET counted = 1, entrant_id = ? WHERE id = ?').bind(entrantId, run.id),
+    db.prepare('UPDATE entrants SET rev = rev + 1 WHERE id = ?').bind(entrantId),
     db
       .prepare('UPDATE entrants SET best_return = ?, best_at = ?, best_run = ? WHERE id = ? AND disqualified = 0 AND (best_return IS NULL OR best_return < ?)')
       .bind(run.final_return, run.finished_at ?? run.ends_at, run.id, entrantId, run.final_return),
@@ -234,7 +236,20 @@ export function contactKey(raw: string) {
 
 /* ---------- the handler ---------- */
 
-export async function handle(req: Request, env: CompeteEnv, deps: Deps): Promise<Response> {
+/** Routes after which the Google Sheet may have something new to hear, or to say. */
+const SHEET_ROUTES = new Set(['POST enter', 'POST finish', 'POST organizer/disqualify', 'POST organizer/purge']);
+
+/** Answers a request, then brings the Google Sheet up to date in the background (`later`). */
+export async function handle(req: Request, env: CompeteEnv, deps: Deps, later: (work: Promise<unknown>) => void = () => {}): Promise<Response> {
+  const res = await answer(req, env, deps);
+  const url = new URL(req.url);
+  const key = `${req.method} ${url.pathname.replace(/^\/api\/compete\/?/, '').replace(/\/$/, '')}`;
+  const changed = SHEET_ROUTES.has(key);
+  if (env.COMPETE_DB && env.COMPETE_SHEET_URL && res.ok && (changed || (key === 'GET status' && !url.searchParams.get('lite')))) later(syncSheet(env.COMPETE_DB, env, deps.now, changed, deps.fetcher));
+  return res;
+}
+
+async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
   const route = url.pathname.replace(/^\/api\/compete\/?/, '').replace(/\/$/, '');
   const now = deps.now();
@@ -254,6 +269,7 @@ export async function handle(req: Request, env: CompeteEnv, deps: Deps): Promise
   }
 
   // Until the database is connected, the contest is simply "coming soon"
+  if (!db && route === 'admin') return json({ error: "The contest's database isn't connected on Cloudflare yet, so no code can work. See docs/COMPETE.md, step 1." }, 503);
   if (!db) return route === 'status' ? json({ state: 'soon', start: null, end: null, now, board: [], me: { admin: false }, assets: publicAssets() }) : json({ error: 'coming soon' }, 403);
   await ensureSchema(db);
 
@@ -266,7 +282,7 @@ export async function handle(req: Request, env: CompeteEnv, deps: Deps): Promise
       playerId = randomId();
       cookies.push(cookie(PLAYER_COOKIE, playerId, PLAYER_DAYS * 86_400));
     }
-    await db.prepare('INSERT OR IGNORE INTO players (id, created_at, ip_hash) VALUES (?, ?, ?)').bind(playerId, now, await ipHash(req, env)).run();
+    await db.prepare('INSERT OR IGNORE INTO players (id, created_at, ip_hash) VALUES (?, ?, ?)').bind(playerId, now, await ipHash(req, db)).run();
     return playerId;
   };
 
@@ -321,8 +337,7 @@ export async function handle(req: Request, env: CompeteEnv, deps: Deps): Promise
 
     case 'POST admin': {
       if (body.logout) return json({ ok: true }, 200, {}, [cookie(ADMIN_COOKIE, '', 0, 'Strict')]);
-      const ip = await ipHash(req, env);
-      if (!env.COMPETE_ADMIN_CODE) return json({ error: 'Team access is not set up yet.' }, 503);
+      const ip = await ipHash(req, db);
       if (!(await limitLeft(db, `admin:${ip}`, ADMIN_TRIES, now)) || !(await limitLeft(db, 'admin:all', ADMIN_TRIES_ALL, now)))
         return json({ error: 'Too many wrong codes. Try again in 15 minutes.' }, 429);
       if (typeof body.code !== 'string' || body.code.length > 64 || !(await codeMatches(env, body.code))) {
@@ -330,7 +345,7 @@ export async function handle(req: Request, env: CompeteEnv, deps: Deps): Promise
         await useLimit(db, 'admin:all', ADMIN_TRIES_ALL, 86_400_000, now);
         return json({ error: 'That code is not right.' }, 401);
       }
-      return json({ ok: true }, 200, {}, [cookie(ADMIN_COOKIE, await adminToken(env.COMPETE_ADMIN_CODE, now), ADMIN_DAYS * 86_400, 'Strict')]);
+      return json({ ok: true }, 200, {}, [cookie(ADMIN_COOKIE, adminToken(body.code, now), ADMIN_DAYS * 86_400, 'Strict')]);
     }
 
     case 'POST run': {
@@ -509,7 +524,7 @@ async function enter(
   }
   if (body.agreeRules !== true) return reply({ error: 'Please agree to the contest rules.', field: 'agreeRules' }, 400);
 
-  const ip = await ipHash(req, env);
+  const ip = await ipHash(req, db);
   // Turnstile on every real entry; team tests skip it only while it isn't set up
   if (!(admin && !env.TURNSTILE_SECRET)) {
     const ok = await turnstileOk(env, typeof body.turnstile === 'string' ? body.turnstile : '', req.headers.get('CF-Connecting-IP'), deps.fetcher);

@@ -130,6 +130,8 @@ export const api = {
   enter: (form: EntryForm) => call<{ ok: true; under13?: boolean; me?: Summary['me']; summary?: Summary | null }>('POST', 'enter', form),
 };
 
+export type Api = typeof api;
+
 export interface EntryForm {
   age: number;
   nickname?: string;

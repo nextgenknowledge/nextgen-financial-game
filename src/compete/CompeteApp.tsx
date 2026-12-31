@@ -1,12 +1,14 @@
 'use client';
 /**
  * The Fin City trading competition page (fincity.dev/compete). No 3D world here, so it loads
- * fast on phones and school laptops. Coming soon until the team sets the dates on the server;
+ * fast on phones and school laptops. Until the team sets the dates on the server it shows the
+ * trading screen itself, blurred and playing a pretend market, behind a Coming soon card;
  * the team can test everything with their admin code (Team access), and those runs and entries
  * only ever go on the test leaderboard.
  */
-import { useCallback, useEffect, useState } from 'react';
-import { ApiError, PRIZES, api, money, pct, type Status, type Summary } from './api';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ApiError, PRIZES, api, money, pct, type PublicAsset, type Status, type Summary } from './api';
+import { demoMarket } from './demo';
 import { Trading } from './Trading';
 import { EntryFlow } from './EntryFlow';
 import './compete.css';
@@ -71,6 +73,54 @@ export function CompeteApp() {
       </main>
     );
 
+  const teamAccess = team && (
+    <TeamAccess
+      onClose={() => setTeam(false)}
+      onOk={() => {
+        setTeam(false);
+        load();
+      }}
+    />
+  );
+
+  if (status?.state === 'soon' && !status.me.admin)
+    return (
+      <main className="ct-page ct-page-play ct-page-soon">
+        <SoonGame assets={status.assets} />
+        <div className="ct-soon-veil">
+          <section className="ct-panel ct-soon" aria-labelledby="ct-soon-title">
+            <img src={`${BASE}/brand/fin-city-logo-cut.webp`} alt="Fin City" />
+            <p className="ct-soon-name">Trading Competition</p>
+            <h1 id="ct-soon-title" className="ct-pixel">
+              Coming soon
+            </h1>
+            <p>
+              Trade five one-minute days of made-up stocks, coins and news with $10,000 of pretend money. The three highest returns
+              win <b>${PRIZES[0]}</b>, <b>${PRIZES[1]}</b> and <b>${PRIZES[2]}</b>.
+            </p>
+            <p className="ct-muted">Free to play. Ages 13 and up can win, with a parent&apos;s OK if under 18.</p>
+            {error && (
+              <p className="ct-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="ct-row-btns">
+              <a className="ct-btn" href={`${BASE}/`}>
+                Back to Fin City
+              </a>
+              <button className="ct-btn" onClick={() => setTeam(true)}>
+                Team access
+              </button>
+            </div>
+            <p className="ct-soon-links">
+              <a href={`${BASE}/compete/rules/`}>Contest rules</a> · <a href={`${BASE}/privacy/`}>Privacy</a>
+            </p>
+          </section>
+        </div>
+        {teamAccess}
+      </main>
+    );
+
   return (
     <main className="ct-page">
       <div className="ct-wrap">
@@ -130,18 +180,7 @@ export function CompeteApp() {
         {view.k === 'home' && status && (
           <>
             <Prizes />
-            {status.state === 'soon' && !status.me.admin && (
-              <section className="ct-panel ct-soon">
-                <h2 className="ct-pixel">Coming soon</h2>
-                <p>
-                  A free day-trading contest. Everyone starts with $10,000 of pretend money and trades five one-minute days of
-                  made-up stocks, coins and news. The highest total return wins. Play as many times as you like: only your best run
-                  counts.
-                </p>
-                <p className="ct-muted">The start date will be announced here. Ages 13 and up can win, with a parent&apos;s OK if under 18.</p>
-              </section>
-            )}
-            {(status.state !== 'soon' || status.me.admin) && <Countdown status={status} />}
+            <Countdown status={status} />
             {canPlay && (
               <section className="ct-play">
                 <button className="ct-btn ct-btn-big" onClick={play}>
@@ -162,7 +201,7 @@ export function CompeteApp() {
                 <p>Thanks for playing. Winners are contacted within a few days and announced by nickname.</p>
               </section>
             )}
-            {(status.state !== 'soon' || status.me.admin) && <Board status={status} />}
+            <Board status={status} />
           </>
         )}
 
@@ -180,16 +219,22 @@ export function CompeteApp() {
         </footer>
       </div>
 
-      {team && (
-        <TeamAccess
-          onClose={() => setTeam(false)}
-          onOk={() => {
-            setTeam(false);
-            load();
-          }}
-        />
-      )}
+      {teamAccess}
     </main>
+  );
+}
+
+/** The real trading screen on a pretend market, for show: it can't be clicked, tabbed to or read out. */
+function SoonGame({ assets }: { assets: PublicAsset[] }) {
+  const [round, setRound] = useState(0);
+  // Status is asked for again every 30 seconds; the assets never change, so keep the first list
+  const [list] = useState(assets);
+  const demo = useMemo(() => demoMarket(list, matchMedia('(prefers-reduced-motion: reduce)').matches), [list, round]); // eslint-disable-line react-hooks/exhaustive-deps
+  const again = useCallback(() => setRound((r) => r + 1), []);
+  return (
+    <div className="ct-soon-game" inert aria-hidden>
+      <Trading key={round} assets={list} test={false} demo={demo} onDone={again} onQuit={again} onError={again} />
+    </div>
   );
 }
 

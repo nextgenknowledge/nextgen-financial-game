@@ -25,7 +25,6 @@
 .ct-prize-2 { background: #eef1f6; }
 .ct-prize-3 { background: #f7e2cf; }
 
-.ct-soon h2 { color: var(--navy-700); }
 .ct-banner { background: #fff1c2; padding: 10px 14px; font-size: 0.95rem; }
 .ct-when { color: #fff; margin: 0; }
 .ct-when b { color: var(--gold); font-size: 1.15rem; }
@@ -160,6 +159,17 @@
 .ct-tag-confirmed { background: #c8f0d2; }
 .ct-tag-rumor { background: #ffe7a8; }
 .ct-tag-world { background: #d8e6ff; }
+
+/* ---------- coming soon: the trading screen, blurred, behind a card ---------- */
+.ct-page-soon.ct-page { overflow: hidden; }
+.ct-soon-game { position: absolute; inset: 0; overflow: hidden; filter: blur(4px); pointer-events: none; user-select: none; }
+.ct-soon-veil { position: absolute; inset: 0; overflow: auto; display: flex; padding: 16px; background: rgba(11, 20, 51, 0.25); }
+.ct-soon { width: min(460px, 100%); margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ct-soon p { margin: 0; }
+.ct-soon h1 { margin: 0; font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; color: var(--navy-700); }
+.ct-soon img { width: 150px; height: auto; }
+.ct-soon-name { font-weight: 900; font-size: 1.1rem; }
+.ct-soon-links { font-size: 0.9rem; }
 
 @media (max-width: 1000px) {
   .ct-page-play { overflow: auto; }

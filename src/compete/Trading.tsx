@@ -7,7 +7,7 @@
  * Reconnecting and picks the same run back up.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, CARD_MS, DAY_MS, DAY_NAMES, START_CASH, STEP_MS, api, money, pct, price, type BookView, type Headline, type PublicAsset, type Summary } from './api';
+import { ApiError, CARD_MS, DAY_MS, DAY_NAMES, START_CASH, STEP_MS, api, money, pct, price, type Api, type BookView, type Headline, type PublicAsset, type Summary } from './api';
 
 interface Props {
   assets: PublicAsset[];
@@ -15,6 +15,8 @@ interface Props {
   onDone: (s: Summary) => void;
   onQuit: () => void;
   onError: (msg: string) => void;
+  /** The Coming soon page's pretend market. The screen only plays along: no keys, nothing saved. */
+  demo?: Pick<Api, 'start' | 'tick' | 'order' | 'finish'>;
 }
 
 interface FeedItem extends Headline {
@@ -24,7 +26,8 @@ interface FeedItem extends Headline {
 const RUN_KEY = 'fc-compete-run';
 const TAG_LABEL = { confirmed: 'Confirmed', rumor: 'Rumor', world: 'World' } as const;
 
-export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
+export function Trading({ assets, test, onDone, onQuit, onError, demo }: Props) {
+  const client = demo ?? api;
   const [run, setRun] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState(0);
   const [day, setDay] = useState(0);
@@ -46,7 +49,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
   // Start a run, or rejoin the one already going
   useEffect(() => {
     let off = false;
-    api
+    client
       .start()
       .then((r) => {
         if (off) return;
@@ -54,14 +57,14 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
         setRun(r.run);
         setStartedAt(r.startedAt);
         try {
-          localStorage.setItem(RUN_KEY, r.run);
+          if (!demo) localStorage.setItem(RUN_KEY, r.run);
         } catch {}
       })
       .catch((e: Error) => onError(e.message));
     return () => {
       off = true;
     };
-  }, [onError]);
+  }, [onError, client, demo]);
 
   const finish = useCallback(
     async (id: string) => {
@@ -69,9 +72,9 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
       finished.current = true;
       for (let i = 0; i < 20; i++) {
         try {
-          const s = await api.finish(id);
+          const s = await client.finish(id);
           try {
-            localStorage.removeItem(RUN_KEY);
+            if (!demo) localStorage.removeItem(RUN_KEY);
           } catch {}
           onDone(s);
           return;
@@ -83,7 +86,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
       }
       onError('Could not reach the server. Your score is saved: open the contest page again to see it.');
     },
-    [onDone, onError],
+    [onDone, onError, client, demo],
   );
 
   // Ask the server what has happened, once a second
@@ -94,7 +97,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
     let fails = 0;
     const tick = async () => {
       try {
-        const t = await api.tick(run, state.current.day, state.current.have);
+        const t = await client.tick(run, state.current.day, state.current.have);
         if (stop) return;
         fails = 0;
         setOffline(false);
@@ -133,7 +136,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
       stop = true;
       clearTimeout(timer);
     };
-  }, [run, assets, finish, onError]);
+  }, [run, assets, finish, onError, client]);
 
   // A smooth countdown between ticks
   useEffect(() => {
@@ -171,7 +174,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
       if (!run || busy || phase !== 'open') return;
       setBusy(true);
       try {
-        const r = await api.order(run, sel, side, share);
+        const r = await client.order(run, sel, side, share);
         setBook(r.book);
         const name = assets[idx[sel]]?.name;
         setNote({ text: side === 'buy' ? `Bought ${name} at ${price(r.fill.price)} (fee ${money(r.fill.fee)})` : `Sold ${name} at ${price(r.fill.price)} (fee ${money(r.fill.fee)})` });
@@ -182,11 +185,12 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
         setBusy(false);
       }
     },
-    [run, busy, phase, sel, assets, idx],
+    [run, busy, phase, sel, assets, idx, client],
   );
 
   // Keyboard: arrows to pick, 1 2 3 to buy, S to sell
   useEffect(() => {
+    if (demo) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.('input, textarea, select') || confirmQuit) return;
       const list = assets.filter((a) => a.kind === tab);
@@ -207,7 +211,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [assets, tab, sel, order, confirmQuit]);
+  }, [assets, tab, sel, order, confirmQuit, demo]);
 
   useEffect(() => {
     if (!note) return;
@@ -216,7 +220,7 @@ export function Trading({ assets, test, onDone, onQuit, onError }: Props) {
   }, [note]);
 
   const quit = async () => {
-    if (run) await api.finish(run, true).catch(() => {});
+    if (run) await client.finish(run, true).catch(() => {});
     try {
       localStorage.removeItem(RUN_KEY);
     } catch {}

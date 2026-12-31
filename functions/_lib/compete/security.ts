@@ -1,14 +1,18 @@
 /**
  * Cookies, the team admin code, rate limits, Turnstile and Cloudflare Access for the trading
- * competition. Server only. The admin code lives only in the COMPETE_ADMIN_CODE secret: a
- * correct code signs the browser in with an HttpOnly cookie for 7 days, signed with the code
- * itself, so changing the code signs everyone out.
+ * competition. Server only. Like the game's own admin code, only a hash of the contest code is
+ * kept here, so reading the source doesn't give it away (a COMPETE_ADMIN_CODE secret, if one is
+ * set, replaces it). A correct code signs the browser in for 7 days with an HttpOnly cookie that
+ * holds it, checked again on every request, so changing the code signs everyone out.
  */
 import type { D1Database } from './db';
 
 export interface CompeteEnv {
   COMPETE_DB?: D1Database;
+  /** Optional: a different team code from the one hashed below. */
   COMPETE_ADMIN_CODE?: string;
+  /** The team's Google Sheet web app link, with its key. Without it nothing is sent there. */
+  COMPETE_SHEET_URL?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_SITE_KEY?: string;
   /** Cloudflare Access team domain, e.g. "nextgen.cloudflareaccess.com". */
@@ -20,6 +24,9 @@ export interface CompeteEnv {
   /** Local testing only: the organizer email to use on localhost. Never set on Cloudflare. */
   ORGANIZER_DEV_EMAIL?: string;
 }
+
+/** SHA-256 of `fincity-compete:` + the team code (capitals and digits only). */
+const ADMIN_CODE_HASH = '237962251e14f5e437c91326f5014eb330da56bd8b3f8ec0563f97f6c321d22c';
 
 export const PLAYER_COOKIE = 'fc_cp';
 export const ADMIN_COOKIE = 'fc_ca';
@@ -64,33 +71,34 @@ export function cookie(name: string, value: string, maxAge: number, sameSite: 'L
   return `${name}=${encodeURIComponent(value)}; Path=${COOKIE_PATH}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=${sameSite}`;
 }
 
-/** The admin session cookie's value: expiry and a signature over it. */
-export async function adminToken(code: string, now: number) {
-  const exp = now + ADMIN_DAYS * 86_400_000;
-  return `${exp}.${await hmac(code, `fincity-compete-admin:${exp}`)}`;
+/** Capitals, spaces and dashes in a typed code don't matter. */
+const normalize = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const hashCode = (code: string) => sha256(`fincity-compete:${normalize(code)}`);
+
+/** Checks a typed admin code, comparing hashes so length leaks nothing. */
+export async function codeMatches(env: CompeteEnv, typed: string) {
+  if (!normalize(typed)) return false;
+  return sameText(await hashCode(typed), env.COMPETE_ADMIN_CODE ? await hashCode(env.COMPETE_ADMIN_CODE) : ADMIN_CODE_HASH);
 }
+
+/** The admin session cookie's value: when it ends, and the code. */
+export const adminToken = (code: string, now: number) => `${now + ADMIN_DAYS * 86_400_000}.${normalize(code)}`;
 
 export async function isAdmin(req: Request, env: CompeteEnv, now: number) {
-  const code = env.COMPETE_ADMIN_CODE;
-  const token = readCookie(req, ADMIN_COOKIE);
-  if (!code || !token) return false;
-  const [exp, sig] = token.split('.');
-  if (!exp || !sig || !(+exp > now)) return false;
-  return sameText(sig, await hmac(code, `fincity-compete-admin:${exp}`));
+  const [exp, code] = (readCookie(req, ADMIN_COOKIE) ?? '').split('.');
+  return !!code && +exp > now && codeMatches(env, code);
 }
 
-/** Checks a typed admin code against the secret, comparing hashes so length leaks nothing. */
-export async function codeMatches(env: CompeteEnv, typed: string) {
-  const code = env.COMPETE_ADMIN_CODE;
-  if (!code || !typed) return false;
-  const norm = (s: string) => s.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return sameText(await sha256(norm(typed)), await sha256(norm(code)));
-}
-
-/** A one-way fingerprint of the connection, for limits and spotting duplicate sign-ups. */
-export async function ipHash(req: Request, env: CompeteEnv) {
+/** A one-way fingerprint of the connection, for limits and spotting duplicate sign-ups. Its salt is random and stays in the database. */
+export async function ipHash(req: Request, db: D1Database) {
+  const read = () => db.prepare("SELECT value FROM settings WHERE key = 'salt'").first<{ value: string }>();
+  let salt = await read();
+  if (!salt) {
+    await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('salt', ?)").bind(randomId()).run();
+    salt = (await read())!;
+  }
   const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-  return (await hmac(env.COMPETE_ADMIN_CODE ?? 'fincity', `ip:${ip}`)).slice(0, 24);
+  return (await hmac(salt.value, `ip:${ip}`)).slice(0, 24);
 }
 
 /**

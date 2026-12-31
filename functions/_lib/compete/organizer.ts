@@ -6,6 +6,7 @@
 import { ASSETS } from './assets';
 import type { D1Database } from './db';
 import { stepAt, type Day } from './market';
+import { setDisqualified } from './sheet';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -226,8 +227,7 @@ export async function organizer(route: string, req: Request, db: D1Database, now
     case 'POST disqualify': {
       const id = String(body.id ?? '');
       const undo = body.undo === true;
-      const r = await db.prepare('UPDATE entrants SET disqualified = ?, dq_reason = ? WHERE id = ?').bind(undo ? 0 : 1, undo ? null : String(body.reason ?? '').slice(0, 300) || 'No reason given', id).run();
-      return r.meta?.changes ? json({ ok: true }) : json({ error: 'not found' }, 404);
+      return (await setDisqualified(db, id, !undo, String(body.reason ?? '').slice(0, 300) || 'No reason given', true)) ? json({ ok: true }) : json({ error: 'not found' }, 404);
     }
 
     case 'POST prize': {
@@ -240,7 +240,7 @@ export async function organizer(route: string, req: Request, db: D1Database, now
     case 'POST purge': {
       // 30 days after prizes are paid: forget everyone's contact details, keep the scores
       if (body.confirm !== 'DELETE') return json({ error: 'Type DELETE to confirm.' }, 400);
-      const r = await db.prepare('UPDATE entrants SET full_name = NULL, contact = NULL, parent_name = NULL, parent_contact = NULL, contacts_deleted = 1 WHERE test = ?').bind(test).run();
+      const r = await db.prepare('UPDATE entrants SET full_name = NULL, contact = NULL, parent_name = NULL, parent_contact = NULL, contacts_deleted = 1, rev = rev + 1 WHERE test = ?').bind(test).run();
       return json({ ok: true, cleared: r.meta?.changes ?? 0 });
     }
 

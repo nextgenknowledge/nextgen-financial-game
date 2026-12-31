@@ -5,7 +5,9 @@ leaderboard and never touches the game's saves or FinBucks. Its server runs as C
 Functions (`functions/api/compete/[[path]].ts`, code in `functions/_lib/compete/`) and keeps its data
 in a Cloudflare D1 database.
 
-Until the steps below are done, the page simply shows **Coming soon** and no one can play.
+Until the contest opens, the page shows the real trading screen, blurred and playing a pretend market
+(`src/compete/demo.ts`), behind a **Coming soon** card. **Nothing works, including the team code, until
+the database in step 1 is connected.**
 
 ## What the team gets
 
@@ -32,19 +34,49 @@ Then open the Pages project (fincity.dev) **> Settings > Bindings > Add > D1 dat
 
 The tables are created by themselves on the first request.
 
-## 2. Add the secrets
+## 2. The team code, and Turnstile
 
-Pages project **> Settings > Variables and Secrets**, for **Production**, type **Secret**:
+**Team code.** On fincity.dev/compete, **Team access** opens the contest before launch; those runs and
+entries are tests and only show on the test board. Only a hash of the code is in the source
+(`ADMIN_CODE_HASH` in `functions/_lib/compete/security.ts`), never the code itself. It is not the
+game's admin code. To change it without touching the source, set a `COMPETE_ADMIN_CODE` secret on
+Cloudflare, which replaces it. Wrong guesses are limited.
+
+**Turnstile**, the "I am human" check, needs two values. Pages project **> Settings > Variables and
+Secrets**, for **Production**:
 
 | Name | What it is |
 | --- | --- |
-| `COMPETE_ADMIN_CODE` | The contest's team code. Not the game's admin code. It is never in the source code. Entering it on fincity.dev/compete (Team access, at the bottom) lets you play before launch; those runs and entries are tests and only show on the test board. Wrong guesses are limited. |
-| `TURNSTILE_SECRET` | From **Turnstile > Add widget** (domain `fincity.dev`, mode Managed). |
+| `TURNSTILE_SECRET` | From **Turnstile > Add widget** (domain `fincity.dev`, mode Managed). Type **Secret**. |
 | `TURNSTILE_SITE_KEY` | The site key from the same widget (a plain variable is fine). |
 
 Without the Turnstile pair, real players can't enter the leaderboard (team tests still work).
 
-## 3. Lock the Competition Manager with Cloudflare Access
+## 3. Connect the Google Sheet
+
+The **Fin City Trading Competition** sheet has a **Players** tab (one row per player: nickname, name,
+phone or email, parent details, then what every run made across the row) and a **Leaderboard** tab
+that works itself out. **Test players** and **Test leaderboard** are the same for team tests. The
+server sends each sign-up and finished run within seconds; if Google is down, it keeps them and
+sends them later.
+
+1. In the sheet: **Extensions > Apps Script**. Replace the sample code with everything in
+   [`docs/compete/competition-sheet.gs`](compete/competition-sheet.gs) and **Save**.
+2. **Deploy > New deployment**, type **Web app**, Execute as **Me**, Who has access **Anyone**.
+   Press **Deploy** and allow it. ("Anyone" only means the server can reach it: requests without the
+   private key are refused.)
+3. Reload the sheet, then **Fin City > Show connection link** and copy it.
+4. On Cloudflare, add it as a **Secret** named `COMPETE_SHEET_URL`, then redeploy.
+
+**Off the board.** Tick a player's box in Players and they leave the sheet's leaderboard at once, and
+the game's within about a minute (it checks while anyone has the contest page open). Untick to put
+them back. Disqualifying in the Competition Manager ticks the box too.
+
+The game works out scores from its own database, so changing a number in the sheet doesn't change the
+game. The sheet holds names and contact details, many of them minors': share it only with the
+organizers. **Delete contact details** in the manager clears them from the sheet as well.
+
+## 4. Lock the Competition Manager with Cloudflare Access
 
 **Zero Trust > Access > Applications > Add an application > Self-hosted**:
 
@@ -67,7 +99,7 @@ it is only for testing on a computer (`wrangler pages dev`), and only works on l
 
 Redeploy (or push a commit) after changing variables.
 
-## 4. Before launch
+## 5. Before launch
 
 1. **Switch Workers to the paid plan** (Workers Paid, about $5 a month). Every player sends a small
    request every half second during a run, and the free plan's 100,000 requests a day would run out
@@ -82,7 +114,7 @@ Redeploy (or push a commit) after changing variables.
 6. Back up the database now and then: **D1 > fincity-compete > Backups**, or
    `npx wrangler d1 export fincity-compete --remote --output compete-backup.sql`.
 
-## 5. After the close
+## 6. After the close
 
 Follow **Winners > Picking the winners** in the manager: check the top 10 in Needs a look, contact
 the top 3 (7 days to reply), get a parent's confirmation for anyone under 18, then mark each

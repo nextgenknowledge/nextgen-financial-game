@@ -1,10 +1,11 @@
 /**
  * The trading competition's Cloudflare D1 database: the few D1 types we use, and the tables,
  * created on first use (so setting up needs no command line; see docs/COMPETE.md).
- *   settings  contest start and end (empty until launch)
+ *   settings  contest start and end (empty until launch), and the salt for hashed addresses
  *   players   one row per browser (a random id in an HttpOnly cookie), linked to its entry
  *             and, for the team, a separate test entry
- *   entrants  one row per person on the leaderboard: nickname, contact details, best return
+ *   entrants  one row per person on the leaderboard: nickname, contact details, best return. `rev`
+ *             goes up with every change and `sent` is the last one the Google Sheet has
  *   runs      every run: player, times, status, the book (cash and holdings), final return
  *   days      the full secret price path and news for each day of a run
  *   orders    every trade, with the server's time and price
@@ -38,6 +39,7 @@ export const SCHEMA = [
     agreed_rules INTEGER NOT NULL, best_return REAL, best_at INTEGER, best_run TEXT, test INTEGER NOT NULL,
     disqualified INTEGER NOT NULL DEFAULT 0, dq_reason TEXT, prize_status TEXT NOT NULL DEFAULT 'not contacted',
     created_at INTEGER NOT NULL, ip_hash TEXT, contacts_deleted INTEGER NOT NULL DEFAULT 0,
+    rev INTEGER NOT NULL DEFAULT 1, sent INTEGER NOT NULL DEFAULT 0, dq_push INTEGER NOT NULL DEFAULT 0,
     UNIQUE (contact_key, test))`,
   `CREATE INDEX IF NOT EXISTS entrants_board ON entrants (test, disqualified, best_return DESC, best_at ASC)`,
   `CREATE TABLE IF NOT EXISTS runs (
