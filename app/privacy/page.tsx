@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const TITLE = 'Privacy Policy | Fin City';
 const DESCRIPTION = 'What Fin City saves, what it sends and what it never collects. No accounts, no ads and no chat.';
-const UPDATED = 'November 15, 2026';
+const UPDATED = 'December 31, 2026';
 const CONTACT = 'nextgen.knowledge123@gmail.com';
 
 export const metadata: Metadata = {
@@ -22,8 +22,9 @@ export default function PrivacyPage() {
         <p className="muted">Last updated {UPDATED}</p>
         <p>
           Fin City is a free financial literacy game made by <a href="https://nextgenknowledge.org">NextGen Knowledge</a>, a
-          student-led organization. It is built for kids and teens, so it collects as little as possible. There are no accounts,
-          no ads, no chat and no way for players to message each other.
+          student-led organization. It is built for kids and teens, so it collects as little as possible. There are no game
+          accounts, no ads, no chat and no way for players to message each other. The one place that asks for contact details is
+          the optional <a href="#compete">Trading Competition</a>, and only from players who enter it for a prize.
         </p>
 
         <h2>What stays on your device</h2>
@@ -34,8 +35,29 @@ export default function PrivacyPage() {
 
         <h2>What we never ask for</h2>
         <p>
-          Fin City never asks for a real name, email address, phone number, school, location or photo. Players pick a nickname
-          instead, and we ask them not to use their real name.
+          The game never asks for a real name, email address, phone number, school, location or photo. Players pick a nickname
+          instead, and we ask them not to use their real name. Only the Trading Competition&apos;s prize entry form, below, asks
+          for a name and a way to reach you.
+        </p>
+
+        <h2 id="compete">The Trading Competition</h2>
+        <p>
+          The Trading Competition at fincity.dev/compete is a separate page with its own pretend money and leaderboard. It never
+          touches your game saves or FinBucks. Anyone can play it. Our server runs each game, so it keeps every run: the prices
+          and headlines it showed, each trade and the result, linked to a random ID kept in a cookie on your browser.
+        </p>
+        <p>
+          To go on the leaderboard and be able to win a prize, you fill in an entry form. It asks for your age, a nickname, your
+          full name and a phone number or email (required, so we can reach you if you win). Players aged 13 to 17 also give a
+          parent or guardian&apos;s name and phone or email, and a parent must confirm before any prize is paid. Players under 13
+          can play for fun, but can&apos;t enter, and we don&apos;t ask them for any details. The form is protected by Cloudflare
+          Turnstile, which checks you aren&apos;t a bot; it loads only on the form&apos;s last step. We also keep a scrambled
+          (hashed) form of your connection&apos;s address to limit sign-ups and spot one person entering many times.
+        </p>
+        <p>
+          Only nicknames and scores are shown on the leaderboard. Names and contact details are seen only by the two NextGen
+          Knowledge organizers, and are used only to check entries and contact winners. Winners are announced by nickname unless
+          they agree to share their name.
         </p>
 
         <h2>The online leaderboard</h2>
@@ -89,6 +111,10 @@ export default function PrivacyPage() {
             send one.
           </li>
           <li>
+            <b>Trading Competition entries</b>, to run the contest, check it was played fairly and contact and pay winners. Legal
+            basis: your consent (and a parent&apos;s for players under 18), given when you enter.
+          </li>
+          <li>
             <b>Saved worlds and settings</b>, to keep your progress. These stay in your browser and are never sent to us.
           </li>
         </ul>
@@ -109,6 +135,11 @@ export default function PrivacyPage() {
             <b>Your saved worlds and settings</b>, kept in your browser&apos;s storage (IndexedDB and local storage) until you
             delete them or clear your browser&apos;s data. These never leave your device.
           </li>
+          <li>
+            <b>fc_cp</b>, a cookie set only if you play the Trading Competition (kept up to 400 days), which holds a random ID so
+            your runs and best score stay yours. The competition also keeps a note in local storage that you&apos;ve seen its how
+            to play page, and the ID of a run in progress so a refresh can rejoin it.
+          </li>
         </ul>
         <p>
           You can delete all of these by clearing fincity.dev&apos;s site data in your browser settings. You can block the
@@ -119,7 +150,8 @@ export default function PrivacyPage() {
         <p>
           Google Analytics keeps this data for no more than 14 months and then deletes it automatically. Leaderboard entries stay while a world is
           shared, and turning sharing off in the FinPhone Leaderboard app removes that world from the board. Ratings and reviews are
-          kept until we&apos;ve read them, and we delete old ones regularly.
+          kept until we&apos;ve read them, and we delete old ones regularly. Trading Competition names, phone numbers, emails and
+          parent details are deleted 30 days after the prizes are paid; nicknames and scores may stay on the final leaderboard.
         </p>
         <p>
           To have anything removed, such as a leaderboard nickname or a review, email{' '}

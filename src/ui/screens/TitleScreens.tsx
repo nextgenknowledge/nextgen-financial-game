@@ -1,4 +1,5 @@
 'use client';
+import { COMPETE_URL, loadContest, useContest } from '@/compete/contest';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUI } from '@/store/ui';
 import { playMusic, playSfx, unlockAudio } from '@/engine/audio';
@@ -263,6 +264,7 @@ export function TitleScreen() {
             <span className="hs-org-name">NextGen Knowledge</span>
           </span>
         </a>
+        <CompeteBanner />
       </header>
 
       <section className="hs-main">
@@ -393,12 +395,30 @@ export function CreditsScreen() {
               </span>
               <b style={{ marginTop: '0.6rem' }}>Privacy</b>
               <span className="muted small">
-                No accounts, no ads, no chat. Your worlds are saved only in this browser. The live site uses Google Analytics to count visits and game milestones, like finishing a first quiz, but never your nickname, world name or answers. Your nickname, level and net worth appear on the online leaderboard as you play. You can turn that off any time in the FinPhone Leaderboard app.
+                No game accounts, no ads, no chat. Your worlds are saved only in this browser. The Trading Competition is a separate page: if you enter it for a prize, it asks for your full name and a phone number or email (and a parent&apos;s for under 18s) so the team can reach winners, and keeps them only until the prizes are paid. The live site uses Google Analytics to count visits and game milestones, like finishing a first quiz, but never your nickname, world name or answers. Your nickname, level and net worth appear on the online leaderboard as you play. You can turn that off any time in the FinPhone Leaderboard app.
               </span>
             </div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Top right of the home screen: the trading competition (its own page, opened in a new tab). */
+function CompeteBanner() {
+  const state = useContest((s) => s.state);
+  useEffect(() => loadContest(), []);
+  if (state === 'closed') return null;
+  return (
+    <a className="hs-compete" href={COMPETE_URL} target="_blank" rel="noopener" title="The Fin City Trading Competition (opens in a new tab)">
+      <span className="hs-compete-icon" aria-hidden>
+        📈
+      </span>
+      <span>
+        <span className="hs-compete-title">Trading Competition</span>
+        <span className="hs-compete-sub">{state === 'open' ? 'Win a share of $300. Play now' : 'Win a share of $300. Coming soon'}</span>
+      </span>
+    </a>
   );
 }

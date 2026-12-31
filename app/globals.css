@@ -1792,6 +1792,7 @@ button.item-card { cursor: pointer; }
 .qa-btn:hover .qa-tile { transform: translateY(-2px); }
 .qa-btn:active .qa-tile { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #061233; }
 .qa-btn:focus-visible .qa-tile { outline: 3px solid var(--gold); outline-offset: 2px; }
+.qa-tag { padding: 0 4px; background: var(--gold); color: #0b1a3a; font-size: 0.58rem; font-weight: 900; line-height: 1.4; white-space: nowrap; border: 2px solid #0b1a3a; }
 .qa-name { padding: 0 5px; background: #0b1a3a; color: #fff; font-size: 0.66rem; font-weight: 800; line-height: 1.5; white-space: nowrap; }
 @media (max-height: 640px) {
   .quick-apps { gap: 6px; }
@@ -1885,7 +1886,9 @@ button.item-card { cursor: pointer; }
 }
 /* While Narwhal talks, the shortcuts fold to icons so his card never covers one */
 .hud.talking .quick-apps .qa-btn { min-width: 0; padding: 0 6px; }
-.hud.talking .quick-apps .qa-name { display: none; }
+.hud.talking .quick-apps .qa-name, .hud.talking .quick-apps .qa-tag { display: none; }
+.qa-btn .qa-tag { margin-left: auto; }
+@media (max-width: 760px) { .qa-btn .qa-tag { display: none; } }
 @media (max-height: 640px) {
   .qa-btn { height: 38px; min-width: 124px; }
   .qa-icon { width: 28px; height: 28px; font-size: 1rem; }
@@ -3428,6 +3431,14 @@ button.item-card { cursor: pointer; }
 .hs-top { position: absolute; z-index: 2; top: calc(18px + var(--safe-t)); left: calc(28px + var(--safe-l)); right: calc(28px + var(--safe-r)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; pointer-events: none; }
 .hs-top > * { pointer-events: auto; }
 .hs-org { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.7rem 0.3rem 0.3rem; color: inherit; text-decoration: none; background: rgba(4, 10, 28, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background 0.2s, border-color 0.2s; }
+.hs-compete { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; color: #fff; text-decoration: none; background: #0b1a3a; border: 3px solid #ffd23f; border-radius: 10px; box-shadow: 3px 3px 0 #061233; transition: transform 0.08s; }
+.hs-compete:hover { transform: translateY(-2px); }
+.hs-compete:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.hs-compete-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 1.3rem; background: #e5533d; border: 2px solid #061233; border-radius: 6px; }
+.hs-compete > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.hs-compete-title { font-family: var(--font-pixel); font-weight: 800; font-size: 0.9rem; color: #ffd23f; }
+.hs-compete-sub { font-weight: 800; font-size: 0.74rem; color: #dbe5ff; }
+@media (max-width: 560px) { .hs-compete-sub { display: none; } .hs-compete-title { font-size: 0.78rem; } }
 .hs-org:hover { background: rgba(10, 24, 60, 0.8); border-color: rgba(255, 210, 63, 0.6); }
 .hs-org:focus-visible { outline: 2px solid #ffd23f; outline-offset: 3px; }
 .hs-org img { display: block; height: 34px; width: auto; border-radius: 6px; }

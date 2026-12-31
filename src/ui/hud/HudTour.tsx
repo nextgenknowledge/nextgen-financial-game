@@ -76,8 +76,8 @@ const STEPS = (k: Keys, touch: boolean): TourStep[] => [
   {
     target: '.quick-apps',
     title: 'Shortcuts',
-    entry: 'These buttons open your career, your stuff, the map and the leaderboard, and let you tell us what you think.',
-    pro: 'Shortcuts to your Career: your title, every sim and your challenges (a number means rewards to collect), My Stuff, the map, the leaderboard and Leave a Review.',
+    entry: 'These buttons open your career, your stuff, the map and the leaderboard, let you tell us what you think, and open the Trading Competition.',
+    pro: 'Shortcuts to your Career: your title, every sim and your challenges (a number means rewards to collect), My Stuff, the map, the leaderboard, Leave a Review and Compete, the Trading Competition (its own page, with its own pretend money).',
     mood: 'talking',
   },
   {

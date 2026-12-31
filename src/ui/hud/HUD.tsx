@@ -38,6 +38,8 @@ import { useRide, getOff } from '@/world/ParkedVehicles';
 import { Minimap } from './Minimap';
 import { MainEvent, mainEvent } from './MainEvent';
 import { RatingPrompt, openRating } from './RatingPrompt';
+import { CompetePrompt } from './CompetePrompt';
+import { COMPETE_URL, loadContest, useContest } from '@/compete/contest';
 import { StreakWatcher } from './Streak';
 import { AdminWatcher } from '../phone/apps/AdminApp';
 import { SpeedwayHud } from './Speedway';
@@ -138,6 +140,7 @@ export function HUD() {
       <NavTips />
       <AppReveal />
       <RatingPrompt />
+      <CompetePrompt />
       <StreakWatcher />
       <AdminWatcher />
       <QuestSpot />
@@ -319,8 +322,10 @@ function QuickApps() {
   const decor = useUI((s) => s.decor);
   const claimable = useGame((s) => toClaim(s.world!));
   const keys = useSettings((s) => s.keys);
+  const contest = useContest((s) => s.state);
+  useEffect(() => loadContest(), []);
   if (panel || decor) return null;
-  const item = (id: string, name: string, icon: string, color: string, go: () => void, badge = 0, key?: string) => (
+  const item = (id: string, name: string, icon: string, color: string, go: () => void, badge = 0, key?: string, tag?: string) => (
     <button
       key={id}
       className={cls('qa-btn', `qa-${id}`)}
@@ -336,6 +341,7 @@ function QuickApps() {
       </span>
       <span className="qa-name">{name}</span>
       {key && <kbd className="qa-key">{key}</kbd>}
+      {tag && <span className="qa-tag">{tag}</span>}
       {badge > 0 && <span className="dock-badge">{badge}</span>}
     </button>
   );
@@ -353,6 +359,7 @@ function QuickApps() {
       <span className="qa-sep" aria-hidden="true" />
       {board && item('leaderboard', 'Leaderboard', board.icon, board.color, phone('leaderboard'))}
       {item('review', 'Leave a Review', '⭐', '#c9952a', openRating)}
+      {item('compete', 'Compete', '📈', '#e5533d', () => window.open(COMPETE_URL, '_blank', 'noopener'), 0, undefined, contest === 'soon' ? 'Coming soon' : contest === 'closed' ? 'Ended' : undefined)}
     </nav>
   );
 }
