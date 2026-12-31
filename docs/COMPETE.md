@@ -65,7 +65,8 @@ sends them later.
 2. **Deploy > New deployment**, type **Web app**, Execute as **Me**, Who has access **Anyone**.
    Press **Deploy** and allow it. ("Anyone" only means the server can reach it: requests without the
    private key are refused.)
-3. Reload the sheet, then **Fin City > Show connection link** and copy it.
+3. Reload the sheet, then **Fin City > Show connection link**, paste in the Web app URL from
+   **Deploy > Manage deployments**, and copy the full link it gives you.
 4. On Cloudflare, add it as a **Secret** named `COMPETE_SHEET_URL`, then redeploy.
 
 **Off the board.** Tick a player's box in Players and they leave the sheet's leaderboard at once, and

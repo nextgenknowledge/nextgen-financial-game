@@ -20,12 +20,17 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Fin City').addItem('Show connection link', 'showLink').addToUi();
 }
 
-/** The link to paste into Cloudflare as COMPETE_SHEET_URL. Keep it private: it can add rows. */
+/**
+ * The link to paste into Cloudflare as COMPETE_SHEET_URL. Keep it private: it can add rows.
+ * It asks for the web app's address because Google only tells a script the address of its test copy.
+ */
 function showLink() {
-  var url = ScriptApp.getService().getUrl();
   var ui = SpreadsheetApp.getUi();
-  if (!url) return ui.alert('Deploy the script as a web app first (Deploy > New deployment).');
-  ui.alert('Connection link (keep it private)', url.replace(/\/dev$/, '/exec') + '?key=' + key_(), ui.ButtonSet.OK);
+  var ask = ui.prompt('Connection link', 'In Apps Script, open Deploy > Manage deployments, copy the Web app URL (it ends in /exec) and paste it here.', ui.ButtonSet.OK_CANCEL);
+  if (ask.getSelectedButton() !== ui.Button.OK) return;
+  var url = ask.getResponseText().trim();
+  if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(url)) return ui.alert('That is not a web app URL. It should start with https://script.google.com/ and end in /exec.');
+  ui.alert('Connection link (keep it private)', url + '?key=' + key_(), ui.ButtonSet.OK);
 }
 
 function key_() {
