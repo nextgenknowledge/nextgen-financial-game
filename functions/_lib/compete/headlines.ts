@@ -1,10 +1,11 @@
 /**
- * Headline templates for the trading competition. Each one says something good or bad about
- * one asset, or about the world, and lists more possible knock-on effects than any one run
- * uses: the market engine picks which happen. Every effect carries a reason a middle schooler
- * can follow, kept on the server and shown only on the results screen. Blanks: {product} (one
- * of the asset's products), {city} and {n}. Ten words or fewer once filled
- * (tests/compete/headlines.test.ts checks), fictional companies only, no em dashes.
+ * Headline templates for the trading competition. Each one says something good or bad about one
+ * asset, or about the world, and lists more possible knock-on effects than any one run uses: the
+ * market engine picks which happen. Every effect carries a reason a middle schooler can follow,
+ * kept on the server and shown only on the results screen. The companies are real and the news is
+ * not, so the page labels all of it as made up, and headlines stick to everyday business (sales,
+ * launches, delays, outages): never crimes, fraud, accidents, health or a named person. Ten words
+ * or fewer once filled (tests/compete/market.test.ts checks), no em dashes. Blank: {n}.
  */
 
 /** dir: +1 moves the same way as the named asset (or up, for world news); -1 the other way. */
@@ -25,235 +26,207 @@ export interface WorldTemplate {
   effects: Link[];
 }
 
-const SODA_MEAL: Link = ['FIZZ', 1, 'Byte Burger sells a Sparkle Soda with most meals.'];
-const HOME_COOK: Link = ['LEAF', -1, 'When people eat out less, they buy more groceries.'];
-const ROBO_FARM: Link = ['ROBO', 1, 'Farms buy RoboRanch robots to grow the extra food.'];
-const LEAF_ROBO: Link = ['ROBO', 1, 'Greenleaf buys from farms that use RoboRanch robots.'];
-const BURGER_SODA: Link = ['BYTE', 1, 'Byte Burger meals come with Sparkle Soda.'];
-const STORE_SODA: Link = ['LEAF', 1, 'Greenleaf stores sell a lot of Sparkle Soda.'];
-const SODA_SHIP: Link = ['WAVE', 1, 'Bluewave ships Sparkle Soda around the world.'];
-const SUN_CLOUD: Link = ['KITE', 1, "Solaris power runs CloudKite's data centers."];
-const SUN_MINT: Link = ['GRID', 1, 'Gridmint computers run on Solaris power.'];
-const SUN_TRAIN: Link = ['ZOOM', 1, 'ZoomRail electric trains run on Solaris power.'];
-const RAIL_SHIP: Link = ['WAVE', -1, 'Cargo that skips the trains goes by ship instead.'];
-const RAIL_SHOES: Link = ['ORBT', 1, 'ZoomRail carries Orbit sneakers from the port to stores.'];
-const RAIL_FOOD: Link = ['LEAF', 1, 'Fresh food reaches Greenleaf stores by train.'];
-const SHIP_SHOES: Link = ['ORBT', 1, 'Orbit sneakers come to stores on Bluewave ships.'];
-const SHIP_FOOD: Link = ['LEAF', 1, 'Imported food reaches Greenleaf on Bluewave ships.'];
-const SHIP_RAIL: Link = ['ZOOM', -1, 'Cargo moves between ships and trains.'];
-const BANK_LOAN: Link = ['FCBK', 1, 'Fin City Bank lent this company a lot of money.'];
-const CLOUD_GAME: Link = ['PXLP', 1, 'PixelPlay games run on CloudKite servers.'];
-const CLOUD_QUILL: Link = ['QUIL', 1, 'Quillcoin games run on CloudKite servers.'];
-const CLOUD_MINT: Link = ['GRID', 1, 'Many Gridmint miners rent CloudKite computers.'];
-const GAME_CLOUD: Link = ['KITE', 1, 'CloudKite runs the servers for PixelPlay games.'];
-const GAME_QUILL: Link = ['QUIL', 1, 'Players spend Quillcoin inside PixelPlay games.'];
-const GAMER_SODA: Link = ['FIZZ', 1, 'Gamers drink a lot of Sparkle Soda.'];
-const GAME_SHOES: Link = ['ORBT', 1, 'Orbit sells hoodies and sneakers from PixelPlay games.'];
-const FARM_FOOD: Link = ['LEAF', 1, 'Robot farms make groceries cheaper to stock.'];
-const FARM_BURGER: Link = ['BYTE', 1, 'Food gets cheaper for Byte Burger to make.'];
-const CLOUD_ROBO: Link = ['ROBO', 1, 'RoboRanch robots run on CloudKite software.'];
-const ROBO_CLOUD: Link = ['KITE', 1, 'RoboRanch robots run on CloudKite software.'];
-const CLINIC_CLOUD: Link = ['KITE', 1, 'Healio keeps its health records on CloudKite.'];
-const CLINIC_STORE: Link = ['LEAF', 1, 'Healio runs pharmacies inside Greenleaf stores.'];
-const CARD_SHOP: Link = ['FCBK', 1, 'Shoppers pay with Fin City Bank cards, and the bank earns fees.'];
-const BANK_CLOUD: Link = ['KITE', 1, 'The Fin City Bank app runs on CloudKite.'];
-const COIN_VS_BANK: Link = ['LANT', -1, 'Savers pick between the bank and Lanterno.'];
-const LANT_QUIL: Link = ['QUIL', 1, 'Quillcoin often follows Lanterno.'];
-const LANT_GRID: Link = ['GRID', 1, 'Gridmint often follows Lanterno.'];
-const LANT_BANK: Link = ['FCBK', -1, 'People move money between coins and the bank.'];
-const QUIL_GAME: Link = ['PXLP', 1, 'Quillcoin is the money inside PixelPlay games.'];
-const QUIL_GRID: Link = ['GRID', 1, 'Traders who buy one small coin often buy others.'];
-const QUIL_CLOUD: Link = ['KITE', 1, 'Coin games run on CloudKite servers.'];
-const MINT_SUN: Link = ['SOLR', 1, 'Gridmint mines buy a lot of Solaris power.'];
-const MINT_CLOUD: Link = ['KITE', 1, 'Gridmint miners rent CloudKite computers.'];
-const MINT_QUIL: Link = ['QUIL', 1, 'Traders who buy one small coin often buy others.'];
-const MINT_LANT: Link = ['LANT', 1, 'News about one coin moves the others.'];
+/* Reasons read the same whether the move was up or down. */
+const CHIPS = (id: string, name: string): Link => [id, 1, `${name} fills its AI data centers with Nvidia chips.`];
+const CHIP_MSFT = CHIPS('MSFT', 'Microsoft');
+const CHIP_AMZN = CHIPS('AMZN', 'Amazon');
+const CHIP_META = CHIPS('META', 'Meta');
+const CHIP_GOOGL: Link = ['GOOGL', -1, 'Google designs its own AI chips that compete with Nvidia.'];
+const CHIP_TSLA: Link = ['TSLA', 1, 'Tesla trains its self-driving software on Nvidia chips.'];
+const NVDA_AI: Link = ['NVDA', 1, 'Big AI data centers run on Nvidia chips.'];
+const PHONE_GOOGL: Link = ['GOOGL', 1, 'Google pays to be the search engine on iPhones.'];
+const PHONE_RIVAL: Link = ['GOOGL', -1, 'Google Android phones compete with iPhones.'];
+const PHONE_META: Link = ['META', 1, 'People open Instagram and WhatsApp mostly on phones.'];
+const PHONE_NFLX: Link = ['NFLX', 1, 'Lots of people watch Netflix on Apple devices.'];
+const PHONE_AMZN: Link = ['AMZN', 1, 'Amazon sells a lot of Apple products.'];
+const SEARCH_AAPL: Link = ['AAPL', 1, 'Google shares search money with Apple.'];
+const CAR_RIVAL_F: Link = ['F', -1, 'Ford and Tesla compete for the same car buyers.'];
+const CAR_RIVAL_TSLA: Link = ['TSLA', -1, 'Ford and Tesla compete for the same car buyers.'];
+const CARS_F: Link = ['F', 1, 'News about car demand moves every car maker.'];
+const CARS_TSLA: Link = ['TSLA', 1, 'News about car demand moves every car maker.'];
+const MUSK_SPCX: Link = ['SPCX', 1, 'Tesla and SpaceX share a leader, so traders link them.'];
+const MUSK_TSLA: Link = ['TSLA', 1, 'Tesla and SpaceX share a leader, so traders link them.'];
+const CAR_CHIPS: Link = ['NVDA', 1, 'Modern cars use a lot of computer chips.'];
+const CAR_DASH: Link = ['GOOGL', 1, 'Ford builds Google software into its dashboards.'];
+const CAR_PLAY: Link = ['AAPL', 1, 'Ford drivers plug in with Apple CarPlay.'];
+const SPACE_AMZN: Link = ['AMZN', -1, 'Amazon is building a satellite internet service to rival Starlink.'];
+const SPACE_CHIPS: Link = ['NVDA', 1, 'Satellites and rockets need more and more computing.'];
+const CLOUD_RIVAL_MSFT: Link = ['MSFT', -1, 'Microsoft and Amazon compete for cloud customers.'];
+const CLOUD_RIVAL_AMZN: Link = ['AMZN', -1, 'Microsoft and Amazon compete for cloud customers.'];
+const CLOUD_RIVAL_GOOGL: Link = ['GOOGL', -1, 'Google sells cloud computing too.'];
+const CLOUD_ALL_MSFT: Link = ['MSFT', 1, 'When companies buy more cloud, every cloud seller gains.'];
+const CLOUD_ALL_AMZN: Link = ['AMZN', 1, 'When companies buy more cloud, every cloud seller gains.'];
+const CLOUD_ALL_GOOGL: Link = ['GOOGL', 1, 'When companies buy more cloud, every cloud seller gains.'];
+const CLOUD_NFLX: Link = ['NFLX', 1, "Netflix streams from Amazon's cloud."];
+const SHOP_AAPL: Link = ['AAPL', 1, 'When people shop more, they buy gadgets too.'];
+const SHOP_ADS_META: Link = ['META', 1, 'Online stores buy a lot of ads on Instagram.'];
+const ADS_GOOGL: Link = ['GOOGL', 1, 'Google and Meta both live on ad spending.'];
+const ADS_META: Link = ['META', 1, 'Google and Meta both live on ad spending.'];
+const ADS_NFLX: Link = ['NFLX', 1, 'Netflix sells ads on its cheaper plan.'];
+const ADS_AMZN: Link = ['AMZN', 1, 'Amazon runs a big ad business too.'];
+const WATCH_GOOGL: Link = ['GOOGL', -1, 'YouTube and Netflix fight for the same evenings.'];
+const WATCH_NFLX: Link = ['NFLX', -1, 'YouTube and Netflix fight for the same evenings.'];
+const WATCH_AMZN: Link = ['AMZN', -1, 'Prime Video competes with Netflix.'];
+const WATCH_META: Link = ['META', -1, 'Time spent on shows is time away from Instagram.'];
+const WATCH_AAPL: Link = ['AAPL', -1, 'Apple makes shows that compete with Netflix.'];
+const TIME_NFLX: Link = ['NFLX', -1, 'Time spent on Instagram is time away from shows.'];
+const COIN_ETH: Link = ['ETH', 1, 'Ethereum usually follows Bitcoin.'];
+const COIN_XRP: Link = ['XRP', 1, 'Smaller coins usually follow the big ones.'];
+const COIN_BTC: Link = ['BTC', 1, 'Good or bad news for one coin spreads to Bitcoin.'];
+const COIN_TSLA: Link = ['TSLA', 1, 'Tesla has kept some of its money in Bitcoin.'];
+const COIN_FANS: Link = ['TSLA', 1, 'Many coin traders own Tesla too, and sell both together.'];
+const COIN_NVDA: Link = ['NVDA', 1, 'Traders who like risk often own coins and Nvidia.'];
 
-const A = (id: string, asset: string, good: boolean, text: string, links: Link[]): AssetTemplate => ({ id, asset, good, text, links });
+const A = (id: string, asset: string, good: boolean, text: string, ...links: Link[]): AssetTemplate => ({ id, asset, good, text, links });
 
 export const ASSET_TEMPLATES: AssetTemplate[] = [
-  // Byte Burger
-  A('byte-1', 'BYTE', true, 'Byte Burger sales jump {n}% on the new {product}', [SODA_MEAL, HOME_COOK, ROBO_FARM]),
-  A('byte-2', 'BYTE', true, 'Byte Burger opens {n} new restaurants in {city}', [SODA_MEAL, ROBO_FARM, HOME_COOK]),
-  A('byte-3', 'BYTE', true, 'Byte Burger cuts prices and lines go out the door', [SODA_MEAL, ['LEAF', -1, 'Cheap burgers pull shoppers away from grocery stores.'], ROBO_FARM]),
-  A('byte-4', 'BYTE', false, 'Food scare closes Byte Burger kitchens in {city}', [SODA_MEAL, ['LEAF', -1, 'People cook at home and buy more groceries.'], ROBO_FARM]),
-  A('byte-5', 'BYTE', false, 'Byte Burger sales slump as diners stay home', [SODA_MEAL, HOME_COOK, ['ORBT', 1, 'People who skip eating out often skip shopping too.']]),
-  A('byte-6', 'BYTE', false, 'Byte Burger recalls its {product} after complaints', [SODA_MEAL, HOME_COOK, ROBO_FARM]),
-  // Greenleaf Grocers
-  A('leaf-1', 'LEAF', true, 'Greenleaf Grocers sales rise {n}% as families cook more', [['BYTE', -1, 'Families who cook at home eat out less.'], LEAF_ROBO, ['WAVE', 1, 'More groceries means more food shipped in.']]),
-  A('leaf-2', 'LEAF', true, 'Greenleaf Grocers signs a deal for cheaper farm food', [LEAF_ROBO, ['ZOOM', 1, 'The fresh food will travel by ZoomRail.'], ['WAVE', 1, 'Some of the food comes by ship.']]),
-  A('leaf-3', 'LEAF', true, 'Greenleaf {product} delivery wins {n} thousand new members', [['BYTE', -1, 'Delivered groceries mean fewer fast food meals.'], ['KITE', 1, 'The delivery app runs on CloudKite servers.'], ['ZOOM', 1, 'Greenleaf moves its food by train.']]),
-  A('leaf-4', 'LEAF', false, 'Greenleaf Grocers shelves empty after shipping delays', [['WAVE', 1, 'The same delays are slowing Bluewave ships.'], ['BYTE', -1, 'Shoppers with empty shelves grab fast food instead.'], ['ZOOM', -1, 'Stores switch to trains to get food in.']]),
-  A('leaf-5', 'LEAF', false, 'Greenleaf Grocers warns farm costs are rising fast', [['ROBO', -1, 'High farm costs push farms to buy robots.'], ['BYTE', 1, 'Byte Burger pays the same higher food prices.'], ['FIZZ', 1, 'Sparkle Soda buys sugar from the same farms.']]),
-  A('leaf-6', 'LEAF', false, 'Greenleaf Grocers loses shoppers to a new rival', [LEAF_ROBO, ['WAVE', 1, 'Greenleaf orders less food from overseas.'], ['KITE', 1, 'Greenleaf cuts back on its CloudKite app.']]),
-  // Sparkle Soda
-  A('fizz-1', 'FIZZ', true, "Sparkle Soda {product} becomes the summer's top drink", [BURGER_SODA, STORE_SODA, SODA_SHIP]),
-  A('fizz-2', 'FIZZ', true, 'Sparkle Soda becomes official drink of Fin City Football', [BURGER_SODA, STORE_SODA, ['ORBT', 1, 'Football fans buy team sneakers too.']]),
-  A('fizz-3', 'FIZZ', true, 'Sparkle Soda profits beat forecasts by {n}%', [BURGER_SODA, STORE_SODA, SODA_SHIP]),
-  A('fizz-4', 'FIZZ', false, 'Sparkle Soda recalls {product} cans over a bad taste', [BURGER_SODA, STORE_SODA, SODA_SHIP]),
-  A('fizz-5', 'FIZZ', false, 'New sugar tax plan hits Sparkle Soda sales', [BURGER_SODA, STORE_SODA, SODA_SHIP]),
-  A('fizz-6', 'FIZZ', false, 'Broken machines shut the main Sparkle Soda factory', [['BYTE', 1, 'Byte Burger runs short of soda for its meals.'], STORE_SODA, SODA_SHIP]),
-  // Solaris Power
-  A('solr-1', 'SOLR', true, 'Solaris Power wins a contract to power {city}', [SUN_CLOUD, SUN_MINT, SUN_TRAIN]),
-  A('solr-2', 'SOLR', true, 'Solaris Power {product} sets a record for power made', [SUN_CLOUD, SUN_MINT, SUN_TRAIN]),
-  A('solr-3', 'SOLR', true, 'Solaris Power cuts its prices for big customers', [SUN_CLOUD, SUN_MINT, SUN_TRAIN]),
-  A('solr-4', 'SOLR', false, 'Cloudy week cuts Solaris Power output by {n}%', [SUN_CLOUD, SUN_MINT, SUN_TRAIN]),
-  A('solr-5', 'SOLR', false, 'Solaris Power {product} shut down after a fire', [SUN_CLOUD, SUN_MINT, SUN_TRAIN]),
-  A('solr-6', 'SOLR', false, 'Solaris Power misses its profit target by {n}%', [BANK_LOAN, SUN_MINT, SUN_CLOUD]),
-  // ZoomRail Transit
-  A('zoom-1', 'ZOOM', true, 'ZoomRail Transit opens the new {product} to {city}', [RAIL_SHIP, RAIL_SHOES, RAIL_FOOD, ['SOLR', 1, 'New trains buy more Solaris power.']]),
-  A('zoom-2', 'ZOOM', true, 'ZoomRail ticket sales hit a record {n} million', [['SOLR', 1, 'Busier trains buy more Solaris power.'], ['BYTE', 1, 'Busy stations sell more Byte Burger meals.'], ['FCBK', 1, 'Fin City Bank lent ZoomRail money for its trains.']]),
-  A('zoom-3', 'ZOOM', true, 'ZoomRail Transit wins a cargo deal with big stores', [RAIL_SHIP, RAIL_SHOES, RAIL_FOOD]),
-  A('zoom-4', 'ZOOM', false, 'ZoomRail Transit trains stopped by a track failure', [['WAVE', -1, 'Shippers send cargo by sea instead.'], ['ORBT', 1, 'Sneaker deliveries are stuck on the trains.'], ['LEAF', 1, 'Fresh food cannot reach Greenleaf stores.']]),
-  A('zoom-5', 'ZOOM', false, 'ZoomRail workers strike and {city} trains stand still', [RAIL_SHIP, ['BYTE', 1, 'Fewer travelers buy meals at stations.'], RAIL_FOOD]),
-  A('zoom-6', 'ZOOM', false, 'ZoomRail Transit riders fall {n}% this month', [['SOLR', 1, 'ZoomRail buys less power from Solaris.'], ['BYTE', 1, 'Quieter stations sell fewer Byte Burger meals.'], ['FCBK', 1, 'Fin City Bank lent ZoomRail money for its trains.']]),
-  // Bluewave Shipping
-  A('wave-1', 'WAVE', true, 'Bluewave Shipping adds {n} new cargo ships', [SHIP_SHOES, SHIP_FOOD, SHIP_RAIL, BANK_LOAN]),
-  A('wave-2', 'WAVE', true, 'Bluewave {product} sets a record for fastest crossing', [SHIP_SHOES, SHIP_FOOD, SHIP_RAIL]),
-  A('wave-3', 'WAVE', true, 'Bluewave Shipping wins a huge new trade contract', [SHIP_SHOES, SHIP_FOOD, SHIP_RAIL, BANK_LOAN]),
-  A('wave-4', 'WAVE', false, 'Storm closes the biggest port, Bluewave ships stuck', [['ORBT', 1, "Orbit's shoes are stuck on the ships."], ['ZOOM', -1, 'Cargo moves to trains instead.'], SHIP_FOOD]),
-  A('wave-5', 'WAVE', false, 'Bluewave Shipping cargo ship runs aground near {city}', [SHIP_SHOES, SHIP_FOOD, ['ZOOM', -1, 'Cargo moves to trains instead.']]),
-  A('wave-6', 'WAVE', false, 'Bluewave Shipping crews go on strike at every port', [SHIP_SHOES, SHIP_FOOD, ['ZOOM', -1, 'Cargo moves to trains instead.']]),
-  // CloudKite Tech
-  A('kite-1', 'KITE', true, 'CloudKite Tech launches {product} and orders pour in', [CLOUD_GAME, ['SOLR', 1, "CloudKite's data centers buy Solaris power."], CLOUD_QUILL]),
-  A('kite-2', 'KITE', true, 'CloudKite Tech profits up {n}% on cloud demand', [['SOLR', 1, 'A busier cloud buys more Solaris power.'], CLOUD_MINT, CLOUD_ROBO]),
-  A('kite-3', 'KITE', true, 'CloudKite Tech builds a giant data center in {city}', [['SOLR', 1, 'The data center will buy lots of Solaris power.'], CLOUD_GAME, ['GRID', -1, 'Power gets scarcer for Gridmint miners.']]),
-  A('kite-4', 'KITE', false, 'CloudKite outage knocks games offline for hours', [CLOUD_GAME, ['QUIL', 1, 'Players cannot spend Quillcoin in games that are down.'], CLOUD_MINT]),
-  A('kite-5', 'KITE', false, 'CloudKite Tech hacked, customer data at risk', [CLOUD_GAME, ['FCBK', 1, 'Fin City Bank keeps its data on CloudKite.'], CLOUD_QUILL]),
-  A('kite-6', 'KITE', false, 'CloudKite Tech warns sales will slow this year', [['SOLR', 1, 'CloudKite will buy less Solaris power.'], CLOUD_MINT, CLOUD_ROBO]),
-  // RoboRanch Robotics
-  A('robo-1', 'ROBO', true, 'RoboRanch robots cut farm costs by {n}%', [FARM_FOOD, FARM_BURGER, ['FIZZ', 1, 'Sugar farms spend less too.'], ROBO_CLOUD]),
-  A('robo-2', 'ROBO', true, 'RoboRanch {product} sells out in {n} days', [FARM_FOOD, FARM_BURGER, ['FCBK', 1, 'Farms borrow from Fin City Bank to buy robots.']]),
-  A('robo-3', 'ROBO', true, "RoboRanch wins a deal with the country's biggest farm", [FARM_FOOD, FARM_BURGER, ROBO_CLOUD]),
-  A('robo-4', 'ROBO', false, 'Chip shortage stalls the RoboRanch robot factory', [['KITE', 1, 'CloudKite needs the same chips.'], ['LEAF', 1, 'Farms without new robots pay more to grow food.'], ['BYTE', 1, 'Food stays costly for Byte Burger.']]),
-  A('robo-5', 'ROBO', false, 'RoboRanch recalls {product} after field accidents', [FARM_FOOD, FARM_BURGER, ['FCBK', 1, 'Fin City Bank lent farms money for these robots.']]),
-  A('robo-6', 'ROBO', false, 'RoboRanch orders fall as farms cut spending', [['KITE', 1, 'Fewer robots means less CloudKite software sold.'], ['FCBK', 1, 'Fin City Bank makes fewer farm loans.'], FARM_FOOD]),
-  // PixelPlay Games
-  A('pxlp-1', 'PXLP', true, "PixelPlay's new game {product} breaks sales records", [GAME_CLOUD, GAME_QUILL, GAMER_SODA]),
-  A('pxlp-2', 'PXLP', true, 'PixelPlay {product} wins Game of the Year', [GAME_CLOUD, GAME_QUILL, GAME_SHOES]),
-  A('pxlp-3', 'PXLP', true, 'PixelPlay Games players hit {n} million a day', [GAME_CLOUD, GAME_QUILL, GAMER_SODA]),
-  A('pxlp-4', 'PXLP', false, 'PixelPlay delays {product} by a whole year', [GAME_CLOUD, GAME_QUILL, GAME_SHOES]),
-  A('pxlp-5', 'PXLP', false, "PixelPlay Games bug wipes players' saved progress", [GAME_QUILL, ['KITE', 1, 'Fewer players means less server time from CloudKite.'], GAME_SHOES]),
-  A('pxlp-6', 'PXLP', false, 'PixelPlay Games sales fall {n}% as players lose interest', [GAME_CLOUD, GAME_QUILL, GAMER_SODA]),
-  // Healio Health
-  A('heal-1', 'HEAL', true, "Healio Health's new {product} passes its final tests", [CLINIC_CLOUD, BANK_LOAN, CLINIC_STORE]),
-  A('heal-2', 'HEAL', true, 'Flu season packs Healio Health clinics', [['BYTE', -1, 'Sick people skip eating out.'], ['ZOOM', -1, 'Fewer people ride trains when they are sick.'], ['LEAF', 1, 'Greenleaf sells soup and cold medicine.']]),
-  A('heal-3', 'HEAL', true, 'Healio Health opens {n} new clinics in {city}', [CLINIC_CLOUD, BANK_LOAN, CLINIC_STORE]),
-  A('heal-4', 'HEAL', false, "Healio Health's {product} fails its final test", [CLINIC_CLOUD, BANK_LOAN, CLINIC_STORE]),
-  A('heal-5', 'HEAL', false, 'Rivals copy the Healio Health {product} for less', [CLINIC_CLOUD, BANK_LOAN, CLINIC_STORE]),
-  A('heal-6', 'HEAL', false, 'Mild flu season leaves Healio Health clinics quiet', [['BYTE', -1, 'Healthy people eat out more.'], ['ZOOM', -1, 'More healthy people ride the trains.'], ['LEAF', 1, 'Greenleaf sells less cold medicine.']]),
-  // Orbit Outfitters
-  A('orbt-1', 'ORBT', true, 'Orbit Outfitters {product} sells out in {n} hours', [['WAVE', 1, 'Bluewave ships the sneakers to stores.'], ['ZOOM', 1, 'ZoomRail carries the boxes from the port.'], CARD_SHOP]),
-  A('orbt-2', 'ORBT', true, 'Orbit Outfitters back to school sales up {n}%', [['WAVE', 1, 'Bluewave ships the clothes to stores.'], ['ZOOM', 1, 'ZoomRail carries the boxes from the port.'], CARD_SHOP]),
-  A('orbt-3', 'ORBT', true, 'Pop star wears Orbit Outfitters on her world tour', [['WAVE', 1, 'Bluewave ships the sneakers to stores.'], ['ZOOM', 1, 'ZoomRail carries the boxes from the port.'], ['PXLP', 1, 'PixelPlay sells Orbit outfits inside its games.']]),
-  A('orbt-4', 'ORBT', false, 'Orbit Outfitters sneakers stuck at a blocked port', [['WAVE', 1, 'The blocked port also stops Bluewave ships.'], ['ZOOM', -1, 'Orbit sends its next boxes by train.'], ['LEAF', 1, 'Other imported goods are stuck too.']]),
-  A('orbt-5', 'ORBT', false, 'Orbit Outfitters {product} soles fall apart, refunds soar', [['WAVE', 1, 'Fewer new orders for Bluewave to ship.'], ['ZOOM', 1, 'Fewer boxes for ZoomRail to carry.'], CARD_SHOP]),
-  A('orbt-6', 'ORBT', false, 'Orbit Outfitters sales drop as shoppers save money', [['WAVE', 1, 'Fewer clothes for Bluewave to ship.'], ['ZOOM', 1, 'Fewer boxes for ZoomRail to carry.'], ['BYTE', 1, 'Shoppers who save also eat out less.']]),
-  // Fin City Bank Corp
-  A('fcbk-1', 'FCBK', true, 'Fin City Bank Corp profits jump {n}% on loans', [['ROBO', 1, 'The bank lends to farms buying robots.'], ['ZOOM', 1, 'The bank lends ZoomRail money for trains.'], ['WAVE', 1, 'The bank lends to shipping companies too.']]),
-  A('fcbk-2', 'FCBK', true, 'Fin City Bank {product} wins {n} thousand customers', [BANK_CLOUD, COIN_VS_BANK, ['ORBT', 1, 'New card holders go shopping.']]),
-  A('fcbk-3', 'FCBK', true, 'Fin City Bank Corp gets a top safety grade', [COIN_VS_BANK, ['QUIL', -1, 'Savers feel safer at the bank than in coins.'], ['GRID', -1, 'Savers feel safer at the bank than in coins.']]),
-  A('fcbk-4', 'FCBK', false, 'Fin City Bank Corp hit by many bad loans', [['ROBO', 1, 'The bank will lend less to farms for robots.'], ['ZOOM', 1, 'ZoomRail needs bank loans for new trains.'], ['LANT', -1, 'Worried savers move money into Lanterno.']]),
-  A('fcbk-5', 'FCBK', false, 'Fin City Bank Corp app down for a whole day', [BANK_CLOUD, ['LANT', -1, 'Customers try paying with Lanterno instead.'], ['ORBT', 1, 'Shoppers cannot pay for sneakers.']]),
-  A('fcbk-6', 'FCBK', false, 'Fin City Bank Corp loses big on a crypto bet', [['LANT', 1, 'The bank is selling its Lanterno to cover the loss.'], ['GRID', 1, 'The bank is selling its coins.'], ['QUIL', 1, 'The bank is selling its coins.']]),
-  // Lanterno
-  A('lant-1', 'LANT', true, 'Lanterno now accepted at {n} thousand more shops', [LANT_QUIL, LANT_GRID, LANT_BANK]),
-  A('lant-2', 'LANT', true, '{product} app hits {n} million users', [LANT_QUIL, LANT_GRID, LANT_BANK]),
-  A('lant-3', 'LANT', true, 'Big fund buys {n} million dollars of Lanterno', [LANT_QUIL, LANT_GRID, ['FCBK', 1, 'The fund bought its coins through Fin City Bank.']]),
-  A('lant-4', 'LANT', false, 'Hackers steal {n} million from a Lanterno exchange', [LANT_QUIL, LANT_GRID, ['FCBK', -1, 'Scared coin owners move cash back to the bank.']]),
-  A('lant-5', 'LANT', false, 'Lanterno network freezes for {n} hours', [LANT_QUIL, LANT_GRID, LANT_BANK]),
-  A('lant-6', 'LANT', false, "Lanterno's biggest owner sells all their coins", [LANT_QUIL, LANT_GRID, LANT_BANK]),
-  // Quillcoin
-  A('quil-1', 'QUIL', true, 'Quillcoin added as payment in {n} new games', [QUIL_GAME, QUIL_CLOUD, QUIL_GRID]),
-  A('quil-2', 'QUIL', true, '{product} passes {n} million players', [QUIL_GAME, QUIL_GRID, QUIL_CLOUD]),
-  A('quil-3', 'QUIL', true, 'Quillcoin wins a deal with a giant toy store', [QUIL_GAME, QUIL_GRID, QUIL_CLOUD]),
-  A('quil-4', 'QUIL', false, 'Quillcoin game shop hacked and coins stolen', [['PXLP', 1, 'Players worry about spending in games.'], QUIL_GRID, QUIL_CLOUD]),
-  A('quil-5', 'QUIL', false, 'Game makers stop taking Quillcoin in their shops', [QUIL_GAME, QUIL_GRID, QUIL_CLOUD]),
-  A('quil-6', 'QUIL', false, 'Quillcoin creators sell {n}% of their coins', [QUIL_GRID, ['LANT', 1, 'Coin traders get nervous about all coins.'], ['FCBK', -1, 'Worried coin owners move cash to the bank.']]),
-  // Gridmint
-  A('grid-1', 'GRID', true, 'Gridmint mining gets {n}% cheaper with new chips', [MINT_SUN, MINT_CLOUD, MINT_QUIL]),
-  A('grid-2', 'GRID', true, '{product} opens as the biggest Gridmint mine yet', [MINT_SUN, MINT_CLOUD, MINT_QUIL]),
-  A('grid-3', 'GRID', true, 'Gridmint switches to {n}% solar power', [['SOLR', 1, 'Gridmint will buy its power from Solaris.'], MINT_QUIL, MINT_LANT]),
-  A('grid-4', 'GRID', false, 'Power cut shuts down Gridmint mines in {city}', [['SOLR', 1, 'Solaris sells less power to the mines.'], MINT_CLOUD, MINT_QUIL]),
-  A('grid-5', 'GRID', false, 'Gridmint bug lets {n} coins be spent twice', [MINT_QUIL, MINT_LANT, ['FCBK', -1, 'Coin owners move money back to the bank.']]),
-  A('grid-6', 'GRID', false, '{city} bans Gridmint mines for using too much power', [MINT_SUN, MINT_CLOUD, MINT_QUIL]),
+  A('nvda1', 'NVDA', true, 'Nvidia says its newest AI chip is sold out', CHIP_MSFT, CHIP_AMZN, CHIP_META, CHIP_GOOGL),
+  A('nvda2', 'NVDA', true, 'Nvidia sales beat forecasts by {n}%', CHIP_MSFT, CHIP_AMZN, CHIP_META, CHIP_TSLA),
+  A('nvda3', 'NVDA', true, 'Nvidia signs a giant data center order', CHIP_MSFT, CHIP_META, CHIP_GOOGL, CHIP_AMZN),
+  A('nvda4', 'NVDA', false, 'Nvidia delays its next AI chip', CHIP_MSFT, CHIP_GOOGL, CHIP_META, CHIP_TSLA),
+  A('nvda5', 'NVDA', false, 'Nvidia warns that chip orders are slowing', CHIP_MSFT, CHIP_AMZN, CHIP_META),
+  A('nvda6', 'NVDA', false, 'A big customer cuts its Nvidia order', CHIP_GOOGL, CHIP_AMZN, CHIP_MSFT),
+
+  A('aapl1', 'AAPL', true, 'Apple says the new iPhone is selling fast', PHONE_GOOGL, PHONE_META, PHONE_AMZN, PHONE_RIVAL),
+  A('aapl2', 'AAPL', true, 'Apple app sales jump {n}% this quarter', PHONE_NFLX, PHONE_META, PHONE_GOOGL),
+  A('aapl3', 'AAPL', true, 'Apple shows off a surprise new gadget', PHONE_AMZN, PHONE_RIVAL, PHONE_NFLX),
+  A('aapl4', 'AAPL', false, 'Apple cuts its iPhone forecast', PHONE_AMZN, PHONE_RIVAL, PHONE_META, PHONE_GOOGL),
+  A('aapl5', 'AAPL', false, 'Apple pushes back its next big launch', PHONE_RIVAL, PHONE_AMZN, PHONE_NFLX),
+  A('aapl6', 'AAPL', false, 'Parts shortage slows Apple factories', PHONE_AMZN, PHONE_RIVAL, PHONE_META),
+
+  A('tsla1', 'TSLA', true, 'Tesla deliveries beat forecasts by {n}%', CAR_RIVAL_F, MUSK_SPCX, CAR_CHIPS),
+  A('tsla2', 'TSLA', true, 'Tesla unveils a cheaper electric car', CAR_RIVAL_F, MUSK_SPCX, CAR_CHIPS),
+  A('tsla3', 'TSLA', true, 'Tesla battery sales hit a record', MUSK_SPCX, CAR_CHIPS, CAR_RIVAL_F),
+  A('tsla4', 'TSLA', false, 'Tesla deliveries miss forecasts', CAR_RIVAL_F, CARS_F, MUSK_SPCX),
+  A('tsla5', 'TSLA', false, 'Tesla cuts prices as orders slow', CARS_F, MUSK_SPCX, CAR_CHIPS),
+  A('tsla6', 'TSLA', false, 'Tesla delays its next car by months', CAR_RIVAL_F, MUSK_SPCX, CAR_CHIPS),
+
+  A('amzn1', 'AMZN', true, 'Amazon reports record holiday orders', SHOP_AAPL, SHOP_ADS_META, CLOUD_NFLX),
+  A('amzn2', 'AMZN', true, 'Amazon cloud wins a huge new customer', CLOUD_RIVAL_MSFT, CLOUD_RIVAL_GOOGL, NVDA_AI),
+  A('amzn3', 'AMZN', true, 'Amazon cuts delivery costs with new robots', NVDA_AI, SHOP_ADS_META, SHOP_AAPL),
+  A('amzn4', 'AMZN', false, 'Amazon cloud outage knocks apps offline', CLOUD_NFLX, CLOUD_RIVAL_MSFT, CLOUD_RIVAL_GOOGL),
+  A('amzn5', 'AMZN', false, 'Amazon warns shoppers are spending less', SHOP_AAPL, SHOP_ADS_META, ADS_GOOGL),
+  A('amzn6', 'AMZN', false, 'Amazon delivery costs climb {n}%', SHOP_ADS_META, SHOP_AAPL, CLOUD_RIVAL_MSFT),
+
+  A('msft1', 'MSFT', true, 'Microsoft cloud sales jump {n}%', NVDA_AI, CLOUD_ALL_AMZN, CLOUD_ALL_GOOGL),
+  A('msft2', 'MSFT', true, 'Microsoft wins a giant government contract', CLOUD_RIVAL_AMZN, CLOUD_RIVAL_GOOGL, NVDA_AI),
+  A('msft3', 'MSFT', true, 'Microsoft raises prices and customers stay', CLOUD_ALL_GOOGL, CLOUD_ALL_AMZN, NVDA_AI),
+  A('msft4', 'MSFT', false, 'Microsoft outage locks out office workers', CLOUD_RIVAL_AMZN, CLOUD_RIVAL_GOOGL, NVDA_AI),
+  A('msft5', 'MSFT', false, 'Microsoft slows its data center building', NVDA_AI, CLOUD_RIVAL_AMZN, CLOUD_RIVAL_GOOGL),
+  A('msft6', 'MSFT', false, 'Microsoft says businesses are buying less software', CLOUD_ALL_AMZN, CLOUD_ALL_GOOGL, NVDA_AI),
+
+  A('spcx1', 'SPCX', true, 'SpaceX sticks its biggest rocket landing yet', MUSK_TSLA, SPACE_AMZN, SPACE_CHIPS),
+  A('spcx2', 'SPCX', true, 'Starlink from SpaceX adds millions of customers', SPACE_AMZN, MUSK_TSLA, SPACE_CHIPS),
+  A('spcx3', 'SPCX', true, 'SpaceX wins a moon cargo contract', MUSK_TSLA, SPACE_CHIPS, SPACE_AMZN),
+  A('spcx4', 'SPCX', false, 'SpaceX delays its next big launch', MUSK_TSLA, SPACE_AMZN, SPACE_CHIPS),
+  A('spcx5', 'SPCX', false, 'SpaceX loses a satellite contract to a rival', SPACE_AMZN, MUSK_TSLA, SPACE_CHIPS),
+  A('spcx6', 'SPCX', false, 'SpaceX says Starlink growth is slowing', SPACE_AMZN, MUSK_TSLA, SPACE_CHIPS),
+
+  A('meta1', 'META', true, 'Meta ad sales jump {n}%', ADS_GOOGL, NVDA_AI, ADS_NFLX, ADS_AMZN),
+  A('meta2', 'META', true, 'Instagram hits a new record, Meta says', TIME_NFLX, ADS_GOOGL, NVDA_AI),
+  A('meta3', 'META', true, 'Meta smart glasses sell out in days', PHONE_AMZN, NVDA_AI, ['AAPL', -1, 'Smart glasses compete with Apple gadgets.']),
+  A('meta4', 'META', false, 'Meta apps go down for hours', ADS_GOOGL, ['NFLX', -1, 'When Instagram is down, people watch shows instead.'], ['GOOGL', -1, 'When Instagram is down, people head to YouTube.']),
+  A('meta5', 'META', false, 'Meta says AI costs will climb {n}%', NVDA_AI, ADS_GOOGL, ['MSFT', 1, 'Investors worry about AI costs at every tech giant.']),
+  A('meta6', 'META', false, 'Advertisers cut back on Meta apps', ADS_GOOGL, ADS_NFLX, ADS_AMZN),
+
+  A('googl1', 'GOOGL', true, 'Google search ads beat forecasts', ADS_META, SEARCH_AAPL, ADS_AMZN),
+  A('googl2', 'GOOGL', true, 'Google wins a big AI cloud deal', NVDA_AI, CLOUD_RIVAL_MSFT, CLOUD_RIVAL_AMZN),
+  A('googl3', 'GOOGL', true, 'Google says YouTube viewing hit a record', WATCH_NFLX, ADS_META, ADS_AMZN),
+  A('googl4', 'GOOGL', false, 'Google search traffic dips {n}%', SEARCH_AAPL, ['MSFT', -1, 'Microsoft Bing picks up people who leave Google.'], ADS_META),
+  A('googl5', 'GOOGL', false, 'Google delays its newest AI model', ['MSFT', -1, 'Microsoft sells AI tools that compete with Google.'], NVDA_AI, ['META', -1, 'Meta builds AI models that compete with Google.']),
+  A('googl6', 'GOOGL', false, 'YouTube ad sales disappoint Google', ADS_META, WATCH_NFLX, ADS_AMZN),
+
+  A('nflx1', 'NFLX', true, 'Netflix adds {n} million members', WATCH_GOOGL, CLOUD_ALL_AMZN, WATCH_AAPL),
+  A('nflx2', 'NFLX', true, 'New Netflix show breaks viewing records', WATCH_GOOGL, WATCH_META, WATCH_AMZN),
+  A('nflx3', 'NFLX', true, 'Netflix raises prices and few people leave', WATCH_AAPL, WATCH_AMZN, WATCH_GOOGL),
+  A('nflx4', 'NFLX', false, 'Netflix loses members for the first time', WATCH_GOOGL, WATCH_AMZN, WATCH_AAPL),
+  A('nflx5', 'NFLX', false, 'Netflix delays its biggest show', WATCH_GOOGL, WATCH_AMZN, WATCH_META),
+  A('nflx6', 'NFLX', false, 'Netflix loses live sports rights to a rival', WATCH_AMZN, WATCH_GOOGL, WATCH_AAPL),
+
+  A('f1', 'F', true, 'Ford truck sales climb {n}%', CAR_RIVAL_TSLA, CAR_DASH, CARS_TSLA),
+  A('f2', 'F', true, 'Ford raises its profit forecast', CARS_TSLA, CAR_DASH, CAR_PLAY),
+  A('f3', 'F', true, 'Ford hybrid sales hit a record', CAR_RIVAL_TSLA, CAR_CHIPS, CAR_PLAY),
+  A('f4', 'F', false, 'Ford recalls trucks for a software fix', CAR_RIVAL_TSLA, CAR_DASH, CAR_CHIPS),
+  A('f5', 'F', false, 'Ford pauses a factory as parts run short', CAR_RIVAL_TSLA, CAR_CHIPS, CAR_DASH),
+  A('f6', 'F', false, 'Ford says its electric cars still lose money', CARS_TSLA, CAR_CHIPS, CAR_DASH),
+
+  A('btc1', 'BTC', true, 'Big investment funds buy more Bitcoin', COIN_ETH, COIN_XRP, COIN_TSLA),
+  A('btc2', 'BTC', true, 'A large retailer starts taking Bitcoin', COIN_ETH, COIN_XRP, COIN_TSLA),
+  A('btc3', 'BTC', true, 'Bitcoin fund inflows hit a record', COIN_ETH, COIN_XRP, COIN_NVDA),
+  A('btc4', 'BTC', false, 'Large holder moves Bitcoin to sell', COIN_ETH, COIN_XRP, COIN_TSLA),
+  A('btc5', 'BTC', false, 'Investors pull money out of Bitcoin funds', COIN_ETH, COIN_XRP, COIN_NVDA),
+  A('btc6', 'BTC', false, 'Bitcoin network fees spike as traffic jams', COIN_XRP, COIN_ETH, COIN_TSLA),
+
+  A('eth1', 'ETH', true, 'Ethereum upgrade makes it {n}% cheaper to use', COIN_BTC, COIN_XRP, COIN_FANS),
+  A('eth2', 'ETH', true, 'A major bank builds on Ethereum', COIN_BTC, COIN_XRP, COIN_FANS),
+  A('eth3', 'ETH', true, 'Ethereum app use hits a record', COIN_BTC, COIN_XRP, COIN_NVDA),
+  A('eth4', 'ETH', false, 'Ethereum upgrade delayed again', COIN_BTC, COIN_XRP, COIN_FANS),
+  A('eth5', 'ETH', false, 'Popular apps leave Ethereum for a rival', COIN_BTC, COIN_XRP, COIN_FANS),
+  A('eth6', 'ETH', false, 'Ethereum slows down under heavy traffic', COIN_BTC, COIN_XRP, COIN_NVDA),
+
+  A('xrp1', 'XRP', true, 'Payment company picks XRP to send money', COIN_BTC, COIN_ETH, COIN_FANS),
+  A('xrp2', 'XRP', true, 'XRP added to a big trading app', COIN_BTC, COIN_ETH, COIN_FANS),
+  A('xrp3', 'XRP', true, 'Bank test of XRP transfers goes well', COIN_ETH, COIN_BTC, COIN_FANS),
+  A('xrp4', 'XRP', false, 'A bank ends its XRP test early', COIN_ETH, COIN_BTC, COIN_FANS),
+  A('xrp5', 'XRP', false, 'Big trading app drops XRP rewards', COIN_BTC, COIN_ETH, COIN_FANS),
+  A('xrp6', 'XRP', false, 'XRP transfers fall {n}% this month', COIN_BTC, COIN_ETH, COIN_FANS),
 ];
 
-const W = (id: string, good: boolean, text: string, effects: Link[]): WorldTemplate => ({ id, good, text, effects });
+const W = (id: string, good: boolean, text: string, ...effects: Link[]): WorldTemplate => ({ id, good, text, effects });
+
+const RATE = (d: 1 | -1) => ({
+  tsla: ['TSLA', d, 'Most people borrow to buy a car, so loan rates matter.'] as Link,
+  f: ['F', d, 'Most people borrow to buy a car, so loan rates matter.'] as Link,
+  btc: ['BTC', d, 'When savings accounts pay less, risky assets look better.'] as Link,
+  nvda: ['NVDA', d, 'Fast-growing companies swing most when rates change.'] as Link,
+});
+const DOWN = RATE(1);
+const UP = RATE(-1);
 
 export const WORLD_TEMPLATES: WorldTemplate[] = [
-  W('fuel-up', false, 'Fuel prices jump {n}% overnight', [['WAVE', -1, 'Ships burn a lot of fuel.'], ['ZOOM', -1, 'Diesel trains cost more to run.'], ['SOLR', 1, 'Pricey fuel makes solar power look cheap.'], ['ORBT', -1, 'Shipping sneakers costs more.']]),
-  W('fuel-down', true, 'Fuel prices fall to a {n} year low', [['WAVE', 1, 'Ships burn a lot of fuel.'], ['ZOOM', 1, 'Trains cost less to run.'], ['SOLR', -1, 'Cheap fuel makes solar power less needed.'], ['ORBT', 1, 'Shipping sneakers costs less.']]),
-  W('rates-up', false, 'Interest rates go up', [['FCBK', 1, 'Banks earn more on their loans.'], ['ROBO', -1, 'Farms borrow money to buy robots.'], ['LANT', -1, 'Savers move money from coins to the bank.'], ['KITE', -1, 'Tech companies borrow to grow.']]),
-  W('rates-down', true, 'Interest rates go down', [['FCBK', -1, 'Banks earn less on their loans.'], ['ROBO', 1, 'Farms can borrow cheaply to buy robots.'], ['LANT', 1, 'Bank savings pay less, so coins look better.'], ['KITE', 1, 'Tech companies borrow cheaply to grow.']]),
-  W('heat', false, 'Heat wave hits Fin City', [['FIZZ', 1, 'People buy cold drinks.'], ['LEAF', -1, 'Crops suffer in the heat.'], ['GRID', -1, 'Power gets expensive for coin mines.'], ['KITE', -1, 'Cooling servers costs more.']]),
-  W('cold', false, 'Cold snap freezes Fin City for a week', [['FIZZ', -1, 'Nobody wants cold soda.'], ['HEAL', 1, 'Clinics fill with colds and flu.'], ['ZOOM', -1, 'Frozen tracks slow the trains.'], ['SOLR', -1, 'Short gray days mean less solar power.']]),
-  W('spend-up', true, 'Shoppers spend more than ever this holiday', [['ORBT', 1, 'Sneakers are a popular gift.'], ['BYTE', 1, 'Busy shoppers grab fast food.'], ['PXLP', 1, 'Games are a popular gift.'], ['FCBK', 1, 'Card payments earn the bank fees.']]),
-  W('spend-down', false, 'Shoppers cut spending as prices rise', [['ORBT', -1, 'People put off buying new clothes.'], ['BYTE', -1, 'People eat out less to save money.'], ['PXLP', -1, 'New games can wait.'], ['LEAF', 1, 'People cook at home to save money.']]),
-  W('crypto-rules', true, 'New crypto rules make coins safer to own', [['LANT', 1, 'Safer coins draw new buyers.'], ['QUIL', 1, 'Safer coins draw new buyers.'], ['GRID', 1, 'Safer coins draw new buyers.'], ['FCBK', -1, 'Coins compete with bank savings.']]),
-  W('crypto-ban', false, 'Government plans a strict crackdown on crypto', [['LANT', -1, 'Coin owners rush to sell.'], ['QUIL', -1, 'Coin owners rush to sell.'], ['GRID', -1, 'Coin owners rush to sell.'], ['FCBK', 1, 'Money moves back into the bank.']]),
-  W('storm-lanes', false, 'Big storm heads for the shipping lanes', [['WAVE', -1, 'Ships wait out the storm.'], ['ORBT', -1, 'Sneakers on the ships arrive late.'], ['ZOOM', 1, 'Cargo moves to trains.'], ['LEAF', -1, 'Imported food gets delayed.']]),
-  W('calm-seas', true, 'Calm seas and clear ports all month', [['WAVE', 1, 'Ships run on time.'], ['ORBT', 1, 'Sneakers reach stores on time.'], ['ZOOM', -1, 'Cargo goes back to ships.'], ['LEAF', 1, 'Imported food arrives fresh.']]),
-  W('chips-short', false, 'Computer chip shortage gets worse', [['ROBO', -1, 'Robots need chips.'], ['KITE', -1, 'New servers need chips.'], ['PXLP', -1, 'Game consoles need chips.'], ['GRID', -1, 'Mining computers need chips.']]),
-  W('chips-cheap', true, 'Chip factories catch up and prices fall', [['ROBO', 1, 'Robots get cheaper to build.'], ['KITE', 1, 'New servers get cheaper.'], ['PXLP', 1, 'Game consoles get cheaper.'], ['GRID', 1, 'Mining computers get cheaper.']]),
-  W('power-high', false, 'Power prices hit a record high', [['GRID', -1, 'Coin mines use huge amounts of power.'], ['KITE', -1, 'Data centers use huge amounts of power.'], ['SOLR', 1, 'Solaris sells power at the higher price.'], ['ZOOM', -1, 'Electric trains pay more for power.']]),
-  W('power-low', true, 'Power prices fall as new plants open', [['GRID', 1, 'Coin mines pay less for power.'], ['KITE', 1, 'Data centers pay less for power.'], ['SOLR', -1, 'Solaris earns less for its power.'], ['ZOOM', 1, 'Electric trains pay less for power.']]),
-  W('tourists', true, 'Tourists flood Fin City for the summer festival', [['ZOOM', 1, 'Visitors ride the trains.'], ['BYTE', 1, 'Visitors eat out.'], ['FIZZ', 1, 'Festival crowds buy drinks.'], ['ORBT', 1, 'Visitors go shopping.']]),
-  W('tourists-gone', false, 'Travel slows as the tourist season ends', [['ZOOM', -1, 'Fewer visitors ride the trains.'], ['BYTE', -1, 'Fewer visitors eat out.'], ['FIZZ', -1, 'Fewer crowds buy drinks.'], ['ORBT', -1, 'Fewer visitors go shopping.']]),
-  W('flu-bad', false, 'Doctors expect a bad flu season this winter', [['HEAL', 1, 'Clinics will be busy.'], ['BYTE', -1, 'Sick people skip eating out.'], ['ZOOM', -1, 'Sick people stay off trains.'], ['LEAF', 1, 'People stock up on soup and medicine.']]),
-  W('flu-mild', true, "Doctors say this year's flu season will be mild", [['HEAL', -1, 'Clinics will be quiet.'], ['BYTE', 1, 'Healthy people eat out more.'], ['ZOOM', 1, 'Healthy people ride trains.'], ['LEAF', -1, 'Fewer people stock up on medicine.']]),
-  W('drought', false, 'Drought hurts farms across the country', [['LEAF', -1, 'Groceries cost more to stock.'], ['BYTE', -1, 'Beef and potatoes cost more.'], ['ROBO', 1, 'Farms buy robots that save water.'], ['FIZZ', -1, 'Sugar costs more.']]),
-  W('harvest', true, 'Record harvest fills farm stores', [['LEAF', 1, 'Groceries get cheaper to stock.'], ['BYTE', 1, 'Food gets cheaper to make.'], ['FIZZ', 1, 'Sugar gets cheaper.'], ['ROBO', -1, 'Farms feel less need for new robots.']]),
-  W('trade-deal', true, 'Trade deal cuts taxes on imported goods', [['WAVE', 1, 'More goods are shipped.'], ['ORBT', 1, 'Imported sneakers get cheaper.'], ['LEAF', 1, 'Imported food gets cheaper.'], ['ZOOM', 1, 'More goods to carry from the port.']]),
-  W('tariffs', false, 'New tariffs slow trade between countries', [['WAVE', -1, 'Fewer goods are shipped.'], ['ORBT', -1, 'Imported sneakers cost more.'], ['LEAF', -1, 'Imported food costs more.'], ['ZOOM', -1, 'Fewer goods to carry from the port.']]),
-  W('games-boom', true, 'Video game spending hits a record', [['PXLP', 1, 'Players buy more games.'], ['KITE', 1, 'Games need more cloud servers.'], ['QUIL', 1, 'Players spend Quillcoin in games.'], ['FIZZ', 1, 'Gamers drink a lot of soda.']]),
-  W('screen-limits', false, 'Schools limit screen time for students', [['PXLP', -1, 'Kids play fewer games.'], ['QUIL', -1, 'Less Quillcoin is spent in games.'], ['KITE', -1, 'Games need fewer servers.'], ['ORBT', 1, 'Kids play outside in new sneakers.']]),
-  W('cloud-move', true, 'Big companies move their computers to the cloud', [['KITE', 1, 'CloudKite gets new customers.'], ['SOLR', 1, 'Data centers buy lots of power.'], ['GRID', -1, 'There is less spare power for mining.']]),
-  W('internet-out', false, 'Internet outage hits half of Fin City', [['KITE', -1, 'Cloud customers cannot reach their data.'], ['PXLP', -1, 'Nobody can play online.'], ['QUIL', -1, 'Coins cannot move while the internet is down.'], ['FCBK', -1, 'People cannot use the bank app.']]),
-  W('jobs-strong', true, 'Jobs report shows hiring is strong', [['FCBK', 1, 'Workers with jobs pay back their loans.'], ['ORBT', 1, 'Workers with paychecks go shopping.'], ['BYTE', 1, 'Workers grab lunch out.'], ['ZOOM', 1, 'More people ride trains to work.']]),
-  W('jobs-weak', false, 'Jobs report shows companies cutting workers', [['FCBK', -1, 'Some loans will not be paid back.'], ['ORBT', -1, 'People without paychecks shop less.'], ['BYTE', -1, 'People pack lunch to save money.'], ['ZOOM', -1, 'Fewer people ride trains to work.']]),
-  W('smoke', false, 'Wildfire smoke keeps people indoors', [['PXLP', 1, 'People stuck inside play more games.'], ['ZOOM', -1, 'Fewer people travel.'], ['SOLR', -1, 'Smoke blocks the sun.'], ['HEAL', 1, 'Clinics treat sore throats.']]),
-  W('sunny', true, 'Sunny weekend brings big crowds to the parks', [['FIZZ', 1, 'Park crowds buy cold drinks.'], ['BYTE', 1, 'Park crowds grab burgers.'], ['SOLR', 1, 'Sunny days make more solar power.'], ['PXLP', -1, 'People play outside, not on screens.']]),
-  W('ev-boom', true, 'Electric car sales soar across the country', [['SOLR', 1, 'Electric cars charge on solar power.'], ['ZOOM', -1, 'Some riders drive instead of taking trains.'], ['GRID', -1, 'Car charging makes power pricier for mines.']]),
-  W('factories-shut', false, 'Factories close early for a long holiday', [['WAVE', -1, 'Fewer goods are ready to ship.'], ['ZOOM', -1, 'Fewer goods to carry.'], ['SOLR', -1, 'Factories buy less power.'], ['ORBT', -1, 'New sneakers arrive late.']]),
-  W('rail-budget', true, 'City budget pays for faster trains', [['ZOOM', 1, 'ZoomRail gets new tracks.'], ['SOLR', 1, 'The new trains run on solar power.'], ['FCBK', 1, 'The bank lends for the project.']]),
-  W('rail-cut', false, 'City budget cut stops new train lines', [['ZOOM', -1, 'ZoomRail loses new tracks.'], ['SOLR', -1, 'Fewer trains need power.'], ['FCBK', -1, 'The bank loses a big loan.']]),
-  W('coin-fan', true, 'Famous investor says coins are the future', [['LANT', 1, 'Fans rush to buy coins.'], ['QUIL', 1, 'Fans rush to buy coins.'], ['GRID', 1, 'Fans rush to buy coins.'], ['FCBK', -1, 'Savers move cash from the bank into coins.']]),
-  W('coin-bubble', false, 'Famous investor calls coins a bubble', [['LANT', -1, 'Coin owners get nervous and sell.'], ['QUIL', -1, 'Coin owners get nervous and sell.'], ['GRID', -1, 'Coin owners get nervous and sell.'], ['FCBK', 1, 'Money moves back into the bank.']]),
-  W('sports-final', true, 'Sports final draws a record crowd', [['FIZZ', 1, 'Fans buy drinks.'], ['BYTE', 1, 'Fans buy burgers.'], ['ORBT', 1, 'Fans buy team sneakers.'], ['ZOOM', 1, 'Fans ride trains to the stadium.']]),
-  W('rainy', false, 'Rainy week keeps shoppers at home', [['ORBT', -1, 'Fewer people go shopping.'], ['BYTE', -1, 'Fewer people eat out.'], ['PXLP', 1, 'Kids stuck inside play more games.'], ['SOLR', -1, 'Clouds mean less solar power.']]),
-  W('startups', true, 'Startup boom hits Fin City', [['KITE', 1, 'Startups rent cloud servers.'], ['FCBK', 1, 'Startups open bank accounts and borrow.'], ['ROBO', 1, 'Investors back robot startups.']]),
-  W('layoffs', false, 'Big tech layoffs shake Fin City', [['KITE', -1, 'Tech companies spend less on cloud servers.'], ['FCBK', -1, 'Some loans will not be paid back.'], ['ORBT', -1, 'Laid-off workers shop less.'], ['PXLP', -1, 'Games can wait when money is tight.']]),
-  W('space-weather', false, 'Space weather warning for power grids', [['SOLR', -1, 'Solar storms can damage power lines.'], ['GRID', -1, 'Mines may lose power.'], ['KITE', -1, 'Data centers may lose power.']]),
-  W('battery', true, 'Scientists find a cheaper way to store power', [['SOLR', 1, 'Solar power can be saved for the night.'], ['GRID', 1, 'Mines can run on stored power.'], ['KITE', 1, 'Data centers can run on stored power.'], ['ZOOM', 1, 'Electric trains get cheaper to run.']]),
-  W('virus', false, 'New virus spreads in big cities', [['HEAL', 1, 'Clinics are busy.'], ['ZOOM', -1, 'People avoid crowded trains.'], ['BYTE', -1, 'People avoid crowded restaurants.'], ['ORBT', -1, 'People avoid crowded stores.']]),
-  W('virus-over', true, 'Health officials end the virus warning', [['HEAL', -1, 'Clinics get quieter.'], ['ZOOM', 1, 'People ride trains again.'], ['BYTE', 1, 'People eat out again.'], ['ORBT', 1, 'People shop again.']]),
-  W('inflation-high', false, 'Prices rise faster than expected this month', [['FCBK', 1, 'Rates may go up, which helps banks.'], ['LANT', 1, 'Some people buy coins to beat rising prices.'], ['BYTE', -1, 'Food costs more to make.'], ['ORBT', -1, 'Shoppers have less to spend.']]),
-  W('inflation-low', true, 'Prices rise slower than expected this month', [['FCBK', -1, 'Rates may come down, which hurts banks.'], ['ROBO', 1, 'Farms may borrow cheaply for robots.'], ['KITE', 1, 'Tech companies may borrow cheaply.'], ['BYTE', 1, 'Food costs stay low.']]),
-  W('canal-open', true, 'Canal reopens after months of repairs', [['WAVE', 1, 'Ships take the short route again.'], ['ORBT', 1, 'Sneakers arrive sooner.'], ['ZOOM', -1, 'Cargo goes back to ships.'], ['LEAF', 1, 'Imported food arrives sooner.']]),
-  W('canal-blocked', false, 'Canal blocked by a stuck cargo ship', [['WAVE', -1, 'Ships take the long way around.'], ['ORBT', -1, 'Sneakers arrive late.'], ['ZOOM', 1, 'Cargo moves to trains.'], ['LEAF', -1, 'Imported food arrives late.']]),
-  W('savings-safe', true, 'Regulators raise protection for bank savings', [['FCBK', 1, 'Savers trust banks more.'], ['LANT', -1, 'Savers pick the bank over coins.'], ['QUIL', -1, 'Savers pick the bank over coins.']]),
-  W('exchange-fall', false, 'Coin exchange collapses overnight', [['LANT', -1, 'Coin owners panic and sell.'], ['QUIL', -1, 'Coin owners panic and sell.'], ['GRID', -1, 'Coin owners panic and sell.'], ['FCBK', -1, 'The bank lent money to the exchange.']]),
-  W('console', true, 'New game console launches worldwide', [['PXLP', 1, 'New consoles need new games.'], ['KITE', 1, 'Online games need more servers.'], ['QUIL', 1, 'Players spend Quillcoin in new games.'], ['FIZZ', 1, 'Gamers drink a lot of soda.']]),
-  W('console-price', false, 'Game console makers raise their prices', [['PXLP', -1, 'Fewer people buy consoles and games.'], ['QUIL', -1, 'Fewer players spend Quillcoin.'], ['KITE', -1, 'Games need fewer servers.']]),
-  W('farm-workers', false, 'Farm worker shortage leaves crops unpicked', [['LEAF', -1, 'Groceries cost more to stock.'], ['BYTE', -1, 'Food costs more to make.'], ['ROBO', 1, 'Farms need robots to pick crops.']]),
-  W('school-start', true, 'School year starts with record enrollment', [['ORBT', 1, 'Back to school sneakers sell fast.'], ['ZOOM', 1, 'Students ride trains to school.'], ['BYTE', 1, 'Students grab lunch out.'], ['PXLP', -1, 'Homework leaves less time for games.']]),
-  W('port-deal', true, 'Port workers agree to a new deal', [['WAVE', 1, 'Ships unload on time.'], ['ORBT', 1, 'Sneakers reach stores on time.'], ['LEAF', 1, 'Imported food arrives fresh.'], ['ZOOM', -1, 'Cargo goes back to ships.']]),
-  W('port-strike', false, 'Port workers walk out on strike', [['WAVE', -1, 'Ships cannot unload.'], ['ORBT', -1, 'Sneakers are stuck at the port.'], ['LEAF', -1, 'Imported food is stuck at the port.'], ['ZOOM', 1, 'Cargo moves to trains.']]),
-  W('world-games', true, 'Fin City wins the bid to host the world games', [['ZOOM', 1, 'Visitors will ride the trains.'], ['BYTE', 1, 'Visitors will eat out.'], ['FIZZ', 1, 'Crowds will buy drinks.'], ['ORBT', 1, 'Fans will buy team gear.']]),
-  W('growth', true, 'Fin City economy grows faster than expected', [['FCBK', 1, 'Businesses borrow more to grow.'], ['ORBT', 1, 'Shoppers spend more.'], ['BYTE', 1, 'People eat out more.'], ['KITE', 1, 'Businesses buy more cloud servers.']]),
-  W('shrink', false, 'Fin City economy shrinks for the first time in years', [['FCBK', -1, 'Some loans will not be paid back.'], ['ORBT', -1, 'Shoppers spend less.'], ['BYTE', -1, 'People eat out less.'], ['KITE', -1, 'Businesses cut cloud spending.']]),
-  W('quake', false, 'Earthquake shakes data centers on the coast', [['KITE', -1, 'Some CloudKite servers go offline.'], ['PXLP', -1, 'Online games slow down.'], ['GRID', -1, 'Some mines go offline.']]),
+  W('w1', true, 'Central bank cuts interest rates', DOWN.tsla, DOWN.f, DOWN.btc, DOWN.nvda),
+  W('w2', true, 'Prices are rising more slowly than expected', DOWN.btc, ['AMZN', 1, 'Shoppers have more money left to spend.'], ['NFLX', 1, 'Families keep subscriptions when bills are lower.'], DOWN.nvda),
+  W('w3', true, 'Shoppers spend more than expected this month', ['AMZN', 1, 'More shopping means more Amazon orders.'], ['AAPL', 1, 'Gadgets sell better when people feel rich.'], ['F', 1, 'Confident families buy new cars.'], ['META', 1, 'Stores buy more ads when shoppers are spending.']),
+  W('w4', true, 'Businesses plan to spend more on AI', ['NVDA', 1, 'AI runs on Nvidia chips.'], ['MSFT', 1, 'Companies buy AI tools from Microsoft.'], ['AMZN', 1, 'Companies rent AI computers from Amazon.'], ['GOOGL', 1, 'Companies rent AI computers from Google.']),
+  W('w5', true, 'Fuel prices fall to a two-year low', ['F', 1, 'Cheap fuel helps sell big trucks.'], ['TSLA', -1, 'Cheap fuel makes electric cars less tempting.'], ['AMZN', 1, 'Deliveries cost less.']),
+  W('w6', true, 'New tax credit for electric car buyers', ['TSLA', 1, 'The credit makes a Tesla cheaper.'], ['F', 1, 'Ford sells electric cars too.'], ['NVDA', 1, 'Electric cars use a lot of chips.']),
+  W('w7', true, 'Lawmakers agree on clear crypto rules', ['BTC', 1, 'Clear rules bring in careful investors.'], ['ETH', 1, 'Clear rules help apps built on Ethereum.'], ['XRP', 1, 'Banks can use coins once the rules are clear.']),
+  W('w8', true, 'Countries sign a trade deal on electronics', ['AAPL', 1, 'Apple builds and sells around the world.'], ['NVDA', 1, 'Chips cross many borders before they are sold.'], ['AMZN', 1, 'Imported goods get cheaper to sell.']),
+  W('w9', true, 'Government doubles its space budget', ['SPCX', 1, 'SpaceX launches a lot of government missions.'], ['TSLA', 1, 'Traders link Tesla and SpaceX.'], ['NVDA', 1, 'Space programs need a lot of computing.']),
+  W('w10', true, 'Advertisers raise budgets for the season', ['META', 1, 'Meta earns nearly all its money from ads.'], ['GOOGL', 1, 'Google earns most of its money from ads.'], ['NFLX', 1, 'Netflix sells ads on its cheaper plan.']),
+  W('w11', true, 'Jobs report shows strong hiring', ['AMZN', 1, 'People with jobs shop more.'], ['F', 1, 'People with jobs buy cars.'], ['MSFT', 1, 'More office workers means more software.'], ['BTC', -1, 'Strong hiring can keep interest rates high.']),
+  W('w12', true, 'Chip factories report the shortage is over', ['NVDA', 1, 'Nvidia can finally fill its orders.'], ['AAPL', 1, 'Apple can build more iPhones.'], ['F', 1, 'Ford can finish cars waiting on chips.'], ['TSLA', 1, 'Tesla can build more cars.']),
+  W('w13', true, 'Phone upgrades surge around the world', ['AAPL', 1, 'Many of those new phones are iPhones.'], ['GOOGL', 1, 'Many new phones run Android from Google.'], ['META', 1, 'Better phones mean more time on apps.']),
+  W('w14', true, 'Travelers and gamers push data use up', ['SPCX', 1, 'Starlink sells internet where cables do not reach.'], ['AMZN', 1, 'Busy apps rent more Amazon computers.'], ['MSFT', 1, 'Xbox and cloud games run on Microsoft servers.']),
+  W('w15', true, 'Pension funds may add crypto', ['BTC', 1, 'Funds would start with the biggest coin.'], ['ETH', 1, 'Funds would likely add the second biggest coin.'], ['XRP', 1, 'Smaller coins follow the big ones.']),
+  W('w16', true, 'Cold snap keeps families at home', ['NFLX', 1, 'People stream more when stuck inside.'], ['AMZN', 1, 'People order online when stuck inside.'], ['F', -1, 'Fewer people visit car dealers.'], ['SPCX', -1, 'Bad weather delays rocket launches.']),
+  W('w17', true, 'Metal prices tumble', ['F', 1, 'Steel and aluminum are a big part of a truck.'], ['TSLA', 1, 'Batteries and car bodies get cheaper.'], ['AAPL', 1, 'Phone cases and parts get cheaper.']),
+  W('w18', true, 'Stock buying jumps as confidence returns', ['NVDA', 1, 'New money goes to popular stocks first.'], ['TSLA', 1, 'New money goes to popular stocks first.'], ['BTC', 1, 'Confident traders buy riskier things.']),
+  W('w19', true, 'New rules speed up data center building', ['NVDA', 1, 'New data centers get filled with Nvidia chips.'], ['MSFT', 1, 'Microsoft can add computers faster.'], ['GOOGL', 1, 'Google can add computers faster.']),
+  W('w20', true, 'Sending money abroad surges this quarter', ['XRP', 1, 'XRP is made for sending money abroad.'], ['BTC', 1, 'Some people send money home with Bitcoin.'], ['ETH', 1, 'Digital dollars often move on Ethereum.']),
+
+  W('w21', false, 'Central bank raises interest rates', UP.tsla, UP.f, UP.btc, UP.nvda),
+  W('w22', false, 'Prices are rising faster than expected', ['AMZN', -1, 'Shoppers cut back when bills climb.'], ['NFLX', -1, 'Subscriptions get cancelled when money is tight.'], ['BTC', 1, 'Some people buy Bitcoin when money loses value.'], UP.nvda),
+  W('w23', false, 'Shoppers cut back as bills climb', ['AMZN', -1, 'Less shopping means fewer Amazon orders.'], ['AAPL', -1, 'People keep their old phones longer.'], ['NFLX', 1, 'A night of streaming is cheaper than going out.'], ['F', -1, 'Families put off buying a car.']),
+  W('w24', false, 'Businesses freeze AI spending plans', ['NVDA', -1, 'Fewer AI projects means fewer chip orders.'], ['MSFT', -1, 'Companies buy fewer AI tools.'], ['AMZN', -1, 'Companies rent fewer AI computers.'], ['GOOGL', -1, 'Companies rent fewer AI computers.']),
+  W('w25', false, 'Fuel prices jump {n}% in a week', ['F', -1, 'Big trucks cost more to drive.'], ['TSLA', 1, 'Electric cars look better when fuel is expensive.'], ['AMZN', -1, 'Deliveries cost more.']),
+  W('w26', false, 'Electric car tax credit ends early', ['TSLA', -1, 'Teslas cost buyers more without it.'], ['F', 1, 'Ford sells mostly gas trucks and hybrids.'], ['NVDA', -1, 'Electric cars use a lot of chips.']),
+  W('w27', false, 'Lawmakers propose tough crypto limits', ['BTC', -1, 'Careful investors back away.'], ['ETH', -1, 'Apps on Ethereum face new rules.'], ['XRP', -1, 'Banks wait when the rules get tougher.']),
+  W('w28', false, 'New taxes on imported electronics', ['AAPL', -1, 'Many Apple products are built overseas.'], ['NVDA', -1, 'Nvidia chips are made overseas.'], ['AMZN', -1, 'Imported goods cost more to sell.']),
+  W('w29', false, 'Government trims its space budget', ['SPCX', -1, 'SpaceX launches a lot of government missions.'], ['TSLA', -1, 'Traders link Tesla and SpaceX.'], ['AMZN', -1, 'Amazon launches satellites too.']),
+  W('w30', false, 'Advertisers slash budgets', ['META', -1, 'Meta earns nearly all its money from ads.'], ['GOOGL', -1, 'Google earns most of its money from ads.'], ['NFLX', -1, 'Netflix sells ads on its cheaper plan.']),
+  W('w31', false, 'Hiring slows sharply', ['AMZN', -1, 'Worried families shop less.'], ['F', -1, 'Worried families put off buying a car.'], ['MSFT', -1, 'Fewer office workers means less software.'], ['BTC', 1, 'Slow hiring can bring lower interest rates.']),
+  W('w32', false, 'Earthquake halts a major chip factory', ['NVDA', -1, 'Nvidia chips are made in outside factories.'], ['AAPL', -1, 'iPhones need the newest chips.'], ['F', -1, 'Cars sit unfinished without chips.'], ['TSLA', -1, 'Cars sit unfinished without chips.']),
+  W('w33', false, 'Storm closes the busiest shipping port', ['AMZN', -1, 'Orders get stuck at sea.'], ['AAPL', -1, 'New gadgets arrive late.'], ['F', -1, 'Car parts arrive late.'], ['NFLX', 1, 'Streaming needs no ships.']),
+  W('w34', false, 'New privacy rules limit ad tracking', ['META', -1, 'Ads earn less when they cannot be targeted.'], ['GOOGL', -1, 'Ads earn less when they cannot be targeted.'], ['AAPL', 1, 'Apple sells itself on privacy.']),
+  W('w35', false, 'Crypto exchange freezes withdrawals', ['BTC', -1, 'Scared owners sell their coins.'], ['ETH', -1, 'Scared owners sell their coins.'], ['XRP', -1, 'Smaller coins fall hardest in a scare.']),
+  W('w36', false, 'Power prices surge {n}%', ['NVDA', -1, 'AI data centers use huge amounts of power.'], ['BTC', -1, 'Making new Bitcoin takes a lot of power.'], ['TSLA', 1, 'Tesla sells home batteries that save on power.'], ['GOOGL', -1, 'Data centers cost more to run.']),
+  W('w37', false, 'Metal prices surge {n}%', ['F', -1, 'Steel and aluminum are a big part of a truck.'], ['TSLA', -1, 'Batteries get more expensive.'], ['AAPL', -1, 'Phone parts cost more.']),
+  W('w38', false, 'Investors rush out of risky stocks', ['NVDA', -1, 'The most popular stocks fall hardest in a rush.'], ['TSLA', -1, 'The most popular stocks fall hardest in a rush.'], ['BTC', -1, 'Nervous traders sell coins first.'], ['F', 1, 'Older, cheaper stocks can feel safer.']),
+  W('w39', false, 'Storms ground rocket launches for weeks', ['SPCX', -1, 'No launches means no launch income.'], ['AMZN', -1, 'Amazon satellites wait for a ride too.'], ['TSLA', -1, 'Traders link Tesla and SpaceX.']),
+  W('w40', false, 'Regulators look closely at big tech mergers', ['MSFT', -1, 'Microsoft grows partly by buying companies.'], ['META', -1, 'Meta grew by buying Instagram and WhatsApp.'], ['GOOGL', -1, 'Google grew by buying YouTube and others.'], ['NFLX', 1, 'Rules aimed at giants help their rivals.']),
 ];
 
-export const ALL_TEMPLATE_IDS = [...ASSET_TEMPLATES.map((t) => t.id), ...WORLD_TEMPLATES.map((t) => t.id)];
-
-/** Fill a template's blanks. */
-export function fill(text: string, blanks: { product?: string; city?: string; n?: number | string }): string {
-  return text
-    .replace('{product}', blanks.product ?? '')
-    .replace('{city}', blanks.city ?? '')
-    .replace('{n}', String(blanks.n ?? ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+export function fill(text: string, blanks: { n: number }) {
+  return text.replace('{n}', String(blanks.n));
 }

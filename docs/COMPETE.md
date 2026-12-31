@@ -11,11 +11,12 @@ the database in step 1 is connected.**
 
 ## What the team gets
 
-- **fincity.dev/compete**: the competition, its how to play page, the entry form and the top 20.
-- **fincity.dev/compete/rules**: the official rules. Fill in `START` and `END` at the top of
-  `app/compete/rules/page.tsx` before launch, with the time zone (e.g. `January 10, 2027, 9:00 AM ET`).
+- **fincity.dev/compete**: the competition. Everything opens as a pop-up over the trading
+  screen: how to play, the top 20, rules, privacy, results and the entry form.
+- **fincity.dev/compete/rules**: the same official rules on their own page. Fill in `START` and `END` at the
+  top of `src/compete/RulesText.tsx` before launch, with the time zone (e.g. `January 10, 2027, 9:00 AM ET`).
 - **fincity.dev/compete/admin**: the **Fin City Competition Manager**, only for the two organizers.
-  Overview, everyone who entered (with full name, phone or email and parent details), each player's
+  Overview, everyone who entered (with full name and phone or email), each player's
   runs and every trade, Needs a look (possible duplicates, trades too fast for a person, scores far
   above everyone else), Winners with their prize status, Contest dates, search, a CSV download for
   Google Sheets and Disqualify (takes them off the leaderboard at once). It refreshes by itself every
@@ -55,7 +56,8 @@ Without the Turnstile pair, real players can't enter the leaderboard (team tests
 ## 3. Connect the Google Sheet
 
 The **Fin City Trading Competition** sheet has a **Players** tab (one row per player: nickname, name,
-phone or email, parent details, then what every run made across the row) and a **Leaderboard** tab
+phone or email, then what every run made across the row; the two parent
+columns are left over from the first version and stay blank) and a **Leaderboard** tab
 that works itself out. **Test players** and **Test leaderboard** are the same for team tests. The
 server sends each sign-up and finished run within seconds; if Google is down, it keeps them and
 sends them later.
@@ -103,37 +105,44 @@ Redeploy (or push a commit) after changing variables.
 ## 5. Before launch
 
 1. **Switch Workers to the paid plan** (Workers Paid, about $5 a month). Every player sends a small
-   request every half second during a run, and the free plan's 100,000 requests a day would run out
-   with a few hundred runs.
+   request every second during a run, and the free plan's 100,000 requests a day would run out
+   with about 300 runs.
 2. Play a few runs with the team code and check the test board in the manager (Team tests).
-3. Fill in the dates in `app/compete/rules/page.tsx` and push.
+3. Fill in the dates in `src/compete/RulesText.tsx` and push.
 4. In the manager's **Contest dates**, set the same start and end. The page opens and closes by
    itself at those times; the in-game Compete button drops its Coming soon tag and the one-time
    "Win a share of $300" card starts showing to players (never during the tutorial or a sim).
-5. Check the coin names (Lanterno, Quillcoin, Gridmint) still aren't real coins. A web search on
-   31 December 2026 found none.
+5. **Refresh the real prices.** Each run starts every price within 10% of the `base` prices in
+   `functions/_lib/compete/assets.ts` (real closing prices from 31 December 2026). They don't update
+   by themselves: look up the latest closes, change the 13 `base` numbers and `PRICES_AS_OF`, and push.
 6. Back up the database now and then: **D1 > fincity-compete > Backups**, or
    `npx wrangler d1 export fincity-compete --remote --output compete-backup.sql`.
 
 ## 6. After the close
 
 Follow **Winners > Picking the winners** in the manager: check the top 10 in Needs a look, contact
-the top 3 (7 days to reply), get a parent's confirmation for anyone under 18, then mark each
+the top 3 (7 days to reply), ask anyone under 18 to have a parent or guardian join in, then mark each
 Contacted, Confirmed and Paid. **30 days after paying**, use **Contest dates > Delete contact
-details**: it removes every name, phone number, email and parent detail and keeps the nicknames and
+details**: it removes every name, phone number and email and keeps the nicknames and
 scores. The privacy policy promises this.
 
 ## How the game stays fair
 
+A run is 100 market days of 13 real assets (ten stocks, three coins) with made-up prices and
+headlines, one headline every 5 to 10 days. A day takes 3 seconds, so a run is 5 minutes plus any
+pauses. Holdings carry over, and count at their last price when day 100 ends.
+
 The server owns everything: it makes each run with secure randomness, sends prices and headlines
 only up to the current half second (never the future), prices every order itself at that moment,
-allows one run at a time, closes each day and the run by itself, and scores only finished runs.
-Refreshing rejoins the run; quitting gives no score. `tests/compete/server.test.ts` tries the
-cheats. `tests/compete/fairness.test.ts` plays bot tournaments (`tools/compete/bots.ts`):
+allows one run at a time, keeps the pause clock, closes the run by itself, and scores only finished
+runs. Nothing can be bought or sold while paused. Refreshing rejoins the run; quitting gives no
+score. `tests/compete/server.test.ts` tries the cheats. `tests/compete/fairness.test.ts` plays bot
+tournaments (`tools/compete/bots.ts`):
 
 ```
-npx -y tsx tools/compete/simulate.ts 30 10 10
+npx -y tsx tools/compete/simulate.ts 12 10 10
 ```
 
-On 30 tournaments, players who read the news and its links won every time (+12.5% on a typical run),
-players who traded only on confirmed news made about +3%, and clicking at random lost about 11%.
+Across four settings, players who read the news and its links won 92% to 100% of the tournaments
+(about +29% on a typical run), players who traded only on direct news made about +10%, buying one
+asset and waiting made about nothing, and clicking at random lost about 8%.

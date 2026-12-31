@@ -50,8 +50,8 @@ export function CompetePrompt() {
   return (
     <Modal title="🏆 Win a share of $300" onClose={close} accent="gold" className="compete-prompt">
       <p>
-        The Fin City Trading Competition: start with $10,000 of pretend money, trade five one-minute days of made-up stocks and
-        coins, and the top 3 returns win $150, $100 and $50. It&apos;s free, and you can play as often as you like.
+        The Fin City Trading Competition: start with $10,000 of pretend money, trade real stocks and crypto for 100 market days
+        (about five minutes), and the top 3 returns win $150, $100 and $50. It&apos;s free, and you can play as often as you like.
       </p>
       <div className="row" style={{ gap: '0.6rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
         <Button variant="ghost" onClick={close}>

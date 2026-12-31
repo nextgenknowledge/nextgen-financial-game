@@ -20,8 +20,6 @@ interface Entrant {
   contact: string | null;
   age: number;
   ageGroup: string;
-  parentName: string | null;
-  parentContact: string | null;
   parentOk: boolean;
   best: number | null;
   bestAt: number | null;
@@ -249,7 +247,7 @@ function Tile({ label, value, sub }: { label: string; value: string | number; su
 
 function Entries({ list, test, onOpen, act }: { list: Entrant[]; test: boolean; onOpen: (id: string) => void; act: (fn: () => Promise<unknown>, done: string) => void }) {
   const [q, setQ] = useState('');
-  const shown = list.filter((e) => !q || [e.nickname, e.fullName, e.contact, e.parentName, e.parentContact].some((v) => v?.toLowerCase().includes(q.toLowerCase())));
+  const shown = list.filter((e) => !q || [e.nickname, e.fullName, e.contact].some((v) => v?.toLowerCase().includes(q.toLowerCase())));
   return (
     <section className="mg-panel">
       <div className="mg-toolbar">
@@ -272,7 +270,7 @@ function Entries({ list, test, onOpen, act }: { list: Entrant[]; test: boolean; 
               <th>Best</th>
               <th>Runs</th>
               <th>Age</th>
-              <th>Parent (under 18)</th>
+              <th>Under 18: has permission</th>
               <th>Prize</th>
               <th />
             </tr>
@@ -291,7 +289,7 @@ function Entries({ list, test, onOpen, act }: { list: Entrant[]; test: boolean; 
                 <td>{pct(e.best)}</td>
                 <td>{e.runs}</td>
                 <td>{e.age}</td>
-                <td>{e.ageGroup === '13-17' ? `${e.parentName ?? ''} ${e.parentContact ?? ''}${e.parentOk ? ' (said yes)' : ''}` : ''}</td>
+                <td>{e.ageGroup === '13-17' ? (e.parentOk ? 'Yes' : 'No') : ''}</td>
                 <td>{cap(e.prizeStatus)}</td>
                 <td className="mg-actions">
                   <button className="mg-btn mg-btn-sm" onClick={() => onOpen(e.id)}>
@@ -373,7 +371,7 @@ function Winners({ list, onOpen, act }: { list: Entrant[]; onOpen: (id: string) 
             </p>
             {e.ageGroup === '13-17' && (
               <p className="mg-parent">
-                Under 18: parent or guardian <b>{e.parentName}</b>, {e.parentContact}. A parent must confirm before the prize is paid.
+                Under 18: they ticked that a parent or guardian said yes. Ask them to have a parent or guardian join in when you arrange the prize.
               </p>
             )}
             <label className="mg-field">
@@ -395,7 +393,7 @@ function Winners({ list, onOpen, act }: { list: Entrant[]; onOpen: (id: string) 
           <li>The contest closes at the set time. A run counts only if it finished before then.</li>
           <li>Check the top 10 in Needs a look for duplicate people and strange trading.</li>
           <li>Contact the top 3 by the phone number or email they gave. They have 7 days to reply.</li>
-          <li>For anyone under 18, a parent confirms before the prize is paid.</li>
+          <li>If a winner is under 18, ask them to have a parent or guardian join in when you arrange the prize.</li>
           <li>If someone doesn&apos;t reply or broke the rules, disqualify them and the prize goes to the next person.</li>
           <li>Announce winners by nickname, unless they agree to share their name.</li>
         </ol>
@@ -453,7 +451,7 @@ function Dates({ o, test, act }: { o: Overview; test: boolean; act: (fn: () => P
       <div className="mg-panel mg-danger">
         <h2>Delete contact details</h2>
         <p>
-          Do this 30 days after the prizes are paid. It removes every full name, phone number, email and parent detail from the {test ? 'test' : 'real'} entries and keeps the
+          Do this 30 days after the prizes are paid. It removes every full name, phone number and email from the {test ? 'test' : 'real'} entries and keeps the
           nicknames and scores. It can&apos;t be undone.
         </p>
         <div className="mg-toolbar">
@@ -500,7 +498,7 @@ function History({ id, onBack }: { id: string; onBack: () => void }) {
         </p>
         {e.ageGroup === '13-17' && (
           <p>
-            Parent or guardian: {e.parentName}, {e.parentContact} {e.parentOk ? '(said yes)' : ''}
+            Under 18: {e.parentOk ? 'says a parent or guardian agreed' : 'has not said a parent agreed'}
           </p>
         )}
       </div>
@@ -545,12 +543,11 @@ function History({ id, onBack }: { id: string; onBack: () => void }) {
 }
 
 interface Order {
+  /** Trading time: the run's start plus how long it had been trading, pauses left out. */
   at: number;
   day: number;
-  step: number;
   side: string;
   asset: string;
-  share: number | null;
   qty: number;
   price: number;
   fee: number;
@@ -560,15 +557,14 @@ interface Order {
 
 interface RunData {
   started_at: number;
+  paused_ms: number;
   final_return: number | null;
-  results: { missed?: string } | null;
   orders: Order[];
-  days: { day: number; headlines: { id: number; at: number; text: string; tag: string }[] }[];
+  /** null for runs from the first version of the contest (five one-minute days). */
+  headlines: { id: number; at: number; day: number; text: string; tag: string }[] | null;
 }
 
-const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-
-/** Every trade of one run, with how soon after the latest headline it came. */
+/** Every trade of one run beside the headlines, in order. */
 function RunDetail({ id }: { id: string }) {
   const [d, setD] = useState<{ run: RunData; assets: { id: string; name: string }[] } | null>(null);
   useEffect(() => {
@@ -576,56 +572,47 @@ function RunDetail({ id }: { id: string }) {
   }, [id]);
   if (!d) return <p className="mg-muted mg-pad">Loading...</p>;
   const name = (a: string) => d.assets.find((x) => x.id === a)?.name ?? a;
+  const usd = (x: number) => x.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const events: { at: number; day: number; o?: Order; h?: NonNullable<RunData['headlines']>[number] }[] = [
+    ...(d.run.headlines ?? []).map((h) => ({ at: h.at, day: h.day, h })),
+    ...d.run.orders.map((o) => ({ at: o.at, day: o.day, o })),
+  ].sort((a, b) => a.at - b.at);
   return (
     <div className="mg-panel mg-scroll">
       <h2>
         Run of {when(d.run.started_at)}: {pct(d.run.final_return)}
       </h2>
-      {DAY_NAMES.map((dn, day) => {
-        const heads = d.run.days.find((x) => x.day === day)?.headlines ?? [];
-        const orders = d.run.orders.filter((o) => o.day === day);
-        const events = [...heads.map((h) => ({ at: h.at, h })), ...orders.map((o) => ({ at: o.at, o }))].sort((a, b) => a.at - b.at);
-        let lastHead = 0;
-        return (
-          <details key={day} open={orders.length > 0}>
-            <summary>
-              {dn}: {orders.filter((o) => !o.auto).length} trades
-            </summary>
-            <table className="mg-table mg-table-tight">
-              <tbody>
-                {events.map((ev, i) => {
-                  const t = `${((ev.at - d.run.started_at) / 1000).toFixed(1)}s`;
-                  if ('h' in ev && ev.h) {
-                    lastHead = ev.at;
-                    return (
-                      <tr key={i} className="mg-headline">
-                        <td>{t}</td>
-                        <td colSpan={5}>
-                          <span className="mg-tag">{cap(ev.h.tag)}</span> {ev.h.text}
-                        </td>
-                      </tr>
-                    );
-                  }
-                  const o = (ev as { o: Order }).o;
-                  const gap = lastHead ? ev.at - lastHead : null;
-                  return (
-                    <tr key={i} className={gap !== null && gap < 900 && !o.auto ? 'fast' : ''}>
-                      <td>{t}</td>
-                      <td>
-                        {o.auto ? 'Sold at close' : o.side === 'buy' ? `Buy ${o.share === 1 ? 'all' : `${(o.share ?? 0) * 100}%`}` : 'Sell all'}
-                      </td>
-                      <td>{name(o.asset)}</td>
-                      <td>${o.price}</td>
-                      <td>cash ${o.cash_after.toFixed(2)}</td>
-                      <td>{gap !== null && !o.auto ? `${(gap / 1000).toFixed(2)}s after headline` : ''}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </details>
-        );
-      })}
+      <p className="mg-muted">
+        {d.run.orders.filter((o) => !o.auto).length} trades
+        {d.run.paused_ms > 0 && `, paused for ${Math.round(d.run.paused_ms / 1000)} seconds in all`}
+        {d.run.headlines === null && '. Played on the first version of the contest, so its headlines are not shown'}
+      </p>
+      <table className="mg-table mg-table-tight">
+        <tbody>
+          {events.map(({ day, o, h }, i) =>
+            h ? (
+              <tr key={i} className="mg-headline">
+                <td>Day {day + 1}</td>
+                <td colSpan={4}>
+                  <span className="mg-tag">{cap(h.tag)}</span> {h.text}
+                </td>
+              </tr>
+            ) : (
+              o && (
+                <tr key={i}>
+                  <td>Day {day + 1}</td>
+                  <td>
+                    {o.auto ? 'Still held at the end' : o.side === 'buy' ? 'Buy' : 'Sell'} {usd(o.side === 'buy' ? o.qty * o.price + o.fee : o.qty * o.price)}
+                  </td>
+                  <td>{name(o.asset)}</td>
+                  <td>at ${o.price}</td>
+                  <td>cash {usd(o.cash_after)}</td>
+                </tr>
+              )
+            ),
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }

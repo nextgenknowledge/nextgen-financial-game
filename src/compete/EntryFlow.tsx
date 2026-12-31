@@ -2,20 +2,20 @@
 /**
  * Joining the leaderboard, asked once per browser. Age first, on its own with no answer filled
  * in. Under 13s keep playing for fun and nothing about them is saved. Everyone else gives a
- * nickname, their full name and one phone number or email (required), plus a parent's details
- * and OK if under 18, then reads their contact back before it's saved, since no code is sent.
+ * nickname, their full name and one phone number or email (required), and under 18s tick that a
+ * parent or guardian said yes (nothing about the parent is asked), then reads their contact back before it's saved, since no code is sent.
  * Turnstile (Cloudflare's "I am human" check) loads only on this form.
  */
 import { useEffect, useRef, useState } from 'react';
 import { nicknameProblem } from '@/game/nickname';
 import { ApiError, api, contactKind, type EntryForm, type Status, type Summary } from './api';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 interface Props {
   status: Status;
   onDone: (s: Summary) => void;
   onCancel: () => void;
+  onRules: () => void;
+  onPrivacy: () => void;
 }
 
 declare global {
@@ -24,10 +24,10 @@ declare global {
   }
 }
 
-export function EntryFlow({ status, onDone, onCancel }: Props) {
+export function EntryFlow({ status, onDone, onCancel, onRules, onPrivacy }: Props) {
   const [step, setStep] = useState<'age' | 'young' | 'form' | 'check'>('age');
   const [age, setAge] = useState('');
-  const [f, setF] = useState({ nickname: '', fullName: '', contact: '', parentName: '', parentContact: '', parentOk: false, agreeRules: false });
+  const [f, setF] = useState({ nickname: '', fullName: '', contact: '', parentOk: false, agreeRules: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,11 +56,7 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
     if (nick) e.nickname = nick;
     if (f.fullName.trim().length < 2) e.fullName = 'Please enter your full name.';
     if (!contactKind(f.contact)) e.contact = 'Enter a phone number or an email address.';
-    if (minor) {
-      if (f.parentName.trim().length < 2) e.parentName = "Please enter your parent or guardian's name.";
-      if (!contactKind(f.parentContact)) e.parentContact = "Enter their phone number or email.";
-      if (!f.parentOk) e.parentOk = 'Ask your parent or guardian first.';
-    }
+    if (minor && !f.parentOk) e.parentOk = 'You need a parent or guardian to say yes first.';
     if (!f.agreeRules) e.agreeRules = 'Please read and agree to the rules.';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -89,11 +85,11 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
 
   if (step === 'young')
     return (
-      <section className="ct-panel ct-entry">
-        <h2 className="ct-pixel">Keep playing for fun</h2>
+      <section className="ct-entry">
+        <h2>Keep playing for fun</h2>
         <p>Prizes are for ages 13 and up, so your scores stay off the leaderboard. You can still play as much as you like.</p>
         <div className="ct-row-btns">
-          <button className="ct-btn ct-btn-big" onClick={onCancel} autoFocus>
+          <button className="ct-btn ct-btn-main" onClick={onCancel} autoFocus>
             Back to my results
           </button>
         </div>
@@ -102,8 +98,7 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
 
   if (step === 'age')
     return (
-      <form className="ct-panel ct-entry" onSubmit={submitAge}>
-        <h2 className="ct-pixel">Join the leaderboard</h2>
+      <form className="ct-entry" onSubmit={submitAge}>
         <label className="ct-field">
           <span>How old are you?</span>
           <input className="ct-input ct-input-age" inputMode="numeric" pattern="[0-9]*" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 3))} autoFocus aria-invalid={!!errors.age} />
@@ -113,7 +108,7 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
           <button type="button" className="ct-btn" onClick={onCancel}>
             Not now
           </button>
-          <button className="ct-btn ct-btn-buy" disabled={!age}>
+          <button className="ct-btn ct-btn-main" disabled={!age}>
             Next
           </button>
         </div>
@@ -122,15 +117,10 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
 
   if (step === 'check')
     return (
-      <section className="ct-panel ct-entry">
-        <h2 className="ct-pixel">Is this right?</h2>
+      <section className="ct-entry">
+        <h2>Is this right?</h2>
         <p>We&apos;ll use this to reach you if you win. We don&apos;t send a code, so a typo means we can&apos;t reach you.</p>
         <p className="ct-readback">{f.contact.trim()}</p>
-        {minor && (
-          <p>
-            Your parent or guardian: <b>{f.parentName.trim()}</b>, <b>{f.parentContact.trim()}</b>
-          </p>
-        )}
         <p>
           Your nickname on the leaderboard: <b>{f.nickname.trim()}</b>
         </p>
@@ -140,7 +130,7 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
           <button className="ct-btn" onClick={() => setStep('form')}>
             Fix it
           </button>
-          <button className="ct-btn ct-btn-buy" onClick={save} disabled={busy || (needsCheck && !token)} autoFocus>
+          <button className="ct-btn ct-btn-main" onClick={save} disabled={busy || (needsCheck && !token)} autoFocus>
             {busy ? 'Saving...' : 'Yes, save my entry'}
           </button>
         </div>
@@ -164,47 +154,39 @@ export function EntryFlow({ status, onDone, onCancel }: Props) {
 
   return (
     <form
-      className="ct-panel ct-entry"
+      className="ct-entry"
       onSubmit={(e) => {
         e.preventDefault();
         if (validate()) setStep('check');
       }}
       noValidate
     >
-      <h2 className="ct-pixel">Join the leaderboard</h2>
-      <p className="ct-muted">We ask once. Only your nickname is ever shown.</p>
+      <p className="ct-dim">We ask once. Only your nickname is ever shown.</p>
       {field('nickname', 'Nickname (shown on the leaderboard, not your real name)', { maxLength: 16, autoComplete: 'off', autoFocus: true })}
       {field('fullName', 'Your full name', { maxLength: 80, autoComplete: 'name' })}
       {field('contact', 'Your phone number or email', { maxLength: 120, autoComplete: 'email', inputMode: 'email' })}
-      {minor && (
-        <fieldset className="ct-parent">
-          <legend>You are under 18, so we need a parent or guardian</legend>
-          {field('parentName', "Parent or guardian's name", { maxLength: 80 })}
-          {field('parentContact', 'Their phone number or email', { maxLength: 120, inputMode: 'email' })}
-          {box('parentOk', 'My parent or guardian said I can enter')}
-        </fieldset>
-      )}
+      {minor && box('parentOk', 'My parent or guardian says I can enter')}
       {box(
         'agreeRules',
         <>
           I agree to the{' '}
-          <a href={`${BASE}/compete/rules/`} target="_blank" rel="noreferrer">
+          <button type="button" className="ct-link" onClick={onRules}>
             contest rules
-          </a>
+          </button>
         </>,
       )}
-      <p className="ct-muted">
+      <p className="ct-dim">
         Your details are only used to reach you if you win and are deleted 30 days after prizes are paid. See the{' '}
-        <a href={`${BASE}/privacy/`} target="_blank" rel="noreferrer">
-          privacy policy
-        </a>
+        <button type="button" className="ct-link" onClick={onPrivacy}>
+          privacy details
+        </button>
         .
       </p>
       <div className="ct-row-btns">
         <button type="button" className="ct-btn" onClick={onCancel}>
           Not now
         </button>
-        <button className="ct-btn ct-btn-buy">Continue</button>
+        <button className="ct-btn ct-btn-main">Continue</button>
       </div>
     </form>
   );
@@ -218,7 +200,7 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string)
     let off = false;
     const draw = () => {
       if (off || !el.current || !window.turnstile) return;
-      id = window.turnstile.render(el.current, { sitekey: siteKey, callback: onToken, 'expired-callback': () => onToken(''), theme: 'light' });
+      id = window.turnstile.render(el.current, { sitekey: siteKey, callback: onToken, 'expired-callback': () => onToken(''), theme: 'dark' });
     };
     if (window.turnstile) draw();
     else {

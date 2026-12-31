@@ -1,18 +1,19 @@
 /**
  * The trading competition's server: every /api/compete route (functions/api/compete/[[path]].ts
  * passes requests here). The server owns the clock, the prices, the balances and the score. The
- * browser may only start a run, ask what has happened so far, and send "buy this with 25%, 50%
- * or all of my cash" or "sell all of this". Never send future prices or news, never trust a
+ * browser may only start, pause, resume or quit a run, ask what has happened so far, and send "buy
+ * $500 of this" or "sell $500 (or all) of this". Never send future prices or news, never trust a
  * number from the browser. Until the contest dates are set, only browsers signed in with the
  * team's admin code may start runs or enter, and everything they do is marked as a test.
  */
 import { nicknameProblem } from '../../../src/game/nickname';
-import { ASSETS, ASSET_INDEX, publicAssets } from './assets';
+import { ASSETS, ASSET_INDEX, PRICES_AS_OF, publicAssets } from './assets';
 import { ensureSchema, type D1Database } from './db';
-import { RUN_MS, STEPS, clock, makeRun, secureRand, stepAt, type Day, type Rand } from './market';
+import { DAYS, DAY_STEPS, RUN_MS, clock, makeRun, secureRand, type Rand, type RunMarket } from './market';
 import { ADMIN_COOKIE, ADMIN_DAYS, PLAYER_COOKIE, adminToken, codeMatches, cookie, ipHash, isAdmin, limitLeft, randomId, readCookie, sha256, turnstileOk, useLimit, type CompeteEnv } from './security';
-import { SHARES, buy, closeDay, newBook, results, sell, value, type Book, type Fill } from './trade';
+import { buy, closeOut, newBook, results, sell, value, type Book } from './trade';
 import { organizer } from './organizer';
+import { loadMarket } from './runs';
 import { syncSheet } from './sheet';
 
 export interface Deps {
@@ -33,6 +34,8 @@ const ADMIN_TRIES_ALL = 200;
 const SIGNUPS_PER_IP = 60;
 /** Settle up to this many abandoned runs whenever someone asks for the status. */
 const SWEEP = 5;
+/** Pauses kept per run (the page also pauses while a pop-up is open). */
+const MAX_PAUSES = 300;
 
 type Headers = Record<string, string>;
 
@@ -51,13 +54,18 @@ export interface RunRow {
   status: 'active' | 'finished' | 'quit';
   test: number;
   book: string;
-  closed_days: number;
   version: number;
   final_cash: number | null;
   final_return: number | null;
   results: string | null;
   counted: number;
   finished_at: number | null;
+  /** When the current pause began, or null while trading. */
+  paused_at: number | null;
+  /** How long all earlier pauses lasted. */
+  paused_ms: number;
+  /** Each earlier pause as [trading time it began at, its length], both in ms. */
+  pauses: string;
 }
 
 interface PlayerRow {
@@ -90,20 +98,6 @@ export function contestState(s: Settings, now: number): ContestState {
   return now < s.end ? 'open' : 'closed';
 }
 
-/** Days are big and never change: keep the last few in memory. */
-const dayCache = new Map<string, Day>();
-async function loadDay(db: D1Database, runId: string, day: number): Promise<Day> {
-  const key = `${runId}:${day}`;
-  const hit = dayCache.get(key);
-  if (hit) return hit;
-  const row = await db.prepare('SELECT data FROM days WHERE run_id = ? AND day = ?').bind(runId, day).first<{ data: string }>();
-  if (!row) throw new Error('missing day');
-  const d = JSON.parse(row.data) as Day;
-  dayCache.set(key, d);
-  if (dayCache.size > 300) dayCache.delete(dayCache.keys().next().value as string);
-  return d;
-}
-
 async function loadRun(db: D1Database, id: unknown) {
   if (typeof id !== 'string' || id.length > 40) return null;
   return db.prepare('SELECT * FROM runs WHERE id = ?').bind(id).first<RunRow>();
@@ -116,53 +110,44 @@ const PUBLIC_BOOK = (book: Book, prices: Record<string, number>) => ({
   pos: Object.entries(book.pos).map(([asset, p]) => ({ asset, qty: p.qty, paid: p.paid })),
 });
 
-function pricesAt(day: Day, step: number): Record<string, number> {
-  return Object.fromEntries(ASSETS.map((a, i) => [a.id, day.prices[i][Math.max(0, step)]]));
+function pricesAt(m: RunMarket, step: number): Record<string, number> {
+  return Object.fromEntries(ASSETS.map((a, i) => [a.id, m.prices[i][step]]));
 }
 
+/** How long a run has been trading: the server's clock, minus every pause. */
+export const played = (run: RunRow, now: number) => (run.paused_at ?? now) - run.started_at - run.paused_ms;
+
 /**
- * Brings a run up to date with the server's clock: sells everything at each day's close that
- * has passed, and finishes the run once time is up. Called on every request about a run, and
- * for abandoned runs by the sweep, so runs close by themselves.
+ * Brings a run up to date with the server's clock: once day 100 is over, what's still held
+ * counts at the last price and the run is finished. Called on every request about a run, and for
+ * abandoned runs by the sweep, so runs end by themselves. A paused run waits.
  */
 export async function settle(db: D1Database, run: RunRow, now: number): Promise<RunRow> {
   for (let attempt = 0; attempt < 4 && run.status === 'active'; attempt++) {
-    const c = clock(now - run.started_at);
-    const closeThrough = c.done ? 5 : c.day; // days before this one are over
-    if (run.closed_days >= closeThrough) return run;
+    const market = await loadMarket(db, run.id);
+    if (!market) {
+      // Left over from the first version of the contest, which kept its market another way
+      await db.prepare("UPDATE runs SET status = 'quit', finished_at = ?, version = version + 1 WHERE id = ? AND status = 'active'").bind(now, run.id).run();
+      return (await loadRun(db, run.id))!;
+    }
+    if (!clock(played(run, now)).done) return run;
     const book = JSON.parse(run.book) as Book;
-    const autos: Fill[] = [];
-    const autoDays: number[] = [];
-    for (let d = run.closed_days; d < closeThrough; d++) {
-      const fills = closeDay(book, await loadDay(db, run.id, d));
-      autos.push(...fills);
-      autoDays.push(...fills.map(() => d));
-    }
-    const done = closeThrough >= 5;
-    let res: string | null = null;
-    if (done) {
-      const days = await Promise.all([0, 1, 2, 3, 4].map((d) => loadDay(db, run.id, d)));
-      res = JSON.stringify(results(book, { days }));
-    }
+    const left = closeOut(book, market);
+    const res = results(book, market);
     const upd = await db
-      .prepare(
-        `UPDATE runs SET book = ?, closed_days = ?, version = version + 1, status = ?, final_cash = ?, final_return = ?, results = ?, finished_at = ?
-         WHERE id = ? AND version = ?`,
-      )
-      .bind(JSON.stringify(book), closeThrough, done ? 'finished' : 'active', done ? book.cash : null, done ? (JSON.parse(res!) as { ret: number }).ret : null, res, done ? run.started_at + RUN_MS : null, run.id, run.version)
+      .prepare("UPDATE runs SET book = ?, version = version + 1, status = 'finished', paused_at = NULL, final_cash = ?, final_return = ?, results = ?, finished_at = ends_at WHERE id = ? AND version = ? AND status = 'active'")
+      .bind(JSON.stringify(book), book.cash, res.ret, JSON.stringify(res), run.id, run.version)
       .run();
     if (upd.meta?.changes) {
-      if (autos.length)
+      if (left.length)
         await db.batch(
-          autos.map((f, i) =>
+          left.map((f) =>
             db
-              .prepare('INSERT INTO orders (run_id, at, day, step, side, asset, share, qty, price, fee, cash_after, auto) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, 1)')
-              .bind(run.id, run.started_at + stepAt(autoDays[i], STEPS - 1) + 500, autoDays[i], STEPS - 1, f.side, f.asset, f.qty, f.price, f.fee, f.cash),
+              .prepare('INSERT INTO orders (run_id, at, day, step, side, asset, qty, price, fee, cash_after, auto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)')
+              .bind(run.id, run.started_at + RUN_MS, DAYS - 1, DAY_STEPS - 1, f.side, f.asset, f.qty, f.price, f.fee, f.cash),
           ),
         );
-      const fresh = (await loadRun(db, run.id))!;
-      if (fresh.status === 'finished') await credit(db, fresh);
-      return (await loadRun(db, run.id))!;
+      await credit(db, (await loadRun(db, run.id))!);
     }
     run = (await loadRun(db, run.id))!;
   }
@@ -191,7 +176,7 @@ export async function credit(db: D1Database, run: RunRow) {
 }
 
 async function sweep(db: D1Database, now: number) {
-  const stale = (await db.prepare("SELECT * FROM runs WHERE status = 'active' AND ends_at <= ? LIMIT ?").bind(now, SWEEP).all<RunRow>()).results;
+  const stale = (await db.prepare("SELECT * FROM runs WHERE status = 'active' AND paused_at IS NULL AND ends_at <= ? LIMIT ?").bind(now, SWEEP).all<RunRow>()).results;
   for (const r of stale) await settle(db, r, now).catch(() => {});
 }
 
@@ -270,7 +255,7 @@ async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Respon
 
   // Until the database is connected, the contest is simply "coming soon"
   if (!db && route === 'admin') return json({ error: "The contest's database isn't connected on Cloudflare yet, so no code can work. See docs/COMPETE.md, step 1." }, 503);
-  if (!db) return route === 'status' ? json({ state: 'soon', start: null, end: null, now, board: [], me: { admin: false }, assets: publicAssets() }) : json({ error: 'coming soon' }, 403);
+  if (!db) return route === 'status' ? json({ state: 'soon', start: null, end: null, now, board: [], me: { admin: false }, assets: publicAssets(), pricesAsOf: PRICES_AS_OF }) : json({ error: 'coming soon' }, 403);
   await ensureSchema(db);
 
   const admin = await isAdmin(req, env, now);
@@ -317,7 +302,7 @@ async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Respon
           const eid = admin ? p.test_entrant_id : p.entrant_id;
           me.entered = !!eid;
           if (eid) Object.assign(me, await rankOf(db, eid));
-          const active = await db.prepare("SELECT id FROM runs WHERE player_id = ? AND status = 'active' AND ends_at > ? ORDER BY started_at DESC LIMIT 1").bind(playerId, now).first<{ id: string }>();
+          const active = await db.prepare("SELECT id FROM runs WHERE player_id = ? AND status = 'active' AND (ends_at > ? OR paused_at IS NOT NULL) ORDER BY started_at DESC LIMIT 1").bind(playerId, now).first<{ id: string }>();
           if (active) me.activeRun = active.id;
         }
       }
@@ -331,6 +316,7 @@ async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Respon
         test: admin,
         me,
         assets: publicAssets(),
+        pricesAsOf: PRICES_AS_OF,
         turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null,
       });
     }
@@ -355,42 +341,64 @@ async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Respon
       const active = await db.prepare("SELECT * FROM runs WHERE player_id = ? AND status = 'active' ORDER BY started_at DESC LIMIT 1").bind(pid).first<RunRow>();
       if (active) {
         const s = await settle(db, active, now);
-        if (s.status === 'active') return reply({ run: s.id, rejoined: true, startedAt: s.started_at, endsAt: s.ends_at, now });
+        if (s.status === 'active') return reply({ run: s.id, rejoined: true, now });
       }
       const market = makeRun(deps.rand());
       const id = randomId();
       await db.batch([
         db.prepare("INSERT INTO runs (id, player_id, started_at, ends_at, status, test, book) VALUES (?, ?, ?, ?, 'active', ?, ?)").bind(id, pid, now, now + RUN_MS, admin ? 1 : 0, JSON.stringify(newBook())),
-        ...market.days.map((d) => db.prepare('INSERT INTO days (run_id, day, data) VALUES (?, ?, ?)').bind(id, d.index, JSON.stringify(d))),
+        db.prepare('INSERT INTO markets (run_id, data) VALUES (?, ?)').bind(id, JSON.stringify(market)),
       ]);
-      return reply({ run: id, startedAt: now, endsAt: now + RUN_MS, now, test: admin, countsUntil: settings.end });
+      return reply({ run: id, startedAt: now, now, test: admin });
     }
 
     case 'GET tick': {
       const run = await loadRun(db, url.searchParams.get('run'));
       if (!run || run.player_id !== playerId) return reply({ error: 'not found' }, 404);
       const s = await settle(db, run, now);
-      const c = clock(now - s.started_at);
+      const c = clock(played(s, now));
       const book = JSON.parse(s.book) as Book;
-      const out: Record<string, unknown> = { run: s.id, now, startedAt: s.started_at, endsAt: s.ends_at, day: c.day, step: c.step, test: !!s.test };
-      if (s.status !== 'active') {
-        out.phase = 'done';
-        out.status = s.status;
-        out.book = { cash: book.cash, value: book.cash, fees: book.fees, pos: [] };
-        return reply(out);
-      }
-      const day = await loadDay(db, s.id, c.day);
-      out.phase = c.step < 0 ? 'card' : 'open';
-      const want = Number(url.searchParams.get('day')) === c.day ? Math.max(0, Math.floor(Number(url.searchParams.get('have')) || 0)) : 0;
+      const out: Record<string, unknown> = { run: s.id, now, day: c.day, step: c.step, paused: s.paused_at !== null, test: !!s.test };
+      if (s.status !== 'active') return reply({ ...out, phase: 'done', status: s.status, book: PUBLIC_BOOK(book, {}) });
+      const market = (await loadMarket(db, s.id))!;
+      const have = Math.max(0, Math.floor(Number(url.searchParams.get('have')) || 0));
       // Only what has happened: prices up to this step and headlines already out
-      if (c.step >= 0) {
-        out.from = Math.min(want, c.step + 1);
-        out.prices = day.prices.map((p) => p.slice(out.from as number, c.step + 1));
-        out.headlines = day.headlines.filter((h) => h.step <= c.step).map(({ id, step, text, tag, asset }) => ({ id, step, text, tag, asset }));
+      const from = Math.min(have, c.step + 1);
+      return reply({
+        ...out,
+        phase: 'open',
+        from,
+        prices: market.prices.map((p) => p.slice(from, c.step + 1)),
+        headlines: market.headlines.filter((h) => h.step <= c.step).map(({ id, step, text, tag, asset }) => ({ id, step, text, tag, asset })),
+        ...(from === 0 ? { history: market.history } : {}),
+        book: PUBLIC_BOOK(book, pricesAt(market, c.step)),
+      });
+    }
+
+    case 'POST pause': {
+      const run = await loadRun(db, body.run);
+      if (!run || run.player_id !== playerId) return reply({ error: 'not found' }, 404);
+      if (typeof body.on !== 'boolean') return reply({ error: 'bad request' }, 400);
+      let r = await settle(db, run, now);
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (r.status !== 'active') return reply({ error: 'The run is over.' }, 409);
+        if ((r.paused_at !== null) === body.on) return reply({ ok: true, paused: body.on });
+        let upd;
+        if (body.on) {
+          if ((JSON.parse(r.pauses) as unknown[]).length >= MAX_PAUSES) return reply({ error: 'This run has no pauses left.' }, 409);
+          upd = await db.prepare("UPDATE runs SET paused_at = ?, version = version + 1 WHERE id = ? AND version = ? AND status = 'active'").bind(now, r.id, r.version).run();
+        } else {
+          const length = now - r.paused_at!;
+          const pauses = JSON.stringify([...(JSON.parse(r.pauses) as unknown[]), [played(r, now), length]]);
+          upd = await db
+            .prepare("UPDATE runs SET paused_at = NULL, paused_ms = paused_ms + ?, ends_at = ends_at + ?, pauses = ?, version = version + 1 WHERE id = ? AND version = ? AND status = 'active'")
+            .bind(length, length, pauses, r.id, r.version)
+            .run();
+        }
+        if (upd.meta?.changes) return reply({ ok: true, paused: body.on });
+        r = (await loadRun(db, r.id))!;
       }
-      // At the card, value at yesterday's close (everything was sold)
-      out.book = PUBLIC_BOOK(book, c.step >= 0 ? pricesAt(day, c.step) : {});
-      return reply(out);
+      return reply({ error: 'busy' }, 409);
     }
 
     case 'POST order': {
@@ -399,26 +407,27 @@ async function answer(req: Request, env: CompeteEnv, deps: Deps): Promise<Respon
       const asset = typeof body.asset === 'string' ? body.asset : '';
       if (ASSET_INDEX[asset] === undefined) return reply({ error: 'unknown asset' }, 400);
       if (body.side !== 'buy' && body.side !== 'sell') return reply({ error: 'bad side' }, 400);
-      const share = Number(body.share);
-      if (body.side === 'buy' && !SHARES.includes(share as 0.25)) return reply({ error: 'bad share' }, 400);
+      const all = body.side === 'sell' && body.amount === 'all';
+      if (!all && typeof body.amount !== 'number') return reply({ error: 'bad amount' }, 400);
       let r = await settle(db, run, now);
       for (let attempt = 0; attempt < 4; attempt++) {
         if (r.status !== 'active') return reply({ error: 'The run is over.' }, 409);
-        const c = clock(now - r.started_at);
-        if (c.step < 0 || c.done) return reply({ error: 'The market is closed.' }, 409);
-        const day = await loadDay(db, r.id, c.day);
+        if (r.paused_at !== null) return reply({ error: 'Trading is paused.' }, 409);
+        const market = (await loadMarket(db, r.id))!;
+        const time = played(r, now);
+        const c = clock(time);
         // The server's own price at the moment the order arrives
-        const price = day.prices[ASSET_INDEX[asset]][c.step];
+        const price = market.prices[ASSET_INDEX[asset]][c.step];
         const book = JSON.parse(r.book) as Book;
-        const fill = body.side === 'buy' ? buy(book, asset, share, price, c.day, c.step) : sell(book, asset, price, c.day, c.step);
-        if (typeof fill === 'string') return reply({ error: fill }, 409);
-        const upd = await db.prepare('UPDATE runs SET book = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(book), r.id, r.version).run();
+        const fill = body.side === 'buy' ? buy(book, asset, body.amount as number, price, c.step) : sell(book, asset, body.amount as number | 'all', price, c.step);
+        if (typeof fill === 'string') return reply({ error: fill }, fill === 'bad amount' ? 400 : 409);
+        const upd = await db.prepare("UPDATE runs SET book = ?, version = version + 1 WHERE id = ? AND version = ? AND status = 'active'").bind(JSON.stringify(book), r.id, r.version).run();
         if (upd.meta?.changes) {
           await db
-            .prepare('INSERT INTO orders (run_id, at, day, step, side, asset, share, qty, price, fee, cash_after, auto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)')
-            .bind(r.id, now, c.day, c.step, fill.side, asset, fill.side === 'buy' ? share : null, fill.qty, fill.price, fill.fee, fill.cash)
+            .prepare('INSERT INTO orders (run_id, at, day, step, side, asset, qty, price, fee, cash_after, auto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)')
+            .bind(r.id, r.started_at + time, c.day, c.step % DAY_STEPS, fill.side, asset, fill.qty, fill.price, fill.fee, fill.cash)
             .run();
-          return reply({ ok: true, fill, book: PUBLIC_BOOK(book, pricesAt(day, c.step)) });
+          return reply({ ok: true, fill, book: PUBLIC_BOOK(book, pricesAt(market, c.step)) });
         }
         r = (await loadRun(db, r.id))!;
       }
@@ -515,13 +524,8 @@ async function enter(
   if (fullName.length < 2 || !/^[\p{L}][\p{L}' .-]*$/u.test(fullName)) return reply({ error: 'Please enter your full name.', field: 'fullName' }, 400);
   if (!contactKind(contact)) return reply({ error: 'Enter a phone number or an email address we can reach you at.', field: 'contact' }, 400);
   const minor = age < 18;
-  const parentName = minor ? str('parentName', 80) : '';
-  const parentContact = minor ? str('parentContact', 120) : '';
-  if (minor) {
-    if (parentName.length < 2) return reply({ error: "Please enter your parent or guardian's name.", field: 'parentName' }, 400);
-    if (!contactKind(parentContact)) return reply({ error: "Enter your parent or guardian's phone number or email.", field: 'parentContact' }, 400);
-    if (body.parentOk !== true) return reply({ error: 'Your parent or guardian needs to say you can enter.', field: 'parentOk' }, 400);
-  }
+  // Only a tick: we never ask who the parent is
+  if (minor && body.parentOk !== true) return reply({ error: 'You need a parent or guardian to say yes first.', field: 'parentOk' }, 400);
   if (body.agreeRules !== true) return reply({ error: 'Please agree to the contest rules.', field: 'agreeRules' }, 400);
 
   const ip = await ipHash(req, db);
@@ -544,10 +548,10 @@ async function enter(
   await db.batch([
     db
       .prepare(
-        `INSERT INTO entrants (id, nickname, full_name, contact, contact_key, age, age_group, parent_name, parent_contact, parent_ok, agreed_rules, test, created_at, ip_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+        `INSERT INTO entrants (id, nickname, full_name, contact, contact_key, age, age_group, parent_ok, agreed_rules, test, created_at, ip_hash)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
       )
-      .bind(id, nickname, fullName, contact, key, age, minor ? '13-17' : '18+', parentName || null, parentContact || null, minor ? 1 : 0, test, now, ip),
+      .bind(id, nickname, fullName, contact, key, age, minor ? '13-17' : '18+', minor ? 1 : 0, test, now, ip),
     db.prepare(`UPDATE players SET ${col} = ? WHERE id = ?`).bind(id, pid),
   ]);
   return attach(id);

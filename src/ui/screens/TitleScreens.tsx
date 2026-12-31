@@ -395,7 +395,7 @@ export function CreditsScreen() {
               </span>
               <b style={{ marginTop: '0.6rem' }}>Privacy</b>
               <span className="muted small">
-                No game accounts, no ads, no chat. Your worlds are saved only in this browser. The Trading Competition is a separate page: if you enter it for a prize, it asks for your full name and a phone number or email (and a parent&apos;s for under 18s) so the team can reach winners, and keeps them only until the prizes are paid. The live site uses Google Analytics to count visits and game milestones, like finishing a first quiz, but never your nickname, world name or answers. Your nickname, level and net worth appear on the online leaderboard as you play. You can turn that off any time in the FinPhone Leaderboard app.
+                No game accounts, no ads, no chat. Your worlds are saved only in this browser. The Trading Competition is a separate page: if you enter it for a prize, it asks for your full name and a phone number or email so the team can reach winners, and keeps them only until the prizes are paid. The live site uses Google Analytics to count visits and game milestones, like finishing a first quiz, but never your nickname, world name or answers. Your nickname, level and net worth appear on the online leaderboard as you play. You can turn that off any time in the FinPhone Leaderboard app.
               </span>
             </div>
           </div>

@@ -1,63 +1,66 @@
 /**
- * A pretend market for the Coming soon page. The real trading screen plays behind the blur, so
- * visitors see what the contest looks like, but nothing here touches the server or a real run,
- * and none of the contest's own headlines or prices are in it.
+ * A pretend market for the screen behind the Coming soon card and the start card. The real
+ * trading screen plays on it, so visitors see what the contest looks like, but nothing here
+ * touches the server or a real run, and none of the contest's own headlines are in it.
  */
-import { CARD_MS, DAY_MS, START_CASH, STEPS, STEP_MS, type Api, type Headline, type PublicAsset } from './api';
+import { DAYS, DAY_STEPS, START_CASH, STEP_MS, type Candle, type Headline, type Market, type PublicAsset } from './api';
 
 const NEWS: Omit<Headline, 'id' | 'step'>[] = [
   { text: 'Fuel prices are climbing this week', tag: 'world' },
-  { text: 'Byte Burger opens ten new restaurants', tag: 'confirmed' },
-  { text: 'A big games launch may be delayed', tag: 'rumor' },
   { text: 'Shoppers are spending more than expected', tag: 'world' },
-  { text: 'Solaris Power signs a city contract', tag: 'confirmed' },
-  { text: 'A bank merger could be on the way', tag: 'rumor' },
+  { text: 'A big product launch may be delayed', tag: 'rumor' },
   { text: 'A storm is moving toward the port', tag: 'world' },
-  { text: 'CloudKite Tech brings in new customers', tag: 'confirmed' },
+  { text: 'Technology sales are growing again', tag: 'confirmed' },
 ];
+const HISTORY = 60;
+/** The preview opens on this day, so the chart, the news and the trades are already going. */
+const DAY = 41;
 
-/** One day of made-up prices that wander, with a few jumps. */
-function wander(start: number): number[] {
+/** Made-up prices that wander, with a few longer runs up and down. */
+function wander(steps: number, start: number, vol: number): number[] {
   let p = start;
   let drift = 0;
-  return Array.from({ length: STEPS }, () => {
-    if (Math.random() < 0.05) drift = (Math.random() - 0.45) * 0.006;
-    p *= 1 + drift + (Math.random() - 0.5) * 0.004;
+  return Array.from({ length: steps }, () => {
+    if (Math.random() < 0.04) drift = (Math.random() - 0.5) * vol * 0.4;
+    // Pulled back toward the real price, so nothing drifts somewhere silly
+    p *= 1 + drift + (Math.random() - 0.5) * vol - 0.006 * Math.log(p / start);
     return p;
   });
 }
 
-/** Opens part way through Wednesday, so the chart, the news and the trades are already going. */
-export function demoMarket(assets: PublicAsset[], still = false): Pick<Api, 'start' | 'tick' | 'order' | 'finish'> {
-  const DAY = 2;
-  const day = assets.map((a) => wander(a.kind === 'coin' ? 2 + Math.random() * 60 : 20 + Math.random() * 160));
+const candle = (p: number[]): Candle => [p[0], Math.max(...p), Math.min(...p), p[p.length - 1]];
+
+export function demoMarket(assets: PublicAsset[], still = false): Market {
+  const paths = assets.map((a) => wander((HISTORY + DAYS) * DAY_STEPS, a.base, a.kind === 'coin' ? 0.022 : 0.013));
+  const history = paths.map((p) => Array.from({ length: HISTORY }, (_, d) => candle(p.slice(d * DAY_STEPS, (d + 1) * DAY_STEPS))));
+  const prices = paths.map((p) => p.slice(HISTORY * DAY_STEPS));
   const opened = Date.now();
-  const startedAt = opened - DAY * (CARD_MS + DAY_MS) - CARD_MS - 26_000;
-  const pos = [1, 6].map((i) => ({ asset: assets[i].id, qty: 3000 / day[i][8], paid: 3000 }));
+  const pos = [0, 2, 10].filter((i) => assets[i]).map((i, k) => ({ asset: assets[i].id, qty: [2500, 1000, 1500][k] / prices[i][20 * DAY_STEPS], paid: [2500, 1000, 1500][k] }));
   const no = () => Promise.reject(new Error('Only a preview'));
   return {
-    start: async () => ({ run: 'preview', startedAt, endsAt: startedAt, now: opened }),
-    tick: async (run, _day, have) => {
+    start: async () => ({ run: 'preview', now: opened }),
+    tick: async (run, have) => {
       const now = still ? opened : Date.now();
-      const into = now - startedAt - DAY * (CARD_MS + DAY_MS) - CARD_MS;
-      const step = Math.min(STEPS - 1, Math.floor(into / STEP_MS));
-      const from = Math.min(have, step + 1);
+      const step = DAY * DAY_STEPS + Math.floor((now - opened) / STEP_MS);
+      const last = Math.min(step, DAYS * DAY_STEPS - 1);
+      const from = Math.min(have, last + 1);
       return {
         run,
         now,
-        startedAt,
-        endsAt: startedAt,
-        day: DAY,
-        step,
-        phase: into >= DAY_MS ? 'done' : 'open',
+        day: Math.floor(last / DAY_STEPS),
+        step: last,
+        phase: step > last ? 'done' : 'open',
+        paused: false,
         test: false,
         from,
-        prices: day.map((p) => p.slice(from, step + 1)),
-        headlines: NEWS.map((h, id) => ({ ...h, id, step: 4 + id * 14 })).filter((h) => h.step <= step),
-        book: { cash: START_CASH + 412 - 6000, value: START_CASH, fees: 64, pos },
+        prices: prices.map((p) => p.slice(from, last + 1)),
+        history: from === 0 ? history : undefined,
+        headlines: NEWS.map((h, id) => ({ ...h, id, step: (4 + id * 9) * DAY_STEPS })).filter((h) => h.step <= last),
+        book: { cash: START_CASH - 5000, value: START_CASH, fees: 20, pos },
       };
     },
     order: no,
+    pause: no,
     finish: async (run) => ({ status: 'finished', run, test: false, counts: false, entered: false, under13: false, me: null, results: { final: 0, ret: 0, fees: 0, trades: 0 } }),
   };
 }

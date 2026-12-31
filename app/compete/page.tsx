@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { CompeteApp } from '@/compete/CompeteApp';
 
 const TITLE = 'Trading Competition | Fin City';
-const DESCRIPTION = 'A free day-trading contest in Fin City. Start with $10,000 of pretend money, trade five one-minute days of made-up stocks and coins, and win a share of $300.';
+const DESCRIPTION = 'A free trading contest in Fin City. Start with $10,000 of pretend money, trade ten stocks and three crypto coins for 100 market days, and win a share of $300.';
 
 export const metadata: Metadata = {
   title: TITLE,

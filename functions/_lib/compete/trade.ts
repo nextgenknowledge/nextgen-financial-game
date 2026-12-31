@@ -1,27 +1,26 @@
 /**
- * Order filling and scoring for the trading competition, as pure functions. The browser may
- * only ask "buy this asset with 25%, 50% or all of my cash" or "sell all of this asset"; the
- * server fills it at its own price for the moment the order arrives. Server only.
+ * Order filling and scoring for the trading competition, as pure functions. The browser may only
+ * ask "buy this many dollars of this" or "sell this many dollars (or all) of this"; the server
+ * fills it at its own price for the moment the order arrives. Holdings carry over from day to
+ * day, and the score is what the account is worth when day 100 ends. Server only.
  */
-import { ASSETS } from './assets';
-import { STEPS, type Day, type RunMarket } from './market';
+import { ASSETS, ASSET_INDEX } from './assets';
+import { STEPS, type RunMarket } from './market';
 
 export const START_CASH = 10_000;
 export const FEE = 0.004;
-export const SHARES = [0.25, 0.5, 1] as const;
-export type Share = (typeof SHARES)[number];
+/** The smallest order, in dollars. */
+export const MIN_ORDER = 1;
 
 export interface Position {
   qty: number;
   /** Everything paid for this holding, fees included. */
   paid: number;
-  openDay: number;
   openStep: number;
 }
 
 export interface Trade {
   asset: string;
-  day: number;
   openStep: number;
   closeStep: number;
   paid: number;
@@ -43,22 +42,25 @@ export interface Fill {
   qty: number;
   price: number;
   fee: number;
+  /** Dollars spent, or dollars received after the fee. */
+  total: number;
   cash: number;
 }
 
 export const newBook = (): Book => ({ cash: START_CASH, pos: {}, fees: 0, trades: [], orders: 0 });
 
 const cents = (x: number) => Math.round(x * 100) / 100;
-const isAsset = (id: string) => ASSETS.some((a) => a.id === id);
 
-export type OrderError = 'unknown asset' | 'bad share' | 'no cash' | 'nothing to sell';
+export type OrderError = 'unknown asset' | 'bad amount' | 'not enough cash' | 'nothing to sell';
 
-/** Buy `share` of cash worth of an asset at `price`. Changes the book and returns the fill. */
-export function buy(book: Book, asset: string, share: number, price: number, day: number, step: number): Fill | OrderError {
-  if (!isAsset(asset)) return 'unknown asset';
-  if (!SHARES.includes(share as Share)) return 'bad share';
-  const spend = cents(book.cash * share);
-  if (spend < 1) return 'no cash';
+const badAmount = (x: number) => !Number.isFinite(x) || cents(x) < MIN_ORDER;
+
+/** Spend `dollars` of cash (fee included) on an asset at `price`. Changes the book and returns the fill. */
+export function buy(book: Book, asset: string, dollars: number, price: number, step: number): Fill | OrderError {
+  if (ASSET_INDEX[asset] === undefined) return 'unknown asset';
+  if (badAmount(dollars)) return 'bad amount';
+  const spend = cents(dollars);
+  if (spend > book.cash) return 'not enough cash';
   const fee = cents(spend * FEE);
   const qty = (spend - fee) / price;
   book.cash = cents(book.cash - spend);
@@ -68,35 +70,43 @@ export function buy(book: Book, asset: string, share: number, price: number, day
   if (p) {
     p.qty += qty;
     p.paid = cents(p.paid + spend);
-  } else book.pos[asset] = { qty, paid: spend, openDay: day, openStep: step };
-  return { side: 'buy', asset, qty, price, fee, cash: book.cash };
+  } else book.pos[asset] = { qty, paid: spend, openStep: step };
+  return { side: 'buy', asset, qty, price, fee, total: spend, cash: book.cash };
 }
 
-/** Sell all of an asset at `price`. */
-export function sell(book: Book, asset: string, price: number, day: number, step: number): Fill | OrderError {
-  if (!isAsset(asset)) return 'unknown asset';
+/** Sell `dollars` worth of an asset at `price`, or all of it: when told to, or when it's worth no more than that. */
+export function sell(book: Book, asset: string, dollars: number | 'all', price: number, step: number, feeRate = FEE): Fill | OrderError {
+  if (ASSET_INDEX[asset] === undefined) return 'unknown asset';
+  if (dollars !== 'all' && badAmount(dollars)) return 'bad amount';
   const p = book.pos[asset];
   if (!p) return 'nothing to sell';
-  const gross = cents(p.qty * price);
-  const fee = cents(gross * FEE);
+  const worth = p.qty * price;
+  // A few cents left over would only be a nuisance, so they go too
+  const all = dollars === 'all' || dollars >= worth - MIN_ORDER;
+  const part = all ? 1 : dollars / worth;
+  const qty = p.qty * part;
+  const gross = cents(worth * part);
+  const fee = cents(gross * feeRate);
   const got = cents(gross - fee);
+  const paid = all ? p.paid : cents(p.paid * part);
   book.cash = cents(book.cash + got);
   book.fees = cents(book.fees + fee);
   book.orders++;
-  book.trades.push({ asset, day, openStep: p.openDay === day ? p.openStep : 0, closeStep: step, paid: p.paid, got, pnl: cents(got - p.paid) });
-  delete book.pos[asset];
-  return { side: 'sell', asset, qty: p.qty, price, fee, cash: book.cash };
+  book.trades.push({ asset, openStep: p.openStep, closeStep: step, paid, got, pnl: cents(got - paid) });
+  if (all) delete book.pos[asset];
+  else {
+    p.qty -= qty;
+    p.paid = cents(p.paid - paid);
+  }
+  return { side: 'sell', asset, qty, price, fee, total: got, cash: book.cash };
 }
 
-/** End of day: everything is sold at the last price, with the normal fee. */
-export function closeDay(book: Book, day: Day): Fill[] {
-  const out: Fill[] = [];
-  for (const asset of Object.keys(book.pos)) {
-    const i = ASSETS.findIndex((a) => a.id === asset);
-    const f = sell(book, asset, day.prices[i][STEPS - 1], day.index, STEPS - 1);
-    if (typeof f !== 'string') out.push(f);
-  }
-  return out;
+/** The end of day 100: everything still held counts at the last price, with no fee. */
+export function closeOut(book: Book, market: RunMarket): Fill[] {
+  return Object.keys(book.pos).flatMap((asset) => {
+    const f = sell(book, asset, 'all', market.prices[ASSET_INDEX[asset]][STEPS - 1], STEPS, 0);
+    return typeof f === 'string' ? [] : [f];
+  });
 }
 
 /** Cash plus holdings at these prices. */
@@ -118,7 +128,7 @@ export interface Results {
   missed?: string;
 }
 
-/** The results card after Friday, from the secret market and the player's trades. */
+/** The results after day 100, from the secret market and the player's trades. */
 export function results(book: Book, market: RunMarket): Results {
   const sorted = [...book.trades].sort((a, b) => b.pnl - a.pnl);
   return {
@@ -134,31 +144,28 @@ export function results(book: Book, market: RunMarket): Results {
 
 const NAME: Record<string, string> = Object.fromEntries(ASSETS.map((a) => [a.id, a.name]));
 
-/** Did the player hold `asset` at this step of this day? */
-function held(book: Book, asset: string, day: number, step: number) {
-  return book.trades.some((t) => t.asset === asset && t.day === day && t.openStep <= step && t.closeStep > step);
-}
+/** Did the player hold `asset` at this step? */
+const held = (book: Book, asset: string, step: number) => book.trades.some((t) => t.asset === asset && t.openStep <= step && t.closeStep > step);
 
 /**
- * The biggest knock-on move the player did not ride, written as a lesson: "Storm closes the
- * biggest port, Bluewave ships stuck. It also lifted ZoomRail Transit 4%: Cargo moves to trains
- * instead." Rises they did not own come first, then falls they held through.
+ * The biggest knock-on move the player did not ride, written as a lesson: "Central bank cuts
+ * interest rates" lifted Tesla 7%. Most people borrow to buy a car, so loan rates matter. Rises
+ * they did not own come first, then falls they held through.
  */
 export function missedLink(book: Book, market: RunMarket): string | undefined {
   let best: { score: number; text: string } | undefined;
-  for (const day of market.days)
-    for (const e of day.events) {
-      const h = e.headline === undefined ? undefined : day.headlines[e.headline];
-      if (!h) continue;
-      for (const m of e.moves) {
-        if (m.kind === 'direct' || m.kind === 'silent' || !m.expected || !m.why) continue;
-        const own = held(book, m.asset, day.index, m.step);
-        const score = m.size > 0 && !own ? m.size : m.size < 0 && own ? -m.size * 0.9 : 0;
-        if (score <= (best?.score ?? 0)) continue;
-        const pct = `${Math.round(Math.abs(m.size) * 100)}%`;
-        const what = m.size > 0 ? `lifted ${NAME[m.asset]} ${pct}` : `pulled ${NAME[m.asset]} down ${pct}`;
-        best = { score, text: `"${h.text}" ${h.tag === 'world' ? '' : 'also '}${what}. ${m.why}` };
-      }
+  for (const e of market.events) {
+    const h = e.headline === undefined ? undefined : market.headlines[e.headline];
+    if (!h) continue;
+    for (const m of e.moves) {
+      if (m.kind === 'direct' || m.kind === 'silent' || !m.expected || !m.why) continue;
+      const own = held(book, m.asset, m.step);
+      const score = m.size > 0 && !own ? m.size : m.size < 0 && own ? -m.size * 0.9 : 0;
+      if (score <= (best?.score ?? 0)) continue;
+      const pct = `${Math.round(Math.abs(m.size) * 100)}%`;
+      const what = m.size > 0 ? `lifted ${NAME[m.asset]} ${pct}` : `pulled ${NAME[m.asset]} down ${pct}`;
+      best = { score, text: `"${h.text}" ${h.tag === 'world' ? '' : 'also '}${what}. ${m.why}` };
     }
+  }
   return best?.text;
 }

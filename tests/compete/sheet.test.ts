@@ -41,8 +41,8 @@ function world() {
   const later = (ms = 61_000) => (clock.t += ms);
   const run = async (call: ReturnType<typeof client>) => {
     const s = await call('POST', 'run', {});
-    clock.t = s.startedAt + stepAt(0, 20);
-    await call('POST', 'order', { run: s.run, asset: 'KITE', side: 'buy', share: 1 });
+    clock.t = s.startedAt + stepAt(3);
+    await call('POST', 'order', { run: s.run, asset: 'NVDA', side: 'buy', amount: 10_000 });
     clock.t = s.startedAt + RUN_MS + 10;
     const { results } = await call('POST', 'finish', { run: s.run });
     later(5000); // reading the results before doing anything else

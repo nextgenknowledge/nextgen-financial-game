@@ -14,7 +14,12 @@ export interface PublicAsset {
   kind: 'stock' | 'coin';
   what: string;
   alsoAffectedBy: string;
+  /** Its real price on Status.pricesAsOf. */
+  base: number;
 }
+
+/** Open, high, low, close. */
+export type Candle = [number, number, number, number];
 
 export interface Headline {
   id: number;
@@ -49,6 +54,8 @@ export interface Status {
   test?: boolean;
   me: Me;
   assets: PublicAsset[];
+  /** YYYY-MM-DD */
+  pricesAsOf: string;
   turnstileSiteKey?: string | null;
 }
 
@@ -62,22 +69,33 @@ export interface BookView {
 export interface Tick {
   run: string;
   now: number;
-  startedAt: number;
-  endsAt: number;
+  /** From 0; steps count from the start of the run, DAY_STEPS to a day. */
   day: number;
   step: number;
-  phase: 'card' | 'open' | 'done';
+  phase: 'open' | 'done';
+  paused: boolean;
   status?: string;
   test: boolean;
   from?: number;
   prices?: number[][];
+  /** Daily candles from before day 1, sent with the first answer only. */
+  history?: Candle[][];
   headlines?: Headline[];
   book: BookView;
 }
 
+export interface Fill {
+  side: 'buy' | 'sell';
+  asset: string;
+  qty: number;
+  price: number;
+  fee: number;
+  total: number;
+  cash: number;
+}
+
 export interface Trade {
   asset: string;
-  day: number;
   paid: number;
   got: number;
   pnl: number;
@@ -123,22 +141,22 @@ export const api = {
   status: () => call<Status>('GET', 'status'),
   admin: (code: string) => call<{ ok: true }>('POST', 'admin', { code }),
   signOut: () => call<{ ok: true }>('POST', 'admin', { logout: true }),
-  start: () => call<{ run: string; startedAt: number; endsAt: number; now: number; rejoined?: boolean; test?: boolean }>('POST', 'run', {}),
-  tick: (run: string, day: number, have: number) => call<Tick>('GET', `tick?run=${encodeURIComponent(run)}&day=${day}&have=${have}`),
-  order: (run: string, asset: string, side: 'buy' | 'sell', share?: number) => call<{ ok: true; fill: { side: string; asset: string; qty: number; price: number; fee: number; cash: number }; book: BookView }>('POST', 'order', { run, asset, side, share }),
+  start: () => call<{ run: string; now: number; rejoined?: boolean; test?: boolean }>('POST', 'run', {}),
+  tick: (run: string, have: number) => call<Tick>('GET', `tick?run=${encodeURIComponent(run)}&have=${have}`),
+  pause: (run: string, on: boolean) => call<{ ok: true; paused: boolean }>('POST', 'pause', { run, on }),
+  order: (run: string, asset: string, side: 'buy' | 'sell', amount: number | 'all') => call<{ ok: true; fill: Fill; book: BookView }>('POST', 'order', { run, asset, side, amount }),
   finish: (run: string, quit = false) => call<Summary>('POST', 'finish', { run, quit }),
   enter: (form: EntryForm) => call<{ ok: true; under13?: boolean; me?: Summary['me']; summary?: Summary | null }>('POST', 'enter', form),
 };
 
-export type Api = typeof api;
+/** What the trading screen needs: the server, or the preview's pretend market. */
+export type Market = Pick<typeof api, 'start' | 'tick' | 'order' | 'pause' | 'finish'>;
 
 export interface EntryForm {
   age: number;
   nickname?: string;
   fullName?: string;
   contact?: string;
-  parentName?: string;
-  parentContact?: string;
   parentOk?: boolean;
   agreeRules?: boolean;
   turnstile?: string;
@@ -152,11 +170,11 @@ export function contactKind(raw: string): 'email' | 'phone' | null {
   return null;
 }
 
-export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-export const STEPS = 120;
+/** The same numbers as the server's market.ts and trade.ts. */
+export const DAYS = 100;
+export const DAY_STEPS = 6;
 export const STEP_MS = 500;
-export const CARD_MS = 3000;
-export const DAY_MS = 60_000;
+export const FEE = 0.004;
 export const START_CASH = 10_000;
 export const PRIZES = [150, 100, 50];
 

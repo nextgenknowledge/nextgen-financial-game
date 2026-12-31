@@ -1,54 +1,65 @@
 /**
- * Market engine for the Fin City trading competition. Server only. Makes a run of five
- * one-minute days: 15 assets, 120 half-second price steps a day, and timed events (headlines
- * about one asset, world news, and moves with no news). News is a clue, not an answer: the
- * server decides separately what each price does. Every random choice comes from `rand`, so
- * tests pass a fixed source and production passes secureRand() (crypto.getRandomValues).
- * Settings are the dev brief's "Making every market different".
+ * Market engine for the Fin City trading competition. Server only. A run is 100 trading days of
+ * 13 assets. A day is six half-second price steps, which the page draws as one candle, so a run
+ * plays in about five minutes plus any pauses. A headline comes every 5 to 10 days. News is a
+ * clue, not an answer: the server decides separately what each price does, some moves have no
+ * news at all, and now and then something jumps or crashes. Every random choice comes from
+ * `rand`, so tests pass a fixed source and production passes secureRand().
  */
-import { ASSETS, ASSET_INDEX, CITIES } from './assets';
+import { ASSETS, ASSET_INDEX, START_SPREAD } from './assets';
 import { ASSET_TEMPLATES, WORLD_TEMPLATES, fill, type Link } from './headlines';
 
 export type Rand = () => number;
 
-export const DAYS = 5;
-export const STEPS = 120;
+export const DAYS = 100;
+export const DAY_STEPS = 6;
+export const STEPS = DAYS * DAY_STEPS;
 export const STEP_MS = 500;
-export const DAY_MS = STEPS * STEP_MS;
-/** The card before each day. */
-export const CARD_MS = 3000;
-export const RUN_MS = DAYS * (CARD_MS + DAY_MS);
+export const RUN_MS = STEPS * STEP_MS;
+/** Days of price history before day 1, so the charts have something to read. */
+export const HISTORY = 60;
 
 export const SETTINGS = {
-  stockVol: [0.008, 0.016],
-  coinVol: [0.016, 0.032],
-  marketVol: 0.005,
-  overnight: 0.004,
-  direct: [0.03, 0.05],
-  indirect: [0.025, 0.045],
-  silent: [0.02, 0.04],
-  fastShare: 0.25,
-  rampSeconds: [4, 8],
+  marketVol: 0.004,
+  /** Days between headlines, and the day (from 0) of the first. None in the last few days. */
+  gapDays: [5, 10],
+  firstDay: [2, 5],
+  lastDay: 95,
+  /** Moves with no news: how many a run, and their size. */
+  silentCount: [4, 8],
+  silent: [0.03, 0.07],
+  silentBig: 0.08,
+  direct: [0.09, 0.16],
+  indirect: [0.06, 0.11],
+  /** Coins move further than stocks on the same news. */
+  coinBoost: 1.3,
+  fastShare: 0.15,
+  rampDays: [2.5, 5],
   /** Of a move that goes against the news. Rumors move the full size. */
   againstConfirmed: 0.8,
   rumorBoost: 1.2,
-  fadeChance: 0.35,
-  fadeShare: [0.4, 0.6],
-  fadeSeconds: 5,
-  gapSeconds: [6, 8],
-  firstSeconds: [4, 7],
-  quietEndSeconds: 8,
-  kinds: { asset: 0.5, world: 0.35 },
+  fadeChance: 0.3,
+  fadeShare: [0.3, 0.5],
+  fadeDays: 3,
+  /**
+   * After a move, part of it drifts away again over the next weeks, and everyday wandering is
+   * pulled back toward where it began. Without both, putting everything in one asset on day 1 and
+   * waiting is the best way to win (tools/compete/simulate.ts); with them, trading the news is.
+   */
+  settleShare: [0.4, 0.9],
+  settleDays: [10, 22],
+  pullHalfLifeDays: 10,
+  assetShare: 0.6,
   confirmedShare: 0.6,
   /** [expected, nothing] for each tag; the rest go the other way. */
   confirmed: [0.85, 0.1],
   rumor: [0.4, 0.33],
   linked: [0.8, 0.12],
-  linkDelay: [2, 4],
-  worldDelay: [1, 2],
-  bigChance: 0.07,
-  jump: [0.1, 0.22],
-  crash: [0.14, 0.3],
+  linkDelayDays: [0.7, 2],
+  worldDelayDays: [0.2, 0.7],
+  bigChance: 0.08,
+  jump: [0.2, 0.4],
+  crash: [0.2, 0.42],
 } as const;
 
 export type Tag = 'confirmed' | 'rumor' | 'world';
@@ -56,6 +67,7 @@ export type Tag = 'confirmed' | 'rumor' | 'world';
 /** What the browser sees once a headline is out. */
 export interface Headline {
   id: number;
+  /** Steps are counted from the start of the run; day = floor(step / DAY_STEPS). */
   step: number;
   text: string;
   tag: Tag;
@@ -88,16 +100,16 @@ export interface MarketEvent {
   moves: Move[];
 }
 
-export interface Day {
-  index: number;
-  /** prices[asset][step], 15 x 120. */
+/** Open, high, low, close. */
+export type Candle = [number, number, number, number];
+
+export interface RunMarket {
+  /** history[asset][day]: the days before day 1, oldest first. */
+  history: Candle[][];
+  /** prices[asset][step], 13 x 600. */
   prices: number[][];
   headlines: Headline[];
   events: MarketEvent[];
-}
-
-export interface RunMarket {
-  days: Day[];
 }
 
 /** Secure randomness for production: 53-bit floats from crypto.getRandomValues. */
@@ -116,6 +128,7 @@ export function secureRand(): Rand {
 }
 
 const between = (rand: Rand, [a, b]: readonly [number, number] | readonly number[]) => a + (b - a) * rand();
+const whole = (rand: Rand, [a, b]: readonly number[]) => a + Math.floor(rand() * (b - a + 1));
 const pick = <T>(rand: Rand, xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)];
 function gauss(rand: Rand) {
   const u = Math.max(rand(), 1e-12);
@@ -129,16 +142,16 @@ function sample<T>(rand: Rand, xs: readonly T[], k: number): T[] {
   }
   return a.slice(0, k);
 }
-const sec = (s: number) => Math.round(s * (1000 / STEP_MS));
+const inSteps = (days: number) => Math.max(1, Math.round(days * DAY_STEPS));
 
 /** Prices to show: cents above $10, four decimals below. */
 export function roundPrice(p: number) {
   return p >= 10 ? Math.round(p * 100) / 100 : Math.round(p * 10000) / 10000;
 }
 
-/** Starting prices for a new run. */
+/** Starting prices for a new run: each asset's real price, up to 10% higher or lower. */
 export function startPrices(rand: Rand): number[] {
-  return ASSETS.map((a) => between(rand, a.price));
+  return ASSETS.map((a) => a.base * between(rand, [1 - START_SPREAD, 1 + START_SPREAD]));
 }
 
 /** How a news-driven move turns out: +1 the expected way, 0 nothing, -1 the other way. */
@@ -147,16 +160,13 @@ function outcome(rand: Rand, [yes, none]: readonly number[]): 1 | 0 | -1 {
   return r < yes ? 1 : r < yes + none ? 0 : -1;
 }
 
-function blanks(rand: Rand, asset?: string) {
-  const products = asset ? ASSETS[ASSET_INDEX[asset]].products : ['Fin City'];
-  return { product: pick(rand, products), city: pick(rand, CITIES), n: pick(rand, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]) };
-}
+const boost = (asset: string) => (ASSETS[ASSET_INDEX[asset]].kind === 'coin' ? SETTINGS.coinBoost : 1);
+const bigMove = (rand: Rand, sign: number) => (sign > 0 ? between(rand, SETTINGS.jump) : -between(rand, SETTINGS.crash));
 
-/** Event times for one day, in steps. */
-function eventSteps(rand: Rand): number[] {
+/** When each headline comes out: 5 to 10 days apart, at any moment of the day. */
+function headlineSteps(rand: Rand): number[] {
   const out: number[] = [];
-  const last = STEPS - sec(SETTINGS.quietEndSeconds);
-  for (let t = sec(between(rand, SETTINGS.firstSeconds)); t <= last; t += sec(between(rand, SETTINGS.gapSeconds))) out.push(t);
+  for (let d = whole(rand, SETTINGS.firstDay); d <= SETTINGS.lastDay; d += whole(rand, SETTINGS.gapDays)) out.push(d * DAY_STEPS + Math.floor(rand() * DAY_STEPS));
   return out;
 }
 
@@ -165,114 +175,126 @@ function linkedMoves(rand: Rand, links: Link[], dir: number, step: number, delay
   return sample(rand, links, k).flatMap(([asset, linkDir, why]) => {
     const o = outcome(rand, SETTINGS.linked);
     if (o === 0) return [];
-    const base = between(rand, SETTINGS.indirect);
+    const base = between(rand, SETTINGS.indirect) * boost(asset);
     const sign = dir * linkDir * o;
-    return [{ asset, step: step + sec(between(rand, delay)), size: sign * base * (o < 0 ? SETTINGS.againstConfirmed : 1), big: false, fade: o > 0 && rand() < SETTINGS.fadeChance ? between(rand, SETTINGS.fadeShare) : 0, why, kind, expected: o > 0 }];
+    return [{ asset, step: step + inSteps(between(rand, delay)), size: sign * base * (o < 0 ? SETTINGS.againstConfirmed : 1), big: false, fade: o > 0 && rand() < SETTINGS.fadeChance ? between(rand, SETTINGS.fadeShare) : 0, why, kind, expected: o > 0 }];
   });
 }
 
-/**
- * One trading day. `used` holds template ids already used this run (never repeated) and is
- * updated. `open` is each asset's price at the opening bell.
- */
-export function makeDay(rand: Rand, index: number, open: number[], used: Set<string>): Day {
+/** The run's news and hidden moves. No headline template is used twice. */
+function makeEvents(rand: Rand): { headlines: Headline[]; events: MarketEvent[] } {
   const headlines: Headline[] = [];
   const events: MarketEvent[] = [];
-  for (const step of eventSteps(rand)) {
-    const r = rand();
-    if (r < SETTINGS.kinds.asset) {
+  const used = new Set<string>();
+  for (const step of headlineSteps(rand)) {
+    const n = pick(rand, [3, 4, 5, 6, 8, 10, 12, 15, 20]);
+    const id = headlines.length;
+    if (rand() < SETTINGS.assetShare) {
       const t = pick(rand, ASSET_TEMPLATES.filter((x) => !used.has(x.id)));
       used.add(t.id);
       const tag: Tag = rand() < SETTINGS.confirmedShare ? 'confirmed' : 'rumor';
-      const dir = t.good ? 1 : -1;
       const o = outcome(rand, tag === 'confirmed' ? SETTINGS.confirmed : SETTINGS.rumor);
-      const h: Headline = { id: headlines.length, step, text: fill(t.text, blanks(rand, t.asset)), tag, asset: t.asset };
-      headlines.push(h);
+      headlines.push({ id, step, text: fill(t.text, { n }), tag, asset: t.asset });
       const moves: Move[] = [];
       if (o !== 0) {
-        const sign = dir * o;
+        const sign = (t.good ? 1 : -1) * o;
         const big = rand() < SETTINGS.bigChance;
-        let size: number;
-        if (big) size = sign > 0 ? between(rand, SETTINGS.jump) : -between(rand, SETTINGS.crash);
-        else {
-          size = between(rand, SETTINGS.direct);
+        let size = bigMove(rand, sign);
+        if (!big) {
+          size = sign * between(rand, SETTINGS.direct) * boost(t.asset);
           if (tag === 'rumor' && o > 0) size *= SETTINGS.rumorBoost;
           if (tag === 'confirmed' && o < 0) size *= SETTINGS.againstConfirmed;
-          size *= sign;
         }
         const fade = !big && o > 0 && rand() < SETTINGS.fadeChance ? between(rand, SETTINGS.fadeShare) : 0;
         moves.push({ asset: t.asset, step, size, big, fade, kind: 'direct', expected: o > 0 });
-        if (o > 0) moves.push(...linkedMoves(rand, t.links, sign, step, SETTINGS.linkDelay, 'link'));
+        if (o > 0) moves.push(...linkedMoves(rand, t.links, sign, step, SETTINGS.linkDelayDays, 'link'));
       }
-      events.push({ step, kind: 'asset', template: t.id, headline: h.id, moves });
-    } else if (r < SETTINGS.kinds.asset + SETTINGS.kinds.world) {
+      events.push({ step, kind: 'asset', template: t.id, headline: id, moves });
+    } else {
       const t = pick(rand, WORLD_TEMPLATES.filter((x) => !used.has(x.id)));
       used.add(t.id);
-      const h: Headline = { id: headlines.length, step, text: fill(t.text, blanks(rand)), tag: 'world' };
-      headlines.push(h);
-      events.push({ step, kind: 'world', template: t.id, headline: h.id, moves: linkedMoves(rand, t.effects, 1, step, SETTINGS.worldDelay, 'world') });
-    } else {
-      const asset = pick(rand, ASSETS).id;
-      const size = (rand() < 0.5 ? -1 : 1) * between(rand, SETTINGS.silent);
-      events.push({ step, kind: 'silent', moves: [{ asset, step, size, big: false, fade: 0, kind: 'silent', expected: true }] });
+      headlines.push({ id, step, text: fill(t.text, { n }), tag: 'world' });
+      events.push({ step, kind: 'world', template: t.id, headline: id, moves: linkedMoves(rand, t.effects, 1, step, SETTINGS.worldDelayDays, 'world') });
     }
   }
-  return { index, prices: pricePaths(rand, open, events), headlines, events };
+  // Moves nobody reported
+  for (let i = whole(rand, SETTINGS.silentCount); i > 0; i--) {
+    const asset = pick(rand, ASSETS).id;
+    const sign = rand() < 0.5 ? -1 : 1;
+    const big = rand() < SETTINGS.silentBig;
+    const step = Math.floor(rand() * (STEPS - 5 * DAY_STEPS));
+    events.push({ step, kind: 'silent', moves: [{ asset, step, size: big ? bigMove(rand, sign) : sign * between(rand, SETTINGS.silent) * boost(asset), big, fade: 0, kind: 'silent', expected: true }] });
+  }
+  events.sort((a, b) => a.step - b.step);
+  return { headlines, events };
 }
 
-/** Random walk for each asset plus a shared market factor plus every event's move. */
-function pricePaths(rand: Rand, open: number[], events: MarketEvent[]): number[][] {
-  const n = ASSETS.length;
-  const logRet: number[][] = ASSETS.map(() => new Array(STEPS).fill(0));
-  const mkt = SETTINGS.marketVol / Math.sqrt(STEPS);
-  const vols = ASSETS.map((a) => between(rand, a.kind === 'coin' ? SETTINGS.coinVol : SETTINGS.stockVol) / Math.sqrt(STEPS));
-  for (let s = 1; s < STEPS; s++) {
+/** Each asset's random walk plus a shared market move, as log returns. On average they go nowhere. */
+function walk(rand: Rand, steps: number): number[][] {
+  const out = ASSETS.map(() => new Array<number>(steps));
+  const level = ASSETS.map(() => 0);
+  const pull = Math.LN2 / (SETTINGS.pullHalfLifeDays * DAY_STEPS);
+  const mkt = SETTINGS.marketVol / Math.sqrt(DAY_STEPS);
+  for (let s = 0; s < steps; s++) {
     const m = gauss(rand) * mkt;
-    for (let a = 0; a < n; a++) logRet[a][s] = m * (ASSETS[a].kind === 'coin' ? 1.5 : 1) + gauss(rand) * vols[a];
+    ASSETS.forEach((a, i) => {
+      const r = m * a.beta + (gauss(rand) * a.vol) / Math.sqrt(DAY_STEPS) - pull * level[i];
+      level[i] += r;
+      out[i][s] = r;
+    });
   }
+  return out;
+}
+
+/** A whole run: history, 100 days of prices, and the news. */
+export function makeRun(rand: Rand): RunMarket {
+  const start = startPrices(rand);
+  const { headlines, events } = makeEvents(rand);
+
+  const rets = walk(rand, STEPS);
   const add = (a: number, s: number, x: number) => {
-    if (s < STEPS) logRet[a][s] += x;
+    if (s < STEPS) rets[a][s] += x;
   };
   for (const e of events)
     for (const mv of e.moves) {
       const a = ASSET_INDEX[mv.asset];
       const total = Math.log(1 + mv.size);
-      const ramp = sec(between(rand, SETTINGS.rampSeconds));
+      const ramp = inSteps(between(rand, SETTINGS.rampDays));
       add(a, mv.step, total * SETTINGS.fastShare);
       for (let i = 1; i <= ramp; i++) add(a, mv.step + i, (total * (1 - SETTINGS.fastShare)) / ramp);
-      if (mv.fade > 0) {
-        const fs = sec(SETTINGS.fadeSeconds);
-        for (let i = 1; i <= fs; i++) add(a, mv.step + ramp + i, (-total * mv.fade) / fs);
-      }
+      const back = mv.fade > 0 ? inSteps(SETTINGS.fadeDays) : 0;
+      for (let i = 1; i <= back; i++) add(a, mv.step + ramp + i, (-total * mv.fade) / back);
+      const settle = inSteps(between(rand, SETTINGS.settleDays));
+      const lost = total * (1 - mv.fade) * between(rand, SETTINGS.settleShare);
+      for (let i = 1; i <= settle; i++) add(a, mv.step + ramp + back + i, -lost / settle);
     }
-  return logRet.map((rets, a) => {
-    let lp = Math.log(open[a]);
-    return rets.map((r) => roundPrice(Math.exp((lp += r))));
+  const prices = rets.map((r, a) => {
+    let lp = Math.log(start[a]);
+    return r.map((x, s) => roundPrice(Math.exp(s === 0 ? lp : (lp += x))));
   });
+
+  // The 60 days before, scaled so they lead up to the starting price
+  const history = walk(rand, HISTORY * DAY_STEPS).map((r, a) => {
+    const path: number[] = [];
+    let lp = 0;
+    for (const x of r) path.push((lp += x));
+    const shift = Math.log(start[a]) - lp;
+    return Array.from({ length: HISTORY }, (_, d) => {
+      const day = path.slice(d * DAY_STEPS, (d + 1) * DAY_STEPS).map((x) => Math.exp(x + shift));
+      return [day[0], Math.max(...day), Math.min(...day), day[DAY_STEPS - 1]].map(roundPrice) as Candle;
+    });
+  });
+  return { history, prices, headlines, events };
 }
 
-/** A whole run: five days, prices carrying over (with a small overnight gap), no template twice. */
-export function makeRun(rand: Rand): RunMarket {
-  const used = new Set<string>();
-  const days: Day[] = [];
-  let open = startPrices(rand);
-  for (let d = 0; d < DAYS; d++) {
-    const day = makeDay(rand, d, open, used);
-    days.push(day);
-    open = day.prices.map((p) => p[STEPS - 1] * Math.exp(gauss(rand) * SETTINGS.overnight));
-  }
-  return { days };
-}
-
-/** Where a run is at `ms` after it started: which day, and the step within it (-1 on the card). */
+/** Where a run is after `ms` of trading (pauses not counted). */
 export function clock(ms: number): { day: number; step: number; done: boolean } {
-  if (ms >= RUN_MS) return { day: DAYS - 1, step: STEPS - 1, done: true };
-  const day = Math.floor(ms / (CARD_MS + DAY_MS));
-  const into = ms - day * (CARD_MS + DAY_MS) - CARD_MS;
-  return { day, step: into < 0 ? -1 : Math.min(STEPS - 1, Math.floor(into / STEP_MS)), done: false };
+  const done = ms >= RUN_MS;
+  const step = done ? STEPS - 1 : Math.max(0, Math.floor(ms / STEP_MS));
+  return { day: dayOf(step), step, done };
 }
 
-/** Milliseconds after the run's start when a day's step is shown. */
-export function stepAt(day: number, step: number) {
-  return day * (CARD_MS + DAY_MS) + CARD_MS + step * STEP_MS;
-}
+export const dayOf = (step: number) => Math.floor(step / DAY_STEPS);
+
+/** Milliseconds of trading before a step (of a day, counted from 0) is shown. */
+export const stepAt = (day: number, step = 0) => (day * DAY_STEPS + step) * STEP_MS;

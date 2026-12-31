@@ -1,3 +1,4 @@
+import { ContestPrivacy } from '@/compete/ContestPrivacy';
 import type { Metadata } from 'next';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -41,24 +42,7 @@ export default function PrivacyPage() {
         </p>
 
         <h2 id="compete">The Trading Competition</h2>
-        <p>
-          The Trading Competition at fincity.dev/compete is a separate page with its own pretend money and leaderboard. It never
-          touches your game saves or FinBucks. Anyone can play it. Our server runs each game, so it keeps every run: the prices
-          and headlines it showed, each trade and the result, linked to a random ID kept in a cookie on your browser.
-        </p>
-        <p>
-          To go on the leaderboard and be able to win a prize, you fill in an entry form. It asks for your age, a nickname, your
-          full name and a phone number or email (required, so we can reach you if you win). Players aged 13 to 17 also give a
-          parent or guardian&apos;s name and phone or email, and a parent must confirm before any prize is paid. Players under 13
-          can play for fun, but can&apos;t enter, and we don&apos;t ask them for any details. The form is protected by Cloudflare
-          Turnstile, which checks you aren&apos;t a bot; it loads only on the form&apos;s last step. We also keep a scrambled
-          (hashed) form of your connection&apos;s address to limit sign-ups and spot one person entering many times.
-        </p>
-        <p>
-          Only nicknames and scores are shown on the leaderboard. Entries and scores are kept in our database on Cloudflare and in
-          a private Google Sheet. Names and contact details are seen only by the two NextGen Knowledge organizers, and are used only to check entries and contact winners. Winners are announced by nickname unless
-          they agree to share their name.
-        </p>
+        <ContestPrivacy />
 
         <h2>The online leaderboard</h2>
         <p>
@@ -112,7 +96,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Trading Competition entries</b>, to run the contest, check it was played fairly and contact and pay winners. Legal
-            basis: your consent (and a parent&apos;s for players under 18), given when you enter.
+            basis: your consent (and a parent&apos;s permission for players under 18), given when you enter.
           </li>
           <li>
             <b>Saved worlds and settings</b>, to keep your progress. These stay in your browser and are never sent to us.
@@ -138,7 +122,7 @@ export default function PrivacyPage() {
           <li>
             <b>fc_cp</b>, a cookie set only if you play the Trading Competition (kept up to 400 days), which holds a random ID so
             your runs and best score stay yours. The competition also keeps a note in local storage that you&apos;ve seen its how
-            to play page, and the ID of a run in progress so a refresh can rejoin it.
+            to play guide.
           </li>
         </ul>
         <p>
@@ -150,8 +134,8 @@ export default function PrivacyPage() {
         <p>
           Google Analytics keeps this data for no more than 14 months and then deletes it automatically. Leaderboard entries stay while a world is
           shared, and turning sharing off in the FinPhone Leaderboard app removes that world from the board. Ratings and reviews are
-          kept until we&apos;ve read them, and we delete old ones regularly. Trading Competition names, phone numbers, emails and
-          parent details are deleted 30 days after the prizes are paid; nicknames and scores may stay on the final leaderboard.
+          kept until we&apos;ve read them, and we delete old ones regularly. Trading Competition names, phone numbers and
+          emails are deleted 30 days after the prizes are paid; nicknames and scores may stay on the final leaderboard.
         </p>
         <p>
           To have anything removed, such as a leaderboard nickname or a review, email{' '}

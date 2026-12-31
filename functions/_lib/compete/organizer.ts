@@ -5,7 +5,8 @@
  */
 import { ASSETS } from './assets';
 import type { D1Database } from './db';
-import { stepAt, type Day } from './market';
+import { STEP_MS, dayOf } from './market';
+import { loadMarket } from './runs';
 import { setDisqualified } from './sheet';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -21,8 +22,6 @@ interface EntrantRow {
   contact: string | null;
   age: number;
   age_group: string;
-  parent_name: string | null;
-  parent_contact: string | null;
   parent_ok: number;
   best_return: number | null;
   best_at: number | null;
@@ -61,8 +60,6 @@ async function entrants(db: D1Database, test: number) {
     contact: e.contact,
     age: e.age,
     ageGroup: e.age_group,
-    parentName: e.parent_name,
-    parentContact: e.parent_contact,
     parentOk: !!e.parent_ok,
     best: e.best_return,
     bestAt: e.best_at,
@@ -81,35 +78,34 @@ async function entrants(db: D1Database, test: number) {
 type Listed = Awaited<ReturnType<typeof entrants>>[number];
 
 async function runDetail(db: D1Database, id: string) {
-  const run = await db.prepare('SELECT id, entrant_id, player_id, started_at, ends_at, status, test, final_cash, final_return, results, counted FROM runs WHERE id = ?').bind(id).first<Record<string, unknown>>();
+  const run = await db.prepare('SELECT id, entrant_id, player_id, started_at, ends_at, status, test, final_cash, final_return, results, counted, paused_ms FROM runs WHERE id = ?').bind(id).first<Record<string, unknown>>();
   if (!run) return null;
-  const orders = (await db.prepare('SELECT at, day, step, side, asset, share, qty, price, fee, cash_after, auto FROM orders WHERE run_id = ? ORDER BY id').bind(id).all()).results;
-  const days = (await db.prepare('SELECT day, data FROM days WHERE run_id = ? ORDER BY day').bind(id).all<{ day: number; data: string }>()).results.map((r) => {
-    const d = JSON.parse(r.data) as Day;
-    return {
-      day: d.index,
-      headlines: d.headlines.map((h) => ({ ...h, at: (run.started_at as number) + stepAt(d.index, h.step) })),
-      events: d.events,
-      prices: d.prices,
-    };
-  });
-  return { ...run, results: run.results ? JSON.parse(run.results as string) : null, orders, days };
+  const orders = (await db.prepare('SELECT at, day, step, side, asset, qty, price, fee, cash_after, auto FROM orders WHERE run_id = ? ORDER BY id').bind(id).all()).results;
+  const market = await loadMarket(db, id);
+  return {
+    ...run,
+    results: run.results ? JSON.parse(run.results as string) : null,
+    orders,
+    // null for runs from the first version of the contest
+    headlines: market?.headlines.map((h) => ({ ...h, day: dayOf(h.step), at: (run.started_at as number) + h.step * STEP_MS })) ?? null,
+  };
 }
 
-/** Orders placed faster than a person could have read the headline. */
+/** Orders placed faster than a person could have read the headline. Time spent paused counts as reading. */
 async function fastTrades(db: D1Database, runId: string) {
-  const run = await db.prepare('SELECT started_at FROM runs WHERE id = ?').bind(runId).first<{ started_at: number }>();
-  if (!run) return { fast: 0, orders: 0, quickest: null as number | null };
-  const orders = (await db.prepare('SELECT at, day, asset FROM orders WHERE run_id = ? AND auto = 0').bind(runId).all<{ at: number; day: number; asset: string }>()).results;
-  const days = (await db.prepare('SELECT day, data FROM days WHERE run_id = ?').bind(runId).all<{ day: number; data: string }>()).results;
-  const times = new Map<number, number[]>();
-  for (const r of days) times.set(r.day, (JSON.parse(r.data) as Day).headlines.map((h) => run.started_at + stepAt(r.day, h.step)));
+  const run = await db.prepare('SELECT started_at, pauses FROM runs WHERE id = ?').bind(runId).first<{ started_at: number; pauses: string }>();
+  const market = await loadMarket(db, runId);
+  if (!run || !market) return { fast: 0, orders: 0, quickest: null as number | null };
+  const pauses = JSON.parse(run.pauses) as [at: number, length: number][];
+  const orders = (await db.prepare('SELECT at FROM orders WHERE run_id = ? AND auto = 0').bind(runId).all<{ at: number }>()).results;
   let fast = 0;
   let quickest: number | null = null;
   for (const o of orders) {
-    const before = (times.get(o.day) ?? []).filter((t) => t <= o.at).map((t) => o.at - t);
-    if (!before.length) continue;
-    const gap = Math.min(...before);
+    const at = o.at - run.started_at;
+    const h = market.headlines.filter((x) => x.step * STEP_MS <= at).pop();
+    if (!h) continue;
+    const out = h.step * STEP_MS;
+    const gap = at - out + pauses.reduce((t, [p, length]) => (p >= out && p <= at ? t + length : t), 0);
     quickest = quickest === null ? gap : Math.min(quickest, gap);
     if (gap < TOO_FAST_MS) fast++;
   }
@@ -128,7 +124,6 @@ async function flags(db: D1Database, test: number) {
     for (const g of by.values()) if (g.length > 1) out.push({ kind, who: g.map((e) => e.id), detail: detail(g.length) });
   };
   group((e) => e.fullName?.toLowerCase().replace(/[^a-z]/g, '') || null, 'duplicate', (n) => `${n} entries share the same full name`);
-  group((e) => (e.parentContact ? e.parentContact.toLowerCase().replace(/[^a-z0-9@.]/g, '') : null), 'duplicate', (n) => `${n} entries give the same parent contact`);
   group((e) => e.ipHash, 'same connection', (n) => `${n} entries signed up from the same connection (could be a classroom)`);
   for (const e of list) if (e.browsers >= 3) out.push({ kind: 'duplicate', who: [e.id], detail: `Entry joined from ${e.browsers} browsers` });
 
@@ -140,8 +135,8 @@ async function flags(db: D1Database, test: number) {
   }
   const scores = ranked.slice(0, 20).map((e) => e.best!).sort((a, b) => a - b);
   const median = scores.length ? scores[Math.floor(scores.length / 2)] : 0;
-  if (ranked.length >= 2 && ranked[0].best! - ranked[1].best! > 0.1) out.push({ kind: 'far ahead', who: [ranked[0].id], detail: `Best score is ${pts(ranked[0].best! - ranked[1].best!)} points above second place` });
-  for (const e of ranked.slice(0, 10)) if (e.best! > 0.6 || (scores.length >= 5 && e.best! - median > 0.3)) out.push({ kind: 'far ahead', who: [e.id], detail: `Score ${pts(e.best!)}% is far above the usual top scores (median of the top 20 is ${pts(median)}%)` });
+  if (ranked.length >= 2 && ranked[0].best! - ranked[1].best! > 0.3) out.push({ kind: 'far ahead', who: [ranked[0].id], detail: `Best score is ${pts(ranked[0].best! - ranked[1].best!)} points above second place` });
+  for (const e of ranked.slice(0, 10)) if (e.best! > 1.5 || (scores.length >= 5 && e.best! - median > 0.6)) out.push({ kind: 'far ahead', who: [e.id], detail: `Score ${pts(e.best!)}% is far above the usual top scores (median of the top 20 is ${pts(median)}%)` });
   return out;
 }
 
@@ -172,7 +167,7 @@ export async function organizer(route: string, req: Request, db: D1Database, now
         signups: await n('SELECT COUNT(*) AS n FROM entrants WHERE test = ?', test),
         runs: await n("SELECT COUNT(*) AS n FROM runs WHERE test = ? AND status = 'finished'", test),
         runsToday: await n("SELECT COUNT(*) AS n FROM runs WHERE test = ? AND status = 'finished' AND started_at > ?", test, now - 86_400_000),
-        playing: await n("SELECT COUNT(*) AS n FROM runs WHERE test = ? AND status = 'active' AND ends_at > ?", test, now),
+        playing: await n("SELECT COUNT(*) AS n FROM runs WHERE test = ? AND status = 'active' AND paused_at IS NULL AND ends_at > ?", test, now),
         players: await n('SELECT COUNT(DISTINCT player_id) AS n FROM runs WHERE test = ?', test),
         under13: await n('SELECT COUNT(*) AS n FROM players WHERE under13 = 1'),
         disqualified: await n('SELECT COUNT(*) AS n FROM entrants WHERE test = ? AND disqualified = 1', test),
@@ -186,7 +181,7 @@ export async function organizer(route: string, req: Request, db: D1Database, now
     case 'GET entrants': {
       const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
       let list = await entrants(db, test);
-      if (q) list = list.filter((e) => [e.nickname, e.fullName, e.contact, e.parentName, e.parentContact].some((v) => v?.toLowerCase().includes(q)));
+      if (q) list = list.filter((e) => [e.nickname, e.fullName, e.contact].some((v) => v?.toLowerCase().includes(q)));
       return json({ entrants: list });
     }
 
@@ -255,9 +250,7 @@ export async function organizer(route: string, req: Request, db: D1Database, now
         ['Best return %', (e) => (e.best === null ? '' : (e.best * 100).toFixed(2))],
         ['Best set at (UTC)', (e) => (e.bestAt ? new Date(e.bestAt).toISOString() : '')],
         ['Runs', (e) => e.runs],
-        ['Parent or guardian', (e) => e.parentName],
-        ['Parent contact', (e) => e.parentContact],
-        ['Parent said yes', (e) => (e.ageGroup === '13-17' ? (e.parentOk ? 'yes' : 'no') : '')],
+        ['Says a parent agreed (under 18)', (e) => (e.ageGroup === '13-17' ? (e.parentOk ? 'yes' : 'no') : '')],
         ['Prize status', (e) => e.prizeStatus],
         ['Disqualified', (e) => (e.disqualified ? `yes: ${e.dqReason ?? ''}` : '')],
         ['Joined (UTC)', (e) => new Date(e.joinedAt).toISOString()],
